@@ -1181,6 +1181,53 @@ chk('...la classe et les portes repartent du jour, la quête garde ses réglages
 chk('...XP et or à zéro',p16.xp==='0|0',p16.xp);
 chk('...et l\'on peut tout annuler',p16.annule===true);
 
+console.log('=== 25. LE BOARD AU COMBAT, LA REVUE ET LE RAPPORT ===');
+const p17=await p.evaluate(async()=>{
+  const out={}, aujd=td(), lundi=sysLundi(aujd); sysFile=[]; modalFerme('sysAnnModal'); window.offerUndo=()=>{}; window.sysSauver=async()=>true; window.persist=async()=>true;
+  window.appendHabitsLog=async()=>true; window.rewriteHabitsLog=async()=>true;
+  habits=[{id:81,title:'Anki',frequency:'daily',reward_eur:0.4,category:'Esprit',active:true},{id:82,title:'Planning semaine & Revue',frequency:'weekly:0',reward_eur:1,category:'Productivité',active:true}];
+  habitsLog=[]; goals=[]; sysDonjons={}; sportLogs=[]; sysUrgences={}; sysClasses=sysClNorm({}); sysFam=sysFamNorm({}); sysInv=sysInvNorm({}); sysReset={depuis:'',objectifs:[]};
+  sysQuete={versions:[{depuis:aujd,habits:['81'],auto:true,r:['d']}],minimum:{},auto:true};
+  const T=(id,imp,done,due,extra)=>({id,title:'Tâche '+id,importance:imp,due_date:due||aujd,completed_at:done||'',created_at:J(30),project:'',recurrence:'',checklist:'',snoozes:0,...(extra||{})});
+  // ── 4. Les tâches importantes terminées frappent, trois par jour au plus ; pas d'XP
+  allTasks=[T('a',5,aujd),T('b',4,aujd),T('c',4,aujd),T('d',4,aujd),T('e',3,aujd),T('f',5,sysDecale(lundi,-1))]; tasks=allTasks.filter(t=>!t.completed_at);
+  const rec={famille:'loup',nom:'L',rang:'G',elite:false,pv:99999};
+  const c=sysCombat(lundi,rec,sysEtat()), tc=c.coups.filter(x=>x.lib.startsWith('Tâche : '));
+  out.coups=tc.length+'|'+tc.map(x=>x.lib.slice(8)).sort().join(',');
+  out.cinq=tc.find(x=>/Tâche a/.test(x.lib)).deg>tc.find(x=>/Tâche b/.test(x.lib)).deg||tc.find(x=>/Tâche a/.test(x.lib)).crit;
+  const x0=sysEtat().xp; allTasks=[]; out.sansXp=sysEtat().xp===x0;
+  // ── 4. Une tâche en retard de plus d'une semaine devient la quête urgente
+  allTasks=[T('r1',3,'',J(9)),T('r2',4,'',J(12)),T('r3',5,'',J(20),{blocked_by:'x'}),T('r4',2,'',J(3))]; tasks=allTasks;
+  const u=sysUrgenceCalculee(); out.urgence=u&&u.type+'|'+u.task+'|'+/en retard de 12 jours/.test(u.lib);
+  switchPage('today'); await new Promise(r=>setTimeout(r,120)); sysVue('quete');
+  await sysUrgenceStatut('acceptee'); out.acceptee=/Ouvrir la tâche/.test(document.querySelector('#sysBox .sys-urg').textContent);
+  await completeTask('r2'); await new Promise(r=>setTimeout(r,80)); renderSysteme(); await new Promise(r=>setTimeout(r,60));
+  out.faite=(sysUrgences[aujd]||{}).statut==='faite';
+  // ── 5. La revue de la semaine porte le rapport ; l'écrire coche « Planning semaine & Revue »
+  notes=notes.filter(n=>n.title!==weeklyTitle());
+  sysRapportOuvrir(sysRevueLundi()); await new Promise(r=>setTimeout(r,30));
+  out.bouton=!![...document.querySelectorAll('#sysRapportModal button')].find(b=>/Écrire ma revue/.test(b.textContent));
+  await sysRevueOuvrir(); await new Promise(r=>setTimeout(r,200));
+  const n=noteByTitle(weeklyTitle());
+  out.note=curPage==='brain'&&!!n&&/^## Le Système/m.test(n.content)&&/Quêtes accomplies/.test(n.content)&&n.content.indexOf('## Le Système')<n.content.indexOf("## La semaine qui s'achève");
+  out.pasEncore=!habitsLog.some(l=>String(l.habit_id)==='82');
+  n.content=n.content.replace(/(### Les trois choses qui comptent\n- \[ \] )/,'$1Finir le dossier DCB'); await noteUpsert(n); await new Promise(r=>setTimeout(r,60));
+  out.cochee=habitsLog.filter(l=>String(l.habit_id)==='82'&&l.date===aujd).length===1;
+  await noteUpsert(n); out.uneFois=habitsLog.filter(l=>String(l.habit_id)==='82').length===1;
+  // Une revue existante sans rapport : il s'y insère, une seule fois.
+  n.content=n.content.replace(/## Le Système[\s\S]*?\n---\n/,''); await sysRevueOuvrir(); await new Promise(r=>setTimeout(r,100));
+  out.insere=(noteByTitle(weeklyTitle()).content.match(/^## Le Système/mg)||[]).length===1;
+  switchPage('today'); await new Promise(r=>setTimeout(r,60));
+  return out;
+});
+chk('Le board au combat : les tâches d\'importance 4 et 5 terminées frappent, trois par jour au plus',p17.coups==='3|Tâche a,Tâche b,Tâche c'||p17.coups==='3|Tâche a,Tâche b,Tâche d'||p17.coups==='3|Tâche a,Tâche c,Tâche d',p17.coups);
+chk('...l\'importance 5 frappe plus fort ; elles ne donnent pas d\'XP',p17.cinq&&p17.sansXp,JSON.stringify([p17.cinq,p17.sansXp]));
+chk('Une tâche en retard de plus d\'une semaine devient la quête urgente (la plus ancienne, pas les bloquées)',p17.urgence==='tache|r2|true',String(p17.urgence));
+chk('...acceptée, elle s\'accomplit en terminant la tâche sur le board',p17.acceptee&&p17.faite,JSON.stringify([p17.acceptee,p17.faite]));
+chk('Le rapport ouvre la revue de la semaine, qui le porte (avant « La semaine qui s\'achève »)',p17.bouton&&p17.note,JSON.stringify([p17.bouton,p17.note]));
+chk('...poser une des trois choses qui comptent coche « Planning semaine & Revue », une fois',p17.pasEncore&&p17.cochee&&p17.uneFois,JSON.stringify([p17.pasEncore,p17.cochee,p17.uneFois]));
+chk('...une revue déjà écrite reçoit le rapport, une seule fois',p17.insere===true);
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

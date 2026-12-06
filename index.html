@@ -3282,7 +3282,7 @@ body,body *{font-family:var(--font-body)}
     <button class="modal-close" onclick="modalFerme('sysRapportModal')">✕</button>
     <div class="sys-ann-titre" id="sysRapT" style="font-size:1.05rem;text-align:center"></div>
     <div id="sysRapCorps"></div>
-    <div style="display:flex;justify-content:flex-end;margin-top:0.8rem"><button class="btn-nav" onclick="modalFerme('sysRapportModal')">Accepter</button></div>
+    <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.8rem"><button class="btn-nav out" onclick="sysRevueOuvrir()" title="La note de revue de la semaine, avec ce rapport dedans">📝 Écrire ma revue</button><button class="btn-nav" onclick="modalFerme('sysRapportModal')">Accepter</button></div>
   </div>
 </div>
 <div class="modal-bg" id="sysPacteModal">
@@ -5698,7 +5698,11 @@ function sysUrgenceCalculee(){
     .sort((a,b)=>String(a.target_date).localeCompare(String(b.target_date)))[0];
   if(ech){ const n=sysEcart(aujd,ech.target_date);
     return {type:'objectif',goal:String(ech.id),lib:`L'échéance de « ${ech.title} » arrive (${n?'J-'+n:'aujourd\'hui'}) : avance d'une étape`,xp:SYS_XP.urgence}; }
-  // 3. Une habitude laissée de côté depuis 10 jours, prévue aujourd'hui.
+  // 3. Une tâche du board en retard depuis plus d'une semaine : la terminer, ou la découper.
+  const retard=(typeof allTasks!=='undefined'?allTasks:[]).filter(t=>!t.completed_at&&t.due_date&&sysEcart(t.due_date,aujd)>7&&!taskBlocked(t))
+    .sort((a,b)=>String(a.due_date).localeCompare(String(b.due_date))||(b.snoozes||0)-(a.snoozes||0))[0];
+  if(retard)return {type:'tache',task:String(retard.id),lib:`Termine ou découpe « ${retard.title} » (en retard de ${sysEcart(retard.due_date,aujd)} jours)`,xp:SYS_XP.urgence};
+  // 4. Une habitude laissée de côté depuis 10 jours, prévue aujourd'hui.
   const auj=new Date(aujd+'T12:00:00');
   for(const h of habits.filter(x=>x.active&&!quete.has(String(x.id))&&isHabitDueOnDate(x.frequency,auj))){
     const d=derniere([String(h.id)]);
@@ -5968,6 +5972,8 @@ const SYS_FAMILLES=[['loup','Loup','wolf-head'],['golem','Golem','rock-golem'],[
 const SYS_EPITHETES=[' des cendres',' de givre',' du néant',' des abysses',' de la tempête',' d\'obsidienne',' sans visage',' des ruines',' de la brume',' du crépuscule',' aux mille yeux',' de rouille'];
 // La part des gestes « si je fais tout » qu'il faut pour l'abattre, sans équipement.
 const SYS_CHASSE_PART=0.55;
+// Les coups du board : ce que vaut une tâche terminée (importance 4, 5), au plus trois par jour.
+const SYS_TACHE_DEG={4:15,5:25}, SYS_TACHES_JOUR=3;
 const SYS_TIER=r=>({G:0,F:0,E:1,D:1,C:2,B:2,A:3,S:4,SS:4,SSS:5}[r]||0);
 const sysLundi=d=>{ const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()-(x.getDay()+6)%7); return ymd(x); };
 // Une semaine sur quatre, le monstre est d'élite : plus robuste, meilleur butin.
@@ -6025,6 +6031,13 @@ function sysCombat(lundi,rec,e){
     .forEach(s=>frappe(String(s.date),'Séance de sport',s.status==='done'||E.sportPlein?SYS_XP.sport:SYS_XP.sportPartiel,S.force,'s|'+s.date,'force'));
   (sportLogs||[]).filter(s=>dans(String(s.date))&&s.bonusDone).forEach(s=>frappe(String(s.date),'Activité bonus',SYS_XP.sportBonus,S.force,'sb|'+s.date,'force'));
   Object.entries(sysUrgences).forEach(([d,u])=>{ if(u&&u.statut==='faite'&&dans(d))frappe(d,'Quête urgente',Number(u.xp)||SYS_XP.urgence,moy,'u|'+d,'general','urgence'); });
+  // Le board : chaque tâche terminée d'importance 4 ou 5 frappe (au plus trois
+  // par jour, les plus importantes d'abord), renforcée par l'Agilité. Elle ne
+  // donne pas d'XP : le calibrage du rang S reste celui des habitudes.
+  const parJour={};
+  (typeof allTasks!=='undefined'?allTasks:[]).filter(t=>t.completed_at&&dans(t.completed_at)&&Number(t.importance)>=4)
+    .sort((a,c)=>Number(c.importance)-Number(a.importance)).forEach(t=>{ const d=t.completed_at; parJour[d]=(parJour[d]||0)+1;
+      if(parJour[d]<=SYS_TACHES_JOUR)frappe(d,'Tâche : '+t.title,Number(t.importance)>=5?SYS_TACHE_DEG[5]:SYS_TACHE_DEG[4],S.agilite,'t|'+t.id,'agilite'); });
   coups.sort((a,c)=>a.date.localeCompare(c.date));
   // Dans l'ordre des coups : le premier du jour (Ombre furtive), l'exécution
   // sous 30 % de PV (Souffle ardent).
@@ -6607,7 +6620,7 @@ function sysChasseHtml(ch){
         <div class="sys-pv gros"><span style="width:${pct}%"></span></div>
         <div class="sys-ch-pv">${ch.vaincu?`<span class="sys-ok">VAINCU · +${r.elite?SYS_XP.elite:SYS_XP.monstre} XP · un coffre</span>`:`${ch.reste.toLocaleString('fr-FR')} / ${ch.pv.toLocaleString('fr-FR')} PV${ch.pv<r.pv?` <small>(${r.pv.toLocaleString('fr-FR')} avant classes et familier)</small>`:''}`}</div>
         ${ch.vaincu?'':`<div class="ca-aide">Environ ${Math.ceil(ch.reste/(SYS_XP.quete*(1+ch.deg/100)))} coches de quête pour l'abattre.</div>`}
-        <div class="sys-ch-regle">Chaque geste de la semaine frappe : une coche (renforcée par la stat de sa catégorie), la quête accomplie, le sport, la quête urgente.
+        <div class="sys-ch-regle">Chaque geste de la semaine frappe : une coche (renforcée par la stat de sa catégorie), la quête accomplie, le sport, la quête urgente, et les tâches importantes terminées sur le board (trois par jour au plus).
           Critique ${ch.crit} % · équipement +${ch.deg} % de dégâts.</div>
       </div></div>
     <div class="sys-ch-log">${ch.coups.length?ch.coups.slice().reverse().slice(0,10).map(c=>`<div class="sys-coup${c.crit?' crit':''}"><span>${jour(c.date)}</span><span>${tdEsc(c.lib)}</span><b>${c.crit?'CRITIQUE ':''}−${c.deg}</b></div>`).join('')
@@ -6925,6 +6938,49 @@ function sysRapportAuto(){
   sysRapportOuvrir(lundi);
 }
 
+// ── Le rapport dans la revue de la semaine ──
+// Un seul rituel le dimanche : la note « Revue » de la semaine (dans Notes)
+// porte le rapport du Système, et l'écrire coche « Planning semaine & Revue »
+// dès qu'une des trois choses qui comptent est posée.
+function sysRapportMd(lundi){
+  if(typeof sysRapport!=='function')return '';
+  const r=sysRapport(lundi), pct=(f,p)=>p?Math.round(f/p*100)+' %':'—';
+  const dom=HAB_CAT_ORDER.filter(c=>r.dom[c]).map(c=>`${c} ${r.dom[c].f}/${r.dom[c].p}`).join(' · ');
+  const aj=r.sugg.filter(x=>x.k!=='bravo').map(x=>`- ${x.txt}`).join('\n');
+  return `## Le Système
+- Quêtes accomplies : **${r.faits}/${r.prevus}** (${pct(r.faits,r.prevus)}) · ${r.minisQ} habitude${r.minisQ>1?'s':''} de quête en mini
+- Série : **${r.serie.serie}** · boucliers ${r.serie.boucliers}/2
+- Monstre : ${r.monstre?`${r.monstre.nom} — ${r.monstre.vaincu?'vaincu':'enfui'}`:'—'} · ombre : ${r.elle?(r.moi>r.elle?'battue':r.moi===r.elle?'égalité':'gagnante'):'—'} (${r.moi} contre ${r.elle} XP)
+- Domaines : ${dom||'—'}
+${aj?`\n**Ajustements proposés**\n${aj}\n`:''}`;
+}
+// La semaine dont parle la revue : celle qui s'achève (le dimanche, la semaine
+// en cours ; avant, la précédente).
+const sysRevueLundi=()=>new Date().getDay()===0?sysLundi(td()):sysDecale(sysLundi(td()),-7);
+async function sysRevueOuvrir(){
+  try{
+    modalFerme('sysRapportModal');
+    const n=await weeklyNote();
+    if(!/^## Le Système/m.test(n.content||'')){
+      const md=sysRapportMd(sysRevueLundi());
+      // Le rapport se place avant « La semaine qui s'achève » (ou à la fin).
+      n.content=/^## La semaine qui s'achève/m.test(n.content||'')?n.content.replace(/^## La semaine qui s'achève/m,md+'\n---\n\n## La semaine qui s\'achève'):(n.content||'').replace(/\s*$/,'')+'\n\n'+md;
+      await noteUpsert(n);
+    }
+    openWeeklyNote();
+  }catch(e){}
+}
+// Une des trois choses qui comptent posée dans la revue : « Planning semaine & Revue » est coché.
+let sysRevueCochee='';
+function sysRevueVerifier(n){
+  if(!n||!/^Revue \d{4} \d{2}$/.test(n.title||'')||n.title!==weeklyTitle())return false;
+  const bloc=((n.content||'').split(/^### Les trois choses qui comptent/m)[1]||'').split(/^#{2,3} /m)[0];
+  if(!/^- \[[ x]\] *\S/m.test(bloc))return false;
+  const h=habits.find(x=>x.active&&/^planning semaine/i.test(x.title)), aujd=td();
+  if(!h||sysRevueCochee===aujd||habitsLog.some(l=>String(l.habit_id)===String(h.id)&&l.date===aujd))return false;
+  sysRevueCochee=aujd; toggleHabit(h.id,aujd); toast(`« ${h.title} » cochée : ta revue est posée`,'ok');
+  return true;
+}
 // ── 3. Les raccourcis : le rituel du soir ouvre le journal du jour ──
 const sysEstRituel=h=>!!h&&/^rituel du soir/i.test(h.title||'');
 async function sysRituelDuSoir(){
@@ -6960,6 +7016,8 @@ function renderSysteme(){
   // L'urgence acceptée d'une habitude s'accomplit d'elle-même, en la cochant.
   const urg=sysUrgenceDuJour();
   if(urg&&urg.statut==='acceptee'&&urg.type==='habit'&&faits.has(String(urg.habit))){ setTimeout(()=>sysUrgenceStatut('faite'),0); }
+  // L'urgence d'une tâche s'accomplit en la terminant sur le board.
+  if(urg&&urg.statut==='acceptee'&&urg.type==='tache'&&allTasks.some(t=>String(t.id)===String(urg.task)&&t.completed_at===aujd)){ setTimeout(()=>sysUrgenceStatut('faite'),0); }
   const titre=SYS_TITRES.find(t=>t[0]===sysTitres.actif&&t[3](e));
   const pct=Math.min(100,Math.round((e.xp-e.base)/((e.suivant-e.base)||1)*100));
   const choisie=sysQueteActuelle().length>0;
@@ -6994,7 +7052,9 @@ function renderSysteme(){
       ${urg&&urg.statut!=='refusee'?`<div class="sys-urg${urg.statut==='faite'?' faite':''}"><div class="sys-urg-t">⚠ Quête urgente <span>+${urg.xp||SYS_XP.urgence} XP</span></div>
         <div class="sys-urg-l">${tdEsc(urg.lib)}</div>
         ${urg.statut==='faite'?'<div class="sys-ok">ACCOMPLIE</div>'
-          :urg.statut==='acceptee'?(urg.type==='objectif'?`<button class="btn-nav" onclick="sysUrgenceStatut('faite')">C'est fait</button>`:'<div class="ca-aide">Acceptée : coche l\'habitude pour l\'accomplir.</div>')
+          :urg.statut==='acceptee'?(urg.type==='objectif'?`<button class="btn-nav" onclick="sysUrgenceStatut('faite')">C'est fait</button>`
+            :urg.type==='tache'?`<div class="ca-aide">Acceptée : termine-la sur le board, ou découpe-la puis valide.</div><div class="nba-act"><button class="btn-nav out" onclick="switchPage('board');openModal(${JSON.stringify(urg.task).replace(/"/g,'&quot;')})">Ouvrir la tâche</button><button class="btn-nav" onclick="sysUrgenceStatut('faite')">Découpée</button></div>`
+            :'<div class="ca-aide">Acceptée : coche l\'habitude pour l\'accomplir.</div>')
           :`<div class="nba-act"><button class="btn-nav" onclick="sysUrgenceStatut('acceptee')">Accepter</button><button class="btn-nav out" onclick="sysUrgenceStatut('refusee')">Refuser</button></div>`}</div>`:''}
     </div>`;
   el.innerHTML=`<div class="sys-fen">
@@ -7879,6 +7939,8 @@ function noteToRow(n){
 }
 async function noteUpsert(n){
   n.updated_at=td();
+  // La revue de la semaine posée coche « Planning semaine & Revue ».
+  if(typeof sysRevueVerifier==='function')try{ sysRevueVerifier(n); }catch(e){}
   noteIndexInvalidate();
   const i=notes.findIndex(x=>x.id===n.id);
   if(i>=0)notes[i]=n;else notes.push(n);
@@ -9859,6 +9921,7 @@ ${liste(retard,t=>`- ${t.title} · échue le ${t.due_date}${t.snoozes?` · repor
 
 ---
 
+${typeof sysRapportMd==='function'&&habits.some(h=>h.active)?sysRapportMd(sysRevueLundi())+'\n---\n':''}
 ## La semaine qui s'achève
 
 ### Ce qui a avancé
@@ -24964,7 +25027,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.128.0';
+const APP_VERSION='v1.129.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
