@@ -1148,6 +1148,39 @@ chk('...on les modifie là ; ils s\'écrivent dans la quête du Système',p15.ed
 chk('...sans changement, rien ne se réécrit ; vider le minimum le retire',p15.inchange&&p15.vide,JSON.stringify([p15.inchange,p15.vide]));
 chk('...une nouvelle habitude naît avec son minimum',p15.neuf&&p15.cree,JSON.stringify([p15.neuf,p15.cree]));
 
+console.log('=== 24. REPARTIR DE ZÉRO, PROGRESSION COMPRISE ===');
+const p16=await p.evaluate(async()=>{
+  const out={}, aujd=td(); sysFile=[]; modalFerme('sysAnnModal'); let annul=null; window.offerUndo=(m,fn)=>{ annul=fn; }; window.sysSauver=async()=>true; window.rewriteHabitsLog=async()=>true;
+  const etat=()=>{ habits=[{id:71,title:'Anki',frequency:'daily',reward_eur:0.4,category:'Esprit',active:true}];
+    habitsLog=[{id:'z1',habit_id:71,date:J(3),reward_eur:0.4,category:'Esprit'}]; sysReset={depuis:J(10),objectifs:[]}; sysStats={alloc:{force:2}};
+    sysInv={objets:[{id:'oX',src:'t',slot:'armure',nom:'Plastron',rarete:1,niv:3,bonus:{deg:0,crit:0,stats:{vitalite:4}},amel:0,le:J(3)}],equipe:{armure:'oX'},fragments:8,ouverts:['niveau:0:5']};
+    sysFam={possede:{renard:{xp:900,le:J(10)},lynx:{xp:50,le:J(4)}},actif:'lynx',depuis:J(4)}; sysChasses={[sysDecale(sysLundi(aujd),-7)]:{famille:'loup',nom:'Loup',rang:'G',pv:100,vaincu:true}};
+    sysUrgences={[J(2)]:{type:'habit',lib:'x',statut:'faite',xp:40}}; sysClasses={liste:[{id:'invocateur',le:J(10)}],spes:[{id:'dompteur',le:J(5)}]};
+    goals=[{id:'gZ',title:'Lire',category:'Esprit',status:'active'}]; sysDonjons={gZ:{rang:'C',habits:['71'],cible:0,debut:J(10)}};
+    sysQuete={versions:[{depuis:J(10),habits:['71'],auto:true,r:['d']}],minimum:{'71':'5 cartes'},auto:true,quand:{'71':{m:'soir'}},rapport:J(7),focus:{lundi:sysLundi(aujd),cat:'Esprit'}}; };
+  // Les urgences d'avant la remise à zéro ne comptent plus dans l'XP.
+  etat(); const x1=sysEtat().xp; sysReset={depuis:J(1),objectifs:[]}; out.urgFiltre=x1-sysEtat().xp>=40;
+  // Sans la progression : elle reste.
+  etat(); let n=0; window.confirm=()=>(++n===1);
+  await sysRepartir();
+  out.partiel=[habitsLog.length,sysReset.depuis===aujd,Object.keys(sysStats.alloc).length,sysInv.objets.length,Object.keys(sysFam.possede).length,sysClasses.spes.length].join('|');
+  // Avec la progression : tout le jeu repart, classe, portes et réglages de quête gardés.
+  etat(); window.confirm=()=>true;
+  await sysRepartir();
+  out.tout=[habitsLog.length,sysInv.objets.length,sysInv.fragments,sysInv.ouverts.length,JSON.stringify(sysFam.possede),sysFam.actif,Object.entries(sysChasses).filter(([l,r])=>l<sysLundi(aujd)||r.vaincu).length,Object.keys(sysUrgences).length].join('|');
+  out.garde=[sysClasses.liste.map(x=>x.id+':'+(x.le===aujd)).join(),sysClasses.spes.length,sysDonjons.gZ.debut===aujd,sysQuete.minimum['71'],JSON.stringify(sysQuete.quand['71']),'rapport' in sysQuete,'focus' in sysQuete].join('|');
+  out.xp=sysEtat().xp+'|'+sysEtat().or;
+  // Et l'on peut tout annuler.
+  await annul(); out.annule=sysInv.objets.length===1&&sysFam.actif==='lynx'&&sysClasses.spes.length===1&&habitsLog.length===1&&sysReset.depuis===J(10);
+  return out;
+});
+chk('Les quêtes urgentes d\'avant la remise à zéro ne comptent plus dans l\'XP',p16.urgFiltre===true);
+chk('Repartir de zéro sans la progression : équipement, familiers, spécialisations restent',p16.partiel==='0|true|0|1|2|1',p16.partiel);
+chk('...avec la progression : équipement, fragments, coffres, familiers (Renard à zéro), chasse et urgences effacés',p16.tout==='0|0|0|0|{"renard":{"xp":0,"le":"'+p16.tout.split('"le":"')[1]?.slice(0,10)+'"}}|renard|0|0',p16.tout);
+chk('...la classe et les portes repartent du jour, la quête garde ses réglages ; rapport et focus oubliés',p16.garde==='invocateur:true|0|true|5 cartes|{"m":"soir"}|false|false',p16.garde);
+chk('...XP et or à zéro',p16.xp==='0|0',p16.xp);
+chk('...et l\'on peut tout annuler',p16.annule===true);
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

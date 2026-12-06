@@ -5530,7 +5530,8 @@ function sysEtat(){
   let serie=0, serieMax=0, prec=null;
   faites.forEach(d=>{ serie=prec&&sysEcart(prec,d)===1?serie+1:1; serieMax=Math.max(serieMax,serie); prec=d; });
   // Les quêtes urgentes accomplies.
-  const urgences=Object.values(sysUrgences).filter(u=>u&&u.statut==='faite');
+  // (les urgences d'avant la remise à zéro ne comptent plus)
+  const urgences=Object.entries(sysUrgences).filter(([d,u])=>u&&u.statut==='faite'&&(!sysReset.depuis||d>=sysReset.depuis)).map(([,u])=>u);
   urgences.forEach(u=>{ xp+=Number(u.xp)||SYS_XP.urgence; });
   // Les monstres vaincus (depuis le départ).
   const debutChasse=sysReset.depuis?sysLundi(sysReset.depuis):'';
@@ -5565,23 +5566,43 @@ async function sysAttribuer(k){
 // L'historique des habitudes est effacé (les habitudes restent), l'or et
 // l'expérience repartent de zéro, les points de stats aussi. Une copie est
 // gardée sur l'appareil, et l'on peut annuler dans la foulée.
+// Repartir de zéro : l'historique des habitudes, l'or, l'expérience et les
+// points de stats. Et, si on le veut, la progression du jeu aussi (après une
+// période d'essai) : équipement, fragments et coffres ouverts, familiers (le
+// Renard repart à zéro), historique de chasse, quêtes urgentes, spécialisations ;
+// les classes, les portes et leur entraînement repartent du jour. Restent :
+// les habitudes, la quête et ses réglages, les objectifs, la classe choisie.
+// Une copie est gardée sur l'appareil, et l'on peut annuler dans la foulée.
 async function sysRepartir(){
   if(!confirm('Repartir de zéro ?\n\nL\'historique des habitudes est effacé, l\'or et l\'expérience reviennent à zéro.\nLes habitudes, la quête et les objectifs restent.'))return;
-  const avant={log:habitsLog.slice(),stats:sysStats,reset:sysReset,chasses:sysChasses};
+  const tout=confirm('Effacer aussi la progression du jeu ?\n\nÉquipement, fragments et coffres ouverts, familiers (le Renard repart à zéro), historique de chasse, quêtes urgentes, spécialisations.\nTa classe et tes portes restent, et repartent d\'aujourd\'hui.\n\nOK : tout effacer · Annuler : garder la progression');
+  const avant={log:habitsLog.slice(),stats:sysStats,reset:sysReset,chasses:sysChasses,inv:sysInv,fam:sysFam,urg:sysUrgences,classes:sysClasses,donjons:sysDonjons,quete:sysQuete};
   try{ localStorage.setItem('kanban_sys_sauvegarde',JSON.stringify({le:new Date().toISOString(),...avant})); }catch(e){}
+  const aujd=td();
   habitsLog=[]; cacheSet('habitsLog',habitsLog);
-  sysReset={depuis:td(),objectifs:goals.filter(goalReached).map(g=>String(g.id))};
+  sysReset={depuis:aujd,objectifs:goals.filter(goalReached).map(g=>String(g.id))};
   sysStats={alloc:{}};
   // Le monstre de la semaine repart aussi de zéro : une victoire d'avant ne compte plus.
-  const chasses={...sysChasses}; delete chasses[sysLundi(td())]; sysChasses=chasses;
+  const chasses={...sysChasses}; delete chasses[sysLundi(aujd)]; sysChasses=chasses;
+  if(tout){
+    sysInv=sysInvNorm({}); sysChasses={}; sysUrgences={};
+    sysFam=sysClasses.liste.length?{possede:{renard:{xp:0,le:aujd}},actif:'renard',depuis:aujd}:sysFamNorm({});
+    sysClasses={liste:sysClasses.liste.map(x=>({...x,le:aujd})),spes:[]};
+    sysDonjons=Object.fromEntries(Object.entries(sysDonjons).map(([id,d])=>[id,{...d,debut:aujd}]));
+    const q={...sysQuete}; delete q.rapport; delete q.focus; sysQuete=q;
+  }
   try{ localStorage.setItem('kanban_sys_vu',JSON.stringify({niveau:1,quete:''})); }catch(e){}
   modalFerme('sysQueteModal');
   renderHabitsPage(); if(curPage==='today')renderTodayPage(); updateHStats();
   await rewriteHabitsLog(); await sysSauver('reset'); await sysSauver('stats'); await sysSauver('chasses');
+  if(tout)for(const k of ['inventaire','familiers','urgences','classes','donjons','quete'])await sysSauver(k);
+  toast(tout?'Le Système repart de zéro, progression comprise':'Le Système repart de zéro','ok');
   offerUndo('Le Système repart de zéro',async()=>{
-    habitsLog=avant.log; sysStats=avant.stats; sysReset=avant.reset; sysChasses=avant.chasses; cacheSet('habitsLog',habitsLog); sysSauver('chasses');
+    habitsLog=avant.log; sysStats=avant.stats; sysReset=avant.reset; sysChasses=avant.chasses; cacheSet('habitsLog',habitsLog);
+    if(tout){ sysInv=avant.inv; sysFam=avant.fam; sysUrgences=avant.urg; sysClasses=avant.classes; sysDonjons=avant.donjons; sysQuete=avant.quete; }
     renderHabitsPage(); if(curPage==='today')renderTodayPage(); updateHStats();
-    await rewriteHabitsLog(); await sysSauver('reset'); await sysSauver('stats');
+    await rewriteHabitsLog(); await sysSauver('reset'); await sysSauver('stats'); await sysSauver('chasses');
+    if(tout)for(const k of ['inventaire','familiers','urgences','classes','donjons','quete'])await sysSauver(k);
   },20000);
 }
 // ── Les paliers : ce qu'il faut d'expérience, et en combien de temps ──
@@ -24943,7 +24964,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.127.0';
+const APP_VERSION='v1.128.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
