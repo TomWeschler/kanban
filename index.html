@@ -1891,6 +1891,13 @@ td.nba-qt-faible{color:var(--danger)}
   border:1.5px solid rgba(255,255,255,0.85)}
 .ca-lg-fr{background:#2563eb}.ca-lg-jp{background:#dc2626}.ca-lg-en{background:#059669}
 .ca-lg-kr{background:#7c3aed}.ca-lg-cn{background:#d97706}
+/* L'état de conservation, du meilleur (MT) au pire (PO) */
+.ca-cond{position:absolute;top:0.2rem;left:0.2rem;z-index:2;min-width:1.6rem;height:1.25rem;padding:0 0.3rem;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.58rem;font-weight:700;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ca-cond-MT{background:#0d9488}.ca-cond-NM{background:#16a34a}.ca-cond-EX{background:#65a30d}
+.ca-cond-GD{background:#ca8a04}.ca-cond-LP{background:#ea580c}.ca-cond-PO{background:#dc2626}
+.ca-lg-choix.ca-cond-c:not(.on){background:var(--surface2)}.ca-lg-choix.ca-cond-c.on{color:#fff;border-color:transparent}
+.ca-filtre-on{border-color:var(--accent)!important;color:var(--accent)}
 .ca-lgs{display:flex;gap:0.3rem;flex-wrap:wrap}
 .ca-lg-choix{border:1px solid var(--border2);background:var(--surface2);color:var(--text-dim);border-radius:99px;
   font-family:var(--font-mono);font-size:0.62rem;padding:0.2rem 0.6rem;cursor:pointer;opacity:0.55}
@@ -3473,6 +3480,9 @@ body,body *{font-family:var(--font-body)}
             title="Autant de cartes identiques, chacune sur sa ligne"></div>
         </div>
         <div class="field"><label>Langue</label><div class="ca-lgs" id="caLgs"></div></div>
+        <div class="field"><label>État</label><div class="ca-lgs" id="caEtats"></div></div>
+        <div class="field"><label>Commentaire sur l'état <span class="ca-aide">— rayure, coin blanchi, centrage…</span></label>
+          <input type="text" id="caComm" autocomplete="off" placeholder="ex : léger blanchiment au dos, coin haut gauche"></div>
         <div class="ca-info" id="caCaseFiche"></div>
         <div class="field"><label>Étiquettes <span class="ca-aide">— la première sert au regroupement</span></label>
           <div class="ca-tags" id="caTagsBox" onclick="document.getElementById('caTagIn').focus()">
@@ -20780,8 +20790,16 @@ const CA_SHEET='cartes';
 // La colonne G s'appelait « ou » et ne portait qu'un lieu : elle porte
 // désormais PLUSIEURS étiquettes, séparées par des virgules. La langue arrive
 // en dernière colonne, pour ne rien décaler.
+// L'état de conservation (« condition », MT → PO) et son commentaire arrivent
+// en dernières colonnes, pour ne rien décaler. (« etat » dit autre chose :
+// qu'aucune image n'a été trouvée.)
 const CA_HEADER=['id','section','nom','url','prix','vente','etiquettes','image','drive_id','ref','cote',
-                 'ordre','etat','raison','created_at','updated_at','langue','case'];
+                 'ordre','etat','raison','created_at','updated_at','langue','case','condition','commentaire'];
+// Les états, du meilleur au pire, dans l'ordre de Cardmarket.
+const CA_ETATS=[['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PO','Poor']];
+const caEtat=c=>CA_ETATS.find(e=>e[0]===c.condition)||null;
+const CA_SANS_ETAT='⌀sans-état';
+let caEtatFiltre='';
 const CA_LANGUES=[['fr','Français','FR'],['jp','Japonais','JP'],['en','Anglais','EN'],
                   ['kr','Coréen','KR'],['cn','Chinois','CN']];
 const caLangue=c=>CA_LANGUES.find(l=>l[0]===c.langue)||null;
@@ -21179,8 +21197,8 @@ const caId=()=>'ca'+Date.now().toString(36)+(caSeq=(caSeq+1)%46656).toString(36)
 const caNum=v=>v==null||v===''?'':String(v);
 const caRow=c=>[c.id,c.section||'',c.nom||'',c.url||'',caNum(c.prix),caNum(c.vente),caTags(c.tags).join(', '),
   c.image||'',c.drive_id||'',c.ref||'',caNum(c.cote),String(c.ordre||0),c.etat||'',c.raison||'',
-  c.created_at||'',c.updated_at||'',c.langue||'',c.case||''];
-const caTombe=id=>[id,'','','','','','','','','','','','','','',td(),'',''];
+  c.created_at||'',c.updated_at||'',c.langue||'',c.case||'',c.condition||'',c.commentaire||''];
+const caTombe=id=>[id,'','','','','','','','','','','','','','',td(),'','','',''];
 function caDeLigne(x){
   const g=i=>String(x[i]==null?'':x[i]).trim();
   const n=i=>{ const v=g(i); return v===''?null:nbFr(v,null); };
@@ -21188,7 +21206,8 @@ function caDeLigne(x){
   return {id:g(0),section:g(1),nom:g(2),url:caWeb(g(3)),prix:n(4),vente:n(5),tags:caTags(g(6)),
     image:caWeb(g(7)),drive_id:g(8)==='-'?'':g(8),ref:g(9),cote:n(10),ordre:parseInt(g(11),10)||0,
     etat:g(12),raison:g(13),created_at:g(14),updated_at:g(15),
-    langue:CA_LANGUES.some(l=>l[0]===lg)?lg:'',case:g(17)};
+    langue:CA_LANGUES.some(l=>l[0]===lg)?lg:'',case:g(17),
+    condition:CA_ETATS.some(e=>e[0]===g(18).toUpperCase())?g(18).toUpperCase():'',commentaire:g(19)};
 }
 async function ensureCartesSheet(){
   const titles=await sheetTitres();
@@ -21204,7 +21223,7 @@ async function ensureCartesSheet(){
 async function loadCartes(){
   if(!accessToken)return;
   await ensureCartesSheet();
-  const [tout]=await sheetBatchGet([`${CA_SHEET}!A:R`]);
+  const [tout]=await sheetBatchGet([`${CA_SHEET}!A:T`]);
   // L'en-tête suit le schéma : l'onglet reste lisible tel quel dans Sheets.
   if(tout.length&&(tout[0]||[]).join('|')!==CA_HEADER.join('|'))await sheetPut(`${CA_SHEET}!A1`,[CA_HEADER]);
   const l=tout.slice(1).filter(x=>x[0]);
@@ -21772,6 +21791,7 @@ function caVisibles(s){
   const q=tabSansAccent(caRecherche.trim());
   const ouK=tabSansAccent(caOu).toLowerCase();
   let l=s.cartes.filter(c=>(!caOu||(caOu===CA_SANS_ET?!caTags(c.tags).length:caTags(c.tags).some(t=>tabSansAccent(t).toLowerCase()===ouK)))
+    &&(!caEtatFiltre||(caEtatFiltre===CA_SANS_ETAT?!c.condition:c.condition===caEtatFiltre))
     &&(!q||tabSansAccent(c.nom+' '+caTags(c.tags).join(' ')+' '+((caLangue(c)||[])[1]||'')).includes(q)));
   if(caTri==='prix-')l=l.slice().sort((a,b)=>(b.prix??-1)-(a.prix??-1));
   if(caTri==='prix+')l=l.slice().sort((a,b)=>(a.prix??1e9)-(b.prix??1e9));
@@ -21788,7 +21808,7 @@ function caKpisHtml(vues){
   const hors=` <button class="ca-hors" onclick="caHorsRegler()" title="Étiquettes exclues des totaux${caHors.length?' : '+MD_ATT(caHors.join(', ')):''}">⚙</button>`;
   const kpi=(l,v)=>`<div class="jp-kpi"><div class="jp-kpi-l">${l}</div><div class="jp-kpi-v">${v}</div></div>`;
   return `<div class="jp-kpis">
-      ${kpi(caRecherche.trim()||caOu?'Cartes affichées':'Cartes',vues.length)}
+      ${kpi(caRecherche.trim()||caOu||caEtatFiltre?'Cartes affichées':'Cartes',vues.length)}
       ${kpi('Valeur'+hors,caEur(caSomme(comptees)))}
       ${vente.length?kpi('Prix de vente',caEur(vente.reduce((s,c)=>s+c.vente,0))):''}
       ${caPvTotale(comptees)}
@@ -21869,6 +21889,9 @@ async function renderCartes(){
         ${[['ordre','Ordre'],['prix-','Prix ↓'],['prix+','Prix ↑'],['nom','Nom A→Z']].map(([v,l])=>
           `<option value="${v}"${caTri===v?' selected':''}>${l}</option>`).join('')}
       </select>
+      ${parSet?'':`<select class="ca-tri${caEtatFiltre?' ca-filtre-on':''}" id="caEtatF" onchange="caEtatFiltre=this.value;caRedessiner();this.classList.toggle('ca-filtre-on',!!this.value)" title="Filtrer par état">
+        <option value="">Tous les états</option>${CA_ETATS.map(([v,l])=>`<option value="${v}"${caEtatFiltre===v?' selected':''}>${v} — ${l} (${cartes.filter(c=>c.condition===v).length})</option>`).join('')}
+        <option value="${CA_SANS_ETAT}"${caEtatFiltre===CA_SANS_ETAT?' selected':''}>Sans état (${cartes.filter(c=>!c.condition).length})</option></select>`}
       ${lieux.length+(sansEt?1:0)>1&&!parSet?`<div class="ca-lieux">${['',...lieux,...(sansEt?[CA_SANS_ET]:[])].map(o=>{
         const cle=caOrdreNorm(o===CA_SANS_ET?'Sans étiquette':o);
         return `<button class="sb-tag${caOu===o?' active':''}${o&&rangEt.has(cle)?' ca-f':''}${o===CA_SANS_ET?' ca-f-sans':''}" onclick="caOu=this.dataset.o;renderCartes()" data-o="${MD_ATT(o)}"${o?caFiltreStyle('etiquette',rangEt.get(cle)):''}>${o===CA_SANS_ET?'Sans étiquette':o?tdEsc(o):'Tous'}</button>`;}).join('')}</div>`:''}
@@ -21997,7 +22020,7 @@ function caTuile(c,extra){
   const im=caImmediate(c);
   const lg=caLangue(c);
   return `<button class="ca-tuile" data-k="${MD_ATT(c.id)}" onclick="caOuvrir(this.dataset.k)" title="${MD_ATT(c.nom)}">
-    ${lg?`<span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}">${lg[2]}</span>`:''}${extra||''}
+    ${lg?`<span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}">${lg[2]}</span>`:''}${caEtat(c)?`<span class="ca-cond ca-cond-${c.condition}" title="${MD_ATT(caEtat(c)[1]+(c.commentaire?' — '+c.commentaire:''))}">${c.condition}${c.commentaire?'*':''}</span>`:''}${extra||''}
     <div class="ca-img${im?'':' attente'}">${im?caImgTag(im):caImgVide(c,'attente')}</div>
     <div class="ca-nom">${tdEsc(c.nom)}</div>
     <div class="ca-meta">${c.prix!=null?`<span class="ca-prix">${caEur(c.prix)}</span>`:''}${caTagsHtml(c)}${caVenteHtml(c)}</div>
@@ -22518,11 +22541,12 @@ function caOuvrir(id){
   const nbIn=document.getElementById('caNb');
   nbIn.value=c?'0':'1'; nbIn.min=c?'0':'1';
   document.getElementById('caNbL').textContent=c?'Exemplaires en plus':'Exemplaires';
-  caEd.tags=c?caTags(c.tags):[]; caEd.langue=c?c.langue||'':'';
+  caEd.tags=c?caTags(c.tags):[]; caEd.langue=c?c.langue||'':''; caEd.condition=c?c.condition||'':'';
+  document.getElementById('caComm').value=c?c.commentaire||'':'';
   document.getElementById('caTagIn').value='';
   document.getElementById('caOuListe').innerHTML=caToutesEtiquettes()
     .map(o=>`<option value="${MD_ATT(o)}">`).join('');
-  caTagsDessiner(); caLgsDessiner(); caCaseFiche(c);
+  caTagsDessiner(); caLgsDessiner(); caEtatsDessiner(); caCaseFiche(c);
   document.getElementById('caSuppr').style.display=c?'':'none';
   caLienMaj(c?c.url:'');
   caApercu(c);
@@ -22578,6 +22602,11 @@ function caTagTouche(e){
 }
 function caTagRetirer(i){ caEd.tags.splice(i,1); caTagsDessiner(); }
 function caTagPremier(i){ const t=caEd.tags.splice(i,1)[0]; caEd.tags.unshift(t); caTagsDessiner(); }
+// L'état : MT → PO ; un second clic sur l'état choisi le retire.
+function caEtatsDessiner(){
+  document.getElementById('caEtats').innerHTML=[['','Aucun']].concat(CA_ETATS).map(([v,l])=>
+    `<button type="button" class="ca-lg-choix${caEd.condition===v?' on':''}${v?' ca-cond-c ca-cond-'+v:''}" onclick="caEd.condition=caEd.condition==='${v}'?'':'${v}';caEtatsDessiner()" title="${l}">${v||'—'}</button>`).join('');
+}
 function caLgsDessiner(){
   document.getElementById('caLgs').innerHTML=[['','—','—']].concat(CA_LANGUES).map(([v,l,c])=>
     `<button type="button" class="ca-lg-choix${caEd.langue===v?' on':''}${v?' ca-lg-'+v:''}" onclick="caEd.langue='${v}';caLgsDessiner()" title="${l}">${v?c:'Aucune'}</button>`).join('');
@@ -22644,7 +22673,8 @@ async function caEnregistrer(suivante){
     ordre:cartes.reduce((m,x)=>Math.max(m,x.ordre||0),0)+1};
   Object.assign(c,{nom,url:caWeb(url),
     prix:num('caPrix'),vente:num('caVente'),
-    tags:caTags(caEd.tags.concat(document.getElementById('caTagIn').value)),langue:caEd.langue});
+    tags:caTags(caEd.tags.concat(document.getElementById('caTagIn').value)),langue:caEd.langue,
+    condition:caEd.condition||'',commentaire:document.getElementById('caComm').value.trim()});
   if(caEd.caseRetiree)c.case='';
   // L'image suit ce qu'on a fait : photo, choix, ou adresse nouvelle.
   if(caEd.photo){ Object.assign(c,{drive_id:caEd.photo.id,image:'',etat:'',raison:''}); }
@@ -25027,7 +25057,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.129.0';
+const APP_VERSION='v1.130.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

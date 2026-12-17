@@ -193,7 +193,7 @@ console.log('=== 1. IMPORTER LA NOTE, UNE FOIS ===');
 const im=await p.evaluate(async()=>{
   const out={};
   switchPage('cartes'); await new Promise(r=>setTimeout(r,300));
-  out.ongletCree=!!FEUILLE&&FEUILLE[0].join()==='id,section,nom,url,prix,vente,etiquettes,image,drive_id,ref,cote,ordre,etat,raison,created_at,updated_at,langue,case';
+  out.ongletCree=!!FEUILLE&&FEUILLE[0].join()==='id,section,nom,url,prix,vente,etiquettes,image,drive_id,ref,cote,ordre,etat,raison,created_at,updated_at,langue,case,condition,commentaire';
   out.propose=document.getElementById('caWrap').textContent.replace(/\s+/g,' ');
   const avantNote=caNoteDe().content;
   APPELS.length=0;
@@ -788,7 +788,7 @@ const ancien=await p.evaluate(async()=>{
   const c=cartes.find(x=>x.id==='caV1');
   return {entete:FEUILLE[0].join(),tags:c&&c.tags,langue:c&&c.langue};
 });
-chk('L\'en-tête d\'un ancien onglet est mis à jour',/,etiquettes,.*,langue,case$/.test(ancien.entete),ancien.entete);
+chk('L\'en-tête d\'un ancien onglet est mis à jour',/,etiquettes,.*,langue,case,condition,commentaire$/.test(ancien.entete),ancien.entete);
 chk('...et son « ou » devient la première étiquette',(ancien.tags||[]).join()==='Noé'&&ancien.langue==='',JSON.stringify(ancien));
 
 console.log('=== 9 quinquies. MASQUER LES CHIFFRES ===');
@@ -1869,6 +1869,47 @@ chk('Un nom ou une section piégés ne s\'exécutent pas',su2.pwn===false&&su2.i
 chk('Une image piégée renvoyée par une base est refusée',!!su2.piege&&!su2.piege.img,JSON.stringify(su2.piege));
 chk('Les cartes font partie de la sauvegarde',su2.sauvegarde===true);
 chk('Une langue inconnue n\'est pas retenue',su2.langueInconnue==='',su2.langueInconnue);
+
+console.log('=== 12. L\'ÉTAT ET SON COMMENTAIRE ===');
+const etc=await p.evaluate(async()=>{
+  const out={}; window.offerUndo=()=>{};
+  // La fiche : MT → PO dans l'ordre, un commentaire.
+  caOuvrir(null); await new Promise(r=>setTimeout(r,40));
+  out.boutons=[...document.querySelectorAll('#caEtats .ca-lg-choix')].map(b=>b.textContent.trim()).join(',');
+  document.getElementById('caNom').value='Dracaufeu état';
+  [...document.querySelectorAll('#caEtats .ca-lg-choix')].find(b=>b.textContent.trim()==='EX').click();
+  document.getElementById('caComm').value='Coin haut gauche blanchi';
+  await caEnregistrer(false); await new Promise(r=>setTimeout(r,60));
+  const c=cartes.find(x=>x.nom==='Dracaufeu état'), ligne=FEUILLE.find(x=>x[0]===c.id);
+  out.ecrit=[c.condition,c.commentaire,ligne[18],ligne[19],ligne.length].join('|');
+  out.relu=JSON.stringify((({condition,commentaire})=>({condition,commentaire}))(caDeLigne(ligne)));
+  // Un état inconnu n'est pas retenu ; la casse ne compte pas.
+  out.inconnu=caDeLigne([...ligne.slice(0,18),'zz','x']).condition+'|'+caDeLigne([...ligne.slice(0,18),'nm','']).condition;
+  // La vignette porte l'état ; le commentaire en infobulle.
+  renderCartes(); await new Promise(r=>setTimeout(r,200));
+  const pastille=document.querySelector(`.ca-tuile[data-k="${c.id}"] .ca-cond`);
+  out.pastille=!!pastille&&pastille.textContent.trim()==='EX*'&&/Coin haut gauche blanchi/.test(pastille.title);
+  // Rouvrir la fiche : l'état et le commentaire y sont ; un second clic retire l'état.
+  caOuvrir(c.id); await new Promise(r=>setTimeout(r,40));
+  out.rouvert=document.querySelector('#caEtats .ca-lg-choix.on').textContent.trim()+'|'+document.getElementById('caComm').value;
+  [...document.querySelectorAll('#caEtats .ca-lg-choix')].find(b=>b.textContent.trim()==='EX').click();
+  out.retire=document.querySelector('#caEtats .ca-lg-choix.on').textContent.trim(); caFermer();
+  // Le filtre par état.
+  const sel=()=>document.getElementById('caEtatF');
+  out.options=[...sel().options].map(o=>o.value).join(',');
+  sel().value='EX'; sel().dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,120));
+  out.filtre=[...document.querySelectorAll('#caSections .ca-tuile')].map(t=>t.title).join('|');
+  sel().value=CA_SANS_ETAT; sel().dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,120));
+  out.sansEtat=document.querySelectorAll('#caSections .ca-tuile').length===cartes.filter(x=>!x.condition).length&&!document.querySelector(`#caSections .ca-tuile[data-k="${c.id}"]`);
+  caEtatFiltre=''; renderCartes();
+  return out;
+});
+chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PO',etc.boutons);
+chk('...l\'état et le commentaire s\'écrivent dans deux nouvelles colonnes, en fin de ligne',etc.ecrit==='EX|Coin haut gauche blanchi|EX|Coin haut gauche blanchi|20'&&etc.relu==='{"condition":"EX","commentaire":"Coin haut gauche blanchi"}',etc.ecrit+' '+etc.relu);
+chk('...un état inconnu n\'est pas retenu, la casse ne compte pas',etc.inconnu==='|NM',etc.inconnu);
+chk('La vignette porte l\'état, le commentaire en infobulle',etc.pastille===true);
+chk('La fiche rouverte les retrouve ; un second clic retire l\'état',etc.rouvert==='EX|Coin haut gauche blanchi'&&etc.retire==='—',JSON.stringify([etc.rouvert,etc.retire]));
+chk('Le filtre par état : tous, MT → PO, sans état',etc.options===',MT,NM,EX,GD,LP,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
