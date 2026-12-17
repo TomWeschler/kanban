@@ -20800,6 +20800,7 @@ const CA_ETATS=[['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'
 const caEtat=c=>CA_ETATS.find(e=>e[0]===c.condition)||null;
 const CA_SANS_ETAT='⌀sans-état';
 let caEtatFiltre='';
+const caEtatOk=c=>!caEtatFiltre||(caEtatFiltre===CA_SANS_ETAT?!c.condition:c.condition===caEtatFiltre);
 const CA_LANGUES=[['fr','Français','FR'],['jp','Japonais','JP'],['en','Anglais','EN'],
                   ['kr','Coréen','KR'],['cn','Chinois','CN']];
 const caLangue=c=>CA_LANGUES.find(l=>l[0]===c.langue)||null;
@@ -21791,7 +21792,7 @@ function caVisibles(s){
   const q=tabSansAccent(caRecherche.trim());
   const ouK=tabSansAccent(caOu).toLowerCase();
   let l=s.cartes.filter(c=>(!caOu||(caOu===CA_SANS_ET?!caTags(c.tags).length:caTags(c.tags).some(t=>tabSansAccent(t).toLowerCase()===ouK)))
-    &&(!caEtatFiltre||(caEtatFiltre===CA_SANS_ETAT?!c.condition:c.condition===caEtatFiltre))
+    &&caEtatOk(c)
     &&(!q||tabSansAccent(c.nom+' '+caTags(c.tags).join(' ')+' '+((caLangue(c)||[])[1]||'')).includes(q)));
   if(caTri==='prix-')l=l.slice().sort((a,b)=>(b.prix??-1)-(a.prix??-1));
   if(caTri==='prix+')l=l.slice().sort((a,b)=>(a.prix??1e9)-(b.prix??1e9));
@@ -21889,7 +21890,7 @@ async function renderCartes(){
         ${[['ordre','Ordre'],['prix-','Prix ↓'],['prix+','Prix ↑'],['nom','Nom A→Z']].map(([v,l])=>
           `<option value="${v}"${caTri===v?' selected':''}>${l}</option>`).join('')}
       </select>
-      ${parSet?'':`<select class="ca-tri${caEtatFiltre?' ca-filtre-on':''}" id="caEtatF" onchange="caEtatFiltre=this.value;caRedessiner();this.classList.toggle('ca-filtre-on',!!this.value)" title="Filtrer par état">
+      ${`<select class="ca-tri${caEtatFiltre?' ca-filtre-on':''}" id="caEtatF" onchange="caEtatFiltre=this.value;caRedessiner();this.classList.toggle('ca-filtre-on',!!this.value)" title="Filtrer par état">
         <option value="">Tous les états</option>${CA_ETATS.map(([v,l])=>`<option value="${v}"${caEtatFiltre===v?' selected':''}>${v} — ${l} (${cartes.filter(c=>c.condition===v).length})</option>`).join('')}
         <option value="${CA_SANS_ETAT}"${caEtatFiltre===CA_SANS_ETAT?' selected':''}>Sans état (${cartes.filter(c=>!c.condition).length})</option></select>`}
       ${lieux.length+(sansEt?1:0)>1&&!parSet?`<div class="ca-lieux">${['',...lieux,...(sansEt?[CA_SANS_ET]:[])].map(o=>{
@@ -22247,12 +22248,15 @@ function caSetsVue(){
     const l=col.cases;
     const nb=l.filter(e=>eues[e.k]).length;
     const valeur=l.reduce((t,e)=>t+caSomme((eues[e.k]||[]).filter(c=>!caHorsTotal(c))),0);
-    const cases=l.filter(e=>(!q||tabSansAccent(e.nom+' '+e.num+' '+e.ext).includes(q))&&(!caManquantes||!eues[e.k]));
+    // Le filtre d'état garde les cases dont un exemplaire a cet état ; une case
+    // manquante n'a pas d'état : elle s'efface. La progression reste celle du set.
+    const cases=l.filter(e=>(!q||tabSansAccent(e.nom+' '+e.num+' '+e.ext).includes(q))&&(!caManquantes||!eues[e.k])
+      &&(!caEtatFiltre||(eues[e.k]||[]).some(caEtatOk)));
     const jp=e=>e.k.startsWith('ja:');
     // Dans une lignée, le numéro seul ne dit rien : on l'accompagne de l'extension.
     const etiq=e=>col.lignee?`${e.ext} ${e.num}`:e.num;
     const tuiles=cases.map(e=>{
-      const l2=eues[e.k];
+      const l2=eues[e.k]&&caEtatFiltre?eues[e.k].filter(caEtatOk):eues[e.k];
       const autres=(e.alt||[]).map(a=>a.slice(3).replace('/',' '));
       const num=`<span class="ca-num" title="${MD_ATT(e.ext+' n° '+e.num+(autres.length?' — aussi en japonais : '+autres.join(', '):''))}">${tdEsc(etiq(e))}${autres.length?' <span class="ca-alt">+JP</span>':''}</span>`;
       if(l2){ vues.push(l2[0]);
@@ -22264,7 +22268,7 @@ function caSetsVue(){
         <div class="ca-meta"><span class="ca-manque-t">${col.lignee?tdEsc(e.ext):'manquante'}</span></div></button>`;
     }).join('');
     const pc=Math.round(nb/l.length*100);
-    const hors=caManquantes?[]:caHorsCatalogue(col).filter(c=>!q||tabSansAccent(c.nom+' '+caTags(c.tags).join(' ')).includes(q));
+    const hors=caManquantes?[]:caHorsCatalogue(col).filter(c=>(!q||tabSansAccent(c.nom+' '+caTags(c.tags).join(' ')).includes(q))&&caEtatOk(c));
     hors.forEach(c=>vues.push(c));
     const vHors=caSomme(hors.filter(c=>!caHorsTotal(c)));
     return `<section class="ca-sec${caReordonner?' plie':''}" data-t="${MD_ATT(col.nom)}"${caSecStyle('set',col.nom,caRang(col))}>
@@ -25057,7 +25061,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.130.0';
+const APP_VERSION='v1.131.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

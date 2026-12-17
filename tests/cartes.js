@@ -1902,6 +1902,18 @@ const etc=await p.evaluate(async()=>{
   sel().value=CA_SANS_ETAT; sel().dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,120));
   out.sansEtat=document.querySelectorAll('#caSections .ca-tuile').length===cartes.filter(x=>!x.condition).length&&!document.querySelector(`#caSections .ca-tuile[data-k="${c.id}"]`);
   caEtatFiltre=''; renderCartes();
+  // La vue par set : les cases dont un exemplaire a cet état ; les manquantes s'effacent.
+  const base=(id,cond)=>({id,section:'',nom:'Pikachu set',url:'',prix:2,vente:null,tags:['Set'],image:'',drive_id:'',ref:'',cote:null,ordre:9000,etat:'',raison:'',
+    created_at:td(),updated_at:td(),langue:'fr',case:'base1/58',condition:cond,commentaire:''});
+  await caSauver([base('cs1','NM'),base('cs2','LP')]);
+  caGrouper('set'); caSetFiltre='base1'; renderCartes(); await new Promise(r=>setTimeout(r,200));
+  out.menuSet=!!document.getElementById('caEtatF');
+  const manquantes0=document.querySelectorAll('#caSections .ca-manque').length;
+  const sel2=document.getElementById('caEtatF'); sel2.value='LP'; sel2.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,150));
+  out.setLP=[manquantes0>0,document.querySelectorAll('#caSections .ca-manque').length,!!document.querySelector('#caSections .ca-tuile[data-k="cs2"]'),!document.querySelector('#caSections .ca-tuile[data-k="cs1"]')].join('|');
+  const s3=document.getElementById('caEtatF'); s3.value='MT'; s3.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,150));
+  out.setMT=!document.querySelector('#caSections .ca-tuile[data-k="cs1"],#caSections .ca-tuile[data-k="cs2"]');
+  caEtatFiltre=''; caSetFiltre=''; caGrouper('etiquette'); renderCartes();
   return out;
 });
 chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PO',etc.boutons);
@@ -1909,6 +1921,7 @@ chk('...l\'état et le commentaire s\'écrivent dans deux nouvelles colonnes, en
 chk('...un état inconnu n\'est pas retenu, la casse ne compte pas',etc.inconnu==='|NM',etc.inconnu);
 chk('La vignette porte l\'état, le commentaire en infobulle',etc.pastille===true);
 chk('La fiche rouverte les retrouve ; un second clic retire l\'état',etc.rouvert==='EX|Coin haut gauche blanchi'&&etc.retire==='—',JSON.stringify([etc.rouvert,etc.retire]));
+chk('En vue par set aussi : les cases dont un exemplaire a cet état (lui seul), les manquantes s\'effacent',etc.menuSet&&etc.setLP==='true|0|true|true'&&etc.setMT,JSON.stringify([etc.menuSet,etc.setLP,etc.setMT]));
 chk('Le filtre par état : tous, MT → PO, sans état',etc.options===',MT,NM,EX,GD,LP,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
