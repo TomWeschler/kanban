@@ -1892,11 +1892,17 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-lg-fr{background:#2563eb}.ca-lg-jp{background:#dc2626}.ca-lg-en{background:#059669}
 .ca-lg-kr{background:#7c3aed}.ca-lg-cn{background:#d97706}
 /* L'état de conservation, du meilleur (MT) au pire (PO) */
-.ca-cond{position:absolute;top:0.2rem;left:0.2rem;z-index:2;min-width:1.6rem;height:1.25rem;padding:0 0.3rem;border-radius:4px;
-  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.58rem;font-weight:700;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.ca-cond-MT{background:#0d9488}.ca-cond-NM{background:#16a34a}.ca-cond-EX{background:#65a30d}
-.ca-cond-GD{background:#ca8a04}.ca-cond-LP{background:#ea580c}.ca-cond-PO{background:#dc2626}
-.ca-lg-choix.ca-cond-c:not(.on){background:var(--surface2)}.ca-lg-choix.ca-cond-c.on{color:#fff;border-color:transparent}
+.ca-cond{position:absolute;top:0.2rem;left:0.2rem;z-index:2;min-width:1.75rem;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-size:0.62rem;font-weight:800;letter-spacing:0.02em;color:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.45)}
+/* Les couleurs des états, comme sur Cardmarket */
+.ca-cond-MT{background:#17a2b8}.ca-cond-NM{background:#279a42}.ca-cond-EX{background:#82891e}
+.ca-cond-GD{background:#ffc107;color:#212529}.ca-cond-LP{background:#e77516}.ca-cond-PL{background:#aa2e3b}.ca-cond-PO{background:#dc3545}
+.ca-lg-choix.ca-cond-c:not(.on){background:var(--surface2)}.ca-lg-choix.ca-cond-c.on{color:#fff;border-color:transparent;font-weight:800}
+/* Dans la fiche : chaque état garde sa teinte ; choisi, il en prend la couleur pleine. */
+.ca-lg-choix.ca-cond-MT:not(.on){color:#17a2b8;border-color:#17a2b880}.ca-lg-choix.ca-cond-NM:not(.on){color:#279a42;border-color:#279a4280}.ca-lg-choix.ca-cond-EX:not(.on){color:#a3ab2a;border-color:#a3ab2a80}.ca-lg-choix.ca-cond-GD:not(.on){color:#ffc107;border-color:#ffc10780}.ca-lg-choix.ca-cond-LP:not(.on){color:#e77516;border-color:#e7751680}.ca-lg-choix.ca-cond-PL:not(.on){color:#d0505e;border-color:#d0505e80}.ca-lg-choix.ca-cond-PO:not(.on){color:#dc3545;border-color:#dc354580}
+.ca-lg-choix.on.ca-cond-MT{background:#17a2b8}.ca-lg-choix.on.ca-cond-NM{background:#279a42}.ca-lg-choix.on.ca-cond-EX{background:#82891e}.ca-lg-choix.on.ca-cond-GD{background:#ffc107}.ca-lg-choix.on.ca-cond-LP{background:#e77516}.ca-lg-choix.on.ca-cond-PL{background:#aa2e3b}.ca-lg-choix.on.ca-cond-PO{background:#dc3545}
+.ca-lg-choix.on.ca-cond-GD{color:#212529}
 .ca-filtre-on{border-color:var(--accent)!important;color:var(--accent)}
 .ca-lgs{display:flex;gap:0.3rem;flex-wrap:wrap}
 .ca-lg-choix{border:1px solid var(--border2);background:var(--surface2);color:var(--text-dim);border-radius:99px;
@@ -20796,7 +20802,7 @@ const CA_SHEET='cartes';
 const CA_HEADER=['id','section','nom','url','prix','vente','etiquettes','image','drive_id','ref','cote',
                  'ordre','etat','raison','created_at','updated_at','langue','case','condition','commentaire'];
 // Les états, du meilleur au pire, dans l'ordre de Cardmarket.
-const CA_ETATS=[['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PO','Poor']];
+const CA_ETATS=[['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PL','Played'],['PO','Poor']];
 const caEtat=c=>CA_ETATS.find(e=>e[0]===c.condition)||null;
 const CA_SANS_ETAT='⌀sans-état';
 let caEtatFiltre='';
@@ -25061,7 +25067,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.131.0';
+const APP_VERSION='v1.132.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

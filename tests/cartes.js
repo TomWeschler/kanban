@@ -1916,13 +1916,13 @@ const etc=await p.evaluate(async()=>{
   caEtatFiltre=''; caSetFiltre=''; caGrouper('etiquette'); renderCartes();
   return out;
 });
-chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PO',etc.boutons);
+chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PL, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PL,PO',etc.boutons);
 chk('...l\'état et le commentaire s\'écrivent dans deux nouvelles colonnes, en fin de ligne',etc.ecrit==='EX|Coin haut gauche blanchi|EX|Coin haut gauche blanchi|20'&&etc.relu==='{"condition":"EX","commentaire":"Coin haut gauche blanchi"}',etc.ecrit+' '+etc.relu);
 chk('...un état inconnu n\'est pas retenu, la casse ne compte pas',etc.inconnu==='|NM',etc.inconnu);
 chk('La vignette porte l\'état, le commentaire en infobulle',etc.pastille===true);
 chk('La fiche rouverte les retrouve ; un second clic retire l\'état',etc.rouvert==='EX|Coin haut gauche blanchi'&&etc.retire==='—',JSON.stringify([etc.rouvert,etc.retire]));
 chk('En vue par set aussi : les cases dont un exemplaire a cet état (lui seul), les manquantes s\'effacent',etc.menuSet&&etc.setLP==='true|0|true|true'&&etc.setMT,JSON.stringify([etc.menuSet,etc.setLP,etc.setMT]));
-chk('Le filtre par état : tous, MT → PO, sans état',etc.options===',MT,NM,EX,GD,LP,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));
+chk('Le filtre par état : tous, MT → PO (PL compris), sans état',etc.options===',MT,NM,EX,GD,LP,PL,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
