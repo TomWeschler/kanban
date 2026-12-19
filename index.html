@@ -20850,12 +20850,11 @@ function caHorsRegler(){
   try{ localStorage.setItem(LS_CA_HORS,caHors.join(', ')); }catch(e){}
   renderCartes();
 }
-// Les totaux du bandeau se masquent : utile pour montrer sa collection sans
-// en exposer la valeur, et pour gagner de la place. Mémorisé sur l'appareil.
-const LS_CA_CHIFFRES='kanban_cartes_chiffres';
-let caChiffres=(()=>{ try{ return localStorage.getItem(LS_CA_CHIFFRES)!=='non'; }catch(e){ return true; } })();
-function caChiffresBascule(){ caChiffres=!caChiffres;
-  try{ localStorage.setItem(LS_CA_CHIFFRES,caChiffres?'oui':'non'); }catch(e){} renderCartes(); }
+// Les totaux du bandeau et les indicateurs se masquent : utile pour montrer sa
+// collection sans en exposer la valeur, et pour gagner de la place. Masqués à
+// chaque ouverture de l'appli : « Afficher les chiffres » ne vaut que jusque-là.
+let caChiffres=false;
+function caChiffresBascule(){ caChiffres=!caChiffres; renderCartes(); }
 function caGrouper(v){ caGroupe=v; try{ localStorage.setItem(LS_CA_GROUPE,v); }catch(e){} renderCartes(); }
 
 // ── Lire la note « Cartes » (import seulement) ───────────────────────────
@@ -21980,7 +21979,7 @@ const LS_CA_IND='kanban_cartes_indicateurs';
 let caIndOuvert=(()=>{ try{ return localStorage.getItem(LS_CA_IND)!=='non'; }catch(e){ return true; } })();
 function caIndBascule(d){ caIndOuvert=d.open; try{ localStorage.setItem(LS_CA_IND,d.open?'oui':'non'); }catch(e){} }
 function caIndicateursHtml(l){
-  const top=(f,sens,n=5)=>l.filter(c=>f(c)!=null&&(!sens||Math.sign(f(c))===sens)).sort((a,b)=>sens<0?f(a)-f(b):f(b)-f(a)).slice(0,n);
+  const top=(f,sens,n=10)=>l.filter(c=>f(c)!=null&&(!sens||Math.sign(f(c))===sens)).sort((a,b)=>sens<0?f(a)-f(b):f(b)-f(a)).slice(0,n);
   const ligne=(c,droite,cls)=>`<button class="ca-ind-l" onclick="caOuvrir('${MD_ATT(c.id)}')" title="${MD_ATT(c.nom)}">
     <span class="ca-ind-n">${tdEsc(c.nom)}</span><span class="ca-ind-v${cls?' '+cls:''}">${droite}</span></button>`;
   const bloc=(titre,cs,droite,cls,aide)=>`<div class="ca-ind-b"><div class="ca-ind-t">${titre}</div>${cs.length
@@ -21990,7 +21989,8 @@ function caIndicateursHtml(l){
     bloc('Les plus chères',top(c=>c.prix,0),c=>caEur(c.prix),'','Aucun prix d\'achat.'),
     bloc('Les plus estimées',top(caEstimee,0),c=>caEur(caEstimee(c))+(c.vente==null?' <small>cote</small>':''),'','Aucun prix de vente ni cote.'),
     bloc('Plus-values en €',top(caPv,1),c=>caSigne(caPv(c)),'ca-gain',sansPv),
-    bloc('Plus-values en %',top(caPvPct,1),c=>caPct(caPvPct(c)),'ca-gain',sansPv),
+    // Le % seul trompe : +900 % sur une carte à 2 € ne rapporte que 18 €.
+    bloc('Plus-values en %',top(caPvPct,1),c=>`${caPct(caPvPct(c))} <small>(${caSigne(caPv(c))})</small>`,'ca-gain',sansPv),
     bloc('Moins-values en €',top(caPv,-1),c=>caSigne(caPv(c)),'ca-perte','Aucune carte en perte.'),
   ];
   const conn=l.filter(c=>caPv(c)!=null).length;
@@ -25074,7 +25074,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.133.0';
+const APP_VERSION='v1.134.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

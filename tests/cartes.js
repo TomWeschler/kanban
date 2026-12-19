@@ -794,7 +794,9 @@ chk('...et son « ou » devient la première étiquette',(ancien.tags||[]).join(
 console.log('=== 9 quinquies. MASQUER LES CHIFFRES ===');
 const mc=await p.evaluate(async()=>{
   const out={};
-  try{ localStorage.removeItem('kanban_cartes_chiffres'); }catch(e){}
+  out.defaut=caChiffres; renderCartes(); await new Promise(r=>setTimeout(r,200));
+  out.libelle0=[...document.querySelectorAll('.ca-actions button')].find(x=>/chiffres/.test(x.textContent)).textContent;
+  out.kpi0=!!document.querySelector('.ca-tete .jp-kpis'); out.ind0=!!document.querySelector('.ca-ind');
   caChiffres=true; renderCartes(); await new Promise(r=>setTimeout(r,200));
   const kp=()=>[...document.querySelectorAll('.ca-tete .jp-kpi-l')].map(x=>x.textContent);
   out.avant=kp();
@@ -810,11 +812,12 @@ const mc=await p.evaluate(async()=>{
   out.revenus=kp().length>0;
   return out;
 });
+chk('Les chiffres sont masqués à l\'ouverture : ni totaux ni indicateurs',mc.defaut===false&&mc.libelle0==='Afficher les chiffres'&&!mc.kpi0&&!mc.ind0,JSON.stringify(mc));
 chk('Le prix moyen a disparu des totaux',!mc.avant.some(t=>/moyen/i.test(t))&&mc.avant.length>=2,JSON.stringify(mc.avant));
 chk('Un bouton « Masquer les chiffres »',mc.libelle==='Masquer les chiffres',String(mc.libelle));
 chk('...qui les masque, et devient « Afficher »',mc.masques&&mc.libelle2==='Afficher les chiffres',JSON.stringify(mc));
 chk('...sans toucher aux cartes',mc.grilleLa===true);
-chk('...choix mémorisé, et réversible',mc.memo==='non'&&mc.revenus===true,JSON.stringify(mc));
+chk('...réversible, sans être mémorisé (masqués à la prochaine ouverture)',mc.memo===null&&mc.revenus===true,JSON.stringify(mc));
 
 console.log('=== 9 sexies. CADEAUX ET GROUPES PAR ÉTIQUETTE ===');
 const cg=await p.evaluate(async()=>{
@@ -1572,20 +1575,24 @@ const ind=await p.evaluate(async()=>{
   out.pv=out.pv&&out.pv.querySelector('.jp-kpi-v').textContent.replace(/\s+/g,' ').trim();
   const ouvrir=caOuvrir; caOuvrir=(id=>{ out.ouvre=caParId(id).nom; });
   document.querySelector('.ca-ind-l').click(); caOuvrir=ouvrir;
+  cartes=Array.from({length:14},(_,i)=>mk('N'+i,10+i,30+i*2,null)).concat(Array.from({length:12},(_,i)=>mk('P'+i,50+i,10,null)));
+  renderCartes(); await new Promise(r=>setTimeout(r,150));
+  out.dix=[...document.querySelectorAll('.ca-ind-b')].map(b=>b.querySelectorAll('.ca-ind-l').length).join();
   caChiffres=false; renderCartes(); await new Promise(r=>setTimeout(r,100));
   out.masque=!document.querySelector('.ca-ind');
   caChiffres=true; cartes=sauve; renderCartes(); await new Promise(r=>setTimeout(r,150));
   return out;
 });
 const B=ind.blocs, eu=s=>s.replace(/ | /g,' ');
-chk('Les 5 plus chères, par prix d\'achat, sans les cadeaux',(B['Les plus chères']||[]).map(x=>x.split('=')[0]).join('|')==='Chère|Perdante|Par la cote|Doublée|Égale',JSON.stringify(B['Les plus chères']));
+chk('Les plus chères, par prix d\'achat, sans les cadeaux',(B['Les plus chères']||[]).map(x=>x.split('=')[0]).join('|')==='Chère|Perdante|Par la cote|Doublée|Égale|Sans rien',JSON.stringify(B['Les plus chères']));
 chk('Les plus estimées : le prix de vente, à défaut la cote',(B['Les plus estimées']||[]).slice(0,3).map(x=>x.split('=')[0]).join('|')==='Chère|Sans achat|Par la cote'&&/cote/.test(B['Les plus estimées'][2]),JSON.stringify(B['Les plus estimées']));
 chk('Plus-values en € : les gagnantes seules, la plus forte d\'abord — la cote ne compte pas',(B['Plus-values en €']||[]).map(x=>x.split('=')[0]).join('|')==='Chère|Doublée',JSON.stringify(B['Plus-values en €']));
-chk('Plus-values en % : la doublée devant la chère',(B['Plus-values en %']||[]).map(x=>eu(x)).join('|')==='Doublée=+200 %|Chère=+50 %',JSON.stringify(B['Plus-values en %']));
+chk('Plus-values en % : la doublée devant la chère, avec les euros gagnés entre parenthèses',(B['Plus-values en %']||[]).map(x=>eu(x)).join('|')==='Doublée=+200 % (+20 €)|Chère=+50 % (+50 €)',JSON.stringify(B['Plus-values en %']));
 chk('Moins-values : sans prix de vente, la carte perd son prix d\'achat',(B['Moins-values en €']||[]).map(x=>x.split('=')[0]).join('|')==='Par la cote|Perdante|Sans rien',JSON.stringify(B['Moins-values en €']));
 chk('La plus-value totale : un prix de vente absent compte pour 0',/^−\s?3/.test(eu(ind.pv||''))&&/-1 %/.test(eu(ind.pv||'')),ind.pv);
 chk('Le panneau est ouvert par défaut',ind.ouvert===true,String(ind.ouvert));
 chk('Un clic ouvre la fiche de la carte',ind.ouvre==='Chère',ind.ouvre);
+chk('10 cartes par indicateur au plus',ind.dix==='10,10,10,10,10',ind.dix);
 chk('« Masquer les chiffres » cache aussi les indicateurs',ind.masque===true,String(ind.masque));
 
 console.log('=== 9 quatervicies. LES CHIFFRES SUIVENT LA RECHERCHE ===');
