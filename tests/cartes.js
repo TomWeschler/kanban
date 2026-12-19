@@ -731,7 +731,7 @@ const lg=await p.evaluate(async()=>{
   caRecherche=''; caGroupe='etiquette'; renderCartes(); await new Promise(r=>setTimeout(r,300));
   const t=document.querySelector(`.ca-tuile[data-k="${c.id}"]`);
   const pas=t.querySelector('.ca-lg');
-  out.pastille=pas&&{texte:pas.textContent,fond:getComputedStyle(pas).backgroundColor,
+  out.pastille=pas&&{texte:pas.textContent,fond:getComputedStyle(pas).backgroundImage,
     haut:pas.getBoundingClientRect().top-t.getBoundingClientRect().top,
     droite:t.getBoundingClientRect().right-pas.getBoundingClientRect().right};
   out.etiquettesTuile=[...t.querySelectorAll('.ca-ou')].map(e=>e.textContent);
@@ -741,7 +741,7 @@ const lg=await p.evaluate(async()=>{
   out.uneLigne=meta.height<24;
   // Les couleurs : une par langue, toutes différentes.
   out.couleurs=['fr','jp','en','kr','cn'].map(l=>{ const e=document.createElement('span'); e.className='ca-lg ca-lg-'+l;
-    document.body.appendChild(e); const c2=getComputedStyle(e).backgroundColor; e.remove(); return c2; });
+    document.body.appendChild(e); const c2=getComputedStyle(e).backgroundImage; e.remove(); return c2; });
   // Une carte sans langue n'a pas de pastille.
   const sans=cartes.find(x=>!x.langue);
   out.sansPastille=!document.querySelector(`.ca-tuile[data-k="${sans.id}"] .ca-lg`);
@@ -765,9 +765,9 @@ chk('On peut changer la première étiquette',lg.tagsApres[0]==='Alakazam',lg.ta
 chk('Écrites dans la table, séparées par des virgules',lg.cellule==='Alakazam, Classeur, Gradée, PSA 9',lg.cellule);
 chk('La langue est écrite dans sa colonne',lg.langueCellule==='jp',lg.langueCellule);
 chk('...et tout se relit à l\'identique',lg.relue.tags.join('|')==='Alakazam|Classeur|Gradée|PSA 9'&&lg.relue.langue==='jp',JSON.stringify(lg.relue));
-chk('La pastille JP est dans le coin haut droit',lg.pastille&&lg.pastille.texte==='JP'&&lg.pastille.haut<8&&lg.pastille.droite<8,JSON.stringify(lg.pastille));
-chk('...en rouge',lg.pastille&&lg.pastille.fond==='rgb(220, 38, 38)',lg.pastille&&lg.pastille.fond);
-chk('Une couleur différente par langue',new Set(lg.couleurs).size===5,JSON.stringify(lg.couleurs));
+chk('Le drapeau japonais est dans le coin haut droit (le code JP reste dans le texte)',lg.pastille&&lg.pastille.texte==='JP'&&lg.pastille.haut<8&&lg.pastille.droite<8,JSON.stringify(lg.pastille));
+chk('...dessiné en SVG',lg.pastille&&/^url\("data:image\/svg\+xml/.test(lg.pastille.fond),lg.pastille&&lg.pastille.fond);
+chk('Un drapeau différent par langue',new Set(lg.couleurs).size===5&&lg.couleurs.every(x=>/svg/.test(x)),JSON.stringify(lg.couleurs).slice(0,120));
 chk('Pas de langue, pas de pastille',lg.sansPastille===true);
 chk('Plusieurs étiquettes : la première, puis « +3 »',lg.etiquettesTuile.join('|')==='Alakazam'&&lg.plus==='+3',JSON.stringify([lg.etiquettesTuile,lg.plus]));
 chk('...toutes lisibles au survol',lg.survol==='Alakazam, Classeur, Gradée, PSA 9',lg.survol);
@@ -1884,10 +1884,13 @@ const etc=await p.evaluate(async()=>{
   out.ecrit=[c.condition,c.commentaire,ligne[18],ligne[19],ligne.length].join('|');
   out.relu=JSON.stringify((({condition,commentaire})=>({condition,commentaire}))(caDeLigne(ligne)));
   // Un état inconnu n'est pas retenu ; la casse ne compte pas.
-  out.inconnu=caDeLigne([...ligne.slice(0,18),'zz','x']).condition+'|'+caDeLigne([...ligne.slice(0,18),'nm','']).condition;
-  // La vignette porte l'état ; le commentaire en infobulle.
-  renderCartes(); await new Promise(r=>setTimeout(r,200));
+  out.inconnu=caDeLigne([...ligne.slice(0,18),'zz','x']).condition+'|'+caDeLigne([...ligne.slice(0,18),'nm','']).condition+'|'+caDeLigne([...ligne.slice(0,18),'PL','']).condition;
+  // La vignette porte l'état ; le commentaire en infobulle ; le drapeau juste à côté.
+  c.langue='fr'; renderCartes(); await new Promise(r=>setTimeout(r,200));
   const pastille=document.querySelector(`.ca-tuile[data-k="${c.id}"] .ca-cond`);
+  { const t=document.querySelector(`.ca-tuile[data-k="${c.id}"]`), coin=t.querySelector('.ca-coin'), r=t.getBoundingClientRect();
+    out.coin=!!coin&&[...coin.children].map(x=>x.classList.contains('ca-cond')?'etat':x.classList.contains('ca-lg')?'drapeau':'?').join('+')
+      +'|'+(r.right-pastille.getBoundingClientRect().right>pastille.getBoundingClientRect().width)+'|'+(pastille.getBoundingClientRect().top-r.top<8); }
   out.pastille=!!pastille&&pastille.textContent.trim()==='EX*'&&/Coin haut gauche blanchi/.test(pastille.title);
   // Rouvrir la fiche : l'état et le commentaire y sont ; un second clic retire l'état.
   caOuvrir(c.id); await new Promise(r=>setTimeout(r,40));
@@ -1914,15 +1917,21 @@ const etc=await p.evaluate(async()=>{
   const s3=document.getElementById('caEtatF'); s3.value='MT'; s3.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,150));
   out.setMT=!document.querySelector('#caSections .ca-tuile[data-k="cs1"],#caSections .ca-tuile[data-k="cs2"]');
   caEtatFiltre=''; caSetFiltre=''; caGrouper('etiquette'); renderCartes();
+  // Une carte notée PL (état retiré) se relit PO, et la ligne est réécrite.
+  const lpl=FEUILLE.find(x=>x[0]==='cs2'); lpl[18]='PL';
+  cartesLoaded=false; await loadCartes(); await new Promise(r=>setTimeout(r,80));
+  out.pl=cartes.find(x=>x.id==='cs2').condition+'|'+FEUILLE.find(x=>x[0]==='cs2')[18]+'|'+('pl' in cartes.find(x=>x.id==='cs2'));
   return out;
 });
-chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PL, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PL,PO',etc.boutons);
+chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PO',etc.boutons);
 chk('...l\'état et le commentaire s\'écrivent dans deux nouvelles colonnes, en fin de ligne',etc.ecrit==='EX|Coin haut gauche blanchi|EX|Coin haut gauche blanchi|20'&&etc.relu==='{"condition":"EX","commentaire":"Coin haut gauche blanchi"}',etc.ecrit+' '+etc.relu);
-chk('...un état inconnu n\'est pas retenu, la casse ne compte pas',etc.inconnu==='|NM',etc.inconnu);
+chk('...un état inconnu n\'est pas retenu, la casse ne compte pas ; PL se lit PO',etc.inconnu==='|NM|PO',etc.inconnu);
 chk('La vignette porte l\'état, le commentaire en infobulle',etc.pastille===true);
+chk('...en haut à droite, juste avant le drapeau de la langue',etc.coin==='etat+drapeau|true|true',etc.coin);
+chk('Une carte notée PL se relit PO, et le classeur est corrigé',etc.pl==='PO|PO|false',etc.pl);
 chk('La fiche rouverte les retrouve ; un second clic retire l\'état',etc.rouvert==='EX|Coin haut gauche blanchi'&&etc.retire==='—',JSON.stringify([etc.rouvert,etc.retire]));
 chk('En vue par set aussi : les cases dont un exemplaire a cet état (lui seul), les manquantes s\'effacent',etc.menuSet&&etc.setLP==='true|0|true|true'&&etc.setMT,JSON.stringify([etc.menuSet,etc.setLP,etc.setMT]));
-chk('Le filtre par état : tous, MT → PO (PL compris), sans état',etc.options===',MT,NM,EX,GD,LP,PL,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));
+chk('Le filtre par état : tous, MT → PO, sans état',etc.options===',MT,NM,EX,GD,LP,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();

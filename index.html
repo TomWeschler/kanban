@@ -1885,32 +1885,35 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-prix{font-family:var(--font-mono);font-size:0.68rem;font-weight:700;color:var(--warn)}
 .ca-tuile{position:relative}
 /* La langue : une pastille au coin haut droit, une couleur par langue. */
-.ca-lg{position:absolute;top:0.2rem;right:0.2rem;z-index:2;min-width:1.6rem;height:1.25rem;padding:0 0.3rem;
-  border-radius:99px;font-family:var(--font-mono);font-size:0.55rem;font-weight:700;letter-spacing:0.04em;
-  display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);
-  border:1.5px solid rgba(255,255,255,0.85)}
-.ca-lg-fr{background:#2563eb}.ca-lg-jp{background:#dc2626}.ca-lg-en{background:#059669}
-.ca-lg-kr{background:#7c3aed}.ca-lg-cn{background:#d97706}
+.ca-coin{position:absolute;top:0.25rem;right:0.25rem;z-index:2;display:flex;align-items:center;gap:0.25rem}
+.ca-coin .ca-cond{position:static}
+/* La langue : un drapeau (dessiné ici en SVG — les émojis drapeaux ne
+   s'affichent pas sous Windows). Le code (FR, JP…) reste dans le texte, invisible. */
+.ca-lg{display:inline-block;flex:none;width:1.45rem;height:0.97rem;border-radius:2px;background:var(--drap) center/cover no-repeat;
+  box-shadow:0 0 0 1px rgba(255,255,255,.6),0 1px 3px rgba(0,0,0,.55);font-size:0;color:transparent;overflow:hidden;vertical-align:middle}
+.ca-lg-fr{--drap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Cpath fill='%230055A4' d='M0 0h1v2H0z'/%3E%3Cpath fill='%23fff' d='M1 0h1v2H1z'/%3E%3Cpath fill='%23EF4135' d='M2 0h1v2H2z'/%3E%3C/svg%3E")}
+.ca-lg-jp{--drap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath fill='%23fff' d='M0 0h30v20H0z'/%3E%3Ccircle cx='15' cy='10' r='6' fill='%23BC002D'/%3E%3C/svg%3E")}
+.ca-lg-en{--drap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z'/%3E%3C/clipPath%3E%3Cpath d='M0,0 v30 h60 v-30 z' fill='%23012169'/%3E%3Cpath d='M0,0 L60,30 M60,0 L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0 L60,30 M60,0 L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0 v30 M0,15 h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0 v30 M0,15 h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E")}
+.ca-lg-kr{--drap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cpath fill='%23fff' d='M0 0h36v24H0z'/%3E%3Cg transform='rotate(33.7 18 12)'%3E%3Ccircle cx='18' cy='12' r='6' fill='%230047A0'/%3E%3Cpath d='M12 12a6 6 0 0 1 12 0z' fill='%23CD2E3A'/%3E%3Ccircle cx='15' cy='12' r='3' fill='%23CD2E3A'/%3E%3Ccircle cx='21' cy='12' r='3' fill='%230047A0'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cg transform='translate(6.4 4.6) rotate(-56.3)'%3E%3Crect x='-2.6' y='-1.95' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='-0.45' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='1.05' width='5.2' height='0.9'/%3E%3C/g%3E%3Cg transform='translate(29.6 19.4) rotate(-56.3)'%3E%3Crect x='-2.6' y='-1.95' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='-0.45' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='1.05' width='5.2' height='0.9'/%3E%3C/g%3E%3Cg transform='translate(29.6 4.6) rotate(56.3)'%3E%3Crect x='-2.6' y='-1.95' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='-0.45' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='1.05' width='5.2' height='0.9'/%3E%3C/g%3E%3Cg transform='translate(6.4 19.4) rotate(56.3)'%3E%3Crect x='-2.6' y='-1.95' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='-0.45' width='5.2' height='0.9'/%3E%3Crect x='-2.6' y='1.05' width='5.2' height='0.9'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.ca-lg-cn{--drap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath fill='%23EE1C25' d='M0 0h30v20H0z'/%3E%3Cg fill='%23FFFF00'%3E%3Cpath d='M5.00,2.00 L5.67,4.07 L7.85,4.07 L6.09,5.35 L6.76,7.43 L5.00,6.15 L3.24,7.43 L3.91,5.35 L2.15,4.07 L4.33,4.07Z'/%3E%3Cpath d='M10.57,1.18 L10.36,1.88 L10.96,2.29 L10.23,2.31 L10.02,3.00 L9.78,2.31 L9.05,2.33 L9.63,1.89 L9.40,1.20 L9.99,1.62Z'/%3E%3Cpath d='M12.87,3.50 L12.38,4.04 L12.74,4.67 L12.08,4.37 L11.59,4.91 L11.67,4.19 L11.01,3.90 L11.72,3.74 L11.79,3.02 L12.16,3.65Z'/%3E%3Cpath d='M13.00,7.00 L12.31,7.22 L12.31,7.95 L11.88,7.36 L11.19,7.59 L11.62,7.00 L11.19,6.41 L11.88,6.64 L12.31,6.05 L12.31,6.78Z'/%3E%3Cpath d='M10.94,9.34 L10.21,9.32 L9.97,10.00 L9.76,9.30 L9.04,9.28 L9.64,8.87 L9.44,8.17 L10.01,8.62 L10.62,8.21 L10.37,8.89Z'/%3E%3C/g%3E%3C/svg%3E")}
 /* L'état de conservation, du meilleur (MT) au pire (PO) */
-.ca-cond{position:absolute;top:0.2rem;left:0.2rem;z-index:2;min-width:1.75rem;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;
+.ca-cond{position:absolute;top:0.25rem;right:0.25rem;z-index:2;min-width:1.75rem;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;
   display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-size:0.62rem;font-weight:800;letter-spacing:0.02em;color:#fff;
   box-shadow:0 1px 3px rgba(0,0,0,.45)}
 /* Les couleurs des états, comme sur Cardmarket */
 .ca-cond-MT{background:#17a2b8}.ca-cond-NM{background:#279a42}.ca-cond-EX{background:#82891e}
-.ca-cond-GD{background:#ffc107;color:#212529}.ca-cond-LP{background:#e77516}.ca-cond-PL{background:#aa2e3b}.ca-cond-PO{background:#dc3545}
+.ca-cond-GD{background:#ffc107;color:#212529}.ca-cond-LP{background:#e77516}.ca-cond-PO{background:#dc3545}
 .ca-lg-choix.ca-cond-c:not(.on){background:var(--surface2)}.ca-lg-choix.ca-cond-c.on{color:#fff;border-color:transparent;font-weight:800}
 /* Dans la fiche : chaque état garde sa teinte ; choisi, il en prend la couleur pleine. */
-.ca-lg-choix.ca-cond-MT:not(.on){color:#17a2b8;border-color:#17a2b880}.ca-lg-choix.ca-cond-NM:not(.on){color:#279a42;border-color:#279a4280}.ca-lg-choix.ca-cond-EX:not(.on){color:#a3ab2a;border-color:#a3ab2a80}.ca-lg-choix.ca-cond-GD:not(.on){color:#ffc107;border-color:#ffc10780}.ca-lg-choix.ca-cond-LP:not(.on){color:#e77516;border-color:#e7751680}.ca-lg-choix.ca-cond-PL:not(.on){color:#d0505e;border-color:#d0505e80}.ca-lg-choix.ca-cond-PO:not(.on){color:#dc3545;border-color:#dc354580}
-.ca-lg-choix.on.ca-cond-MT{background:#17a2b8}.ca-lg-choix.on.ca-cond-NM{background:#279a42}.ca-lg-choix.on.ca-cond-EX{background:#82891e}.ca-lg-choix.on.ca-cond-GD{background:#ffc107}.ca-lg-choix.on.ca-cond-LP{background:#e77516}.ca-lg-choix.on.ca-cond-PL{background:#aa2e3b}.ca-lg-choix.on.ca-cond-PO{background:#dc3545}
+.ca-lg-choix.ca-cond-MT:not(.on){color:#17a2b8;border-color:#17a2b880}.ca-lg-choix.ca-cond-NM:not(.on){color:#279a42;border-color:#279a4280}.ca-lg-choix.ca-cond-EX:not(.on){color:#a3ab2a;border-color:#a3ab2a80}.ca-lg-choix.ca-cond-GD:not(.on){color:#ffc107;border-color:#ffc10780}.ca-lg-choix.ca-cond-LP:not(.on){color:#e77516;border-color:#e7751680}.ca-lg-choix.ca-cond-PO:not(.on){color:#dc3545;border-color:#dc354580}
+.ca-lg-choix.on.ca-cond-MT{background:#17a2b8}.ca-lg-choix.on.ca-cond-NM{background:#279a42}.ca-lg-choix.on.ca-cond-EX{background:#82891e}.ca-lg-choix.on.ca-cond-GD{background:#ffc107}.ca-lg-choix.on.ca-cond-LP{background:#e77516}.ca-lg-choix.on.ca-lg-choix.on.ca-cond-PO{background:#dc3545}
 .ca-lg-choix.on.ca-cond-GD{color:#212529}
 .ca-filtre-on{border-color:var(--accent)!important;color:var(--accent)}
 .ca-lgs{display:flex;gap:0.3rem;flex-wrap:wrap}
 .ca-lg-choix{border:1px solid var(--border2);background:var(--surface2);color:var(--text-dim);border-radius:99px;
   font-family:var(--font-mono);font-size:0.62rem;padding:0.2rem 0.6rem;cursor:pointer;opacity:0.55}
 .ca-lg-choix.on{opacity:1;color:#fff;border-color:#fff;background:var(--surface3)}
-.ca-lg-choix.on.ca-lg-fr{background:#2563eb}.ca-lg-choix.on.ca-lg-jp{background:#dc2626}
-.ca-lg-choix.on.ca-lg-en{background:#059669}.ca-lg-choix.on.ca-lg-kr{background:#7c3aed}
-.ca-lg-choix.on.ca-lg-cn{background:#d97706}
+#caLgs .ca-lg-choix{display:inline-flex;align-items:center;gap:0.35rem}
 .ca-tags{display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;background:var(--surface2);border:1px solid var(--border);
   padding:0.3rem 0.4rem;min-height:2.2rem;cursor:text}
 .ca-tags{position:relative}
@@ -1996,7 +1999,7 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-case-n{display:flex;align-items:center;gap:0.35rem}
 .ca-case-l{display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center}
 .ca-case-deja{font-size:0.62rem;color:var(--warn)}
-.ca-lg-mini{position:static;display:inline-flex;min-width:0;height:auto;font-size:0.5rem;padding:0 0.25rem;box-shadow:none;border-width:1px}
+.ca-lg-mini{width:1.05rem;height:0.7rem}
 .ca-sec-cadeau{font-family:var(--font-mono);font-size:0.8rem;font-weight:700;color:var(--warn)}
 .ca-hors{background:none;border:none;padding:0;font:inherit;color:var(--warn);cursor:pointer;text-transform:none;letter-spacing:0}
 .ca-hors:hover{text-decoration:underline}
@@ -20802,7 +20805,9 @@ const CA_SHEET='cartes';
 const CA_HEADER=['id','section','nom','url','prix','vente','etiquettes','image','drive_id','ref','cote',
                  'ordre','etat','raison','created_at','updated_at','langue','case','condition','commentaire'];
 // Les états, du meilleur au pire, dans l'ordre de Cardmarket.
-const CA_ETATS=[['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PL','Played'],['PO','Poor']];
+const CA_ETATS=[['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PO','Poor']];
+// PL (Played) a existé un temps : il fait doublon avec PO, une carte notée PL se lit PO.
+const caEtatLu=v=>{ const e=String(v||'').trim().toUpperCase(); return e==='PL'?'PO':CA_ETATS.some(x=>x[0]===e)?e:''; };
 const caEtat=c=>CA_ETATS.find(e=>e[0]===c.condition)||null;
 const CA_SANS_ETAT='⌀sans-état';
 let caEtatFiltre='';
@@ -21214,7 +21219,7 @@ function caDeLigne(x){
     image:caWeb(g(7)),drive_id:g(8)==='-'?'':g(8),ref:g(9),cote:n(10),ordre:parseInt(g(11),10)||0,
     etat:g(12),raison:g(13),created_at:g(14),updated_at:g(15),
     langue:CA_LANGUES.some(l=>l[0]===lg)?lg:'',case:g(17),
-    condition:CA_ETATS.some(e=>e[0]===g(18).toUpperCase())?g(18).toUpperCase():'',commentaire:g(19)};
+    condition:caEtatLu(g(18)),commentaire:g(19),...(g(18).toUpperCase()==='PL'?{pl:true}:{})};
 }
 async function ensureCartesSheet(){
   const titles=await sheetTitres();
@@ -21239,6 +21244,8 @@ async function loadCartes(){
     if(c.id===CA_CFG_ID){ caCfgLire(String(x[13]==null?'':x[13])); return; }   // le réglage n'est pas une carte
     if(c.nom)m[c.id]=c; else delete m[c.id]; });
   cartes=Object.values(m);
+  const exPl=cartes.filter(c=>c.pl); exPl.forEach(c=>{ delete c.pl; });
+  if(exPl.length)caSauver(exPl);
   cartesLoaded=true; cartesLoadedAt=Date.now();
   caMigrerSections();
   // Les ordres hérités (un compteur global) deviennent des positions par
@@ -22027,7 +22034,7 @@ function caTuile(c,extra){
   const im=caImmediate(c);
   const lg=caLangue(c);
   return `<button class="ca-tuile" data-k="${MD_ATT(c.id)}" onclick="caOuvrir(this.dataset.k)" title="${MD_ATT(c.nom)}">
-    ${lg?`<span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}">${lg[2]}</span>`:''}${caEtat(c)?`<span class="ca-cond ca-cond-${c.condition}" title="${MD_ATT(caEtat(c)[1]+(c.commentaire?' — '+c.commentaire:''))}">${c.condition}${c.commentaire?'*':''}</span>`:''}${extra||''}
+    ${lg||caEtat(c)?`<span class="ca-coin">${caEtat(c)?`<span class="ca-cond ca-cond-${c.condition}" title="${MD_ATT(caEtat(c)[1]+(c.commentaire?' — '+c.commentaire:''))}">${c.condition}${c.commentaire?'*':''}</span>`:''}${lg?`<span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}" role="img" aria-label="${lg[1]}">${lg[2]}</span>`:''}</span>`:''}${extra||''}
     <div class="ca-img${im?'':' attente'}">${im?caImgTag(im):caImgVide(c,'attente')}</div>
     <div class="ca-nom">${tdEsc(c.nom)}</div>
     <div class="ca-meta">${c.prix!=null?`<span class="ca-prix">${caEur(c.prix)}</span>`:''}${caTagsHtml(c)}${caVenteHtml(c)}</div>
@@ -22268,7 +22275,7 @@ function caSetsVue(){
       if(l2){ vues.push(l2[0]);
         return caTuile(l2[0],num+caRarHtml(e.k)+(l2.length>1?`<span class="ca-nb" title="${l2.length} exemplaires">×${l2.length}</span>`:'')); }
       return `<button class="ca-tuile ca-manque${caCocher?' cochable':''}" onclick="${caCocher?'caCocherCase':'caCase'}('${col.id}','${MD_ATT(e.k)}')" title="${caCocher?'Clic : je l\'ai':'Il te manque'} : ${MD_ATT(e.nom)} (${MD_ATT(e.ext+' '+e.num)})">
-        ${num}${caRarHtml(e.k)}${jp(e)?'<span class="ca-lg ca-lg-jp" title="Japonaise">JP</span>':''}
+        ${num}${caRarHtml(e.k)}${jp(e)?'<span class="ca-coin"><span class="ca-lg ca-lg-jp" title="Japonaise" role="img" aria-label="Japonaise">JP</span></span>':''}
         <div class="ca-img"><img src="${caCaseImage(e.k)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>
         <div class="ca-nom">${tdEsc(e.nom)}</div>
         <div class="ca-meta"><span class="ca-manque-t">${col.lignee?tdEsc(e.ext):'manquante'}</span></div></button>`;
@@ -22318,7 +22325,7 @@ function caCaseListe(){
     const im=caImmediate(c), k=caCaseDe(c);
     return `<button class="ca-case-c" onclick="caCaseLier('${MD_ATT(c.id)}')" data-k="${MD_ATT(c.id)}">
       <span class="ca-case-mini">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>
-      <span class="ca-case-txt"><span class="ca-case-n"><b>${tdEsc(c.nom)}</b>${c.langue?`<span class="ca-lg ca-lg-${c.langue} ca-lg-mini">${tdEsc((caLangue(c)||[])[2]||'')}</span>`:''}</span>
+      <span class="ca-case-txt"><span class="ca-case-n"><b>${tdEsc(c.nom)}</b>${c.langue?`<span class="ca-lg ca-lg-${c.langue} ca-lg-mini" title="${MD_ATT((caLangue(c)||[])[1]||'')}" role="img" aria-label="${MD_ATT((caLangue(c)||[])[1]||'')}">${tdEsc((caLangue(c)||[])[2]||'')}</span>`:''}</span>
         <span class="ca-case-l">${c.prix!=null?`<span class="ca-prix">${caEur(c.prix)}</span> `:''}${caTags(c.tags).map(t=>`<span class="ca-ou">${tdEsc(t)}</span>`).join(' ')}
         ${k?`<span class="ca-case-deja">${k===caCaseEd.k?'déjà dans cette case':'rangée dans : '+tdEsc(caCaseLibelle(k))}</span>`:''}</span></span></button>`;
   }).join(''):'<div class="ca-vide-s">Aucune carte ne correspond.</div>';
@@ -22619,7 +22626,7 @@ function caEtatsDessiner(){
 }
 function caLgsDessiner(){
   document.getElementById('caLgs').innerHTML=[['','—','—']].concat(CA_LANGUES).map(([v,l,c])=>
-    `<button type="button" class="ca-lg-choix${caEd.langue===v?' on':''}${v?' ca-lg-'+v:''}" onclick="caEd.langue='${v}';caLgsDessiner()" title="${l}">${v?c:'Aucune'}</button>`).join('');
+    `<button type="button" class="ca-lg-choix${caEd.langue===v?' on':''}" onclick="caEd.langue='${v}';caLgsDessiner()" title="${l}">${v?`<span class="ca-lg ca-lg-${v}" aria-hidden="true"></span>${c}`:'Aucune'}</button>`).join('');
 }
 function caCaseFiche(c){
   const el=document.getElementById('caCaseFiche'); if(!el)return;
@@ -25067,7 +25074,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.132.0';
+const APP_VERSION='v1.133.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
