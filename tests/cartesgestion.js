@@ -168,6 +168,62 @@ chk('Entrée passe à la même colonne de la ligne suivante',t3.entree==='prix|t
 chk('Les filtres s\'appliquent au tableau',t3.wizard.split(',').sort().join()==='a,c,e',t3.wizard);
 chk('Une carte vendue n\'y figure pas',t3.sansVendue===true);
 
+console.log('=== 4. LA REVUE RAPIDE ===');
+const r4=await p.evaluate(async()=>{
+  const out={};
+  JOUR='2026-12-12'; caGroupe='etiquette'; caOu=''; caRecherche=''; caEtatFiltre=''; renderCartes(); await attendre(150);
+  // Le bouton du bandeau ouvre la revue sur « À revoir ».
+  [...document.querySelectorAll('.ca-actions button')].find(b=>/Revue/.test(b.textContent)).click(); await attendre(120);
+  out.ouverte=document.getElementById('caRevueModal').classList.contains('open');
+  out.filtres=[...document.querySelectorAll('#caRevueFiltres .sb-tag')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).join('|');
+  out.arevoir=caRv.ids.join();
+  caRevueOuvrir('toutes'); await attendre(60);
+  out.file=caRv.ids.join();
+  out.prog=document.getElementById('caRevueProg').textContent;
+  const nom=()=>document.querySelector('.ca-revue-nom').firstChild.textContent.trim();
+  out.premiere=nom();
+  // Valider sans rien changer : le prix est confirmé, la date de revue avance.
+  const n0=caHistDe('a').length;
+  document.querySelector('.ca-revue-act .btn-nav:last-child').click(); await attendre(60);
+  out.confirme=caHistDe('a').length===n0+1&&caRevuLe('a')==='2026-12-12'&&caHistDernier('a').source==='revue';
+  out.deuxieme=nom();
+  // Changer l'état au clavier (hors champ), le prix et « à vendre », puis Entrée.
+  document.activeElement.blur();
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'3',bubbles:true}));
+  out.etatClavier=document.querySelector('#caRevueEtats .on').textContent;
+  const pr=document.getElementById('caRevuePrix'); pr.value='60'; document.getElementById('caRevueAV').checked=true;
+  pr.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  await attendre(60);
+  const b2=caParId(out.file.split(',')[1]);
+  out.enregistre=[b2.condition,b2.vente,b2.statut].join('|');
+  // Une saisie invalide reste sur la carte.
+  const avant=caRv.i; document.getElementById('caRevuePrix').value='douze';
+  caRevueValider(); out.invalide=caRv.i===avant&&document.getElementById('caRevuePrix').classList.contains('ko');
+  // Passer, revenir.
+  caRevuePasser(); const i1=caRv.i; caRevueAller(-1); out.passerRevenir=i1===avant+1&&caRv.i===avant;
+  // Jusqu'au bout.
+  while(caRv.i<caRv.ids.length)caRevuePasser();
+  out.fin=document.querySelector('.ca-revue-fin').textContent.replace(/\s+/g,' ').trim();
+  // Les critères : sans mon prix.
+  caRevueOuvrir('sansprix'); out.sansprix=caRv.ids.join();
+  // Fermer écrit tout et redessine.
+  caRevueFermer(); await attendre(80);
+  out.fermee=!document.getElementById('caRevueModal').classList.contains('open')&&caRv===null;
+  out.ecrit=ONGLETS.cartes.find(x=>x[0]===out.file.split(',')[1])[20];
+  return out;
+});
+chk('« ⚡ Revue » ouvre la revue, sur les cartes à revoir',r4.ouverte&&/^À revoir \d+\|Sans état \d+\|Sans mon prix \d+\|Toutes \d+$/.test(r4.filtres),JSON.stringify(r4));
+chk('À revoir : sans état, sans mon prix, ou prix pas revu depuis 3 mois (le départ ne compte pas)',r4.arevoir==='e,c',r4.arevoir);
+chk('...« Toutes » : la plus chère d\'abord, la progression affichée',r4.file==='a,b,d,e,c'&&r4.premiere==='Dracaufeu'&&r4.prog==='1 / 5',JSON.stringify([r4.file,r4.premiere,r4.prog]));
+chk('Valider sans rien changer confirme le prix : la date de revue avance',r4.confirme===true);
+chk('Les touches 1 à 6 choisissent l\'état',r4.etatClavier==='EX',r4.etatClavier);
+chk('Entrée valide : état, prix, « à vendre » enregistrés, carte suivante',r4.enregistre==='EX|60|a_vendre',r4.enregistre);
+chk('Un prix invalide garde la carte et le signale',r4.invalide===true);
+chk('Passer, puis revenir',r4.passerRevenir===true);
+chk('La fin dit ce qui a été fait',/Revue terminée/.test(r4.fin)&&/2 cartes validées/.test(r4.fin),r4.fin);
+chk('Le critère « sans mon prix »',r4.sansprix==='c',r4.sansprix);
+chk('Fermer écrit les changements',r4.fermee&&r4.ecrit==='a_vendre',JSON.stringify([r4.fermee,r4.ecrit]));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

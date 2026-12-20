@@ -1843,6 +1843,32 @@ td.nba-qt-faible{color:var(--danger)}
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
 .ca-sec-etat .ca-sec-h .ca-cond{position:static;flex:none}
+/* La revue rapide : une carte, en grand, et ce qu'on y règle. */
+.ca-revue-modal{width:min(760px,96vw)}
+.ca-revue-prog{font-family:var(--font-mono);color:var(--text-dim);margin-left:0.5rem}
+.ca-revue-filtres{display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;margin:0.2rem 0 0.6rem}
+.ca-revue-filtres .sb-tag{font-size:0.66rem;padding:3px 9px}
+.ca-revue-barre{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-bottom:0.8rem}
+.ca-revue-barre span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.ca-revue{display:grid;grid-template-columns:minmax(0,15rem) 1fr;gap:1.1rem;align-items:start}
+.ca-revue-img{aspect-ratio:63/88;border-radius:10px;overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center}
+.ca-revue-img img{width:100%;height:100%;object-fit:contain;display:block}
+.ca-revue-ch{display:flex;flex-direction:column;gap:0.55rem;min-width:0}
+.ca-revue-nom{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:0.45rem}
+.ca-revue-meta{display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center}
+.ca-revue-faits{display:flex;flex-wrap:wrap;gap:0.3rem 1rem;font-size:0.8rem;color:var(--text-mid)}
+.ca-revue-faits b{color:var(--text);font-family:var(--font-mono)}
+.ca-revue-hist{display:flex;flex-wrap:wrap;gap:0.3rem 0.9rem;font-family:var(--font-mono);font-size:0.68rem;color:var(--text-dim)}
+.ca-mini-cond{font-style:normal;font-weight:700;color:#fff;border-radius:3px;padding:0 3px;font-size:0.6rem}
+.ca-mini-cond.ca-cond-GD{color:#212529}
+.ca-revue-prix{display:flex;align-items:center;gap:0.4rem}
+.ca-revue-prix input{width:7rem;font-size:1.2rem;font-family:var(--font-mono);text-align:right}
+.ca-revue-prix input.ko{border-color:var(--danger)}
+.ca-revue-act{display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.3rem}
+.ca-revue-act .btn-nav:last-child{min-width:8rem}
+.ca-revue-fin{text-align:center;padding:2rem 1rem;color:var(--text-mid)}
+@media (max-width:640px){ .ca-revue{grid-template-columns:1fr;gap:0.6rem}.ca-revue-img{max-width:7.5rem;margin:0 auto}
+  .ca-revue-act{position:sticky;bottom:0;background:var(--surface);padding:0.4rem 0} }
 /* La vue tableau : une ligne par carte, les champs dans la ligne. */
 .ca-tab-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
 .ca-tab{width:100%;border-collapse:collapse;font-size:0.8rem}
@@ -3556,6 +3582,34 @@ body,body *{font-family:var(--font-body)}
     </div>
   </div>
 </div>
+<!-- CARTES : la revue rapide, une carte à la fois -->
+<div class="modal-bg" id="caRevueModal">
+  <div class="modal ca-revue-modal">
+    <div class="modal-hdr">REVUE RAPIDE <span class="ca-revue-prog" id="caRevueProg"></span></div>
+    <button class="modal-close" onclick="caRevueFermer()">✕</button>
+    <div class="ca-revue-filtres" id="caRevueFiltres"></div>
+    <div class="ca-revue-barre"><span id="caRevueBarre"></span></div>
+    <div id="caRevueCorps"></div>
+  </div>
+</div>
+<!-- CARTES : une vente -->
+<div class="modal-bg" id="caVenteModal">
+  <div class="modal" style="width:min(420px,94vw)">
+    <div class="modal-hdr">CARTE VENDUE</div>
+    <button class="modal-close" onclick="caVenteFermer()">✕</button>
+    <div class="ca-vente-nom" id="caVenteNom"></div>
+    <div class="ca-prix-l">
+      <div class="field"><label>Vendue pour</label><input type="text" inputmode="decimal" id="caVentePrix" placeholder="—"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();caVenteValider();}"></div>
+      <div class="field"><label>Le</label><input type="date" id="caVenteLe"></div>
+    </div>
+    <div class="ca-aide" id="caVenteAide"></div>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.8rem">
+      <button class="btn-nav out" onclick="caVenteFermer()">Annuler</button>
+      <button class="btn-nav" onclick="caVenteValider()">Vendue</button>
+    </div>
+  </div>
+</div>
 <!-- CARTES : une case manquante d'un set -->
 <div class="modal-bg" id="caCaseModal">
   <div class="modal" style="width:min(640px,94vw)">
@@ -3944,7 +3998,8 @@ const MODAL_FERME={
   rapModal:'closeRapport', rapPrevModal:'closeRapPrev', backupModal:'closeBackupModal',
   sigCfgModal:'closeSigCfg', runLaunchModal:'closeRunLaunch', composeModal:'closeAdpCompose',
   mdHelpModal:'closeMdHelp', emojiModal:'closeEmojiPicker', histModal:'closeHist',
-  doneModal:'closeDoneModal', tabModal:'closeTabEd'
+  doneModal:'closeDoneModal', tabModal:'closeTabEd',
+  caModal:'caFermer', caRevueModal:'caRevueFermer', caVenteModal:'caVenteFermer'
 };
 let modalPile=[];
 function modalOuvre(id){
@@ -22091,6 +22146,7 @@ async function renderCartes(){
         ${caGroupe==='etiquette'&&!caReordonner?`<button class="btn-nav${caDeplacement?'':' out'}" onclick="caDeplacementBascule()" title="Changer l'ordre des cartes dans leur section">${caDeplacement?'✓ Fin du déplacement':'✥ Déplacer'}</button>`:''}
         ${parEtat||parTab?'':`<button class="btn-nav${caReordonner?'':' out'}" onclick="caOrdreBascule()" title="Choisir l'ordre des groupes">${caReordonner?'✓ Terminé':'⇅ Ordre'}</button>`}
         ${caReordonner&&!parEtat&&(caOrdre[caGroupe==='set'?'set':'etiquette']||[]).length?`<button class="btn-nav out" onclick="caOrdreRaz('${caGroupe==='set'?'set':'etiquette'}')" title="Revenir à l'ordre d'origine">${caGroupe==='set'?'Ordre de sortie':'Ordre alphabétique'}</button>`:''}
+        <button class="btn-nav out" onclick="caRevueOuvrir()" title="Revoir les cartes une à une : état, mon prix, à vendre">⚡ Revue</button>
         <button class="btn-nav out" onclick="caChiffresBascule()" title="${caChiffres?'Masquer':'Afficher'} les totaux">${caChiffres?'Masquer':'Afficher'} les chiffres</button>
         <button class="btn-nav" onclick="caOuvrir(null)">+ Carte</button></div>
     </div>
@@ -22313,6 +22369,123 @@ function caTabTouche(e){
   const cible=tr&&tr.querySelector(`[data-f="${el.dataset.f}"]`);
   if(cible){ cible.focus(); if(cible.select)cible.select(); } else el.blur();
 }
+// ── LA REVUE RAPIDE ───────────────────────────────────────────────────────
+// Les cartes à revoir défilent une à une, en grand : on fixe l'état et MON
+// prix (qui en dépend), un commentaire, « à vendre », puis Entrée passe à la
+// suivante. Valider sans rien changer confirme le prix : la date de revue
+// avance. Les cartes viennent de la vue affichée (filtres et recherche
+// compris), la plus chère d'abord ; la file est figée au départ.
+const CA_REVUE_CRIT=[['arevoir','À revoir'],['sansetat','Sans état'],['sansprix','Sans mon prix'],['toutes','Toutes']];
+const CA_REVUE_JOURS=90;
+const LS_CA_REVUE='kanban_cartes_revue';
+let caRv=null;
+let caRevueCrit=(()=>{ try{ const v=localStorage.getItem(LS_CA_REVUE); return CA_REVUE_CRIT.some(x=>x[0]===v)?v:'arevoir'; }catch(e){ return 'arevoir'; } })();
+// À revoir : sans état, sans mon prix, prix jamais revu ou revu il y a plus de trois mois.
+function caARevoir(c){
+  if(!c.condition||c.vente==null)return true;
+  const d=caRevuLe(c.id); if(!d)return true;
+  const lim=new Date(td()+'T12:00:00'); lim.setDate(lim.getDate()-CA_REVUE_JOURS);
+  return d<ymd(lim);
+}
+const caRevueTest={arevoir:caARevoir,sansetat:c=>!c.condition,sansprix:c=>c.vente==null,toutes:()=>true};
+const caRevueSource=()=>(caGroupe==='etat'?caSectionsEtat():caSections()).flatMap(s=>caVisibles(s));
+function caRevueFile(crit){
+  const t=caRevueTest[crit]||caARevoir;
+  return caRevueSource().filter(t).sort((a,b)=>((caEstimee(b)??-1)-(caEstimee(a)??-1))||((b.prix??-1)-(a.prix??-1))||a.nom.localeCompare(b.nom,'fr')).map(c=>c.id);
+}
+function caRevueOuvrir(crit){
+  if(crit){ caRevueCrit=crit; try{ localStorage.setItem(LS_CA_REVUE,crit); }catch(e){} }
+  caRv={ids:caRevueFile(caRevueCrit),i:0,faites:0,passees:0,ed:null};
+  caRevueFiltresDessiner();
+  modalOuvre('caRevueModal');
+  caRevueDessiner();
+}
+function caRevueFiltresDessiner(){
+  const src=caRevueSource();
+  document.getElementById('caRevueFiltres').innerHTML=CA_REVUE_CRIT.map(([k,l])=>
+    `<button class="sb-tag${caRevueCrit===k?' active':''}" onclick="caRevueOuvrir('${k}')">${l} <b>${src.filter(caRevueTest[k]).length}</b></button>`).join('')
+    +`<span class="ca-aide">parmi les ${src.length} carte${src.length>1?'s':''} de la vue</span>`;
+}
+function caRevueFermer(){
+  modalFerme('caRevueModal');
+  const fait=caRv&&caRv.faites; caRv=null;
+  caVider();
+  if(fait&&curPage==='cartes')renderCartes();
+}
+async function caRevueDessiner(){
+  const rv=caRv; if(!rv)return;
+  const corps=document.getElementById('caRevueCorps'), n=rv.ids.length;
+  document.getElementById('caRevueProg').textContent=n?`${Math.min(rv.i+1,n)} / ${n}`:'';
+  document.getElementById('caRevueBarre').style.width=n?`${Math.round(rv.i/n*100)}%`:'0';
+  if(rv.i>=n){
+    corps.innerHTML=`<div class="ca-revue-fin"><div class="ca-vide-t">${n?'Revue terminée':'Rien à revoir'}</div>
+      <div>${n?`${rv.faites} carte${rv.faites>1?'s':''} validée${rv.faites>1?'s':''}, ${rv.passees} passée${rv.passees>1?'s':''}.`:'Toutes les cartes de la vue sont à jour pour ce critère.'}</div>
+      <div style="display:flex;gap:0.5rem;justify-content:center;margin-top:1rem">
+        ${rv.i>0?'<button class="btn-nav out" onclick="caRevueAller(-1)">← Revenir</button>':''}
+        <button class="btn-nav" onclick="caRevueFermer()">Fermer</button></div></div>`;
+    return;
+  }
+  const c=caParId(rv.ids[rv.i]);
+  if(!c){ rv.ids.splice(rv.i,1); caRevueDessiner(); return; }
+  rv.ed={condition:c.condition||''};
+  const lg=caLangue(c), t=caTags(c.tags), revu=caRevuLe(c.id), h=caHistDe(c.id).slice(-4).reverse(), set=caSetDe(c);
+  corps.innerHTML=`<div class="ca-revue">
+    <div class="ca-revue-img" id="caRevueImg">${caImmediate(c)||c.image?`<img src="${MD_ATT(caImmediate(c)||c.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'<div class="ca-apercu-vide">Pas d\'image</div>'}</div>
+    <div class="ca-revue-ch">
+      <div class="ca-revue-nom">${tdEsc(c.nom)}${lg?` <span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}" role="img" aria-label="${lg[1]}">${lg[2]}</span>`:''}</div>
+      <div class="ca-revue-meta">${t.map(x=>`<span class="ca-ou">${tdEsc(x)}</span>`).join(' ')}${set?` <span class="ca-aide">${tdEsc(set)}</span>`:''}</div>
+      <div class="ca-revue-faits">
+        <span>Achat <b>${c.prix!=null?caEur(c.prix):'—'}</b></span>
+        ${c.cote!=null?`<span title="La cote de la base : la même pour tous les états">Cote <b>${caEur(c.cote)}</b> <small>tous états</small></span>`:''}
+        <span>${revu?`Revu le <b>${caDateCourte(revu)}</b>`:'<span class="ca-jamais">Jamais revu</span>'}</span></div>
+      ${h.length?`<div class="ca-revue-hist">${h.map(p=>`<span>${caDateCourte(p.date)} · ${p.vente!=null?caEur(p.vente):'—'}${p.etat?` <i class="ca-mini-cond ca-cond-${p.etat}">${p.etat}</i>`:''}</span>`).join('')}</div>`:''}
+      <div class="field"><label>État <span class="ca-aide">— touches 1 à 6</span></label><div class="ca-lgs" id="caRevueEtats"></div></div>
+      <div class="field"><label>Mon prix de vente</label>
+        <div class="ca-revue-prix"><input type="text" inputmode="decimal" id="caRevuePrix" value="${caTabNum(c.vente)}" placeholder="${c.cote!=null?MD_ATT(caTabNum(c.cote)):'—'}" autocomplete="off"> €
+        ${c.cote!=null?`<button type="button" class="btn-nav out" onclick="document.getElementById('caRevuePrix').value='${caTabNum(c.cote)}'" title="Reprendre la cote">= cote</button>`:''}</div></div>
+      <div class="field"><label>Commentaire sur l'état</label><input type="text" id="caRevueComm" value="${MD_ATT(c.commentaire||'')}" autocomplete="off" placeholder="rayure, coin blanchi…"></div>
+      <label class="ca-manq"><input type="checkbox" id="caRevueAV" ${c.statut==='a_vendre'?'checked':''}> À vendre</label>
+      <div class="ca-revue-act">
+        <button class="btn-nav out" onclick="caRevueAller(-1)" ${rv.i?'':'disabled'}>←</button>
+        <button class="btn-nav out" onclick="caRevuePasser()">Passer</button>
+        <button class="btn-nav" onclick="caRevueValider()">✓ Valider</button></div>
+      <div class="ca-aide">Entrée : valider · → : passer · ← : revenir (hors des champs)</div>
+    </div></div>`;
+  caRevueEtatsDessiner();
+  const pr=document.getElementById('caRevuePrix'); setTimeout(()=>{ if(document.activeElement!==pr){ pr.focus(); pr.select(); } },30);
+  if(!caImmediate(c)&&c.drive_id&&c.drive_id!=='-'){ const src=await caLocale(c);
+    if(src&&caRv===rv&&rv.ids[rv.i]===c.id){ const b=document.getElementById('caRevueImg'); if(b)b.innerHTML=`<img src="${MD_ATT(src)}" alt="">`; } }
+}
+function caRevueEtatsDessiner(){
+  const rv=caRv, el=document.getElementById('caRevueEtats'); if(!rv||!el)return;
+  el.innerHTML=CA_ETATS.map(([v,l],i)=>`<button type="button" class="ca-lg-choix ca-cond-c ca-cond-${v}${rv.ed.condition===v?' on':''}" title="${l} (${i+1})"
+    onclick="caRevueEtat('${v}')">${v}</button>`).join('');
+}
+function caRevueEtat(v){ if(!caRv)return; caRv.ed.condition=caRv.ed.condition===v?'':v; caRevueEtatsDessiner(); }
+function caRevueAller(d){ if(!caRv)return; caRv.i=Math.max(0,Math.min(caRv.ids.length,caRv.i+d)); caRevueDessiner(); }
+function caRevuePasser(){ if(!caRv)return; caRv.passees++; caRevueAller(1); }
+function caRevueValider(){
+  const rv=caRv; if(!rv||rv.i>=rv.ids.length)return;
+  const c=caParId(rv.ids[rv.i]); if(!c){ caRevueAller(1); return; }
+  const inp=document.getElementById('caRevuePrix'), v=inp.value.trim(), n=v===''?null:nbFr(v,null);
+  if(v!==''&&(n==null||n<0)){ inp.classList.add('ko'); inp.focus(); return; }
+  c.condition=rv.ed.condition; c.vente=n;
+  c.commentaire=document.getElementById('caRevueComm').value.trim();
+  c.statut=document.getElementById('caRevueAV').checked?'a_vendre':'';
+  caSauverBientot(c,'revue');
+  rv.faites++; caRevueAller(1);
+}
+// Le clavier de la revue : Entrée valide ; hors des champs, 1–6 choisit
+// l'état, → passe, ← revient.
+document.addEventListener('keydown',e=>{
+  if(!caRv||!document.getElementById('caRevueModal').classList.contains('open'))return;
+  const champ=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox';
+  if(e.key==='Enter'&&!e.target.closest('button')){ e.preventDefault(); caRevueValider(); return; }
+  if(champ)return;
+  if(/^[1-6]$/.test(e.key)){ e.preventDefault(); caRevueEtat(CA_ETATS[+e.key-1][0]); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); caRevuePasser(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); caRevueAller(-1); }
+});
 // LES TUILES SE RÉUTILISENT. Redessiner (un filtre, une recherche, un tri) ne
 // refabrique que les tuiles qui ont changé : les autres sont reprises telles
 // quelles, image comprise — ni HTML à relire, ni image à redécoder. Le HTML
@@ -25485,7 +25658,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.137.0';
+const APP_VERSION='v1.138.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
