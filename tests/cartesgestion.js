@@ -268,6 +268,88 @@ chk('Sur 30 jours sans changement : rien n\'a bougé, et la période est mémori
 chk('La fiche montre l\'historique de mon prix, le plus récent d\'abord',/^12\/12\/26 220 € NM revue \| 01\/12\/26 220 € NM fiche \| 30\/11\/26 200 € NM départ du suivi$/.test(e5.fiche)&&e5.ficheCourbe,e5.fiche);
 chk('...rien pour une carte nouvelle',e5.ficheNeuve===true);
 
+console.log('=== 6. LES VENTES ===');
+const v6=await p.evaluate(async()=>{
+  const out={};
+  JOUR='2026-12-14'; caChiffres=true; caOu=''; caRecherche=''; caEtatFiltre='';
+  // La carte e (Abra) est à vendre depuis le début ; b et c l'ont été en route.
+  caGrouper('ventes'); await attendre(150);
+  const liste=i=>[...document.querySelectorAll('.ca-ventes .ca-sec-ventes')[i].querySelectorAll('tbody tr')].map(t=>t.dataset.k).join();
+  out.onglet=document.querySelector('.ca-vue.on').textContent;
+  out.aVendre=liste(0); out.vendues=liste(1);
+  out.kpis=[...document.querySelectorAll('.ca-ventes-kpis .jp-kpi')].map(k=>k.querySelector('.jp-kpi-l').textContent+' '+k.querySelector('.jp-kpi-v').textContent.replace(/\s+/g,' ').trim()).join(' | ');
+  out.pasDeTotauxPage=!document.querySelector('#caKpis .jp-kpis')&&!document.querySelector('#caInd .ca-ind');
+  // La tuile porte « À vendre ».
+  caGrouper('etiquette'); await attendre(120);
+  out.badge=!!document.querySelector('.ca-tuile[data-k="e"] .ca-av')&&!document.querySelector('.ca-tuile[data-k="a"] .ca-av');
+  // Vendre e : la fenêtre propose mon prix et la date du jour.
+  caGrouper('ventes'); await attendre(120);
+  document.querySelector('.ca-sec-ventes tr[data-k="e"] .btn-nav').click(); await attendre(60);
+  out.propose=document.getElementById('caVentePrix').value+'|'+document.getElementById('caVenteLe').value;
+  document.getElementById('caVentePrix').value='42,5';
+  await caVenteValider(); await attendre(80); await caVider(); await attendre(30);
+  const e=caParId('e');
+  out.vendue=[e.statut,e.vendue_prix,e.vendue_le,cartes.some(c=>c.id==='e'),cartesVendues.some(c=>c.id==='e')].join('|');
+  out.ligne=ONGLETS.cartes.find(x=>x[0]==='e').slice(20).join('|');
+  out.hist=caHistDernier('e').vente+':'+caHistDernier('e').source+':'+caHistDernier('e').date;
+  out.vendues2=liste(1);
+  // Annuler (le bandeau « annuler »).
+  await ANNUL[ANNUL.length-1].fn(); await attendre(60);
+  out.annule=[caParId('e').statut,cartes.some(c=>c.id==='e')].join('|');
+  // Remettre une vendue en collection.
+  await caVenteAnnuler('f'); await attendre(60);
+  const f=caParId('f'); out.remise=[f.statut,f.vendue_prix,f.vendue_le,cartes.some(c=>c.id==='f')].join('|');
+  // Retirer de la vente.
+  await caRetirerVente('c'); await attendre(40); out.retiree=caParId('c').statut;
+  // Dans la fiche : à vendre / en collection, et « Vendue… ».
+  caOuvrir('b'); await attendre(60);
+  out.ficheBoutons=[...document.querySelectorAll('#caStatut button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join('|');
+  [...document.querySelectorAll('#caStatut button')].find(b=>b.textContent==='En collection').click();
+  await caEnregistrer(); await attendre(60);
+  out.ficheStatut=caParId('b').statut;
+  caOuvrir('b'); await attendre(40);
+  [...document.querySelectorAll('#caStatut button')].find(b=>/Vendue/.test(b.textContent)).click(); await attendre(120);
+  out.ficheVente=document.getElementById('caVenteModal').classList.contains('open');
+  document.getElementById('caVentePrix').value='65'; await caVenteValider(); await attendre(60);
+  caOuvrir('b'); await attendre(40);
+  out.ficheVendue=document.getElementById('caStatut').textContent.replace(/\s+/g,' ').trim();
+  caFermer();
+  return out;
+});
+chk('Un onglet « Ventes » : à vendre, puis vendues',v6.onglet==='Ventes'&&v6.aVendre.split(',').sort().join()==='b,c,e'&&v6.vendues==='f',JSON.stringify([v6.aVendre,v6.vendues]));
+chk('...ses chiffres : vendues, encaissé, plus-value réalisée, à vendre',/^Vendues 1 \| Encaissé 35 € \| Plus-value réalisée \+23 € \+192 % \| À vendre 3 /.test(v6.kpis),v6.kpis);
+chk('...sans les totaux de la collection, qui n\'y ont pas de sens',v6.pasDeTotauxPage===true);
+chk('Une carte à vendre le montre sur sa vignette',v6.badge===true);
+chk('« Vendue… » propose mon prix et la date du jour',v6.propose==='40|2026-12-14',v6.propose);
+chk('Vendue : elle sort de la collection, prix et date écrits dans le classeur',v6.vendue==='vendue|42.5|2026-12-14|false|true'&&v6.ligne==='vendue|42.5|2026-12-14',JSON.stringify([v6.vendue,v6.ligne]));
+chk('...le prix de vente entre dans l\'historique',v6.hist==='42.5:vente:2026-12-14',v6.hist);
+chk('...en tête des vendues (la plus récente d\'abord)',v6.vendues2==='e,f',v6.vendues2);
+chk('« Annuler » remet la carte à vendre, dans la collection',v6.annule==='a_vendre|true',v6.annule);
+chk('« Remettre en collection » annule une vente',v6.remise==='|||true',v6.remise);
+chk('« Retirer » la retire de la vente',v6.retiree==='',v6.retiree);
+chk('La fiche : en collection / à vendre / vendue…',v6.ficheBoutons==='En collection|À vendre*|Vendue…'&&v6.ficheStatut==='',JSON.stringify([v6.ficheBoutons,v6.ficheStatut]));
+chk('...« Vendue… » enregistre la fiche puis demande le prix',v6.ficheVente===true);
+chk('...une carte vendue le dit, et peut revenir',/^Vendue 65 € le 14\/12\/26 Remettre en collection$/.test(v6.ficheVendue),v6.ficheVendue);
+
+console.log('=== 7. LA SAUVEGARDE ===');
+const s7=await p.evaluate(async()=>{
+  const out={};
+  const t=k=>BK_TABLES.find(x=>x[0]===k);
+  const cs=t('cartes')[2](), hs=t('cartes_prix')[2]();
+  out.vendues=cs.filter(c=>c.statut==='vendue').map(c=>c.id).join();
+  out.total=cs.length===cartes.length+cartesVendues.length;
+  out.hist=hs.length===[...caHist.values()].flat().length&&hs.length>0;
+  // Restaurer : les vendues retournent à part, l'historique revient.
+  const sc=cs.map(c=>({...c})), sh=hs.map(p=>({...p}));
+  cartes=[]; cartesVendues=[]; caHist=new Map();
+  t('cartes')[3](sc); t('cartes_prix')[3](sh);
+  out.restaure=[cartes.length,cartesVendues.length,[...caHist.values()].flat().length].join('|');
+  out.cle=bkKey('cartes_prix',sh[0])===sh[0].carte+'|'+sh[0].date;
+  return out;
+});
+chk('La sauvegarde emporte les cartes vendues et l\'historique des prix',s7.vendues==='b'&&s7.total&&s7.hist,JSON.stringify(s7));
+chk('...et la restauration les remet à leur place',/^5\|1\|\d+$/.test(s7.restaure)&&s7.cle,JSON.stringify(s7));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

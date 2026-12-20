@@ -1869,7 +1869,7 @@ const su2=await p.evaluate(async()=>{
   out.pwn=!!window.PWN; out.injection=!!document.querySelector('.ca-tuile img[onerror*="PWN"]')||!!document.querySelector('.ca-sec-t b')||!!document.querySelector('.ca-ou i');
   out.langueInconnue=relue.langue;
   out.piege=await caResoudreUrl('https://www.cardmarket.com/fr/Pokemon/Products/Singles/javascript/javascript-ZZ1');
-  out.sauvegarde=BK_TABLES.some(t=>t[0]==='cartes'&&t[2]()===cartes);
+  out.sauvegarde=BK_TABLES.some(t=>t[0]==='cartes'&&t[2]().length===cartes.length+cartesVendues.length&&cartes.every(c=>t[2]().includes(c)));
   return out;
 });
 chk('Une adresse javascript: n\'est pas retenue',su2.urlJs==='',su2.urlJs);
