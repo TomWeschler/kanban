@@ -2007,7 +2007,7 @@ chk('L\'onglet « Par état » s\'active d\'un clic, et le choix est mémorisé'
 chk('Vue par état : MT → PO puis sans état, la plus chère d\'abord au prix estimé (vente, à défaut cote) — sans les cadeaux',
   ve.sections.join(' ; ')==='Mint:MT ; Near Mint:NM chère/NM moyenne/NM bon marché/NM sans estimation ; Poor:PO ; Sans état:Sans état',ve.sections.join(' ; '));
 chk('...chaque section à la couleur de son état',ve.coul==='#17a2b8,#279a42,#dc3545,∅',ve.coul);
-chk('...avec son total estimé',ve.compte==='1 · 90 € estimés',ve.compte);
+chk('...avec son total d\'achat et son total estimé',ve.compte==='1 · 60 € d\'achat · 90 € estimés',ve.compte);
 chk('...la pastille d\'état dans l\'en-tête, à sa place',ve.badge==='static',ve.badge);
 chk('...ni « Déplacer » ni « Ordre », et le tri par défaut s\'appelle « Prix estimé »',ve.boutons===0&&ve.premierTri==='Prix estimé ↓',JSON.stringify([ve.boutons,ve.premierTri]));
 chk('...le filtre d\'étiquette y marche, sans redessiner le bandeau',ve.wizard.join(' ; ')==='Mint:MT ; Near Mint:NM moyenne'&&ve.memeChamp&&ve.actif==='Wizard',JSON.stringify(ve.wizard)+ve.actif);

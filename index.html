@@ -22034,14 +22034,14 @@ function caSectionsHtml(vis){
     </section>`).join('');
   return html||'<div class="ca-vide">Aucune carte ne correspond.</div>';
 }
-// Une section par état, à sa couleur ; le total est celui du prix estimé,
-// puisque c'est lui qui range les cartes.
+// Une section par état, à sa couleur ; deux totaux : ce qu'on a payé, et le
+// prix estimé, celui qui range les cartes.
 function caSectionsEtatHtml(vis){
   const html=vis.filter(x=>x.l.length).map(({s,l})=>{
     const est=l.reduce((t,c)=>t+(caEstimee(c)||0),0);
     return `<section class="ca-sec ca-sec-etat" data-e="${s.etat}"${s.etat?` style="--sec:${CA_ETAT_COUL[s.etat]}"`:' data-neutre="1"'}>
       <div class="ca-sec-h">${s.etat?`<span class="ca-cond ca-cond-${s.etat}">${s.etat}</span>`:''}<span class="ca-sec-t">${tdEsc(s.titre)}</span>
-        <span class="ca-sec-n" title="Prix estimé : le prix de vente noté, à défaut la cote">${l.length} · ${caEur(est)} estimés</span></div>
+        <span class="ca-sec-n" title="Achat : la somme des prix d'achat. Estimé : le prix de vente noté, à défaut la cote">${l.length} · ${caEur(caSomme(l))} d'achat · ${caEur(est)} estimés</span></div>
       <div class="ca-grille">${l.map(c=>caTu(c.id,caTuile(c))).join('')}</div>
     </section>`; }).join('');
   return html||'<div class="ca-vide">Aucune carte ne correspond.</div>';
@@ -25217,7 +25217,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.135.0';
+const APP_VERSION='v1.136.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
