@@ -1593,7 +1593,7 @@ chk('Moins-values : sans prix de vente, la carte perd son prix d\'achat',(B['Moi
 chk('La plus-value totale : un prix de vente absent compte pour 0',/^−\s?3/.test(eu(ind.pv||''))&&/-1 %/.test(eu(ind.pv||'')),ind.pv);
 chk('Le panneau est ouvert par défaut',ind.ouvert===true,String(ind.ouvert));
 chk('Un clic ouvre la fiche de la carte',ind.ouvre==='Chère',ind.ouvre);
-chk('10 cartes par indicateur au plus',ind.dix==='10,10,10,10,10',ind.dix);
+chk('10 cartes par indicateur au plus',/^10,10,10,10,10(,\d+)*$/.test(ind.dix)&&ind.dix.split(',').every(n=>+n<=10),ind.dix);
 chk('« Masquer les chiffres » cache aussi les indicateurs',ind.masque===true,String(ind.masque));
 
 console.log('=== 9 quatervicies. LES CHIFFRES SUIVENT LA RECHERCHE ===');

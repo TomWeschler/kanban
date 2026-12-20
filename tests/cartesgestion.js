@@ -224,6 +224,50 @@ chk('La fin dit ce qui a été fait',/Revue terminée/.test(r4.fin)&&/2 cartes v
 chk('Le critère « sans mon prix »',r4.sansprix==='c',r4.sansprix);
 chk('Fermer écrit les changements',r4.fermee&&r4.ecrit==='a_vendre',JSON.stringify([r4.fermee,r4.ecrit]));
 
+console.log('=== 5. CE QUI A BOUGÉ, LA COURBE, LA FICHE ===');
+const e5=await p.evaluate(async()=>{
+  const out={};
+  JOUR='2026-12-12'; caGroupe='etiquette'; caOu=''; caRecherche=''; caEtatFiltre=''; caChiffres=true;
+  caPeriodeChoisir(''); renderCartes(); await attendre(150);
+  const bloc=t=>{ const b=[...document.querySelectorAll('.ca-ind-b')].find(x=>x.querySelector('.ca-ind-t').textContent===t);
+    return b?[...b.querySelectorAll('.ca-ind-l')].map(x=>x.querySelector('.ca-ind-n').textContent+'='+x.querySelector('.ca-ind-v').textContent.replace(/\s+/g,' ').trim()).join(' ; ')||b.textContent.replace(/\s+/g,' ').trim():null; };
+  out.monte=bloc('Mon prix a monté'); out.baisse=bloc('Mon prix a baissé');
+  out.titre=([...document.querySelectorAll('.ca-ind-b .ca-ind-l')].find(x=>x.querySelector('.ca-ind-n').textContent==='Dracaufeu'&&/monté/.test(x.closest('.ca-ind-b').textContent))||{}).title;
+  // La courbe.
+  out.courbe=!!document.querySelector('.ca-courbe svg .ca-courbe-val')&&!!document.querySelector('.ca-courbe svg .ca-courbe-ach');
+  out.legende=document.querySelector('.ca-courbe-leg').textContent.replace(/\s+/g,' ').trim();
+  const serie=caCourbeSerie(cartes.filter(c=>!caHorsTotal(c)));
+  out.fin=serie[serie.length-1];
+  out.attendu=cartes.filter(c=>!caHorsTotal(c)).reduce((t,c)=>t+(caEstimee(c)||0),0);
+  const sv=document.querySelector('.ca-courbe-survol'), r=sv.getBoundingClientRect();
+  sv.dispatchEvent(new PointerEvent('pointermove',{clientX:r.right-2,clientY:r.top+10,bubbles:true}));
+  out.info=document.querySelector('.ca-courbe-info').textContent;
+  out.releves=document.querySelectorAll('.ca-courbe-tab tbody tr').length;
+  // La période : un mois plus tard, plus rien n'a bougé dans les 30 jours.
+  JOUR='2027-01-20'; caPeriodeChoisir('30'); await attendre(60);
+  out.plusRien=bloc('Mon prix a monté');
+  out.periodeMemo=localStorage.getItem('kanban_cartes_periode');
+  JOUR='2026-12-12';
+  // La fiche.
+  caOuvrir('a'); await attendre(80);
+  out.fiche=[...document.querySelectorAll('#caFicheHist .ca-fh-l>div')].map(x=>[...x.children].map(e=>e.textContent.trim()).join(' ')).join(' | ');
+  out.ficheCourbe=!!document.querySelector('#caFicheHist .ca-fh-svg path');
+  caFermer();
+  caOuvrir(null); out.ficheNeuve=document.getElementById('caFicheHist').innerHTML===''; caFermer();
+  caPeriodeChoisir('');
+  return out;
+});
+chk('« Mon prix a monté » : depuis le début du suivi, sans les cadeaux',e5.monte==='Dracaufeu=+20 € (+10 %)',e5.monte);
+chk('« Mon prix a baissé »',e5.baisse==='Mewtwo=−10 € (-14 %)',e5.baisse);
+chk('...le détail au survol : de combien à combien, depuis quand',/de 200 € à 220 € depuis le 30\/11\/26/.test(e5.titre||''),e5.titre);
+chk('La courbe : mon prix estimé et l\'achat',e5.courbe&&/^Mon prix estimé .* Achat /.test(e5.legende),e5.legende);
+chk('...qui finit sur la somme de mes prix d\'aujourd\'hui',e5.fin&&e5.fin.val===e5.attendu,JSON.stringify([e5.fin,e5.attendu]));
+chk('...le survol donne la date et les deux sommes',/Mon prix estimé .*Achat /.test(e5.info),e5.info);
+chk('...et les relevés, en tableau',e5.releves>=3,String(e5.releves));
+chk('Sur 30 jours sans changement : rien n\'a bougé, et la période est mémorisée',/Aucun changement de prix sur les 30 jours/.test(e5.plusRien)&&e5.periodeMemo==='30',JSON.stringify([e5.plusRien,e5.periodeMemo]));
+chk('La fiche montre l\'historique de mon prix, le plus récent d\'abord',/^12\/12\/26 220 € NM revue \| 01\/12\/26 220 € NM fiche \| 30\/11\/26 200 € NM départ du suivi$/.test(e5.fiche)&&e5.ficheCourbe,e5.fiche);
+chk('...rien pour une carte nouvelle',e5.ficheNeuve===true);
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

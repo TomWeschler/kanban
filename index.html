@@ -1843,6 +1843,38 @@ td.nba-qt-faible{color:var(--danger)}
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
 .ca-sec-etat .ca-sec-h .ca-cond{position:static;flex:none}
+/* L'évolution de mon prix : la courbe (mon prix estimé, l'achat en
+   pointillés), ce qui a monté, ce qui a baissé. */
+.ca-evol{margin-top:0.6rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.5rem 0.7rem 0.6rem}
+.ca-evol-t{display:flex;align-items:center;gap:0.6rem;font-weight:700;font-size:0.78rem;margin-bottom:0.4rem}
+.ca-evol-p{font-size:0.7rem;padding:0.2rem 0.35rem;margin-left:auto}
+.ca-courbe-leg{display:flex;flex-wrap:wrap;align-items:center;gap:0.3rem 0.5rem;font-size:0.74rem;color:var(--text-mid);margin-bottom:0.4rem}
+.ca-courbe-leg b{color:var(--text);font-family:var(--font-mono);margin-right:0.6rem}
+.ca-courbe-k{display:inline-block;width:1.4rem;height:0;border-top:2px solid var(--accent)}
+.ca-courbe-k-ach{border-top:2px dashed var(--text-mid)}
+.ca-courbe{position:relative;height:150px;margin:0.3rem 0 1.7rem}
+.ca-courbe svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ca-courbe-grille{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
+.ca-courbe-val{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ca-courbe-ach{fill:none;stroke:var(--text-mid);stroke-width:2;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.ca-courbe-y{position:absolute;left:0;transform:translateY(0.2rem);font-family:var(--font-mono);font-size:0.6rem;color:var(--text-dim)}
+.ca-courbe-x{position:absolute;bottom:-1.15rem;font-family:var(--font-mono);font-size:0.6rem;color:var(--text-dim)}
+.ca-courbe-survol{position:absolute;inset:0;cursor:crosshair}
+.ca-courbe-croix{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--text-dim);pointer-events:none}
+.ca-courbe-info{position:absolute;top:0.2rem;background:var(--surface3);border:1px solid var(--border2);border-radius:6px;
+  padding:0.3rem 0.5rem;font-size:0.7rem;line-height:1.45;pointer-events:none;white-space:nowrap;z-index:2}
+.ca-courbe-tab summary{cursor:pointer;font-size:0.66rem;color:var(--text-dim)}
+.ca-courbe-tab table{font-size:0.7rem;font-family:var(--font-mono);border-collapse:collapse;margin-top:0.3rem}
+.ca-courbe-tab td,.ca-courbe-tab th{padding:0.1rem 0.8rem 0.1rem 0;text-align:right}
+.ca-courbe-tab td:first-child,.ca-courbe-tab th:first-child{text-align:left}
+/* L'historique dans la fiche. */
+.ca-fh{margin:0.3rem 0 0.6rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.45rem 0.6rem}
+.ca-fh-t{font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid);margin-bottom:0.3rem}
+.ca-fh-svg{width:100%;height:42px;display:block;margin-bottom:0.3rem}
+.ca-fh-l{display:flex;flex-direction:column;gap:0.12rem;font-size:0.74rem}
+.ca-fh-l>div{display:flex;align-items:center;gap:0.5rem}
+.ca-fh-d{font-family:var(--font-mono);font-size:0.68rem;color:var(--text-dim);min-width:4.2rem}
+.ca-fh-l b{font-family:var(--font-mono);min-width:4rem}
 /* La revue rapide : une carte, en grand, et ce qu'on y règle. */
 .ca-revue-modal{width:min(760px,96vw)}
 .ca-revue-prog{font-family:var(--font-mono);color:var(--text-dim);margin-left:0.5rem}
@@ -3564,6 +3596,7 @@ body,body *{font-family:var(--font-body)}
         <div class="field"><label>Commentaire sur l'état <span class="ca-aide">— rayure, coin blanchi, centrage…</span></label>
           <input type="text" id="caComm" autocomplete="off" placeholder="ex : léger blanchiment au dos, coin haut gauche"></div>
         <div class="ca-info" id="caCaseFiche"></div>
+        <div id="caFicheHist"></div>
         <div class="field"><label>Étiquettes <span class="ca-aide">— la première sert au regroupement</span></label>
           <div class="ca-tags" id="caTagsBox" onclick="document.getElementById('caTagIn').focus()">
             <span id="caTagsListe"></span>
@@ -22526,6 +22559,109 @@ function caPvTotale(l){
   return `<div class="jp-kpi" title="Prix de vente moins prix d'achat, sur ${a.length} carte${a.length>1?'s':''} achetée${a.length>1?'s':''} — sans prix de vente, il compte pour 0">
     <div class="jp-kpi-l">Plus-value</div><div class="jp-kpi-v ${pv>0?'ca-gain':pv<0?'ca-perte':''}">${caSigne(pv)} <small>${caPct(pv/base*100)}</small></div></div>`;
 }
+// ── L'ÉVOLUTION DE MES PRIX ───────────────────────────────────────────────
+// Sur une période : ce qui a monté, ce qui a baissé (mon prix, celui que je
+// fixe selon l'état), et la courbe de la collection — mon prix estimé face à
+// ce qu'elle m'a coûté. Tout se lit dans l'historique (« cartes_prix »).
+const CA_PERIODES=[['30','30 jours'],['90','3 mois'],['365','1 an'],['','Depuis le début']];
+const LS_CA_PERIODE='kanban_cartes_periode';
+let caPeriode=(()=>{ try{ const v=localStorage.getItem(LS_CA_PERIODE); return v!=null&&CA_PERIODES.some(x=>x[0]===v)?v:'30'; }catch(e){ return '30'; } })();
+function caPeriodeChoisir(v){ caPeriode=v; try{ localStorage.setItem(LS_CA_PERIODE,v); }catch(e){} caRedessiner(); }
+const caPeriodeDebut=()=>{ if(!caPeriode)return ''; const d=new Date(td()+'T12:00:00'); d.setDate(d.getDate()-(+caPeriode)); return ymd(d); };
+const caPeriodeNom=()=>(CA_PERIODES.find(x=>x[0]===caPeriode)||[])[1]||'';
+// La variation de mon prix d'une carte depuis le début de la période — ou
+// depuis son premier point, si elle n'était pas encore suivie.
+function caVariation(c,debut){
+  const l=caHistDe(c.id); if(!l.length)return null;
+  const ref=(debut&&caHistA(c.id,debut))||l[0];
+  const a=caHistEst(ref), b=caEstimee(c);
+  if(a==null||b==null||a===b)return null;
+  return {de:a,a:b,d:b-a,pct:a?(b-a)/a*100:null,depuis:ref.date};
+}
+// La courbe : à chaque date où un prix a bougé, la somme de mes prix estimés
+// et celle des prix d'achat des cartes suivies. Une carte vendue en sort le
+// jour de sa vente (seulement sans filtre : elle n'a plus d'étiquette à l'écran).
+function caCourbeSerie(l){
+  const avecVendues=!caOu&&!caEtatFiltre&&!caRecherche.trim()&&caGroupe!=='etat';
+  const cs=l.concat(avecVendues?cartesVendues.filter(c=>!caHorsTotal(c)):[]);
+  const ev=[];
+  cs.forEach(c=>{ caHistDe(c.id).forEach(p=>ev.push({d:p.date,c,e:caHistEst(p)||0}));
+    if(c.statut==='vendue'&&c.vendue_le)ev.push({d:c.vendue_le,c,sortie:true}); });
+  ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.sortie?1:0)-(b.sortie?1:0));
+  const cur=new Map(), serie=[]; let val=0, ach=0;
+  ev.forEach(x=>{
+    const id=x.c.id, prev=cur.get(id);
+    if(x.sortie){ if(prev!=null){ val-=prev; ach-=x.c.prix||0; cur.delete(id); } }
+    else { if(prev==null)ach+=x.c.prix||0; val+=x.e-(prev||0); cur.set(id,x.e); }
+    const der=serie[serie.length-1];
+    if(der&&der.d===x.d){ der.val=val; der.ach=ach; } else serie.push({d:x.d,val,ach});
+  });
+  return serie;
+}
+const caJourMs=d=>Date.parse(d+'T12:00:00');
+function caCourbeHtml(l){
+  const tout=caCourbeSerie(l), debut=caPeriodeDebut(), auj=td();
+  if(!tout.length)return '<div class="ca-ind-vide">Pas encore d\'historique.</div>';
+  // La fenêtre : la valeur au début de la période, puis ce qui a bougé, jusqu'à aujourd'hui.
+  let w=tout;
+  if(debut){ const avant=tout.filter(x=>x.d<=debut), apres=tout.filter(x=>x.d>debut);
+    w=(avant.length?[{...avant[avant.length-1],d:debut}]:[]).concat(apres); }
+  if(w.length&&w[w.length-1].d<auj)w=w.concat([{...w[w.length-1],d:auj}]);
+  const fin=w[w.length-1]||tout[tout.length-1];
+  const legende=`<div class="ca-courbe-leg"><span class="ca-courbe-k ca-courbe-k-val"></span>Mon prix estimé <b>${caEur(fin.val)}</b>
+    <span class="ca-courbe-k ca-courbe-k-ach"></span>Achat <b>${caEur(fin.ach)}</b>
+    <span class="ca-aide">${fin.val-fin.ach>=0?'+':'−'}${caEur(Math.abs(fin.val-fin.ach))}</span></div>`;
+  if(w.length<2||w[0].d===w[w.length-1].d)
+    return legende+`<div class="ca-ind-vide">Le suivi commence${tout[0]?' le '+caDateCourte(tout[0].d):''} : la courbe se dessinera à mesure que tes prix changeront.</div>`;
+  const x0=caJourMs(w[0].d), x1=caJourMs(w[w.length-1].d);
+  const brut=Math.max(1,...w.map(p=>Math.max(p.val,p.ach)));
+  const pas=Math.pow(10,Math.floor(Math.log10(brut))), ymax=Math.ceil(brut*1.08/pas)*pas;
+  const X=d=>((caJourMs(d)-x0)/(x1-x0)*1000).toFixed(1), Y=v=>(200-v/ymax*200).toFixed(1);
+  const chemin=k=>w.map((p,i)=>i?`H${X(p.d)}V${Y(p[k])}`:`M${X(p.d)},${Y(p[k])}`).join('');
+  caCourbeD={w,x0,x1,ymax};
+  return legende+`<div class="ca-courbe">
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+      ${[0,0.5,1].map(f=>`<line x1="0" x2="1000" y1="${(200-f*200).toFixed(1)}" y2="${(200-f*200).toFixed(1)}" class="ca-courbe-grille"/>`).join('')}
+      <path d="${chemin('ach')}" class="ca-courbe-ach"/><path d="${chemin('val')}" class="ca-courbe-val"/></svg>
+    ${[0.5,1].map(f=>`<span class="ca-courbe-y" style="top:${(1-f)*100}%">${caEur(ymax*f)}</span>`).join('')}
+    <span class="ca-courbe-x" style="left:0">${caDateCourte(w[0].d)}</span><span class="ca-courbe-x" style="right:0">${caDateCourte(w[w.length-1].d)}</span>
+    <div class="ca-courbe-croix" hidden></div><div class="ca-courbe-info" hidden></div>
+    <div class="ca-courbe-survol" onpointermove="caCourbeSurvol(event,this)" onpointerleave="caCourbeQuitter(this)"></div>
+  </div>
+  <details class="ca-courbe-tab"><summary>Les relevés</summary><table><thead><tr><th>Date</th><th>Mon prix estimé</th><th>Achat</th></tr></thead>
+    <tbody>${w.slice().reverse().map(p=>`<tr><td>${caDateCourte(p.d)}</td><td>${caEur(p.val)}</td><td>${caEur(p.ach)}</td></tr>`).join('')}</tbody></table></details>`;
+}
+let caCourbeD=null;
+function caCourbeSurvol(e,el){
+  const D=caCourbeD; if(!D)return;
+  const r=el.getBoundingClientRect(), f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  const t=D.x0+f*(D.x1-D.x0); let p=D.w[0];
+  for(const q of D.w){ if(caJourMs(q.d)<=t)p=q; else break; }
+  const box=el.parentNode, croix=box.querySelector('.ca-courbe-croix'), info=box.querySelector('.ca-courbe-info');
+  croix.hidden=false; croix.style.left=(f*100)+'%';
+  info.hidden=false; info.innerHTML=`<b>${caDateCourte(p.d)}</b><br>Mon prix estimé ${caEur(p.val)}<br>Achat ${caEur(p.ach)}<br>${p.val-p.ach>=0?'+':'−'}${caEur(Math.abs(p.val-p.ach))}`;
+  info.style.left=f>0.6?'':(f*100+2)+'%'; info.style.right=f>0.6?((1-f)*100+2)+'%':'';
+}
+function caCourbeQuitter(el){ const box=el.parentNode; box.querySelector('.ca-courbe-croix').hidden=true; box.querySelector('.ca-courbe-info').hidden=true; }
+// L'historique de mon prix dans la fiche d'une carte : les derniers points, et
+// une petite courbe en escalier dès qu'il y en a deux.
+const CA_SOURCES={depart:'départ du suivi',fiche:'fiche',tableau:'tableau',revue:'revue',maj:'changé ailleurs',vente:'vendue',annulation:'annulation'};
+function caFicheHistHtml(c){
+  const l=c?caHistDe(c.id):[]; if(!l.length)return '';
+  let svg='';
+  if(l.length>1){
+    const pts=l.map(p=>({d:p.date,v:caHistEst(p)||0})).concat([{d:td(),v:caHistEst(l[l.length-1])||0}]);
+    // Entre le plus bas et le plus haut : c'est la forme du changement qu'on lit.
+    const x0=caJourMs(pts[0].d), x1=Math.max(caJourMs(pts[pts.length-1].d),x0+864e5);
+    const lo=Math.min(...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v));
+    const X=d=>((caJourMs(d)-x0)/(x1-x0)*1000).toFixed(1), Y=v=>(hi===lo?24:44-(v-lo)/(hi-lo)*40).toFixed(1);
+    svg=`<svg class="ca-fh-svg" viewBox="0 0 1000 48" preserveAspectRatio="none" aria-hidden="true"><path class="ca-courbe-val" d="${pts.map((p,i)=>i?`H${X(p.d)}V${Y(p.v)}`:`M${X(p.d)},${Y(p.v)}`).join('')}"/></svg>`;
+  }
+  const lignes=l.slice().reverse();
+  return `<div class="ca-fh"><div class="ca-fh-t">Historique de mon prix</div>${svg}
+    <div class="ca-fh-l">${lignes.slice(0,8).map(p=>`<div><span class="ca-fh-d">${caDateCourte(p.date)}</span><b>${p.vente!=null?caEur(p.vente):'—'}</b>${p.etat?`<i class="ca-mini-cond ca-cond-${p.etat}">${p.etat}</i>`:''}<span class="ca-aide">${CA_SOURCES[p.source]||tdEsc(p.source||'')}</span></div>`).join('')}
+    ${lignes.length>8?`<div class="ca-aide">… et ${lignes.length-8} plus ancien${lignes.length-8>1?'s':''}</div>`:''}</div></div>`;
+}
 const LS_CA_IND='kanban_cartes_indicateurs';
 let caIndOuvert=(()=>{ try{ return localStorage.getItem(LS_CA_IND)!=='non'; }catch(e){ return true; } })();
 function caIndBascule(d){ caIndOuvert=d.open; try{ localStorage.setItem(LS_CA_IND,d.open?'oui':'non'); }catch(e){} }
@@ -22536,6 +22672,15 @@ function caIndicateursHtml(l){
   const bloc=(titre,cs,droite,cls,aide)=>`<div class="ca-ind-b"><div class="ca-ind-t">${titre}</div>${cs.length
     ?cs.map(c=>ligne(c,droite(c),typeof cls==='function'?cls(c):cls)).join(''):`<div class="ca-ind-vide">${aide}</div>`}</div>`;
   const sansPv='Il faut un prix d\'achat et un prix de vente.';
+  // Ce qui a bougé sur la période : mon prix, carte par carte.
+  const debut=caPeriodeDebut();
+  const varis=l.map(c=>({c,v:caVariation(c,debut)})).filter(x=>x.v);
+  const ligneV=({c,v})=>`<button class="ca-ind-l" onclick="caOuvrir('${MD_ATT(c.id)}')" title="${MD_ATT(`${c.nom} — de ${caEur(v.de)} à ${caEur(v.a)} depuis le ${caDateCourte(v.depuis)}`)}">
+    <span class="ca-ind-n">${tdEsc(c.nom)}</span><span class="ca-ind-v ${v.d>0?'ca-gain':'ca-perte'}">${caSigne(v.d)}${v.pct!=null?` <small>(${caPct(v.pct)})</small>`:''}</span></button>`;
+  const blocV=(titre,cs)=>`<div class="ca-ind-b"><div class="ca-ind-t">${titre}</div>${cs.length?cs.map(ligneV).join('')
+    :`<div class="ca-ind-vide">Aucun changement de prix sur ${caPeriode?'les '+caPeriodeNom():'la période'}.</div>`}</div>`;
+  const hausses=varis.filter(x=>x.v.d>0).sort((a,b)=>b.v.d-a.v.d).slice(0,10);
+  const baisses=varis.filter(x=>x.v.d<0).sort((a,b)=>a.v.d-b.v.d).slice(0,10);
   const blocs=[
     bloc('Les plus chères',top(c=>c.prix,0),c=>caEur(c.prix),'','Aucun prix d\'achat.'),
     bloc('Les plus estimées',top(caEstimee,0),c=>caEur(caEstimee(c))+(c.vente==null?' <small>cote</small>':''),'','Aucun prix de vente ni cote.'),
@@ -22543,10 +22688,15 @@ function caIndicateursHtml(l){
     // Le % seul trompe : +900 % sur une carte à 2 € ne rapporte que 18 €.
     bloc('Plus-values en %',top(caPvPct,1),c=>`${caPct(caPvPct(c))} <small>(${caSigne(caPv(c))})</small>`,'ca-gain',sansPv),
     bloc('Moins-values en €',top(caPv,-1),c=>caSigne(caPv(c)),'ca-perte','Aucune carte en perte.'),
+    blocV('Mon prix a monté',hausses),
+    blocV('Mon prix a baissé',baisses),
   ];
   const conn=l.filter(c=>caPv(c)!=null).length;
   return `<details class="ca-ind"${caIndOuvert?' open':''} ontoggle="caIndBascule(this)"><summary>Indicateurs
     <span class="ca-aide">${l.length} carte${l.length>1?'s':''}${conn?` · plus-value sur ${conn} carte${conn>1?'s':''} achetée${conn>1?'s':''} · sans prix de vente, il compte pour 0`:''}</span></summary>
+    <div class="ca-evol"><div class="ca-evol-t">Évolution de mon prix
+      <select class="ca-tri ca-evol-p" onchange="caPeriodeChoisir(this.value)" aria-label="Période">${CA_PERIODES.map(([v,t])=>`<option value="${v}"${caPeriode===v?' selected':''}>${t}</option>`).join('')}</select></div>
+      ${caCourbeHtml(l)}</div>
     <div class="ca-ind-g">${blocs.join('')}</div></details>`;
 }
 // Le prix de vente se lit CONTRE le prix d'achat : rouge s'il est plus bas,
@@ -23148,6 +23298,7 @@ function caOuvrir(id){
   document.getElementById('caOuListe').innerHTML=caToutesEtiquettes()
     .map(o=>`<option value="${MD_ATT(o)}">`).join('');
   caTagsDessiner(); caLgsDessiner(); caEtatsDessiner(); caCaseFiche(c);
+  document.getElementById('caFicheHist').innerHTML=caFicheHistHtml(c);
   document.getElementById('caSuppr').style.display=c?'':'none';
   caLienMaj(c?c.url:'');
   caApercu(c);
@@ -25658,7 +25809,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.138.0';
+const APP_VERSION='v1.139.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
