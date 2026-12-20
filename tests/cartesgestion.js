@@ -1,0 +1,177 @@
+// ── Cartes : gérer la collection ──────────────────────────────────────────
+// L'historique de MES prix (onglet « cartes_prix »), ce qui a bougé, la vue
+// tableau, la revue rapide, les ventes. Le classeur est SIMULÉ : deux
+// onglets en mémoire, « cartes » et « cartes_prix », écrits comme le ferait
+// Google Sheets (une ligne par clé en colonne A).
+// Lancer : python3 -m http.server 8899 --bind 127.0.0.1, puis node tests/cartesgestion.js
+const {chromium}=require('playwright');
+const NAVIGATEUR=process.env.PW_CHROME||['/opt/pw-browsers/chromium','/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(x=>require('fs').existsSync(x));
+const R=[];const chk=(n,ok,d='')=>R.push([n,ok,d]);
+
+(async()=>{
+const b=await chromium.launch({executablePath:NAVIGATEUR});
+const ctx=await b.newContext({viewport:{width:1400,height:950},locale:'fr-FR'});
+const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
+await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
+await p.waitForFunction(()=>typeof renderCartes==='function');
+
+// ── Le banc ───────────────────────────────────────────────────────────────
+await p.evaluate(async()=>{
+  window.toast=()=>{}; window.noteSnapshot=async()=>{};
+  window.ANNUL=[]; window.offerUndo=(m,fn)=>{ ANNUL.push({m,fn}); };
+  window.authFetch=async(u)=>({ok:true,status:200,json:async()=>({}),blob:async()=>null});
+  window.fetch=async()=>({ok:false,status:404,json:async()=>null,blob:async()=>null});
+  CA_DELAI_ECR=20; CA_PAUSE=10;
+  window.ONGLETS={cartes:null,cartes_prix:null}; window.ECRITURES=[];
+  window.sheetTitres=async()=>['notes'].concat(Object.keys(ONGLETS).filter(k=>ONGLETS[k]));
+  window.sheetTitresOublie=()=>{};
+  window.sheetPut=async(range,values)=>{ const t=range.split('!')[0]; if(t in ONGLETS)ONGLETS[t]=[values[0]]; return {ok:true}; };
+  window.sheetBatchGet=async ranges=>ranges.map(r=>{ const t=r.split('!')[0]; return ONGLETS[t]?ONGLETS[t].map(x=>x.slice()):[]; });
+  window.sheetBatchUpsert=async(sheet,rows)=>{
+    if(!ONGLETS[sheet])return false;
+    ECRITURES.push([sheet,rows.length]);
+    rows.forEach(r=>{ const f=ONGLETS[sheet], i=f.findIndex((x,k)=>k&&x[0]===r[0]); if(i>0)f[i]=r.slice(); else f.push(r.slice()); });
+    return true;
+  };
+  accessToken='T'; cfg.spreadsheetId='S'; notesLoaded=true;
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('loadOverlay').style.display='none';
+  // Un jour fixe, qu'on fait avancer à la main.
+  window.JOUR='2026-12-01';
+  window.td=()=>JOUR;
+  window.attendre=ms=>new Promise(r=>setTimeout(r,ms));
+  // Une collection : six cartes, dont un cadeau (Noé).
+  const L=(id,nom,prix,vente,cond,tags,extra)=>{ const c={id,section:'',nom,url:'',prix,vente,tags,image:'',drive_id:'',ref:'',cote:null,ordre:1,etat:'',raison:'',
+    created_at:'2026-11-01',updated_at:'2026-11-01',langue:'fr',case:'',condition:cond,commentaire:'',statut:'',vendue_prix:null,vendue_le:'',...(extra||{})};
+    return caRow(c); };
+  ONGLETS.cartes=[CA_HEADER.slice(),
+    L('a','Dracaufeu',60,200,'NM',['Wizard']),
+    L('b','Mewtwo',7,70,'EX',['Moderne']),
+    L('c','Psykokwak',6,null,'',['Wizard']),
+    L('d','Mélofée',6,50,'NM',['Noé']),
+    L('e','Abra',4,40,'GD',['Wizard'],{statut:'a_vendre'}),
+    L('f','Ronflex',12,30,'LP',['Wizard'],{statut:'vendue',vendue_prix:35,vendue_le:'2026-11-20'})];
+});
+
+console.log('=== 1. LE MODÈLE : VENDUES À PART, HISTORIQUE CRÉÉ ===');
+const m1=await p.evaluate(async()=>{
+  const out={};
+  cartesLoaded=false; await loadCartes(); await attendre(80);
+  out.collection=cartes.map(c=>c.id).join();
+  out.vendues=cartesVendues.map(c=>c.id+':'+c.vendue_prix+':'+c.vendue_le).join();
+  out.ongletHist=ONGLETS.cartes_prix&&ONGLETS.cartes_prix[0].join();
+  out.parId=!!caParId('f');
+  // Le point de départ : une ligne par carte de la collection, pas pour la vendue.
+  out.depart=ONGLETS.cartes_prix.slice(1).map(x=>x[1]+':'+x[3]+':'+x[5]+':'+x[6]).sort().join(' ');
+  out.revuLe=caRevuLe('a');
+  return out;
+});
+chk('La vendue sort de la collection, et se retrouve à part',m1.collection==='a,b,c,d,e'&&m1.vendues==='f:35:2026-11-20',JSON.stringify(m1));
+chk('...on la retrouve quand même par son identifiant',m1.parId===true);
+chk('L\'onglet « cartes_prix » est créé avec son en-tête',m1.ongletHist==='id,carte,date,vente,cote,etat,source,nom,updated_at',m1.ongletHist);
+chk('Au premier chargement, chaque carte reçoit son point de départ (prix ET état)',
+  m1.depart==='a:200:NM:depart b:70:EX:depart c:::depart d:50:NM:depart e:40:GD:depart',m1.depart);
+chk('...qui ne compte pas comme une revue',m1.revuLe==='',m1.revuLe);
+
+console.log('=== 2. CHAQUE CHANGEMENT DE MON PRIX EST NOTÉ ===');
+const m2=await p.evaluate(async()=>{
+  const out={};
+  // Même jour : le départ recule d'un jour, le changement prend la date.
+  const a=caParId('a'); a.vente=220; await caSauver([a],'fiche'); await attendre(60);
+  out.a=caHistDe('a').map(x=>x.date+':'+x.vente+':'+x.source).join(' ');
+  // Un autre jour, l'état change sans le prix.
+  JOUR='2026-12-05'; const b2=caParId('b'); b2.condition='NM'; await caSauver([b2],'fiche'); await attendre(60);
+  out.b=caHistDe('b').map(x=>x.date+':'+x.vente+':'+x.etat).join(' ');
+  // Rien ne change : rien n'est noté — sauf pendant une revue, qui confirme.
+  const nAvant=caHistDe('c').length; await caSauver([caParId('c')],'fiche'); out.rien=caHistDe('c').length===nAvant;
+  JOUR='2026-12-06'; await caSauver([caParId('c')],'revue'); out.confirme=caHistDe('c').length===nAvant+1&&caRevuLe('c')==='2026-12-06';
+  // Écrit dans l'onglet, une ligne par carte et par jour.
+  await caVider(); await attendre(40);
+  out.lignes=ONGLETS.cartes_prix.slice(1).filter(x=>x[1]==='a').map(x=>x[0]).sort().join();
+  // Un changement fait ailleurs (autre appareil, classeur à la main) est rattrapé au chargement.
+  const ld=ONGLETS.cartes.find(x=>x[0]==='d'); ld[5]='65';
+  JOUR='2026-12-07'; cartesLoaded=false; await loadCartes(); await attendre(60);
+  out.rattrape=caHistDe('d').map(x=>x.date+':'+x.vente+':'+x.source).join(' ');
+  // Mon prix à une date passée.
+  out.a1=caHistEst(caHistA('a','2026-11-30')); out.a2=caHistEst(caHistA('a','2026-12-03')); out.a0=caHistA('a','2026-01-01');
+  return out;
+});
+chk('Le jour même, le point de départ recule d\'un jour : on voit d\'où le prix part',m2.a==='2026-11-30:200:depart 2026-12-01:220:fiche',m2.a);
+chk('...un changement d\'état est noté avec le prix du moment',m2.b==='2026-12-01:70:EX 2026-12-05:70:NM',m2.b);
+chk('Sans changement, rien n\'est noté ; une revue confirme le prix et date la revue',m2.rien&&m2.confirme,JSON.stringify(m2));
+chk('...écrit dans l\'onglet, une ligne par carte et par jour',m2.lignes==='a|2026-11-30,a|2026-12-01',m2.lignes);
+chk('Un prix changé hors de l\'appli est rattrapé au chargement',/2026-12-07:65:maj$/.test(m2.rattrape),m2.rattrape);
+chk('Mon prix à une date passée',m2.a1===200&&m2.a2===220&&m2.a0===null,JSON.stringify([m2.a1,m2.a2,m2.a0]));
+
+console.log('=== 3. LA VUE TABLEAU ===');
+const t3=await p.evaluate(async()=>{
+  const out={};
+  caChiffres=true; caRecherche=''; caOu=''; caEtatFiltre='';
+  caTabTri={col:'estimee',dir:-1}; caGroupe='tableau';
+  switchPage('cartes'); await attendre(200);
+  const lignes=()=>[...document.querySelectorAll('.ca-tab tbody tr')].map(t=>t.dataset.k).join();
+  out.onglet=document.querySelector('.ca-vue.on').textContent;
+  out.ordre=lignes();
+  out.cols=[...document.querySelectorAll('.ca-tab thead th')].map(t=>t.textContent.replace(/[▲▼]/g,'').trim()).join('|');
+  out.pasDeTri=!document.querySelector('.ca-barre .ca-tri:not(#caEtatF)');
+  out.pied=document.getElementById('caTabPied').textContent.replace(/\s+/g,' ').trim();
+  // Trier par nom, puis inverser.
+  document.querySelector('.ca-th-nom button').click(); await attendre(50); out.parNom=lignes();
+  document.querySelector('.ca-th-nom button').click(); await attendre(50); out.parNomInv=lignes();
+  // Modifier mon prix dans la ligne : la ligne se met à jour, l'écriture est groupée.
+  caTabTri={col:'estimee',dir:-1}; caRedessiner(); await attendre(50);
+  ECRITURES.length=0; JOUR='2026-12-10';
+  const tr=document.querySelector('.ca-tab tr[data-k="b"]'), v=tr.querySelector('[data-f="vente"]');
+  v.value='75,5'; v.dispatchEvent(new Event('change'));
+  out.ligne=[caParId('b').vente,tr.querySelector('.ca-tc-pv').textContent.replace(/\s+/g,' ').trim(),tr.querySelector('.ca-tc-revu').textContent].join('|');
+  out.ecritAussitot=ECRITURES.filter(x=>x[0]==='cartes').length;
+  await attendre(120); await caVider(); await attendre(30);
+  out.ecritEnsuite=ONGLETS.cartes.find(x=>x[0]==='b')[5];
+  out.hist=caHistDernier('b').vente+':'+caHistDernier('b').source;
+  // Une saisie invalide est refusée et signalée.
+  v.value='abc'; v.dispatchEvent(new Event('change'));
+  out.invalide=v.classList.contains('ko')&&caParId('b').vente===75.5;
+  v.value='75,5'; v.dispatchEvent(new Event('change'));
+  // L'état dans la ligne.
+  const sel=tr.querySelector('[data-f="condition"]'); sel.value='GD'; sel.dispatchEvent(new Event('change'));
+  out.etat=caParId('b').condition+'|'+sel.className;
+  // À vendre.
+  const cb=document.querySelector('.ca-tab tr[data-k="c"] [data-f="statut"]'); cb.checked=true; cb.dispatchEvent(new Event('change'));
+  out.avendre=caParId('c').statut;
+  // Entrée passe à la même colonne, ligne suivante.
+  const p1=document.querySelector('.ca-tab tbody tr [data-f="prix"]'); p1.focus();
+  p1.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  const suivant=document.activeElement;
+  out.entree=suivant.dataset.f+'|'+(suivant.closest('tr')===p1.closest('tr').nextElementSibling);
+  // Les filtres s'appliquent.
+  caOuChoisir('Wizard'); await attendre(50); out.wizard=lignes();
+  caOuChoisir('');
+  // La vendue n'y est pas.
+  out.sansVendue=!document.querySelector('.ca-tab tr[data-k="f"]');
+  return out;
+});
+chk('Un onglet « Tableau »',t3.onglet==='Tableau',t3.onglet);
+chk('...une ligne par carte de la collection, la plus chère à mon prix d\'abord',t3.ordre==='a,b,e,d,c'||t3.ordre==='a,b,d,e,c',t3.ordre);
+chk('...colonnes : carte, étiquette, set, langue, état, achat, cote, mon prix, plus-value, revu le, à vendre',
+  t3.cols==='Carte|Étiquette|Set|Langue|État|Achat|Cote|Mon prix|Plus-value|Revu le|À vendre',t3.cols);
+chk('...pas de menu de tri : on trie par les titres de colonnes',t3.pasDeTri===true);
+chk('...un clic sur un titre trie, un second inverse',t3.parNom==='e,a,d,b,c'&&t3.parNomInv==='c,b,d,a,e',JSON.stringify([t3.parNom,t3.parNomInv]));
+chk('...le pied donne les totaux, sans les cadeaux',/^4 cartes sans Noé/.test(t3.pied),t3.pied);
+chk('Mon prix se modifie dans la ligne : plus-value et date de revue suivent',t3.ligne==='75.5|+68,50 € +979 %|10/12/26',t3.ligne);
+chk('...écrit avec les autres changements, groupé, pas à chaque cellule',t3.ecritAussitot===0&&t3.ecritEnsuite==='75.5',JSON.stringify([t3.ecritAussitot,t3.ecritEnsuite]));
+chk('...et noté dans l\'historique de mes prix',t3.hist==='75.5:tableau',t3.hist);
+chk('Une saisie invalide est refusée, signalée en rouge',t3.invalide===true);
+chk('L\'état se choisit dans la ligne, à sa couleur',t3.etat==='GD|ca-tab-etat ca-cond-GD',t3.etat);
+chk('« À vendre » se coche dans la ligne',t3.avendre==='a_vendre',t3.avendre);
+chk('Entrée passe à la même colonne de la ligne suivante',t3.entree==='prix|true',t3.entree);
+chk('Les filtres s\'appliquent au tableau',t3.wizard.split(',').sort().join()==='a,c,e',t3.wizard);
+chk('Une carte vendue n\'y figure pas',t3.sansVendue===true);
+
+chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
+await b.close();
+const ko=R.filter(x=>!x[1]);
+R.forEach(([n,ok,d])=>console.log((ok?'  ✓ ':'  ✗ ')+n+(ok?'':' → '+d)));
+console.log(`\n${R.length-ko.length}/${R.length}`);
+process.exit(ko.length?1:0);
+})();

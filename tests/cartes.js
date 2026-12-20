@@ -193,7 +193,7 @@ console.log('=== 1. IMPORTER LA NOTE, UNE FOIS ===');
 const im=await p.evaluate(async()=>{
   const out={};
   switchPage('cartes'); await new Promise(r=>setTimeout(r,300));
-  out.ongletCree=!!FEUILLE&&FEUILLE[0].join()==='id,section,nom,url,prix,vente,etiquettes,image,drive_id,ref,cote,ordre,etat,raison,created_at,updated_at,langue,case,condition,commentaire';
+  out.ongletCree=!!FEUILLE&&FEUILLE[0].join()==='id,section,nom,url,prix,vente,etiquettes,image,drive_id,ref,cote,ordre,etat,raison,created_at,updated_at,langue,case,condition,commentaire,statut,vendue_prix,vendue_le';
   out.propose=document.getElementById('caWrap').textContent.replace(/\s+/g,' ');
   const avantNote=caNoteDe().content;
   APPELS.length=0;
@@ -778,7 +778,7 @@ chk('Grouper par première étiquette',lg.groupes.includes('Alakazam')&&lg.group
 chk('...une carte n\'apparaît que dans le groupe de sa PREMIÈRE étiquette',!lg.groupes.includes('Gradée')&&lg.dansGradee.length===0,lg.groupes.join('|'));
 chk('...groupes par ordre alphabétique',(()=>{ const g=lg.groupes.slice(0,-1); return g.join()===g.slice().sort((a,b)=>a.localeCompare(b,'fr')).join(); })(),lg.groupes.join('|'));
 chk('Le choix du regroupement est mémorisé',lg.memorise==='etiquette');
-chk('Trois vues en onglets, plus de menu déroulant : étiquette, set, état',lg.options==='Par étiquette*,Par set,Par état'&&!lg.selectGroupe,JSON.stringify([lg.options,lg.selectGroupe]));
+chk('Les vues en onglets, plus de menu déroulant : étiquette, set, état, tableau',lg.options.startsWith('Par étiquette*,Par set,Par état,Tableau')&&!lg.selectGroupe,JSON.stringify([lg.options,lg.selectGroupe]));
 
 console.log('=== 9 quater. UN ONGLET DE LA VERSION PRÉCÉDENTE ===');
 const ancien=await p.evaluate(async()=>{
@@ -789,7 +789,7 @@ const ancien=await p.evaluate(async()=>{
   const c=cartes.find(x=>x.id==='caV1');
   return {entete:FEUILLE[0].join(),tags:c&&c.tags,langue:c&&c.langue};
 });
-chk('L\'en-tête d\'un ancien onglet est mis à jour',/,etiquettes,.*,langue,case,condition,commentaire$/.test(ancien.entete),ancien.entete);
+chk('L\'en-tête d\'un ancien onglet est mis à jour',/,etiquettes,.*,langue,case,condition,commentaire,statut,vendue_prix,vendue_le$/.test(ancien.entete),ancien.entete);
 chk('...et son « ou » devient la première étiquette',(ancien.tags||[]).join()==='Noé'&&ancien.langue==='',JSON.stringify(ancien));
 
 console.log('=== 9 quinquies. MASQUER LES CHIFFRES ===');
@@ -1932,7 +1932,7 @@ const etc=await p.evaluate(async()=>{
   return out;
 });
 chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PO',etc.boutons);
-chk('...l\'état et le commentaire s\'écrivent dans deux nouvelles colonnes, en fin de ligne',etc.ecrit==='EX|Coin haut gauche blanchi|EX|Coin haut gauche blanchi|20'&&etc.relu==='{"condition":"EX","commentaire":"Coin haut gauche blanchi"}',etc.ecrit+' '+etc.relu);
+chk('...l\'état et le commentaire s\'écrivent dans leurs colonnes (S et T), avant celles des ventes',etc.ecrit==='EX|Coin haut gauche blanchi|EX|Coin haut gauche blanchi|23'&&etc.relu==='{"condition":"EX","commentaire":"Coin haut gauche blanchi"}',etc.ecrit+' '+etc.relu);
 chk('...un état inconnu n\'est pas retenu, la casse ne compte pas ; PL se lit PO',etc.inconnu==='|NM|PO',etc.inconnu);
 chk('La vignette porte l\'état, le commentaire en infobulle',etc.pastille===true);
 chk('...en haut à droite, juste avant le drapeau de la langue',etc.coin==='etat+drapeau|true|true',etc.coin);

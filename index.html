@@ -1843,6 +1843,38 @@ td.nba-qt-faible{color:var(--danger)}
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
 .ca-sec-etat .ca-sec-h .ca-cond{position:static;flex:none}
+/* La vue tableau : une ligne par carte, les champs dans la ligne. */
+.ca-tab-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.ca-tab{width:100%;border-collapse:collapse;font-size:0.8rem}
+.ca-tab th{position:sticky;top:0;background:var(--surface2);text-align:left;font-weight:600;white-space:nowrap;padding:0}
+.ca-tab th button{all:unset;cursor:pointer;display:block;padding:0.45rem 0.5rem;color:var(--text-dim);font-size:0.72rem}
+.ca-tab th.on button,.ca-tab th button:hover{color:var(--text)}
+.ca-tab td{padding:0.25rem 0.5rem;border-top:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+.ca-tab tbody tr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.ca-tab tfoot td{font-weight:700;border-top:2px solid var(--border2);padding:0.45rem 0.5rem}
+.ca-tc-nom{position:sticky;left:0;background:var(--surface);z-index:1;max-width:16rem}
+.ca-tab tbody tr:hover .ca-tc-nom{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.ca-tab-ouvrir{all:unset;cursor:pointer;display:flex;align-items:center;gap:0.5rem;max-width:16rem}
+.ca-tab-ouvrir:hover .ca-tab-n{color:var(--accent);text-decoration:underline}
+.ca-tab-n{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ca-tab-img{width:1.9rem;height:2.65rem;flex:none;border-radius:3px;background:var(--surface2);overflow:hidden}
+.ca-tab-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ca-tc-set{max-width:11rem;overflow:hidden;text-overflow:ellipsis;color:var(--text-mid)}
+.ca-tc-num{text-align:right;font-family:var(--font-mono);font-size:0.74rem}
+.ca-tc-cote{color:var(--text-dim)}
+.ca-tc-revu{font-family:var(--font-mono);font-size:0.7rem;color:var(--text-dim)}
+.ca-jamais{color:var(--warning,#e7a116)}
+.ca-tc-av{text-align:center}
+.ca-tab-in{width:4.6rem;background:var(--surface2);border:1px solid var(--border);color:var(--text);font:inherit;
+  font-family:var(--font-mono);font-size:0.76rem;padding:0.22rem 0.35rem;border-radius:6px;text-align:right}
+.ca-tab-in:focus{outline:none;border-color:var(--accent)}
+.ca-tab-in.ko{border-color:var(--danger)}
+.ca-tab-in::placeholder{color:var(--text-dim);opacity:.65}
+.ca-tab-etat{background:var(--surface2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:0.74rem;font-weight:700;padding:0.18rem 0.2rem;border-radius:6px}
+.ca-tab-etat[class*="ca-cond-"]{position:static;height:auto;min-width:0;color:#fff;border-color:transparent}
+.ca-tab-etat.ca-cond-GD{color:#212529}
+.ca-tab-etat option{background:var(--surface2);color:var(--text)}
+.ca-tab-aide{margin-top:0.4rem}
 .ca-barre{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
 .ca-q{flex:1;min-width:180px;background:var(--surface2);border:1px solid var(--border);color:var(--text);
   font:inherit;font-size:0.82rem;padding:0.42rem 0.65rem;border-radius:8px;outline:none}
@@ -11913,7 +11945,9 @@ function adpRestoreCache(){
   adpPoints=cacheGet('adpPoints',[]); brsLignes=cacheGet('brsLignes',[]);
   jpPlan=cacheGet('jpPlan',[]); jpJournal=cacheGet('jpJournal',[]);
   jpMesures=cacheGet('jpMesures',[]); jpCheck=cacheGet('jpCheck',[]);
-  cartes=cacheGet('cartes',[]).map(c=>c.tags?c:{...c,tags:caTags(c.ou),langue:c.langue||''});
+  { const l=cacheGet('cartes',[]).map(c=>c.tags?c:{...c,tags:caTags(c.ou),langue:c.langue||''});
+    cartes=l.filter(c=>c.statut!=='vendue'); cartesVendues=l.filter(c=>c.statut==='vendue');
+    caHistLireCache(); }
   projTagsInvalidate();
 }
 // ── Le fil du projet ──────────────────────────────────────────────────────
@@ -20816,7 +20850,11 @@ const CA_SHEET='cartes';
 // en dernières colonnes, pour ne rien décaler. (« etat » dit autre chose :
 // qu'aucune image n'a été trouvée.)
 const CA_HEADER=['id','section','nom','url','prix','vente','etiquettes','image','drive_id','ref','cote',
-                 'ordre','etat','raison','created_at','updated_at','langue','case','condition','commentaire'];
+                 'ordre','etat','raison','created_at','updated_at','langue','case','condition','commentaire',
+                 'statut','vendue_prix','vendue_le'];
+// Le statut d'une carte : en collection (vide), à vendre, ou vendue — une
+// carte vendue sort de la collection mais reste dans l'historique des ventes.
+const CA_STATUTS=['','a_vendre','vendue'];
 // Les états, du meilleur au pire, dans l'ordre de Cardmarket.
 const CA_ETATS=[['MT','Mint'],['NM','Near Mint'],['EX','Excellent'],['GD','Good'],['LP','Light Played'],['PO','Poor']];
 // PL (Played) a existé un temps : il fait doublon avec PO, une carte notée PL se lit PO.
@@ -20838,7 +20876,7 @@ const LS_CA_DOSSIER='kanban_cartes_dossier';
 // Ce que la v1.67 avait déjà trouvé, appareil par appareil : l'import s'en sert
 // pour ne pas refaire une seule recherche déjà faite.
 const LS_CA_IMG='kanban_cartes_img2';
-let cartes=[], cartesLoaded=false, cartesLoadedAt=0;
+let cartes=[], cartesVendues=[], cartesLoaded=false, cartesLoadedAt=0;
 // Tri par défaut : l'ORDRE de chaque section, choisi à la main.
 let caRecherche='', caOu='', caTri='ordre', caEd=null, caGen=0, caDeplacement=false;
 // Regrouper par section (l'origine des cartes) ou par PREMIÈRE étiquette — la
@@ -20850,7 +20888,7 @@ const LS_CA_GROUPE='kanban_cartes_groupe2';
 // La section faisait doublon avec la première étiquette. Trois vues, en
 // onglets pour passer de l'une à l'autre d'un clic : par première étiquette,
 // par set, par état.
-const CA_VUES=[['etiquette','Par étiquette'],['set','Par set'],['etat','Par état']];
+const CA_VUES=[['etiquette','Par étiquette'],['set','Par set'],['etat','Par état'],['tableau','Tableau']];
 let caGroupe=(()=>{ try{ const v=localStorage.getItem(LS_CA_GROUPE); return CA_VUES.some(x=>x[0]===v)?v:'etiquette'; }catch(e){ return 'etiquette'; } })();
 // Les cartes portant l'une de ces étiquettes sont des CADEAUX : elles restent
 // visibles, et leur section garde son total, mais elles ne comptent pas dans
@@ -21237,8 +21275,9 @@ const caId=()=>'ca'+Date.now().toString(36)+(caSeq=(caSeq+1)%46656).toString(36)
 const caNum=v=>v==null||v===''?'':String(v);
 const caRow=c=>[c.id,c.section||'',c.nom||'',c.url||'',caNum(c.prix),caNum(c.vente),caTags(c.tags).join(', '),
   c.image||'',c.drive_id||'',c.ref||'',caNum(c.cote),String(c.ordre||0),c.etat||'',c.raison||'',
-  c.created_at||'',c.updated_at||'',c.langue||'',c.case||'',c.condition||'',c.commentaire||''];
-const caTombe=id=>[id,'','','','','','','','','','','','','','',td(),'','','',''];
+  c.created_at||'',c.updated_at||'',c.langue||'',c.case||'',c.condition||'',c.commentaire||'',
+  c.statut||'',caNum(c.vendue_prix),c.vendue_le||''];
+const caTombe=id=>[id,'','','','','','','','','','','','','','',td(),'','','','','','',''];
 function caDeLigne(x){
   const g=i=>String(x[i]==null?'':x[i]).trim();
   const n=i=>{ const v=g(i); return v===''?null:nbFr(v,null); };
@@ -21247,23 +21286,30 @@ function caDeLigne(x){
     image:caWeb(g(7)),drive_id:g(8)==='-'?'':g(8),ref:g(9),cote:n(10),ordre:parseInt(g(11),10)||0,
     etat:g(12),raison:g(13),created_at:g(14),updated_at:g(15),
     langue:CA_LANGUES.some(l=>l[0]===lg)?lg:'',case:g(17),
-    condition:caEtatLu(g(18)),commentaire:g(19),...(g(18).toUpperCase()==='PL'?{pl:true}:{})};
+    condition:caEtatLu(g(18)),commentaire:g(19),
+    statut:CA_STATUTS.includes(g(20))?g(20):'',vendue_prix:n(21),vendue_le:g(22),
+    ...(g(18).toUpperCase()==='PL'?{pl:true}:{})};
 }
+// Les deux onglets : « cartes » (la collection) et « cartes_prix »
+// (l'historique de mes prix). Ceux qui manquent sont créés d'un coup.
 async function ensureCartesSheet(){
   const titles=await sheetTitres();
-  if(titles.includes(CA_SHEET))return true;
+  const manque=[CA_SHEET,CA_HIST].filter(t=>!titles.includes(t));
+  if(!manque.length){ caHistPret=true; return true; }
   sheetTitresOublie();
   await authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${cfg.spreadsheetId}:batchUpdate`,
     {method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({requests:[{addSheet:{properties:{title:CA_SHEET}}}]})});
-  await sheetPut(`${CA_SHEET}!A1`,[CA_HEADER]);
+     body:JSON.stringify({requests:manque.map(t=>({addSheet:{properties:{title:t}}}))})});
+  if(manque.includes(CA_SHEET))await sheetPut(`${CA_SHEET}!A1`,[CA_HEADER]);
+  if(manque.includes(CA_HIST))await sheetPut(`${CA_HIST}!A1`,[CA_HIST_HEADER]);
+  caHistPret=true;
 }
 // Chargée à la première visite de la page, pas au démarrage : l'ouverture de
 // l'application reste sous les dix appels.
 async function loadCartes(){
   if(!accessToken)return;
   await ensureCartesSheet();
-  const [tout]=await sheetBatchGet([`${CA_SHEET}!A:T`]);
+  const [tout,hist]=await sheetBatchGet([`${CA_SHEET}!A:W`,`${CA_HIST}!A:I`]);
   // L'en-tête suit le schéma : l'onglet reste lisible tel quel dans Sheets.
   if(tout.length&&(tout[0]||[]).join('|')!==CA_HEADER.join('|'))await sheetPut(`${CA_SHEET}!A1`,[CA_HEADER]);
   const l=tout.slice(1).filter(x=>x[0]);
@@ -21271,17 +21317,26 @@ async function loadCartes(){
   l.forEach(x=>{ const c=caDeLigne(x); if(!c.id)return;
     if(c.id===CA_CFG_ID){ caCfgLire(String(x[13]==null?'':x[13])); return; }   // le réglage n'est pas une carte
     if(c.nom)m[c.id]=c; else delete m[c.id]; });
-  cartes=Object.values(m);
-  const exPl=cartes.filter(c=>c.pl); exPl.forEach(c=>{ delete c.pl; });
+  const toutes=Object.values(m);
+  cartes=toutes.filter(c=>c.statut!=='vendue'); cartesVendues=toutes.filter(c=>c.statut==='vendue');
+  caHistLire((hist||[]).slice(1));
+  const exPl=toutes.filter(c=>c.pl); exPl.forEach(c=>{ delete c.pl; });
   if(exPl.length)caSauver(exPl);
   cartesLoaded=true; cartesLoadedAt=Date.now();
   caMigrerSections();
   // Les ordres hérités (un compteur global) deviennent des positions par
   // section ; trous et doublons se résorbent ici, une fois pour toutes.
   caCompacter();
-  cacheSet('cartes',cartes);
+  // L'historique rattrape ce qui a changé sans lui (autre appareil d'avant,
+  // classeur modifié à la main) ; la première fois, il note le point de départ.
+  caHistSynchroniser();
+  cacheSet('cartes',caTout());
 }
-const caParId=id=>cartes.find(c=>c.id===id)||null;
+// Une carte vendue n'est plus dans « cartes » : elle vit dans « cartesVendues »,
+// d'où l'onglet Ventes la tire. Toutes les vues, tous les totaux, ne voient
+// ainsi que la collection, sans avoir à l'exclure.
+const caParId=id=>cartes.find(c=>c.id===id)||cartesVendues.find(c=>c.id===id)||null;
+const caTout=()=>cartes.concat(cartesVendues);
 // ── L'ordre des groupes ───────────────────────────────────────────────────
 // Choisi à la main, il est rangé dans l'onglet « cartes » lui-même, sur une
 // ligne de réglage (clé « cfg:ordre », le détail en colonne N) : il suit donc
@@ -21386,13 +21441,17 @@ function caMigrerSections(){
 const CA_ABSENTE='introuvable-2';
 const caAbsente=c=>c.etat===CA_ABSENTE;
 function caPoser(c){
-  const i=cartes.findIndex(x=>x.id===c.id);
-  if(i>=0)cartes[i]=c; else cartes.push(c);
+  const dans=c.statut==='vendue'?cartesVendues:cartes, hors=dans===cartes?cartesVendues:cartes;
+  const j=hors.findIndex(x=>x.id===c.id); if(j>=0)hors.splice(j,1);
+  const i=dans.findIndex(x=>x.id===c.id);
+  if(i>=0)dans[i]=c; else dans.push(c);
 }
 // Ce que fait l'utilisateur part tout de suite.
-async function caSauver(liste){
-  liste.forEach(c=>{ c.updated_at=td(); caPoser(c); });
-  cacheSet('cartes',cartes);
+// La source dit d'où vient le changement (fiche, revue, tableau, vente…) :
+// l'historique de mes prix la garde.
+async function caSauver(liste,source){
+  liste.forEach(c=>{ c.updated_at=td(); caPoser(c); caHistSuivre(c,source||'maj'); });
+  cacheSet('cartes',caTout());
   if(!accessToken)return true;
   return sheetBatchUpsert(CA_SHEET,liste.map(caRow));
 }
@@ -21413,8 +21472,90 @@ function caPlusTard(c,nouvelle){
 // sérialisait cent fois la collection entière.
 let caCacheT=null;
 function caCacheBientot(){ clearTimeout(caCacheT); caCacheT=setTimeout(caCacheEcrire,400); }
-function caCacheEcrire(){ if(caCacheT){ clearTimeout(caCacheT); caCacheT=null; } cacheSet('cartes',cartes); }
+function caCacheEcrire(){ if(caCacheT){ clearTimeout(caCacheT); caCacheT=null; } cacheSet('cartes',caTout()); }
+// ── L'HISTORIQUE DE MES PRIX ──────────────────────────────────────────────
+// Le prix qui compte, c'est le MIEN : celui que je fixe pour la carte, selon
+// son état — la cote de la base, elle, est la même pour tous les états. Chaque
+// fois que je change le prix de vente ou l'état d'une carte, ou que je le
+// confirme pendant une revue, un point est noté dans l'onglet « cartes_prix » :
+// une ligne par carte et par jour (clé « carte|date »), la dernière du jour
+// l'emporte. Le tout premier point d'une carte, posé quand le suivi commence,
+// est un « départ » : il ne compte pas comme une revue.
+const CA_HIST='cartes_prix';
+const CA_HIST_HEADER=['id','carte','date','vente','cote','etat','source','nom','updated_at'];
+let caHist=new Map(), caHistPret=false, caHistAttente={}, caHistT=null;
+const caHistRow=p=>[p.carte+'|'+p.date,p.carte,p.date,caNum(p.vente),caNum(p.cote),p.etat||'',p.source||'',p.nom||'',p.updated_at||''];
+function caHistDeLigne(x){
+  const g=i=>String(x[i]==null?'':x[i]).trim(), n=i=>{ const v=g(i); return v===''?null:nbFr(v,null); };
+  return {carte:g(1),date:g(2),vente:n(3),cote:n(4),etat:caEtatLu(g(5)),source:g(6),nom:g(7),updated_at:g(8)};
+}
+function caHistPoser(p){
+  const l=caHist.get(p.carte)||[];
+  const i=l.findIndex(x=>x.date===p.date);
+  if(i>=0)l[i]=p; else { l.push(p); l.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); }
+  caHist.set(p.carte,l);
+}
+function caHistLire(lignes){
+  caHist=new Map();
+  lignes.forEach(x=>{ const p=caHistDeLigne(x); if(p.carte&&/^\d{4}-\d\d-\d\d$/.test(p.date))caHistPoser(p); });
+  // Ce qui attend d'être écrit l'emporte sur ce qu'on vient de relire.
+  Object.values(caHistAttente).forEach(caHistPoser);
+  caHistCache();
+}
+function caHistLireCache(){ caHist=new Map(); (cacheGet('cartes_prix',[])||[]).forEach(p=>{ if(p&&p.carte&&p.date)caHistPoser(p); }); }
+let caHistCacheT=null;
+function caHistCache(){ clearTimeout(caHistCacheT); caHistCacheT=setTimeout(()=>cacheSet('cartes_prix',[...caHist.values()].flat()),400); }
+const caHistDe=id=>caHist.get(id)||[];
+const caHistDernier=id=>{ const l=caHist.get(id); return l&&l.length?l[l.length-1]:null; };
+// La dernière fois que j'ai fixé ou confirmé le prix d'une carte ('' : jamais).
+const caRevuLe=id=>{ const l=caHistDe(id); for(let i=l.length-1;i>=0;i--)if(l[i].source!=='depart')return l[i].date; return ''; };
+// Noter un point si le prix ou l'état a changé — toujours pour une revue (on
+// confirme le prix) ou une vente. Une carte vendue n'a plus de prix à suivre.
+function caHistSuivre(c,source,venteForcee){
+  if(!c||!c.id||!c.nom)return false;
+  if(c.statut==='vendue'&&source!=='vente')return false;
+  const d=caHistDernier(c.id), v=venteForcee!==undefined?venteForcee:(c.vente??null), e=c.condition||'';
+  if(!d&&source==='maj')source='depart';
+  if(d&&d.vente===v&&(d.etat||'')===e&&source!=='revue'&&source!=='vente')return false;
+  const jour=td();
+  // Le point de départ du jour ne s'efface pas sous un vrai changement : il
+  // recule d'un jour, pour qu'on voie d'où le prix est parti.
+  if(d&&d.date===jour&&d.source==='depart'&&source!=='depart'){
+    const hier=new Date(jour+'T12:00:00'); hier.setDate(hier.getDate()-1);
+    const q={...d,date:ymd(hier)}; caHistPoser(q); caHistAttente[q.carte+'|'+q.date]=q;
+  }
+  const p={carte:c.id,date:jour,vente:v,cote:c.cote??null,etat:e,source,nom:c.nom,updated_at:new Date().toISOString()};
+  caHistPoser(p); caHistAttente[p.carte+'|'+p.date]=p;
+  clearTimeout(caHistT); caHistT=setTimeout(caHistVider,CA_DELAI_ECR);
+  caHistCache();
+  return true;
+}
+async function caHistVider(){
+  clearTimeout(caHistT);
+  if(!accessToken||!caHistPret)return;
+  const l=Object.values(caHistAttente); if(!l.length)return;
+  caHistAttente={};
+  const ok=await sheetBatchUpsert(CA_HIST,l.map(caHistRow));
+  if(ok===false)l.forEach(p=>{ caHistAttente[p.carte+'|'+p.date]=caHistAttente[p.carte+'|'+p.date]||p; });
+}
+// Au chargement : une carte sans historique reçoit son point de départ ; une
+// carte dont le prix ou l'état a changé hors de l'historique, un point « maj ».
+function caHistSynchroniser(){
+  let n=0;
+  cartes.forEach(c=>{ if(caHistSuivre(c,'maj'))n++; });
+  return n;
+}
+// Mon prix à une date : le dernier point noté ce jour-là ou avant (null : pas
+// encore suivi). L'estimation suit la règle de toute la page : mon prix de
+// vente, à défaut la cote.
+function caHistA(id,date){
+  const l=caHistDe(id); let r=null;
+  for(const p of l){ if(p.date<=date)r=p; else break; }
+  return r;
+}
+const caHistEst=p=>p?(p.vente!=null?p.vente:p.cote!=null?p.cote:null):null;
 async function caVider(){
+  await caHistVider();
   if(caCacheT)caCacheEcrire();
   clearTimeout(caAttenteT);
   const l=Object.values(caAttenteEcr); caAttenteEcr={};
@@ -21913,7 +22054,7 @@ async function renderCartes(){
       <button class="btn-nav out" onclick="caOuvrir(null)">+ Ajouter une carte</button></div>`;
     return;
   }
-  const parSet=caGroupe==='set', parEtat=caGroupe==='etat';
+  const parSet=caGroupe==='set', parEtat=caGroupe==='etat', parTab=caGroupe==='tableau';
   const secs=caSections();
   // Les filtres dans l'ordre des sections, pour qu'on les retrouve au même
   // endroit ; viennent ensuite les étiquettes qui ne sont jamais premières,
@@ -21948,7 +22089,7 @@ async function renderCartes(){
         `<button class="ca-vue${caGroupe===v?' on':''}" role="tab" aria-selected="${caGroupe===v}" onclick="caGrouper('${v}')">${l}</button>`).join('')}</div>
       <div class="ca-actions">
         ${caGroupe==='etiquette'&&!caReordonner?`<button class="btn-nav${caDeplacement?'':' out'}" onclick="caDeplacementBascule()" title="Changer l'ordre des cartes dans leur section">${caDeplacement?'✓ Fin du déplacement':'✥ Déplacer'}</button>`:''}
-        ${parEtat?'':`<button class="btn-nav${caReordonner?'':' out'}" onclick="caOrdreBascule()" title="Choisir l'ordre des groupes">${caReordonner?'✓ Terminé':'⇅ Ordre'}</button>`}
+        ${parEtat||parTab?'':`<button class="btn-nav${caReordonner?'':' out'}" onclick="caOrdreBascule()" title="Choisir l'ordre des groupes">${caReordonner?'✓ Terminé':'⇅ Ordre'}</button>`}
         ${caReordonner&&!parEtat&&(caOrdre[caGroupe==='set'?'set':'etiquette']||[]).length?`<button class="btn-nav out" onclick="caOrdreRaz('${caGroupe==='set'?'set':'etiquette'}')" title="Revenir à l'ordre d'origine">${caGroupe==='set'?'Ordre de sortie':'Ordre alphabétique'}</button>`:''}
         <button class="btn-nav out" onclick="caChiffresBascule()" title="${caChiffres?'Masquer':'Afficher'} les totaux">${caChiffres?'Masquer':'Afficher'} les chiffres</button>
         <button class="btn-nav" onclick="caOuvrir(null)">+ Carte</button></div>
@@ -21957,10 +22098,10 @@ async function renderCartes(){
     <div class="ca-barre">
       <input type="search" class="ca-q" id="caQ" placeholder="Chercher une carte…" value="${MD_ATT(caRecherche)}"
         oninput="caRecherche=this.value;caRedessinerBientot()">
-      <select class="ca-tri" onchange="caTri=this.value;caRedessiner()" title="Trier les cartes de chaque groupe">
+      ${parTab?'':`<select class="ca-tri" onchange="caTri=this.value;caRedessiner()" title="Trier les cartes de chaque groupe">
         ${[['ordre',parEtat?'Prix estimé ↓':'Ordre'],['prix-','Prix ↓'],['prix+','Prix ↑'],['nom','Nom A→Z']].map(([v,l])=>
           `<option value="${v}"${caTri===v?' selected':''}>${l}</option>`).join('')}
-      </select>
+      </select>`}
       ${`<select class="ca-tri${caEtatFiltre?' ca-filtre-on':''}" id="caEtatF" onchange="caEtatFiltre=this.value;caRedessiner();this.classList.toggle('ca-filtre-on',!!this.value)" title="Filtrer par état">
         <option value="">Tous les états</option>${CA_ETATS.map(([v,l])=>`<option value="${v}"${caEtatFiltre===v?' selected':''}>${v} — ${l} (${cartes.filter(c=>c.condition===v).length})</option>`).join('')}
         <option value="${CA_SANS_ETAT}"${caEtatFiltre===CA_SANS_ETAT?' selected':''}>Sans état (${cartes.filter(c=>!c.condition).length})</option></select>`}
@@ -21982,9 +22123,9 @@ async function renderCartes(){
         langue <select class="ca-tri" onchange="caCocherReglage(null,this.value)">${[['','—']].concat(CA_LANGUES.map(l=>[l[0],l[2]])).map(([v,l])=>`<option value="${v}"${caCocherLg===v?' selected':''}>${l}</option>`).join('')}</select>
         <span class="ca-aide">un clic sur une case grise l'ajoute</span></span>`:''}
     </div>`:''}
-    <div id="caSections">${parSet?sv.html:caSectionsHtml(vis)}</div>`;
+    <div id="caSections">${parSet?sv.html:parTab?caTableauHtml(vues):caSectionsHtml(vis)}</div>`;
   caTuPoser(document.getElementById('caSections'));
-  caChargerImages(parSet?sv.vues:vues,++caGen);
+  if(parTab)caTabImages(vues,++caGen); else caChargerImages(parSet?sv.vues:vues,++caGen);
 }
 // LA RELECTURE EN ARRIÈRE-PLAN. La page est déjà affichée ; si la table a
 // changé entre-temps (un autre appareil), on redessine — sans toucher au
@@ -22045,6 +22186,132 @@ function caSectionsEtatHtml(vis){
       <div class="ca-grille">${l.map(c=>caTu(c.id,caTuile(c))).join('')}</div>
     </section>`; }).join('');
   return html||'<div class="ca-vide">Aucune carte ne correspond.</div>';
+}
+// ── LA VUE TABLEAU ────────────────────────────────────────────────────────
+// Une ligne par carte, pour mettre à jour vite : l'état, le prix d'achat, MON
+// prix et « à vendre » se modifient dans la ligne ; Entrée ou ↓ passe à la
+// ligne suivante, comme dans un tableur. Les filtres et la recherche
+// s'appliquent ; un clic sur un titre de colonne trie.
+const LS_CA_TAB_TRI='kanban_cartes_tab_tri';
+let caTabTri=(()=>{ try{ const o=JSON.parse(localStorage.getItem(LS_CA_TAB_TRI)||'null'); if(o&&o.col)return o; }catch(e){} return {col:'estimee',dir:-1}; })();
+// Le set d'une carte : sa case dans un set suivi, à défaut la référence lue.
+function caSetDe(c,memo){
+  const k=caCaseDe(c); if(!k)return c.ref||'';
+  if(memo&&memo.has(k))return memo.get(k);
+  const l=caCaseLibelle(k); if(memo)memo.set(k,l); return l;
+}
+const CA_TAB_COLS=[
+  ['nom','Carte',c=>c.nom.toLowerCase()],
+  ['etiquette','Étiquette',c=>(caTags(c.tags)[0]||'').toLowerCase()],
+  ['set','Set',(c,m)=>caSetDe(c,m).toLowerCase()],
+  ['langue','Langue',c=>c.langue||null],
+  ['etat','État',c=>{ const i=CA_ETATS.findIndex(e=>e[0]===c.condition); return i<0?null:i; }],
+  ['prix','Achat',c=>c.prix],
+  ['cote','Cote',c=>c.cote],
+  ['estimee','Mon prix',c=>caEstimee(c)],
+  ['pv','Plus-value',c=>caPv(c)],
+  ['revu','Revu le',c=>caRevuLe(c.id)||null],
+  ['statut','À vendre',c=>c.statut==='a_vendre'?1:0]];
+function caTabTrier(col){
+  caTabTri=caTabTri.col===col?{col,dir:-caTabTri.dir}:{col,dir:['nom','etiquette','set','langue','etat'].includes(col)?1:-1};
+  try{ localStorage.setItem(LS_CA_TAB_TRI,JSON.stringify(caTabTri)); }catch(e){}
+  caRedessiner();
+}
+// Les vides en dernier, dans les deux sens.
+function caTabOrdonner(l){
+  const col=CA_TAB_COLS.find(x=>x[0]===caTabTri.col)||CA_TAB_COLS[7], memo=new Map(), d=caTabTri.dir;
+  const v=new Map(l.map(c=>[c.id,col[2](c,memo)]));
+  return l.slice().sort((a,b)=>{ const x=v.get(a.id), y=v.get(b.id);
+    const vx=x==null||x==='', vy=y==null||y==='';
+    if(vx||vy)return vx&&vy?a.nom.localeCompare(b.nom,'fr'):vx?1:-1;
+    const r=typeof x==='string'?x.localeCompare(y,'fr'):x<y?-1:x>y?1:0;
+    return r*d||a.nom.localeCompare(b.nom,'fr'); });
+}
+const caDateCourte=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(2,4)}`:'';
+const caTabNum=v=>v==null?'':String(v).replace('.',',');
+const caPvHtml=c=>{ const v=caPv(c); if(v==null)return '';
+  return `<span class="${v>0?'ca-gain':v<0?'ca-perte':''}">${caSigne(v)}</span> <small>${caPct(v/c.prix*100)}</small>`; };
+function caTabLigne(c,memo){
+  const lg=caLangue(c), im=caImmediate(c)||c.image||'', t=caTags(c.tags), revu=caRevuLe(c.id);
+  return `<tr data-k="${MD_ATT(c.id)}">
+    <td class="ca-tc-nom"><button class="ca-tab-ouvrir" onclick="caOuvrir(this.closest('tr').dataset.k)" title="Ouvrir la fiche">
+      <span class="ca-tab-img">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="ca-tab-n">${tdEsc(c.nom)}</span></button></td>
+    <td class="ca-tc-et">${t.length?`<span class="ca-ou">${tdEsc(t[0])}</span>${t.length>1?`<span class="ca-plus" title="${MD_ATT(t.join(', '))}">+${t.length-1}</span>`:''}`:''}</td>
+    <td class="ca-tc-set">${tdEsc(caSetDe(c,memo))}</td>
+    <td class="ca-tc-lg">${lg?`<span class="ca-lg ca-lg-${lg[0]} ca-lg-mini" title="${lg[1]}" role="img" aria-label="${lg[1]}">${lg[2]}</span>`:''}</td>
+    <td><select class="ca-tab-etat${c.condition?' ca-cond-'+c.condition:''}" data-f="condition" onchange="caTabEdit(this)" onkeydown="caTabTouche(event)" aria-label="État">
+      ${[['','—']].concat(CA_ETATS).map(([v,l])=>`<option value="${v}"${c.condition===v?' selected':''} title="${l}">${v||'—'}</option>`).join('')}</select></td>
+    <td><input class="ca-tab-in" data-f="prix" value="${caTabNum(c.prix)}" inputmode="decimal" onchange="caTabEdit(this)" onkeydown="caTabTouche(event)" aria-label="Prix d'achat"></td>
+    <td class="ca-tc-num ca-tc-cote">${c.cote!=null?caEur(c.cote):''}</td>
+    <td><input class="ca-tab-in ca-tab-vente" data-f="vente" value="${caTabNum(c.vente)}" inputmode="decimal" placeholder="${c.cote!=null?MD_ATT(caTabNum(c.cote)):'—'}" onchange="caTabEdit(this)" onkeydown="caTabTouche(event)" aria-label="Mon prix de vente"></td>
+    <td class="ca-tc-num ca-tc-pv">${caPvHtml(c)}</td>
+    <td class="ca-tc-revu" title="${revu?'Prix fixé ou confirmé le '+revu:'Prix jamais revu'}">${revu?caDateCourte(revu):'<span class="ca-jamais">jamais</span>'}</td>
+    <td class="ca-tc-av"><input type="checkbox" data-f="statut" onchange="caTabEdit(this)" ${c.statut==='a_vendre'?'checked':''} aria-label="À vendre"></td>
+  </tr>`;
+}
+// Les totaux, sans les cadeaux, comme partout ; seulement chiffres affichés.
+function caTabPied(l){
+  if(!caChiffres)return '';
+  const c=l.filter(x=>!caHorsTotal(x)), pv=c.filter(x=>caPv(x)!=null);
+  const s=f=>c.reduce((t,x)=>t+(f(x)||0),0), tpv=pv.reduce((t,x)=>t+caPv(x),0);
+  return `<tr><td>${c.length} carte${c.length>1?'s':''}${caHors.length?` <small>sans ${tdEsc(caHors.join(', '))}</small>`:''}</td><td></td><td></td><td></td><td></td>
+    <td class="ca-tc-num">${caEur(s(x=>x.prix))}</td><td class="ca-tc-num">${caEur(s(x=>x.cote))}</td><td class="ca-tc-num">${caEur(s(caEstimee))}</td>
+    <td class="ca-tc-num"><span class="${tpv>0?'ca-gain':tpv<0?'ca-perte':''}">${caSigne(tpv)}</span></td><td></td><td></td></tr>`;
+}
+function caTableauHtml(l){
+  if(!l.length)return '<div class="ca-vide">Aucune carte ne correspond.</div>';
+  const memo=new Map();
+  const th=CA_TAB_COLS.map(([k,t])=>`<th class="ca-th-${k}${caTabTri.col===k?' on':''}"><button onclick="caTabTrier('${k}')" title="Trier">${t}${caTabTri.col===k?(caTabTri.dir>0?' ▲':' ▼'):''}</button></th>`).join('');
+  return `<div class="ca-tab-wrap"><table class="ca-tab"><thead><tr>${th}</tr></thead>
+    <tbody>${caTabOrdonner(l).map(c=>caTabLigne(c,memo)).join('')}</tbody>
+    <tfoot id="caTabPied">${caTabPied(l)}</tfoot></table></div>
+    <div class="ca-aide ca-tab-aide">Mon prix : vide = la cote (en gris). Entrée ou ↓ : ligne suivante · ↑ : précédente. Enregistré au fil de l'eau.</div>`;
+}
+// Les vignettes archivées sur l'appareil arrivent après coup.
+async function caTabImages(l,gen){
+  for(const c of l){
+    if(gen!==caGen)return;
+    if(caImmediate(c)||!c.drive_id||c.drive_id==='-')continue;
+    const src=await caLocale(c); if(!src||gen!==caGen)continue;
+    const b=document.querySelector(`#caSections tr[data-k="${CSS.escape(c.id)}"] .ca-tab-img`);
+    if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${MD_ATT(src)}" alt="">`;
+  }
+}
+// Une modification dans le tableau : écrite avec les autres, groupées (une
+// écriture toutes les quelques secondes, pas une par cellule), notée dans
+// l'historique de mes prix, et la ligne se met à jour sans redessiner.
+function caSauverBientot(c,source){ caHistSuivre(c,source); caPlusTard(c); caTuCache.delete(c.id); }
+function caTabEdit(el){
+  const tr=el.closest('tr'), c=tr&&caParId(tr.dataset.k); if(!c)return;
+  const f=el.dataset.f;
+  if(f==='prix'||f==='vente'){
+    const v=el.value.trim(), n=v===''?null:nbFr(v,null);
+    if(v!==''&&(n==null||n<0)){ el.classList.add('ko'); return; }
+    el.classList.remove('ko'); el.value=caTabNum(n);
+    if(c[f]===n)return; c[f]=n;
+  } else if(f==='condition'){
+    if(c.condition===el.value)return; c.condition=el.value;
+    el.className='ca-tab-etat'+(c.condition?' ca-cond-'+c.condition:'');
+  } else if(f==='statut'){ c.statut=el.checked?'a_vendre':''; }
+  caSauverBientot(c,'tableau');
+  const pv=tr.querySelector('.ca-tc-pv'); if(pv)pv.innerHTML=caPvHtml(c);
+  const r=tr.querySelector('.ca-tc-revu'), d=caRevuLe(c.id); if(r){ r.innerHTML=d?caDateCourte(d):'<span class="ca-jamais">jamais</span>'; r.title=d?'Prix fixé ou confirmé le '+d:'Prix jamais revu'; }
+  caTabTotauxMaj();
+}
+function caTabTotauxMaj(){
+  const ids=[...document.querySelectorAll('#caSections tbody tr[data-k]')].map(t=>t.dataset.k);
+  const l=ids.map(caParId).filter(Boolean);
+  const pied=document.getElementById('caTabPied'); if(pied)pied.innerHTML=caTabPied(l);
+  caChiffresMaj(l);
+}
+// Entrée / ↓ : même colonne, ligne suivante ; ↑ : précédente.
+function caTabTouche(e){
+  const el=e.target, sens=e.key==='Enter'||(e.key==='ArrowDown'&&el.tagName==='INPUT')?1:e.key==='ArrowUp'&&el.tagName==='INPUT'?-1:0;
+  if(!sens)return;
+  e.preventDefault();
+  let tr=el.closest('tr'); tr=sens>0?tr.nextElementSibling:tr.previousElementSibling;
+  const cible=tr&&tr.querySelector(`[data-f="${el.dataset.f}"]`);
+  if(cible){ cible.focus(); if(cible.select)cible.select(); } else el.blur();
 }
 // LES TUILES SE RÉUTILISENT. Redessiner (un filtre, une recherche, un tri) ne
 // refabrique que les tuiles qui ont changé : les autres sont reprises telles
@@ -22163,6 +22430,7 @@ function caRedessiner(){
   const vis=caGroupes().map(s=>({s,l:caVisibles(s)}));
   caChiffresMaj(vis.flatMap(x=>x.l));
   if(caGroupe==='set'){ const sv=caSetsVue(); box.innerHTML=sv.html; caTuPoser(box); caChargerImages(sv.vues,++caGen); return; }
+  if(caGroupe==='tableau'){ const l=vis.flatMap(x=>x.l); box.innerHTML=caTableauHtml(l); caTabImages(l,++caGen); return; }
   box.innerHTML=caSectionsHtml(vis); caTuPoser(box);
   caChargerImages(vis.flatMap(x=>x.l),++caGen);
 }
@@ -22629,7 +22897,7 @@ function caCocherCase(cid,k){
   caPlusTard(c,true);                                 // regroupées : vingt clics, une écriture
   caRedessiner();
   offerUndo(`${e.nom} (${e.ext} ${n}) ajoutée`,async()=>{
-    cartes=cartes.filter(x=>x.id!==c.id); delete caAttenteEcr[c.id]; cacheSet('cartes',cartes);
+    cartes=cartes.filter(x=>x.id!==c.id); delete caAttenteEcr[c.id]; cacheSet('cartes',caTout());
     if(accessToken)await sheetBatchUpsert(CA_SHEET,[caTombe(c.id)]);
     caRedessiner();
   });
@@ -22856,7 +23124,7 @@ async function caEnregistrer(suivante){
   const k=cleG(c), dernier=Math.max(c.ordre||0,...cartes.filter(x=>x.id!==c.id&&cleG(x)===k).map(x=>x.ordre||0));
   const copies=Array.from({length:enPlus},(_,i)=>({...c,id:caId(),created_at:td(),ordre:dernier+1+i}));
   const lot=[c,...copies];
-  const ok=suite?(caSauver(lot),true):await caSauver(lot);
+  const ok=suite?(caSauver(lot,'fiche'),true):await caSauver(lot,'fiche');
   caCompacter();
   if(!ok){ toast('ÉCHEC de l\'enregistrement','err'); }
   renderCartes();
@@ -22865,8 +23133,8 @@ async function caEnregistrer(suivante){
   const xN=lot.length>1?` ×${avant?enPlus:lot.length}`:'';
   offerUndo(avant?`« ${nom} » modifiée${enPlus?` (+${enPlus} exemplaire${enPlus>1?'s':''})`:''}`:`« ${nom} »${xN} ajoutée${lot.length>1?'s':''}`,async()=>{
     const retirer=(avant?copies:lot).map(x=>x.id);
-    if(avant)await caSauver([avant]);
-    if(retirer.length){ cartes=cartes.filter(x=>!retirer.includes(x.id)); cacheSet('cartes',cartes);
+    if(avant)await caSauver([avant],'annulation');
+    if(retirer.length){ cartes=cartes.filter(x=>!retirer.includes(x.id)); cacheSet('cartes',caTout());
           if(accessToken)await sheetBatchUpsert(CA_SHEET,retirer.map(caTombe)); }
     caCompacter(); renderCartes();
   });
@@ -22874,12 +23142,12 @@ async function caEnregistrer(suivante){
 async function caSupprimer(){
   if(!caEd||!caEd.id)return;
   const c=caParId(caEd.id); caFermer(); if(!c)return;
-  cartes=cartes.filter(x=>x.id!==c.id); cacheSet('cartes',cartes);
+  cartes=cartes.filter(x=>x.id!==c.id); cartesVendues=cartesVendues.filter(x=>x.id!==c.id); cacheSet('cartes',caTout());
   if(accessToken)await sheetBatchUpsert(CA_SHEET,[caTombe(c.id)]);
   caCompacter();                                      // le trou laissé se referme
   renderCartes();
   // L'image reste dans Drive : l'annulation la retrouve telle quelle.
-  offerUndo(`« ${c.nom} » supprimée`,async()=>{ await caSauver([c]); renderCartes(); });
+  offerUndo(`« ${c.nom} » supprimée`,async()=>{ await caSauver([c],'annulation'); renderCartes(); });
 }
 
 // ── Choisir l'image à la main ─────────────────────────────────────────────
@@ -25217,7 +25485,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.136.0';
+const APP_VERSION='v1.137.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
