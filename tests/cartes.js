@@ -755,7 +755,8 @@ const lg=await p.evaluate(async()=>{
   const gr=[...document.querySelectorAll('.ca-sec')].find(x=>x.querySelector('.ca-sec-t').textContent==='Gradée');
   out.dansGradee=gr?[...gr.querySelectorAll('.ca-nom')].map(x=>x.textContent):[];
   out.memorise=localStorage.getItem('kanban_cartes_groupe2');
-  out.options=[...document.querySelectorAll('.ca-tri')[0].options].map(o=>o.value);
+  out.options=[...document.querySelectorAll('.ca-vue')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join();
+  out.selectGroupe=[...document.querySelectorAll('.ca-tri')].some(x=>[...x.options].some(o=>o.value==='set'));
   return out;
 });
 chk('Cinq langues proposées, et « aucune »',lg.choixLangues.join()==='Aucune,FR,JP,EN,KR,CN',lg.choixLangues.join());
@@ -777,7 +778,7 @@ chk('Grouper par première étiquette',lg.groupes.includes('Alakazam')&&lg.group
 chk('...une carte n\'apparaît que dans le groupe de sa PREMIÈRE étiquette',!lg.groupes.includes('Gradée')&&lg.dansGradee.length===0,lg.groupes.join('|'));
 chk('...groupes par ordre alphabétique',(()=>{ const g=lg.groupes.slice(0,-1); return g.join()===g.slice().sort((a,b)=>a.localeCompare(b,'fr')).join(); })(),lg.groupes.join('|'));
 chk('Le choix du regroupement est mémorisé',lg.memorise==='etiquette');
-chk('Plus d\'option « par section » : première étiquette, ou set',lg.options.join()==='etiquette,set',JSON.stringify(lg.options));
+chk('Trois vues en onglets, plus de menu déroulant : étiquette, set, état',lg.options==='Par étiquette*,Par set,Par état'&&!lg.selectGroupe,JSON.stringify([lg.options,lg.selectGroupe]));
 
 console.log('=== 9 quater. UN ONGLET DE LA VERSION PRÉCÉDENTE ===');
 const ancien=await p.evaluate(async()=>{
@@ -971,7 +972,7 @@ const al=await p.evaluate(async()=>{
   out.textesParasites=[...tu].map(t=>[...t.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim()).join(''));
   out.hauts=[...tu].map(t=>Math.round(t.querySelector('.ca-img').getBoundingClientRect().top-t.getBoundingClientRect().top));
   out.ordre=[...tu].map(t=>t.querySelector('.ca-nom').textContent);
-  out.premiereOption=document.querySelectorAll('.ca-tri')[1].options[0].value;
+  out.premiereOption=document.querySelectorAll('.ca-tri')[0].options[0].value;
   out.triDefaut=window.TRI_DEFAUT;
   cartes=sauve; caTri=triAvant; renderCartes(); await new Promise(r=>setTimeout(r,200));
   return out;
@@ -1939,6 +1940,105 @@ chk('Une carte notée PL se relit PO, et le classeur est corrigé',etc.pl==='PO|
 chk('La fiche rouverte les retrouve ; un second clic retire l\'état',etc.rouvert==='EX|Coin haut gauche blanchi'&&etc.retire==='—',JSON.stringify([etc.rouvert,etc.retire]));
 chk('En vue par set aussi : les cases dont un exemplaire a cet état (lui seul), les manquantes s\'effacent',etc.menuSet&&etc.setLP==='true|0|true|true'&&etc.setMT,JSON.stringify([etc.menuSet,etc.setLP,etc.setMT]));
 chk('Le filtre par état : tous, MT → PO, sans état',etc.options===',MT,NM,EX,GD,LP,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));
+
+console.log('=== 9 tricies. VUE PAR ÉTAT, ONGLETS, VITESSE ===');
+const ve=await p.evaluate(async()=>{
+  const out={};
+  const mk=(id,nom,prix,vente,cote,cond,tags)=>({id,section:'',nom,url:'',prix,vente,tags:tags||['X'],langue:'',image:'',drive_id:'',ref:'',cote,
+    ordre:1,etat:'',raison:'',created_at:td(),updated_at:td(),case:'',condition:cond,commentaire:''});
+  const sauve=cartes;
+  cartes=[mk('v1','NM bon marché',5,8,null,'NM'),mk('v2','NM chère',50,null,120,'NM'),mk('v3','NM moyenne',20,40,null,'NM',['Wizard']),
+    mk('v4','PO',3,2,null,'PO'),mk('v5','Sans état',10,30,null,''),mk('v6','MT cadeau',100,300,null,'MT',['Noé']),mk('v7','MT',60,90,null,'MT',['Wizard']),
+    mk('v8','NM sans estimation',99,null,null,'NM')];
+  caRecherche=''; caOu=''; caEtatFiltre=''; caTri='ordre'; caReordonner=false; caDeplacement=false; caChiffres=false;
+  // Un clic sur l'onglet « Par état ».
+  caGroupe='etiquette'; renderCartes(); await new Promise(r=>setTimeout(r,150));
+  [...document.querySelectorAll('.ca-vue')].find(b=>b.textContent==='Par état').click(); await new Promise(r=>setTimeout(r,150));
+  out.onglet=[...document.querySelectorAll('.ca-vue.on')].map(b=>b.textContent).join()+'|'+localStorage.getItem('kanban_cartes_groupe2');
+  const secs=()=>[...document.querySelectorAll('#caSections .ca-sec')].map(x=>x.querySelector('.ca-sec-t').textContent+':'+[...x.querySelectorAll('.ca-nom')].map(n=>n.textContent).join('/'));
+  out.sections=secs();
+  out.coul=[...document.querySelectorAll('#caSections .ca-sec')].map(x=>x.style.getPropertyValue('--sec')||'∅').join();
+  out.compte=document.querySelector('#caSections .ca-sec .ca-sec-n').textContent.replace(/\s+/g,' ').trim();
+  out.badge=getComputedStyle(document.querySelector('#caSections .ca-sec-h .ca-cond')).position;
+  out.boutons=[...document.querySelectorAll('.ca-actions button')].map(b=>b.textContent.trim()).filter(t=>/Déplacer|Ordre/.test(t)).length;
+  out.premierTri=document.querySelectorAll('.ca-tri')[0].options[0].textContent;
+  out.puces=[...document.querySelectorAll('.ca-lieux .sb-tag')].map(b=>b.textContent).join();
+  // Les filtres marchent dans la vue par état.
+  const q=document.getElementById('caQ');
+  [...document.querySelectorAll('.ca-lieux .sb-tag')].find(b=>b.textContent==='Wizard').click(); await new Promise(r=>setTimeout(r,80));
+  out.wizard=secs(); out.memeChamp=document.getElementById('caQ')===q;
+  out.actif=[...document.querySelectorAll('.ca-lieux .sb-tag.active')].map(b=>b.textContent).join();
+  [...document.querySelectorAll('.ca-lieux .sb-tag')].find(b=>b.textContent==='Tous').click(); await new Promise(r=>setTimeout(r,80));
+  const sel=document.getElementById('caEtatF'); sel.value='PO'; sel.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,80));
+  out.po=secs(); caEtatFiltre=''; caRedessiner();
+  // Le glisser-déposer n'existe que dans la vue par étiquette.
+  const t=document.querySelector('.ca-tuile[data-k="v2"]'), r=t.getBoundingClientRect();
+  t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+20,clientY:r.top+20,pointerId:7,pointerType:'mouse',button:0}));
+  out.glisse=caGl===null; caGlNettoyer();
+  // Retour par étiquette : un filtre puis « Tous » remet LES MÊMES tuiles.
+  [...document.querySelectorAll('.ca-vue')].find(b=>b.textContent==='Par étiquette').click(); await new Promise(r=>setTimeout(r,150));
+  const avant=document.querySelector('.ca-tuile[data-k="v1"]'), tete=document.querySelector('.ca-tete');
+  caOuChoisir('Wizard'); await new Promise(r=>setTimeout(r,50));
+  out.filtreOk=!document.querySelector('.ca-tuile[data-k="v1"]')&&!!document.querySelector('.ca-tuile[data-k="v3"]');
+  caOuChoisir(''); await new Promise(r=>setTimeout(r,50));
+  out.memeTuile=document.querySelector('.ca-tuile[data-k="v1"]')===avant;
+  out.memeTete=document.querySelector('.ca-tete')===tete;
+  // Une carte modifiée a une tuile neuve.
+  cartes.find(c=>c.id==='v1').prix=6; caRedessiner();
+  out.tuileNeuve=document.querySelector('.ca-tuile[data-k="v1"]')!==avant&&/6\s€/.test(document.querySelector('.ca-tuile[data-k="v1"] .ca-prix').textContent);
+  // La recherche se redessine à l'image suivante, une fois pour plusieurs frappes.
+  let n=0; const rd=caRedessiner; caRedessiner=function(){ n++; return rd.apply(this,arguments); };
+  const q2=document.getElementById('caQ'); ['n','nm','nm '].forEach(v=>{ q2.value=v; q2.dispatchEvent(new Event('input')); });
+  await new Promise(r=>setTimeout(r,80)); caRedessiner=rd;
+  out.frappes=n+'|'+document.querySelectorAll('#caSections .ca-tuile').length;
+  q2.value=''; caRecherche=''; caRedessiner();
+  // Un clic sur un set ne redessine que la grille.
+  caGrouper('set'); await new Promise(r=>setTimeout(r,200));
+  const teteSet=document.querySelector('.ca-tete');
+  document.querySelector('.ca-setf .sb-tag[data-s="base2"]').click(); await new Promise(r=>setTimeout(r,100));
+  out.set=[document.querySelector('.ca-tete')===teteSet,document.querySelectorAll('#caSections .ca-sec').length,
+    document.querySelector('.ca-setf .sb-tag.active').dataset.s].join('|');
+  document.querySelector('.ca-setf .sb-tag[data-s=""]').click(); await new Promise(r=>setTimeout(r,100));
+  out.setTous=document.querySelectorAll('#caSections .ca-sec').length>1;
+  caGrouper('etiquette'); cartes=sauve; renderCartes(); await new Promise(r=>setTimeout(r,150));
+  return out;
+});
+chk('L\'onglet « Par état » s\'active d\'un clic, et le choix est mémorisé',ve.onglet==='Par état|etat',ve.onglet);
+chk('Vue par état : MT → PO puis sans état, la plus chère d\'abord au prix estimé (vente, à défaut cote) — sans les cadeaux',
+  ve.sections.join(' ; ')==='Mint:MT ; Near Mint:NM chère/NM moyenne/NM bon marché/NM sans estimation ; Poor:PO ; Sans état:Sans état',ve.sections.join(' ; '));
+chk('...chaque section à la couleur de son état',ve.coul==='#17a2b8,#279a42,#dc3545,∅',ve.coul);
+chk('...avec son total estimé',ve.compte==='1 · 90 € estimés',ve.compte);
+chk('...la pastille d\'état dans l\'en-tête, à sa place',ve.badge==='static',ve.badge);
+chk('...ni « Déplacer » ni « Ordre », et le tri par défaut s\'appelle « Prix estimé »',ve.boutons===0&&ve.premierTri==='Prix estimé ↓',JSON.stringify([ve.boutons,ve.premierTri]));
+chk('...le filtre d\'étiquette y marche, sans redessiner le bandeau',ve.wizard.join(' ; ')==='Mint:MT ; Near Mint:NM moyenne'&&ve.memeChamp&&ve.actif==='Wizard',JSON.stringify(ve.wizard)+ve.actif);
+chk('...le filtre d\'état aussi',ve.po.join()==='Poor:PO',ve.po.join());
+chk('...pas de filtre pour les cadeaux, qui n\'y figurent pas',ve.puces==='Tous,Wizard,X',ve.puces);
+chk('...on n\'y glisse pas de carte (ça changerait son étiquette)',ve.glisse===true);
+chk('Filtrer puis revenir à « Tous » reprend les mêmes tuiles, sans refaire le bandeau',ve.filtreOk&&ve.memeTuile&&ve.memeTete,JSON.stringify(ve));
+chk('...une carte modifiée a une tuile neuve',ve.tuileNeuve===true);
+chk('Trois frappes rapprochées : un seul redessin',ve.frappes==='1|4',ve.frappes);
+chk('Un clic sur un set ne redessine que la grille',ve.set==='true|1|base2'&&ve.setTous,JSON.stringify([ve.set,ve.setTous]));
+
+console.log('=== 9 untricies. RELECTURE EN ARRIÈRE-PLAN ===');
+const rf=await p.evaluate(async()=>{
+  const out={};
+  caGroupe='etiquette'; caRecherche=''; caOu=''; caEtatFiltre=''; renderCartes(); await new Promise(r=>setTimeout(r,200));
+  const c=cartes.find(x=>FEUILLE.some(r=>r[0]===x.id)), ligne=FEUILLE.find(r=>r[0]===c.id);
+  // Un autre appareil renomme la carte ; la relecture est due.
+  ligne[2]='Renommée ailleurs'; ligne[15]='2099-01-01T00:00:00';
+  cartesLoadedAt=0;
+  const lu=window.sheetBatchGet; let attente=null;
+  window.sheetBatchGet=function(r){ if(!attente&&r.some(x=>/^cartes!/.test(x)))return new Promise(ok=>{ attente=()=>ok(lu(r)); }); return lu(r); };
+  renderCartes(); await new Promise(r=>setTimeout(r,60));
+  // La page est déjà là, avec ce qu'on avait, pendant que la relecture attend.
+  out.immediat=!!document.querySelector(`.ca-tuile[data-k="${c.id}"]`)&&document.querySelector(`.ca-tuile[data-k="${c.id}"] .ca-nom`).textContent===c.nom;
+  out.enAttente=!!attente;
+  if(attente)attente(); await new Promise(r=>setTimeout(r,400)); window.sheetBatchGet=lu;
+  out.apres=(document.querySelector(`.ca-tuile[data-k="${c.id}"] .ca-nom`)||{}).textContent;
+  return out;
+});
+chk('La relecture ne fait plus attendre : la page s\'affiche avec ce qu\'on a',rf.immediat&&rf.enAttente,JSON.stringify(rf));
+chk('...puis se met à jour si un autre appareil a changé quelque chose',rf.apres==='Renommée ailleurs',JSON.stringify(rf));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();

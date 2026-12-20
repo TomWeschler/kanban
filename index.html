@@ -1833,6 +1833,16 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-hdr{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap}
 .ca-titre{font-family:var(--font-body);font-size:1.6rem;font-weight:800;color:var(--accent);line-height:1}
 .ca-actions{margin-left:auto;display:flex;gap:0.4rem}
+/* Les trois vues, en onglets : un clic pour passer de l'une à l'autre. */
+.ca-vues{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.ca-vue{background:none;border:0;color:var(--text-dim);font:inherit;font-size:0.8rem;font-weight:600;
+  padding:0.36rem 0.85rem;border-radius:7px;cursor:pointer;white-space:nowrap}
+.ca-vue:hover{color:var(--text)}
+.ca-vue.on{background:var(--accent);color:#09090e}
+/* Une section hors de l'écran n'est ni mise en page ni peinte : une longue
+   collection se filtre aussi vite qu'une courte. */
+#caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
+.ca-sec-etat .ca-sec-h .ca-cond{position:static;flex:none}
 .ca-barre{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
 .ca-q{flex:1;min-width:180px;background:var(--surface2);border:1px solid var(--border);color:var(--text);
   font:inherit;font-size:0.82rem;padding:0.42rem 0.65rem;border-radius:8px;outline:none}
@@ -2080,6 +2090,9 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .ca-tete .jp-kpi-v{font-size:0.78rem;margin-top:0}
   .ca-tete .jp-kpi-v small{display:block;font-size:0.6rem;line-height:1.1}
   .ca-q{min-width:0}.ca-apercu{max-width:220px;margin:0 auto}
+  /* La recherche prend toute la ligne, les deux menus se partagent la suivante. */
+  .ca-barre>.ca-q,.ca-barre>.ca-lieux{flex:1 1 100%}.ca-barre>.ca-tri{flex:1 1 0;min-width:0}
+  .ca-vues{width:100%}.ca-vue{flex:1;padding:0.36rem 0.4rem}
   .ca-grille{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
 .jp-wrap{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:1.25rem 1.5rem 3rem;
   gap:0.9rem;position:relative;z-index:1}
@@ -20834,9 +20847,11 @@ let caRecherche='', caOu='', caTri='ordre', caEd=null, caGen=0, caDeplacement=fa
 // (« Tableau 2 », « Tableau 3 »…) ne disaient rien. Nouvelle clé : l'ancien
 // réglage, qui valait « section » par défaut, n'est pas repris.
 const LS_CA_GROUPE='kanban_cartes_groupe2';
-// La section faisait doublon avec la première étiquette : il n'y a plus que
-// deux façons de regrouper, par première étiquette ou par set.
-let caGroupe=(()=>{ try{ return localStorage.getItem(LS_CA_GROUPE)==='set'?'set':'etiquette'; }catch(e){ return 'etiquette'; } })();
+// La section faisait doublon avec la première étiquette. Trois vues, en
+// onglets pour passer de l'une à l'autre d'un clic : par première étiquette,
+// par set, par état.
+const CA_VUES=[['etiquette','Par étiquette'],['set','Par set'],['etat','Par état']];
+let caGroupe=(()=>{ try{ const v=localStorage.getItem(LS_CA_GROUPE); return CA_VUES.some(x=>x[0]===v)?v:'etiquette'; }catch(e){ return 'etiquette'; } })();
 // Les cartes portant l'une de ces étiquettes sont des CADEAUX : elles restent
 // visibles, et leur section garde son total, mais elles ne comptent pas dans
 // la valeur de la collection. Réglable, mémorisé sur l'appareil.
@@ -20855,7 +20870,21 @@ function caHorsRegler(){
 // chaque ouverture de l'appli : « Afficher les chiffres » ne vaut que jusque-là.
 let caChiffres=false;
 function caChiffresBascule(){ caChiffres=!caChiffres; renderCartes(); }
-function caGrouper(v){ caGroupe=v; try{ localStorage.setItem(LS_CA_GROUPE,v); }catch(e){} renderCartes(); }
+// Changer de vue termine un déplacement ou un réordonnancement en cours :
+// ils n'ont de sens que dans la vue où on les a commencés.
+function caGrouper(v){
+  if(!CA_VUES.some(x=>x[0]===v))v='etiquette';
+  if(v!==caGroupe){ caDeplacement=false; caReordonner=false; }
+  caGroupe=v; try{ localStorage.setItem(LS_CA_GROUPE,v); }catch(e){} renderCartes(); }
+// Les filtres d'étiquette ne redessinent que la grille : le bandeau reste en
+// place, seul le filtre actif change. Pendant un déplacement, l'aide affichée
+// dépend du filtre : on redessine tout.
+function caOuChoisir(o){
+  caOu=o;
+  if(caDeplacement){ renderCartes(); return; }
+  document.querySelectorAll('.ca-lieux:not(.ca-setf) .sb-tag[data-o]').forEach(b=>b.classList.toggle('active',b.dataset.o===o));
+  caRedessiner();
+}
 
 // ── Lire la note « Cartes » (import seulement) ───────────────────────────
 // Une cellule de la note, rendue lisible : sans markdown, sans lien, sans
@@ -21376,10 +21405,17 @@ let caAttenteEcr={}, caAttenteT=null, CA_DELAI_ECR=3000;
 function caPlusTard(c,nouvelle){
   if(!nouvelle&&!caParId(c.id))return;
   c.updated_at=td(); caPoser(c); caAttenteEcr[c.id]=c;
-  cacheSet('cartes',cartes);
+  caCacheBientot();
   clearTimeout(caAttenteT); caAttenteT=setTimeout(caVider,CA_DELAI_ECR);
 }
+// La copie locale de toute la collection, elle aussi groupée : la réécrire à
+// chaque carte touchée (cent images trouvées, une section renumérotée)
+// sérialisait cent fois la collection entière.
+let caCacheT=null;
+function caCacheBientot(){ clearTimeout(caCacheT); caCacheT=setTimeout(caCacheEcrire,400); }
+function caCacheEcrire(){ if(caCacheT){ clearTimeout(caCacheT); caCacheT=null; } cacheSet('cartes',cartes); }
 async function caVider(){
+  if(caCacheT)caCacheEcrire();
   clearTimeout(caAttenteT);
   const l=Object.values(caAttenteEcr); caAttenteEcr={};
   if(l.length&&accessToken)await sheetBatchUpsert(CA_SHEET,l.map(caRow));
@@ -21615,7 +21651,11 @@ async function caImporter(){
 }
 
 // ── La page ───────────────────────────────────────────────────────────────
-const caEur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2})+' €';
+// Deux formats préparés une fois : toLocaleString avec options en recrée un à
+// chaque appel, et une page de cartes en affiche des centaines.
+const CA_NF0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}),
+  CA_NF2=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const caEur=v=>v==null?'—':(Number.isInteger(v)?CA_NF0:CA_NF2).format(v)+' €';
 const caSomme=l=>l.reduce((s,c)=>s+(c.prix||0),0);
 // La section d'une carte : sa première étiquette, sous sa graphie commune.
 // Une même étiquette, quelle que soit sa graphie, fait un seul groupe.
@@ -21798,6 +21838,19 @@ function caSections(){
     .concat(l.filter(g=>!g.titre).map(g=>({titre:'Sans étiquette',cartes:g.cartes})));
   return l;
 }
+// LA VUE PAR ÉTAT : une section par état, de MT à PO, puis les cartes sans
+// état. Dans chacune, la plus chère d'abord, au prix estimé (le prix de vente
+// noté, à défaut la cote). Comme dans les totaux, les cadeaux (« Noé ») n'y
+// figurent pas : c'est la collection qu'on estime.
+const CA_ETAT_COUL={MT:'#17a2b8',NM:'#279a42',EX:'#82891e',GD:'#ffc107',LP:'#e77516',PO:'#dc3545'};
+function caSectionsEtat(){
+  const parEst=(a,b)=>((caEstimee(b)??-1)-(caEstimee(a)??-1))||((b.prix??-1)-(a.prix??-1))||a.nom.localeCompare(b.nom,'fr');
+  const l=cartes.filter(c=>!caHorsTotal(c));
+  return CA_ETATS.map(([v,lib])=>({titre:lib,etat:v,cartes:l.filter(c=>c.condition===v).sort(parEst)}))
+    .concat([{titre:'Sans état',etat:'',cartes:l.filter(c=>!c.condition).sort(parEst)}]);
+}
+// Les groupes de la vue courante (la vue par set a les siens, à part).
+const caGroupes=()=>caGroupe==='etat'?caSectionsEtat():caSections();
 // Le filtre « Sans étiquette » : une valeur qu'aucune étiquette ne peut porter.
 const CA_SANS_ET='⌀sans-étiquette';
 function caVisibles(s){
@@ -21837,10 +21890,12 @@ async function renderCartes(){
   caGlisseInit(el);
   // Relue toutes les deux minutes au plus : un autre appareil a pu passer. Ce
   // qui attend d'être écrit part AVANT, sinon la relecture l'effacerait.
-  if(accessToken&&(!cartesLoaded||Date.now()-cartesLoadedAt>NOTES_STALE)){
+  // Seul le premier chargement fait attendre : ensuite la page s'affiche tout
+  // de suite avec ce qu'on a, et la relecture se fait en arrière-plan.
+  if(accessToken&&!cartesLoaded){
     if(!cartes.length)el.innerHTML='<div class="ca-vide">Chargement des cartes…</div>';
     try{ await caVider(); await loadCartes(); }catch(e){ toast('Lecture de l\'onglet « cartes » impossible','err'); }
-  }
+  } else if(accessToken&&Date.now()-cartesLoadedAt>NOTES_STALE)caRelireFond();
   if(curPage!=='cartes')return;
   // Filet : quoi qu'il se soit passé (annulation, autre appareil), les ordres
   // de chaque section sont remis d'aplomb. Rien n'est écrit s'ils le sont.
@@ -21858,7 +21913,7 @@ async function renderCartes(){
       <button class="btn-nav out" onclick="caOuvrir(null)">+ Ajouter une carte</button></div>`;
     return;
   }
-  const parSet=caGroupe==='set';
+  const parSet=caGroupe==='set', parEtat=caGroupe==='etat';
   const secs=caSections();
   // Les filtres dans l'ordre des sections, pour qu'on les retrouve au même
   // endroit ; viennent ensuite les étiquettes qui ne sont jamais premières,
@@ -21867,6 +21922,8 @@ async function renderCartes(){
   const sansEt=secs.some(g=>g.titre==='Sans étiquette');
   const lieux=toutes.filter(t=>rangS.has(caOrdreNorm(t))).sort((a,b)=>rangS.get(caOrdreNorm(a))-rangS.get(caOrdreNorm(b)))
     .concat(toutes.filter(t=>!rangS.has(caOrdreNorm(t))));
+  // Dans la vue par état, les cadeaux ne figurent pas : pas de filtre pour eux.
+  if(parEtat)for(let i=lieux.length-1;i>=0;i--)if(caHors.some(h=>caOrdreNorm(h)===caOrdreNorm(lieux[i])))lieux.splice(i,1);
   if(caOu&&!(lieux.includes(caOu)||caOu===CA_SANS_ET&&sansEt))caOu='';
   // Un filtre d'étiquette prend la couleur de la section du même nom, s'il y
   // en a une ; une étiquette qui n'est jamais la première reste neutre.
@@ -21875,31 +21932,33 @@ async function renderCartes(){
     if(mode==='etiquette'){ if(!r)return ''; titre=r.titre; r=r.i; }
     const c=caCouleur(mode,titre,r); return c?` style="--sec:${c}"`:'';
   };
-  const vis=secs.map(s=>({s,l:caVisibles(s)}));
+  const groupes=parEtat?caSectionsEtat():secs;
+  const vis=groupes.map(s=>({s,l:caVisibles(s)}));
   const sv=parSet?caSetsVue():null;
   const vues=vis.flatMap(x=>x.l);
+  const nEtats=parEtat?groupes.filter(g=>g.cartes.length).length:0;
   el.innerHTML=`
     <div class="ca-tete">
     <div class="ca-hdr">
       <div class="jp-titre"><span class="ca-titre">Cartes</span>
-        <span class="jp-sous">${cartes.length} carte${cartes.length>1?'s':''} · ${parSet?`${CA_SETS.length} sets, ${CA_LIGNEES.length} lignées`:`${secs.length} groupe${secs.length>1?'s':''}`}</span></div>
+        <span class="jp-sous">${cartes.length} carte${cartes.length>1?'s':''} · ${parSet?`${CA_SETS.length} sets, ${CA_LIGNEES.length} lignées`
+          :parEtat?`${nEtats} état${nEtats>1?'s':''}${caHors.length?` · sans ${tdEsc(caHors.join(', '))}`:''}`
+          :`${secs.length} groupe${secs.length>1?'s':''}`}</span></div>
+      <div class="ca-vues" role="tablist" aria-label="Vue">${CA_VUES.map(([v,l])=>
+        `<button class="ca-vue${caGroupe===v?' on':''}" role="tab" aria-selected="${caGroupe===v}" onclick="caGrouper('${v}')">${l}</button>`).join('')}</div>
       <div class="ca-actions">
-        ${caGroupe!=='set'&&!caReordonner?`<button class="btn-nav${caDeplacement?'':' out'}" onclick="caDeplacementBascule()" title="Changer l'ordre des cartes dans leur section">${caDeplacement?'✓ Fin du déplacement':'✥ Déplacer'}</button>`:''}
-        <button class="btn-nav${caReordonner?'':' out'}" onclick="caOrdreBascule()" title="Choisir l'ordre des groupes">${caReordonner?'✓ Terminé':'⇅ Ordre'}</button>
-        ${caReordonner&&(caOrdre[caGroupe==='set'?'set':'etiquette']||[]).length?`<button class="btn-nav out" onclick="caOrdreRaz('${caGroupe==='set'?'set':'etiquette'}')" title="Revenir à l'ordre d'origine">${caGroupe==='set'?'Ordre de sortie':'Ordre alphabétique'}</button>`:''}
+        ${caGroupe==='etiquette'&&!caReordonner?`<button class="btn-nav${caDeplacement?'':' out'}" onclick="caDeplacementBascule()" title="Changer l'ordre des cartes dans leur section">${caDeplacement?'✓ Fin du déplacement':'✥ Déplacer'}</button>`:''}
+        ${parEtat?'':`<button class="btn-nav${caReordonner?'':' out'}" onclick="caOrdreBascule()" title="Choisir l'ordre des groupes">${caReordonner?'✓ Terminé':'⇅ Ordre'}</button>`}
+        ${caReordonner&&!parEtat&&(caOrdre[caGroupe==='set'?'set':'etiquette']||[]).length?`<button class="btn-nav out" onclick="caOrdreRaz('${caGroupe==='set'?'set':'etiquette'}')" title="Revenir à l'ordre d'origine">${caGroupe==='set'?'Ordre de sortie':'Ordre alphabétique'}</button>`:''}
         <button class="btn-nav out" onclick="caChiffresBascule()" title="${caChiffres?'Masquer':'Afficher'} les totaux">${caChiffres?'Masquer':'Afficher'} les chiffres</button>
         <button class="btn-nav" onclick="caOuvrir(null)">+ Carte</button></div>
     </div>
     <div id="caKpis">${caKpisHtml(vues)}</div>
     <div class="ca-barre">
       <input type="search" class="ca-q" id="caQ" placeholder="Chercher une carte…" value="${MD_ATT(caRecherche)}"
-        oninput="caRecherche=this.value;caRedessiner()">
-      <select class="ca-tri" onchange="caGrouper(this.value)" title="Regrouper les cartes">
-        <option value="etiquette"${caGroupe==='etiquette'?' selected':''}>Par 1re étiquette</option>
-        <option value="set"${caGroupe==='set'?' selected':''}>Par set</option>
-      </select>
-      <select class="ca-tri" onchange="caTri=this.value;caRedessiner()">
-        ${[['ordre','Ordre'],['prix-','Prix ↓'],['prix+','Prix ↑'],['nom','Nom A→Z']].map(([v,l])=>
+        oninput="caRecherche=this.value;caRedessinerBientot()">
+      <select class="ca-tri" onchange="caTri=this.value;caRedessiner()" title="Trier les cartes de chaque groupe">
+        ${[['ordre',parEtat?'Prix estimé ↓':'Ordre'],['prix-','Prix ↓'],['prix+','Prix ↑'],['nom','Nom A→Z']].map(([v,l])=>
           `<option value="${v}"${caTri===v?' selected':''}>${l}</option>`).join('')}
       </select>
       ${`<select class="ca-tri${caEtatFiltre?' ca-filtre-on':''}" id="caEtatF" onchange="caEtatFiltre=this.value;caRedessiner();this.classList.toggle('ca-filtre-on',!!this.value)" title="Filtrer par état">
@@ -21907,10 +21966,10 @@ async function renderCartes(){
         <option value="${CA_SANS_ETAT}"${caEtatFiltre===CA_SANS_ETAT?' selected':''}>Sans état (${cartes.filter(c=>!c.condition).length})</option></select>`}
       ${lieux.length+(sansEt?1:0)>1&&!parSet?`<div class="ca-lieux">${['',...lieux,...(sansEt?[CA_SANS_ET]:[])].map(o=>{
         const cle=caOrdreNorm(o===CA_SANS_ET?'Sans étiquette':o);
-        return `<button class="sb-tag${caOu===o?' active':''}${o&&rangEt.has(cle)?' ca-f':''}${o===CA_SANS_ET?' ca-f-sans':''}" onclick="caOu=this.dataset.o;renderCartes()" data-o="${MD_ATT(o)}"${o?caFiltreStyle('etiquette',rangEt.get(cle)):''}>${o===CA_SANS_ET?'Sans étiquette':o?tdEsc(o):'Tous'}</button>`;}).join('')}</div>`:''}
+        return `<button class="sb-tag${caOu===o?' active':''}${o&&rangEt.has(cle)?' ca-f':''}${o===CA_SANS_ET?' ca-f-sans':''}" onclick="caOuChoisir(this.dataset.o)" data-o="${MD_ATT(o)}"${o?caFiltreStyle('etiquette',rangEt.get(cle)):''}>${o===CA_SANS_ET?'Sans étiquette':o?tdEsc(o):'Tous'}</button>`;}).join('')}</div>`:''}
     </div>
         ${parSet&&!caReordonner?`<div class="ca-lieux ca-setf">${[['','Tous']].concat(caOrdonner(CA_COLLECTIONS,'set',x=>x.nom).map(c=>[c.id,c.nom]))
-      .map(([id,n],i)=>`<button class="sb-tag${caSetFiltre===id?' active':''}${id?' ca-f':''}" onclick="caSetFiltrer('${id}')"${id?caFiltreStyle('set',i-1,n):''}>${tdEsc(n)}</button>`).join('')}</div>`:''}
+      .map(([id,n],i)=>`<button class="sb-tag${caSetFiltre===id?' active':''}${id?' ca-f':''}" data-s="${id}" onclick="caSetFiltrer('${id}',true)"${id?caFiltreStyle('set',i-1,n):''}>${tdEsc(n)}</button>`).join('')}</div>`:''}
     <div class="ca-etat" id="caEtat"></div>
     ${caDeplacement&&!parSet&&(caTri!=='ordre'||caRecherche.trim())?'<div class="ca-aide-dep">Pour déplacer des cartes, retire la recherche : on déplace une carte parmi TOUTES celles de sa section.</div>'
       :caDeplacement&&!parSet&&caOu?`<div class="ca-aide-dep">Seule la section « ${tdEsc(caOu===CA_SANS_ET?'Sans étiquette':caOu)} » se déplace : les autres n'en montrent qu'une partie.</div>`:''}
@@ -21924,7 +21983,23 @@ async function renderCartes(){
         <span class="ca-aide">un clic sur une case grise l'ajoute</span></span>`:''}
     </div>`:''}
     <div id="caSections">${parSet?sv.html:caSectionsHtml(vis)}</div>`;
+  caTuPoser(document.getElementById('caSections'));
   caChargerImages(parSet?sv.vues:vues,++caGen);
+}
+// LA RELECTURE EN ARRIÈRE-PLAN. La page est déjà affichée ; si la table a
+// changé entre-temps (un autre appareil), on redessine — sans toucher au
+// champ de recherche si on est en train d'y taper. Pas pendant qu'une fiche
+// est ouverte : la relecture attendra la prochaine fois.
+let caRelectureEnCours=false;
+const caEmpreinte=()=>cartes.length+'|'+cartes.map(c=>c.id+':'+(c.updated_at||'')).join(',');
+async function caRelireFond(){
+  if(caRelectureEnCours||caEd)return;
+  caRelectureEnCours=true;
+  const avant=caEmpreinte();
+  try{ await caVider(); await loadCartes(); }catch(e){}
+  finally{ caRelectureEnCours=false; }
+  if(curPage!=='cartes'||caEd||caGl||caEmpreinte()===avant)return;
+  if(document.activeElement&&document.activeElement.id==='caQ')caRedessiner(); else renderCartes();
 }
 // Déplacer n'a de sens que sur la section entière, rangée par ordre : avec un
 // filtre ou un autre tri, la voisine visible ne serait pas la vraie voisine.
@@ -21943,8 +22018,10 @@ const caFlechesCarte=(c,i,n)=>`<span class="ca-dep">
 const caSectionEntiere=titre=>caTri==='ordre'&&!caRecherche.trim()&&(!caOu||
   (caOu===CA_SANS_ET?titre==='Sans étiquette':caOrdreNorm(titre)===caOrdreNorm(caOu)));
 function caSectionsHtml(vis){
+  if(caGroupe==='etat')return caSectionsEtatHtml(vis);
   const ordonnables=vis.filter(x=>x.s.titre!=='Sans étiquette').length;
   const rang=new Map(vis.map((x,i)=>[x.s.titre,i]));
+  const dep=caDeplacement&&caGroupe==='etiquette';
   const html=vis.filter(x=>x.l.length||caReordonner).map(({s,l},i)=>`
     <section class="ca-sec${caReordonner?' plie':''}" data-t="${MD_ATT(s.titre)}"${caSecStyle('etiquette',s.titre,rang.get(s.titre))}>
       <div class="ca-sec-h">${s.titre!=='Sans étiquette'?caFleches('etiquette',s.titre,i,ordonnables):''}${caPastille('etiquette',s.titre)}<span class="ca-sec-t">${tdEsc(s.titre)}</span>${
@@ -21952,10 +22029,44 @@ function caSectionsHtml(vis){
         // à côté de son nom, là où on le cherche.
         l.length&&caHors.some(h=>h.toLowerCase()===String(s.titre).toLowerCase())?`<span class="ca-sec-cadeau">${caEur(caSomme(l))}</span>`:''}
         <span class="ca-sec-n">${l.length} · ${caEur(caSomme(l))}</span></div>
-      ${caReordonner?'':`<div class="ca-grille">${l.map((c,i)=>caDeplacement&&caSectionEntiere(s.titre)
-        ?`<div class="ca-tuile-dep">${caTuile(c)}${caFlechesCarte(c,i,l.length)}</div>`:caTuile(c)).join('')}</div>`}
+      ${caReordonner?'':`<div class="ca-grille">${l.map((c,i)=>dep&&caSectionEntiere(s.titre)
+        ?`<div class="ca-tuile-dep">${caTu(c.id,caTuile(c))}${caFlechesCarte(c,i,l.length)}</div>`:caTu(c.id,caTuile(c))).join('')}</div>`}
     </section>`).join('');
   return html||'<div class="ca-vide">Aucune carte ne correspond.</div>';
+}
+// Une section par état, à sa couleur ; le total est celui du prix estimé,
+// puisque c'est lui qui range les cartes.
+function caSectionsEtatHtml(vis){
+  const html=vis.filter(x=>x.l.length).map(({s,l})=>{
+    const est=l.reduce((t,c)=>t+(caEstimee(c)||0),0);
+    return `<section class="ca-sec ca-sec-etat" data-e="${s.etat}"${s.etat?` style="--sec:${CA_ETAT_COUL[s.etat]}"`:' data-neutre="1"'}>
+      <div class="ca-sec-h">${s.etat?`<span class="ca-cond ca-cond-${s.etat}">${s.etat}</span>`:''}<span class="ca-sec-t">${tdEsc(s.titre)}</span>
+        <span class="ca-sec-n" title="Prix estimé : le prix de vente noté, à défaut la cote">${l.length} · ${caEur(est)} estimés</span></div>
+      <div class="ca-grille">${l.map(c=>caTu(c.id,caTuile(c))).join('')}</div>
+    </section>`; }).join('');
+  return html||'<div class="ca-vide">Aucune carte ne correspond.</div>';
+}
+// LES TUILES SE RÉUTILISENT. Redessiner (un filtre, une recherche, un tri) ne
+// refabrique que les tuiles qui ont changé : les autres sont reprises telles
+// quelles, image comprise — ni HTML à relire, ni image à redécoder. Le HTML
+// d'une section porte une marque à la place de chaque tuile ; caTuPoser y
+// remet la tuile, gardée ou neuve. La clé dit où la tuile apparaît : une même
+// carte peut figurer dans un set et dans une lignée.
+const caTuCache=new Map(); let caTuListe=[];
+const caTu=(cle,html)=>{ caTuListe.push([cle,html]); return `<i class="ca-tu" data-tu="${caTuListe.length-1}"></i>`; };
+function caTuPoser(box){
+  const l=caTuListe; caTuListe=[];
+  if(!box||!l.length)return;
+  if(caTuCache.size>5000)caTuCache.clear();
+  const els=new Array(l.length), neufs=[], vus=new Set();
+  l.forEach(([k,h],i)=>{ const e=caTuCache.get(k);
+    if(e&&e.html===h&&!vus.has(k)){ els[i]=e.el; vus.add(k); } else neufs.push(i); });
+  if(neufs.length){
+    const t=document.createElement('template'); t.innerHTML=neufs.map(i=>l[i][1]).join('');
+    const kids=t.content.children;
+    neufs.forEach((i,j)=>{ els[i]=kids[j]; if(!vus.has(l[i][0])){ caTuCache.set(l[i][0],{html:l[i][1],el:kids[j]}); vus.add(l[i][0]); } });
+  }
+  box.querySelectorAll('i.ca-tu').forEach(m=>{ const el=els[+m.dataset.tu]; if(el)m.replaceWith(el); else m.remove(); });
 }
 // ── Les indicateurs ──
 // Ce que vaut une carte aujourd'hui : le prix de vente qu'on a noté, à défaut
@@ -22043,12 +22154,16 @@ function caTuile(c,extra){
 function caImgKo(img){ const b=img.parentNode; if(!b)return; b.classList.add('attente');
   b.innerHTML=`<span class="ca-img-nom">${tdEsc((b.closest('.ca-tuile')||{}).title||'')}<small>＋ ajouter une image</small></span>`; }
 // La recherche redessine la grille, pas le champ : sinon on perdrait le curseur.
+// Les frappes rapprochées ne redessinent qu'une fois par image affichée.
+let caRaf=0;
+function caRedessinerBientot(){ if(!caRaf)caRaf=requestAnimationFrame(()=>{ caRaf=0; caRedessiner(); }); }
 function caRedessiner(){
+  if(caRaf){ cancelAnimationFrame(caRaf); caRaf=0; }
   const box=document.getElementById('caSections'); if(!box)return;
-  const vis=caSections().map(s=>({s,l:caVisibles(s)}));
+  const vis=caGroupes().map(s=>({s,l:caVisibles(s)}));
   caChiffresMaj(vis.flatMap(x=>x.l));
-  if(caGroupe==='set'){ const sv=caSetsVue(); box.innerHTML=sv.html; caChargerImages(sv.vues,++caGen); return; }
-  box.innerHTML=caSectionsHtml(vis);
+  if(caGroupe==='set'){ const sv=caSetsVue(); box.innerHTML=sv.html; caTuPoser(box); caChargerImages(sv.vues,++caGen); return; }
+  box.innerHTML=caSectionsHtml(vis); caTuPoser(box);
   caChargerImages(vis.flatMap(x=>x.l),++caGen);
 }
 const caTuileImg=c=>document.querySelector(`.ca-tuile[data-k="${CSS.escape(c.id)}"] .ca-img`);
@@ -22086,16 +22201,38 @@ function caEnCours(c,oui){
   const s=t.querySelector('.ca-att'); if(s)s.textContent=oui?'recherche en cours…':'chargement…';
   t.classList.toggle('travail',oui);
 }
+// Ce que le chargeur a conclu pour chaque carte, pendant la session : une
+// tuile reprise telle quelle (voir caTuPoser) a déjà son image, on ne refait
+// rien pour elle — on la compte seulement. Seulement si rien n'a bougé depuis :
+// ni l'image, ni l'archive, ni l'état de la recherche (« réessayer »), et si
+// la tuile montre bien l'image attendue. Un échec passager se retente.
+const caResImg=new Map();
+const caSigImg=c=>[c.drive_id||'',c.image||'',c.url||'',c.etat||''].join('|');
+function caDejaServie(c,t){
+  const e=caResImg.get(c.id);
+  if(!e||e.r==='passager'||e.sig!==caSigImg(c)||!t||t.querySelector('.ca-att'))return null;
+  if(e.r==='archivee'||e.r==='distante'){
+    const i=t.querySelector('.ca-img img'), src=i&&i.getAttribute('src');
+    if(!src||src!==(e.r==='archivee'?caObj[c.drive_id]:c.image))return null;
+  }
+  return e.r;
+}
+let caEtatRaf=0;
+const caEtatAfficherBientot=()=>{ if(!caEtatRaf)caEtatRaf=requestAnimationFrame(()=>{ caEtatRaf=0; caEtatAfficher(); }); };
 async function caChargerImages(l,gen){
   caEtatImg={attente:l.length,archivee:0,distante:0,passager:0,introuvable:0,vide:0};
   caEtatAfficher();
-  const fin=(etat)=>{ caEtatImg.attente--; caEtatImg[etat]=(caEtatImg[etat]||0)+1; caEtatAfficher(); };
+  const fin=(etat,c)=>{ caEtatImg.attente--; caEtatImg[etat]=(caEtatImg[etat]||0)+1; if(c)caResImg.set(c.id,{r:etat,sig:caSigImg(c)}); caEtatAfficherBientot(); };
+  // 0. Les tuiles déjà servies : rien à refaire.
+  const tuiles=new Map([...document.querySelectorAll('#caSections .ca-tuile[data-k]')].map(t=>[t.dataset.k,t]));
+  l=l.filter(c=>{ const r=caDejaServie(c,tuiles.get(c.id)); if(r){ fin(r); return false; } return true; });
   // 1. Le local, d'un coup.
   const reste=[];
   await Promise.all(l.map(async c=>{
     const loc=await caLocale(c);
     if(gen!==caGen)return;
-    if(loc){ caMontrer(c,loc); fin('archivee'); } else reste.push({c,n:0});
+    if(loc){ const t=tuiles.get(c.id), i=t&&t.querySelector('.ca-img img');
+      if(!i||i.getAttribute('src')!==loc)caMontrer(c,loc); fin('archivee',c); } else reste.push({c,n:0});
   }));
   if(gen!==caGen)return;
   // L'ordre d'affichage d'abord : ce qui est en haut de l'écran arrive en premier.
@@ -22118,7 +22255,7 @@ async function caChargerImages(l,gen){
         if(c.image)r='distante';                       // visible, archivage remis à plus tard
       }
       if(r==='vide'||r==='introuvable'){ const t=caTuileImg(c); if(t&&!t.querySelector('img'))t.innerHTML=caImgVide(c); }
-      fin(r);
+      fin(r,c);
     }
   };
   await Promise.all([tache(),tache(),tache()]);
@@ -22245,7 +22382,13 @@ function caHorsCatalogue(col){
 // LE FILTRE PAR SET : n'afficher qu'une collection, pour la voir d'un coup.
 const LS_CA_SETF='kanban_cartes_set_filtre';
 let caSetFiltre=(()=>{ try{ return localStorage.getItem(LS_CA_SETF)||''; }catch(e){ return ''; } })();
-function caSetFiltrer(id){ caSetFiltre=id; try{ localStorage.setItem(LS_CA_SETF,id); }catch(e){} renderCartes(); }
+// Un clic sur un set (rapide) ne redessine que la grille ; appelé autrement,
+// on redessine tout.
+function caSetFiltrer(id,rapide){ caSetFiltre=id; try{ localStorage.setItem(LS_CA_SETF,id); }catch(e){}
+  const rang=document.querySelector('.ca-setf');
+  if(!rapide||!rang||caReordonner||caGroupe!=='set'){ renderCartes(); return; }
+  rang.querySelectorAll('.sb-tag[data-s]').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
+  caRedessiner(); }
 function caSetsVue(){
   const q=tabSansAccent(caRecherche.trim());
   const eues={};
@@ -22273,12 +22416,12 @@ function caSetsVue(){
       const autres=(e.alt||[]).map(a=>a.slice(3).replace('/',' '));
       const num=`<span class="ca-num" title="${MD_ATT(e.ext+' n° '+e.num+(autres.length?' — aussi en japonais : '+autres.join(', '):''))}">${tdEsc(etiq(e))}${autres.length?' <span class="ca-alt">+JP</span>':''}</span>`;
       if(l2){ vues.push(l2[0]);
-        return caTuile(l2[0],num+caRarHtml(e.k)+(l2.length>1?`<span class="ca-nb" title="${l2.length} exemplaires">×${l2.length}</span>`:'')); }
-      return `<button class="ca-tuile ca-manque${caCocher?' cochable':''}" onclick="${caCocher?'caCocherCase':'caCase'}('${col.id}','${MD_ATT(e.k)}')" title="${caCocher?'Clic : je l\'ai':'Il te manque'} : ${MD_ATT(e.nom)} (${MD_ATT(e.ext+' '+e.num)})">
+        return caTu(col.id+'|'+e.k,caTuile(l2[0],num+caRarHtml(e.k)+(l2.length>1?`<span class="ca-nb" title="${l2.length} exemplaires">×${l2.length}</span>`:''))); }
+      return caTu(col.id+'|'+e.k,`<button class="ca-tuile ca-manque${caCocher?' cochable':''}" onclick="${caCocher?'caCocherCase':'caCase'}('${col.id}','${MD_ATT(e.k)}')" title="${caCocher?'Clic : je l\'ai':'Il te manque'} : ${MD_ATT(e.nom)} (${MD_ATT(e.ext+' '+e.num)})">
         ${num}${caRarHtml(e.k)}${jp(e)?'<span class="ca-coin"><span class="ca-lg ca-lg-jp" title="Japonaise" role="img" aria-label="Japonaise">JP</span></span>':''}
         <div class="ca-img"><img src="${caCaseImage(e.k)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>
         <div class="ca-nom">${tdEsc(e.nom)}</div>
-        <div class="ca-meta"><span class="ca-manque-t">${col.lignee?tdEsc(e.ext):'manquante'}</span></div></button>`;
+        <div class="ca-meta"><span class="ca-manque-t">${col.lignee?tdEsc(e.ext):'manquante'}</span></div></button>`);
     }).join('');
     const pc=Math.round(nb/l.length*100);
     const hors=caManquantes?[]:caHorsCatalogue(col).filter(c=>(!q||tabSansAccent(c.nom+' '+caTags(c.tags).join(' ')).includes(q))&&caEtatOk(c));
@@ -22291,7 +22434,7 @@ function caSetsVue(){
       ${caReordonner?'':tuiles?`<div class="ca-grille">${tuiles}</div>`:'<div class="ca-vide-s">'+(caManquantes&&nb===l.length?'Collection complète !':'Aucune carte ne correspond.')+'</div>'}
       ${caReordonner||!hors.length?'':`<div class="ca-hors-cat"><div class="ca-hors-t">Hors catalogue — ${hors.length} carte${hors.length>1?'s':''} que les bases ne recensent pas
           <span class="ca-aide">(Vending, CoroCoro, promos…) · comptées dans la valeur, pas dans la progression</span></div>
-        <div class="ca-grille">${hors.map(c=>caTuile(c,'<span class="ca-num">hors catalogue</span>')).join('')}</div></div>`}
+        <div class="ca-grille">${hors.map(c=>caTu(col.id+'|hc|'+c.id,caTuile(c,'<span class="ca-num">hors catalogue</span>'))).join('')}</div></div>`}
     </section>`;
   }).join('');
   return {html,vues};
@@ -25074,7 +25217,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.134.0';
+const APP_VERSION='v1.135.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
