@@ -350,6 +350,25 @@ const s7=await p.evaluate(async()=>{
 chk('La sauvegarde emporte les cartes vendues et l\'historique des prix',s7.vendues==='b'&&s7.total&&s7.hist,JSON.stringify(s7));
 chk('...et la restauration les remet à leur place',/^5\|1\|\d+$/.test(s7.restaure)&&s7.cle,JSON.stringify(s7));
 
+console.log('=== 8. UN GRAND TABLEAU S\'AFFICHE PAR LOTS ===');
+const g8=await p.evaluate(async()=>{
+  const out={};
+  const sauve=cartes;
+  cartes=Array.from({length:230},(_,i)=>({id:'g'+i,section:'',nom:'Carte '+i,url:'',prix:i,vente:i*2,tags:['X'],image:'',drive_id:'',ref:'',cote:null,
+    ordre:i,etat:'',raison:'',created_at:'2026-11-01',updated_at:'2026-11-01',langue:'',case:'',condition:'NM',commentaire:'',statut:''}));
+  caOu=''; caRecherche=''; caEtatFiltre=''; caTabTri={col:'prix',dir:-1};
+  caGrouper('tableau');
+  out.dabord=document.querySelectorAll('.ca-tab tbody tr').length;
+  await attendre(150);
+  out.ensuite=document.querySelectorAll('.ca-tab tbody tr').length;
+  out.ordre=[...document.querySelectorAll('.ca-tab tbody tr')].slice(58,62).map(t=>t.dataset.k).join();
+  out.pied=document.getElementById('caTabPied').textContent.replace(/\s+/g,' ').trim().slice(0,10);
+  cartes=sauve; caGrouper('etiquette'); await attendre(80);
+  return out;
+});
+chk('Les 60 premières lignes tout de suite, le reste juste après, dans l\'ordre',g8.dabord===60&&g8.ensuite===230&&g8.ordre==='g171,g170,g169,g168',JSON.stringify(g8));
+chk('...les totaux comptent toutes les lignes',g8.pied==='230 cartes',g8.pied);
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

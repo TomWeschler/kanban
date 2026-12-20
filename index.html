@@ -1944,6 +1944,15 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-tab-etat.ca-cond-GD{color:#212529}
 .ca-tab-etat option{background:var(--surface2);color:var(--text)}
 .ca-tab-aide{margin-top:0.4rem}
+/* Sur téléphone, l'essentiel d'abord : la carte, l'état, les prix. */
+@media (max-width:640px){
+  .ca-tab .ca-th-etiquette,.ca-tab .ca-th-set,.ca-tab .ca-th-langue,.ca-tab .ca-th-cote,
+  .ca-tab .ca-tc-et,.ca-tab .ca-tc-set,.ca-tab .ca-tc-lg,.ca-tab .ca-tc-cote{display:none}
+  .ca-tc-nom,.ca-tab-ouvrir{max-width:7.5rem}
+  .ca-tab-img{width:1.4rem;height:1.95rem}
+  .ca-tab-in{width:3.6rem}
+  .ca-tab td{padding:0.25rem 0.35rem}
+}
 .ca-barre{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
 .ca-q{flex:1;min-width:180px;background:var(--surface2);border:1px solid var(--border);color:var(--text);
   font:inherit;font-size:0.82rem;padding:0.42rem 0.65rem;border-radius:8px;outline:none}
@@ -22235,7 +22244,8 @@ async function renderCartes(){
     </div>`:''}
     <div id="caSections">${parSet?sv.html:parTab?caTableauHtml(vues):parVentes?caVentesHtml():caSectionsHtml(vis)}</div>`;
   caTuPoser(document.getElementById('caSections'));
-  if(parTab||parVentes)caTabImages(parVentes?caVentesCartes():vues,++caGen); else caChargerImages(parSet?sv.vues:vues,++caGen);
+  if(parTab||parVentes){ const g=++caGen; if(parTab)caTabSuite(g); caTabImages(parVentes?caVentesCartes():vues,g); }
+  else caChargerImages(parSet?sv.vues:vues,++caGen);
 }
 // LA RELECTURE EN ARRIÈRE-PLAN. La page est déjà affichée ; si la table a
 // changé entre-temps (un autre appareil), on redessine — sans toucher au
@@ -22364,16 +22374,33 @@ function caTabPied(l){
   if(!caChiffres)return '';
   const c=l.filter(x=>!caHorsTotal(x)), pv=c.filter(x=>caPv(x)!=null);
   const s=f=>c.reduce((t,x)=>t+(f(x)||0),0), tpv=pv.reduce((t,x)=>t+caPv(x),0);
-  return `<tr><td>${c.length} carte${c.length>1?'s':''}${caHors.length?` <small>sans ${tdEsc(caHors.join(', '))}</small>`:''}</td><td></td><td></td><td></td><td></td>
-    <td class="ca-tc-num">${caEur(s(x=>x.prix))}</td><td class="ca-tc-num">${caEur(s(x=>x.cote))}</td><td class="ca-tc-num">${caEur(s(caEstimee))}</td>
+  return `<tr><td>${c.length} carte${c.length>1?'s':''}${caHors.length?` <small>sans ${tdEsc(caHors.join(', '))}</small>`:''}</td><td class="ca-tc-et"></td><td class="ca-tc-set"></td><td class="ca-tc-lg"></td><td></td>
+    <td class="ca-tc-num">${caEur(s(x=>x.prix))}</td><td class="ca-tc-num ca-tc-cote">${caEur(s(x=>x.cote))}</td><td class="ca-tc-num">${caEur(s(caEstimee))}</td>
     <td class="ca-tc-num"><span class="${tpv>0?'ca-gain':tpv<0?'ca-perte':''}">${caSigne(tpv)}</span></td><td></td><td></td></tr>`;
 }
+// Les 60 premières lignes tout de suite (de quoi remplir l'écran), le reste
+// par lots juste après : 600 lignes de champs à mettre en page faisaient
+// attendre l'ouverture du tableau.
+const CA_TAB_D=60;
+let caTabListe=[], caTabReste=[], caTabMemo=null;
+function caTabSuite(gen){
+  if(!caTabReste.length)return;
+  const pas=()=>{
+    const tb=document.querySelector('#caSections .ca-tab tbody');
+    if(gen!==caGen||!tb||!caTabReste.length)return;
+    tb.insertAdjacentHTML('beforeend',caTabReste.splice(0,150).map(c=>caTabLigne(c,caTabMemo)).join(''));
+    if(caTabReste.length)setTimeout(pas,0);
+  };
+  setTimeout(pas,0);
+}
 function caTableauHtml(l){
+  caTabListe=[]; caTabReste=[];
   if(!l.length)return '<div class="ca-vide">Aucune carte ne correspond.</div>';
-  const memo=new Map();
+  const memo=caTabMemo=new Map();
+  const tri=caTabOrdonner(l); caTabListe=tri; caTabReste=tri.slice(CA_TAB_D);
   const th=CA_TAB_COLS.map(([k,t])=>`<th class="ca-th-${k}${caTabTri.col===k?' on':''}"><button onclick="caTabTrier('${k}')" title="Trier">${t}${caTabTri.col===k?(caTabTri.dir>0?' ▲':' ▼'):''}</button></th>`).join('');
   return `<div class="ca-tab-wrap"><table class="ca-tab"><thead><tr>${th}</tr></thead>
-    <tbody>${caTabOrdonner(l).map(c=>caTabLigne(c,memo)).join('')}</tbody>
+    <tbody>${tri.slice(0,CA_TAB_D).map(c=>caTabLigne(c,memo)).join('')}</tbody>
     <tfoot id="caTabPied">${caTabPied(l)}</tfoot></table></div>
     <div class="ca-aide ca-tab-aide">Mon prix : vide = la cote (en gris). Entrée ou ↓ : ligne suivante · ↑ : précédente. Enregistré au fil de l'eau.</div>`;
 }
@@ -22409,8 +22436,7 @@ function caTabEdit(el){
   caTabTotauxMaj();
 }
 function caTabTotauxMaj(){
-  const ids=[...document.querySelectorAll('#caSections tbody tr[data-k]')].map(t=>t.dataset.k);
-  const l=ids.map(caParId).filter(Boolean);
+  const l=caTabListe.map(c=>caParId(c.id)).filter(Boolean);
   const pied=document.getElementById('caTabPied'); if(pied)pied.innerHTML=caTabPied(l);
   caChiffresMaj(l);
 }
@@ -22860,7 +22886,7 @@ function caRedessiner(){
   caChiffresMaj(caGroupe==='ventes'?vis.flatMap(x=>x.l).filter(c=>c.statut==='a_vendre'):vis.flatMap(x=>x.l));
   if(caGroupe==='ventes'){ box.innerHTML=caVentesHtml(); caTabImages(caVentesCartes(),++caGen); return; }
   if(caGroupe==='set'){ const sv=caSetsVue(); box.innerHTML=sv.html; caTuPoser(box); caChargerImages(sv.vues,++caGen); return; }
-  if(caGroupe==='tableau'){ const l=vis.flatMap(x=>x.l); box.innerHTML=caTableauHtml(l); caTabImages(l,++caGen); return; }
+  if(caGroupe==='tableau'){ const l=vis.flatMap(x=>x.l), g=++caGen; box.innerHTML=caTableauHtml(l); caTabSuite(g); caTabImages(l,g); return; }
   box.innerHTML=caSectionsHtml(vis); caTuPoser(box);
   caChargerImages(vis.flatMap(x=>x.l),++caGen);
 }
@@ -25933,7 +25959,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.140.0';
+const APP_VERSION='v1.141.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

@@ -13,6 +13,7 @@ node tests/curseur.js
 node tests/lignesvides.js
 node tests/maj.js
 node tests/cartes.js
+node tests/cartesgestion.js
 node tests/nba.js
 node tests/systeme.js
 ```
@@ -25,6 +26,7 @@ node tests/systeme.js
 | `curseur.js` | La position du curseur dans l'éditeur de notes, à travers les reconstructions de l'interface. |
 | `lignesvides.js` | Les lignes vides voulues, rendues à la lecture. |
 | `cartes.js` | La collection de cartes d'OMEGA : onglet du classeur, images archivées dans Drive et gardées sur l'appareil. |
+| `cartesgestion.js` | Gérer la collection : historique de mes prix, ce qui a bougé, vue tableau, revue rapide, ventes, sauvegarde. |
 | `nba.js` | Le défi NBA : saisons, paris et leur règlement, statistiques d'équipes et de joueurs lues chez ESPN (simulé). |
 | `systeme.js` | Le Système : niveau, rang (G à S), stats, quête quotidienne, annonces. |
 | `maj.js` | La mise à jour de l'application : les trois paliers, et le refus de boucler en silence. |
