@@ -114,7 +114,7 @@ const t3=await p.evaluate(async()=>{
   out.onglet=document.querySelector('.ca-vue.on').textContent;
   out.ordre=lignes();
   out.cols=[...document.querySelectorAll('.ca-tab thead th')].map(t=>t.textContent.replace(/[▲▼]/g,'').trim()).join('|');
-  out.pasDeTri=!document.querySelector('.ca-barre .ca-tri:not(#caEtatF)');
+  out.pasDeTri=document.querySelector('.ca-barre .ca-tri-t').disabled;
   out.pied=document.getElementById('caTabPied').textContent.replace(/\s+/g,' ').trim();
   // Trier par nom, puis inverser.
   document.querySelector('.ca-th-nom button').click(); await attendre(50); out.parNom=lignes();
@@ -153,9 +153,9 @@ const t3=await p.evaluate(async()=>{
 });
 chk('Un onglet « Tableau »',t3.onglet==='Tableau',t3.onglet);
 chk('...une ligne par carte de la collection, la plus chère à mon prix d\'abord',t3.ordre==='a,b,e,d,c'||t3.ordre==='a,b,d,e,c',t3.ordre);
-chk('...colonnes : carte, étiquette, set, langue, état, achat, cote, mon prix, plus-value, revu le, à vendre',
-  t3.cols==='Carte|Étiquette|Set|Langue|État|Achat|Cote|Mon prix|Plus-value|Revu le|À vendre',t3.cols);
-chk('...pas de menu de tri : on trie par les titres de colonnes',t3.pasDeTri===true);
+chk('...colonnes : carte, étiquette, set, langue, état, achat, cote, mon prix, Cardmarket, plus-value, revu le, à vendre',
+  t3.cols==='Carte|Étiquette|Set|Langue|État|Achat|Cote|Mon prix|Cardmarket|Plus-value|Revu le|À vendre',t3.cols);
+chk('...le menu de tri est grisé : on trie par les titres de colonnes',t3.pasDeTri===true);
 chk('...un clic sur un titre trie, un second inverse',t3.parNom==='e,a,d,b,c'&&t3.parNomInv==='c,b,d,a,e',JSON.stringify([t3.parNom,t3.parNomInv]));
 chk('...le pied donne les totaux, sans les cadeaux',/^4 cartes sans Noé/.test(t3.pied),t3.pied);
 chk('Mon prix se modifie dans la ligne : plus-value et date de revue suivent',t3.ligne==='75.5|+68,50 € +979 %|10/12/26',t3.ligne);
@@ -368,6 +368,51 @@ const g8=await p.evaluate(async()=>{
 });
 chk('Les 60 premières lignes tout de suite, le reste juste après, dans l\'ordre',g8.dabord===60&&g8.ensuite===230&&g8.ordre==='g171,g170,g169,g168',JSON.stringify(g8));
 chk('...les totaux comptent toutes les lignes',g8.pied==='230 cartes',g8.pied);
+
+console.log('=== 9. UN BANDEAU QUI NE BOUGE PAS, LES LIENS CARDMARKET ===');
+const b9=await p.evaluate(async()=>{
+  const out={};
+  caOu=''; caRecherche=''; caEtatFiltre=''; caChiffres=false; caDeplacement=false; caReordonner=false;
+  const pos=()=>{ const r=e=>{ const b=e.getBoundingClientRect(); return [Math.round(b.left),Math.round(b.top),Math.round(b.width)].join(','); };
+    return [...document.querySelectorAll('.ca-actions button,.ca-vue')].map(r).concat([r(document.getElementById('caQ')),r(document.querySelector('.ca-tri-t')),
+      r(document.getElementById('caEtatF')),r(document.querySelector('.ca-tete .ca-lieux'))]).join(' '); };
+  const vues={};
+  for(const v of ['etiquette','set','etat','tableau','ventes']){ caGrouper(v); await attendre(120); vues[v]=pos(); }
+  out.stables=new Set(Object.values(vues)).size===1;
+  out.diff=Object.entries(vues).map(([k,v])=>k+':'+v.split(' ').slice(-4).join(' ')).join(' / ');
+  // Les mêmes boutons partout, grisés là où ils n'ont pas d'objet.
+  caGrouper('tableau'); await attendre(80);
+  out.grises=[...document.querySelectorAll('.ca-actions button')].map(b=>b.textContent+(b.disabled?'(gris)':'')).join('|');
+  // Activer un mode remplit le bouton, sans changer son libellé.
+  caGrouper('etiquette'); await attendre(80);
+  const dep=()=>[...document.querySelectorAll('.ca-actions button')].find(b=>/Déplacer/.test(b.textContent));
+  const w0=dep().getBoundingClientRect().width; caDeplacementBascule(); await attendre(80);
+  out.mode=dep().getAttribute('aria-pressed')+'|'+dep().textContent+'|'+(dep().getBoundingClientRect().width===w0);
+  caDeplacementBascule(); await attendre(60);
+  // Le lien Cardmarket dans le tableau.
+  const a=caParId('a'); a.url='https://www.cardmarket.com/fr/Pokemon/Products/Singles/Base-Set/Charizard-BS4';
+  caGrouper('tableau'); await attendre(120);
+  const l=document.querySelector('.ca-tab tr[data-k="a"] .ca-tc-lien a');
+  out.lien=l?[l.textContent,l.getAttribute('href'),l.target,l.rel].join('|'):'';
+  out.sansLien=document.querySelector('.ca-tab tr[data-k="d"] .ca-tc-lien').textContent==='';
+  // La revue : le lien, et le rappel de l'état et du commentaire.
+  a.condition='NM'; a.commentaire='coin haut gauche blanchi';
+  caRevueOuvrir('toutes'); await attendre(80);
+  out.rappel=document.querySelector('.ca-revue-rappel').textContent.replace(/\s+/g,' ').trim();
+  const lr=document.querySelector('.ca-revue-prix .ca-cm'); out.lienRevue=lr?lr.textContent+'|'+lr.target:'';
+  caRevueAller(2); await attendre(40);
+  out.rappelSans=document.querySelector('.ca-revue-rappel').textContent.replace(/\s+/g,' ').trim();
+  caRevueFermer(); a.url='';
+  caGrouper('etiquette'); await attendre(60);
+  return out;
+});
+chk('Les boutons, les onglets, la recherche et les filtres restent à la même place dans les cinq vues',b9.stables===true,b9.diff);
+chk('...les mêmes boutons partout, grisés quand ils n\'ont pas d\'objet',b9.grises==='✥Déplacer(gris)|⇅Ordre(gris)|⚡Revue|ΣChiffres|+Carte',b9.grises);
+chk('...un mode actif remplit le bouton sans changer son libellé ni sa largeur',b9.mode==='true|✥Déplacer|true',b9.mode);
+chk('Le tableau a un lien Cardmarket qui ouvre un nouvel onglet',b9.lien==='Cardmarket ↗|https://www.cardmarket.com/fr/Pokemon/Products/Singles/Base-Set/Charizard-BS4|_blank|noopener noreferrer'&&b9.sansLien,JSON.stringify([b9.lien,b9.sansLien]));
+chk('La revue rappelle l\'état noté et son commentaire',b9.rappel==='État noté : NM Near Mint · coin haut gauche blanchi',b9.rappel);
+chk('...et donne le lien pour vérifier le prix sur Cardmarket',b9.lienRevue==='Vérifier sur Cardmarket ↗|_blank',b9.lienRevue);
+chk('...ou dit qu\'aucun état n\'est noté',/^(Aucun état noté|État noté : )/.test(b9.rappelSans),b9.rappelSans);
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();

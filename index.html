@@ -1830,9 +1830,18 @@ td.nba-qt-faible{color:var(--danger)}
       --font-jp-s:'Hiragino Sans','Yu Gothic','Noto Sans JP','Meiryo',sans-serif}
 /* ── Cartes ── */
 .ca-wrap{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:0 1.5rem 3rem;gap:0.9rem}
-.ca-hdr{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap}
+.ca-hdr{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;min-height:2.4rem}
 .ca-titre{font-family:var(--font-body);font-size:1.6rem;font-weight:800;color:var(--accent);line-height:1}
 .ca-actions{margin-left:auto;display:flex;gap:0.4rem}
+/* Les boutons du bandeau : un libellé fixe, l'état se lit au remplissage. */
+.ca-act{display:inline-flex;align-items:center;gap:0.35rem;white-space:nowrap}
+.ca-act.out.on{background:var(--accent);border-color:var(--accent);color:#09090e}
+.ca-act:disabled{opacity:0.35;cursor:not-allowed}
+.ca-act-i{display:inline-block;min-width:0.9em;text-align:center}
+/* La recherche prend la place, ses deux menus gardent leur largeur. */
+.ca-barre .ca-tri-t{flex:none;width:9.5rem}
+.ca-barre .ca-tri-e{flex:none;width:12.5rem}
+.ca-barre .ca-tri:disabled{opacity:0.45;cursor:not-allowed}
 /* Les trois vues, en onglets : un clic pour passer de l'une à l'autre. */
 .ca-vues{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
 .ca-vue{background:none;border:0;color:var(--text-dim);font:inherit;font-size:0.8rem;font-weight:600;
@@ -1944,6 +1953,11 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-tab-etat.ca-cond-GD{color:#212529}
 .ca-tab-etat option{background:var(--surface2);color:var(--text)}
 .ca-tab-aide{margin-top:0.4rem}
+.ca-cm{color:var(--accent);font-size:0.74rem;white-space:nowrap;text-decoration:none}
+.ca-cm:hover{text-decoration:underline}
+.ca-revue-rappel{font-size:0.8rem;color:var(--text-mid)}
+.ca-revue-rappel q{color:var(--text);font-style:italic}
+.ca-revue-prix .ca-cm{margin-left:0.3rem}
 /* Sur téléphone, l'essentiel d'abord : la carte, l'état, les prix. */
 @media (max-width:640px){
   .ca-tab .ca-th-etiquette,.ca-tab .ca-th-set,.ca-tab .ca-th-langue,.ca-tab .ca-th-cote,
@@ -1959,7 +1973,7 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-q:focus{border-color:var(--accent)}
 .ca-tri{background:var(--surface2);border:1px solid var(--border);color:var(--text);font:inherit;
   font-size:0.78rem;padding:0.4rem 0.5rem;border-radius:8px}
-.ca-lieux{display:flex;gap:0.3rem;flex-wrap:wrap}
+.ca-lieux{display:flex;gap:0.3rem;flex-wrap:wrap;min-height:1.55rem;align-items:center}
 .ca-lieux .sb-tag{font-size:0.62rem;padding:3px 9px}
 .ca-sec-h{display:flex;align-items:center;gap:0.6rem;margin:0 0 0.7rem;
   border-bottom:1px solid color-mix(in srgb,var(--sec,var(--border)) 40%,var(--border));padding-bottom:0.45rem}
@@ -1990,7 +2004,7 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-img img{width:100%;height:100%;object-fit:cover;display:block}
 .ca-img.attente{border:1px dashed var(--border2)}
 .ca-img-nom{padding:0.5rem;font-size:0.72rem;color:var(--text-dim);text-align:center}
-.ca-etat{font-size:0.7rem;color:var(--text-dim);min-height:1em}
+.ca-etat{font-size:0.7rem;color:var(--text-dim);min-height:1.1rem}
 .ca-etat b{color:var(--text)}
 .ca-lienbtn{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 .ca-img-nom small.ca-att{color:var(--text-dim)}
@@ -2161,7 +2175,7 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .ca-tuile.ca-avant{box-shadow:-5px 0 0 0 var(--sec,var(--accent))}
 .ca-ind-vide{font-size:0.7rem;color:var(--text-dim)}
 /* Le bandeau reste épinglé en haut pendant qu'on fait défiler la collection. */
-.ca-tete{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:0.9rem;
+.ca-tete{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:0.65rem;
   margin:0 -1.5rem;padding:1.25rem 1.5rem 0.7rem;background:var(--bg);
   border-bottom:1px solid var(--border);box-shadow:0 8px 16px -12px rgba(0,0,0,0.6)}
 .ca-ou{font-family:var(--font-mono);font-size:0.58rem;color:var(--text-dim);border:1px solid var(--border2);
@@ -2190,9 +2204,13 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
   /* Épinglé, le bandeau doit laisser voir la collection : tout sur peu de lignes. */
   .ca-wrap{padding:0 0.8rem 4rem}
   .ca-tete{margin:0 -0.8rem;padding:0.7rem 0.8rem 0.5rem;gap:0.5rem}
-  /* Les filtres de set défilent sur une seule ligne, du doigt. */
-  .ca-tete .ca-setf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .ca-tete .ca-setf .sb-tag{flex:none}
+  /* Les filtres (étiquettes comme sets) défilent sur une seule ligne, du doigt. */
+  .ca-tete .ca-lieux{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .ca-tete .ca-lieux .sb-tag{flex:none}
+  /* Les boutons du bandeau : l'icône seule, sauf « + Carte ». */
+  .ca-actions{gap:0.3rem}
+  .ca-act{padding-left:0.55rem;padding-right:0.55rem}
+  .ca-act:not(:last-child) .ca-act-l{display:none}
   .ca-titre{font-size:1.2rem}
   .ca-tete .jp-kpis{grid-template-columns:repeat(4,1fr);gap:0.3rem}
   .ca-tete .jp-kpi{padding:0.3rem 0.4rem}
@@ -2201,7 +2219,7 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .ca-tete .jp-kpi-v small{display:block;font-size:0.6rem;line-height:1.1}
   .ca-q{min-width:0}.ca-apercu{max-width:220px;margin:0 auto}
   /* La recherche prend toute la ligne, les deux menus se partagent la suivante. */
-  .ca-barre>.ca-q,.ca-barre>.ca-lieux{flex:1 1 100%}.ca-barre>.ca-tri{flex:1 1 0;min-width:0}
+  .ca-barre>.ca-q{flex:1 1 100%}.ca-barre>.ca-tri{flex:1 1 0;min-width:0;width:auto}
   .ca-vues{width:100%}.ca-vue{flex:1;padding:0.36rem 0.4rem}
   .ca-grille{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
 .jp-wrap{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:1.25rem 1.5rem 3rem;
@@ -22196,43 +22214,53 @@ async function renderCartes(){
   const sv=parSet?caSetsVue():null;
   const vues=parVentes?vis.flatMap(x=>x.l).filter(c=>c.statut==='a_vendre'):vis.flatMap(x=>x.l);
   const nEtats=parEtat?groupes.filter(g=>g.cartes.length).length:0;
+  // LE BANDEAU NE BOUGE PAS d'une vue à l'autre : les mêmes boutons, aux mêmes
+  // places, aux libellés fixes (un bouton actif se remplit au lieu de changer
+  // de nom ; un bouton sans objet dans la vue est grisé, pas retiré) ; les
+  // onglets sur leur propre ligne ; la recherche et ses deux menus, de largeur
+  // fixe ; puis les filtres (étiquettes, ou sets dans la vue par set).
+  const parEtiq=caGroupe==='etiquette', modeOrdre=caGroupe==='set'?'set':'etiquette';
+  const puces=parSet?(caReordonner?'':[['','Tous']].concat(caOrdonner(CA_COLLECTIONS,'set',x=>x.nom).map(c=>[c.id,c.nom]))
+      .map(([id,n],i)=>`<button class="sb-tag${caSetFiltre===id?' active':''}${id?' ca-f':''}" data-s="${id}" onclick="caSetFiltrer('${id}',true)"${id?caFiltreStyle('set',i-1,n):''}>${tdEsc(n)}</button>`).join(''))
+    :lieux.length+(sansEt?1:0)>1?['',...lieux,...(sansEt?[CA_SANS_ET]:[])].map(o=>{
+        const cle=caOrdreNorm(o===CA_SANS_ET?'Sans étiquette':o);
+        return `<button class="sb-tag${caOu===o?' active':''}${o&&rangEt.has(cle)?' ca-f':''}${o===CA_SANS_ET?' ca-f-sans':''}" onclick="caOuChoisir(this.dataset.o)" data-o="${MD_ATT(o)}"${o?caFiltreStyle('etiquette',rangEt.get(cle)):''}>${o===CA_SANS_ET?'Sans étiquette':o?tdEsc(o):'Tous'}</button>`;}).join(''):'';
+  const bascule=(on,actif,onclick,titre,icone,libelle)=>`<button class="btn-nav out ca-act${on?' on':''}" aria-pressed="${on}" ${actif?'':'disabled'} onclick="${onclick}" title="${MD_ATT(titre)}"><span class="ca-act-i">${icone}</span><span class="ca-act-l">${libelle}</span></button>`;
   el.innerHTML=`
     <div class="ca-tete">
     <div class="ca-hdr">
       <div class="jp-titre"><span class="ca-titre">Cartes</span>
         <span class="jp-sous">${cartes.length} carte${cartes.length>1?'s':''} · ${parSet?`${CA_SETS.length} sets, ${CA_LIGNEES.length} lignées`
           :parEtat?`${nEtats} état${nEtats>1?'s':''}${caHors.length?` · sans ${tdEsc(caHors.join(', '))}`:''}`
+          :parVentes?`${cartesVendues.length} vendue${cartesVendues.length>1?'s':''}`
           :`${secs.length} groupe${secs.length>1?'s':''}`}</span></div>
-      <div class="ca-vues" role="tablist" aria-label="Vue">${CA_VUES.map(([v,l])=>
-        `<button class="ca-vue${caGroupe===v?' on':''}" role="tab" aria-selected="${caGroupe===v}" onclick="caGrouper('${v}')">${l}</button>`).join('')}</div>
       <div class="ca-actions">
-        ${caGroupe==='etiquette'&&!caReordonner?`<button class="btn-nav${caDeplacement?'':' out'}" onclick="caDeplacementBascule()" title="Changer l'ordre des cartes dans leur section">${caDeplacement?'✓ Fin du déplacement':'✥ Déplacer'}</button>`:''}
-        ${parEtat||parTab||parVentes?'':`<button class="btn-nav${caReordonner?'':' out'}" onclick="caOrdreBascule()" title="Choisir l'ordre des groupes">${caReordonner?'✓ Terminé':'⇅ Ordre'}</button>`}
-        ${caReordonner&&!parEtat&&(caOrdre[caGroupe==='set'?'set':'etiquette']||[]).length?`<button class="btn-nav out" onclick="caOrdreRaz('${caGroupe==='set'?'set':'etiquette'}')" title="Revenir à l'ordre d'origine">${caGroupe==='set'?'Ordre de sortie':'Ordre alphabétique'}</button>`:''}
-        <button class="btn-nav out" onclick="caRevueOuvrir()" title="Revoir les cartes une à une : état, mon prix, à vendre">⚡ Revue</button>
-        <button class="btn-nav out" onclick="caChiffresBascule()" title="${caChiffres?'Masquer':'Afficher'} les totaux">${caChiffres?'Masquer':'Afficher'} les chiffres</button>
-        <button class="btn-nav" onclick="caOuvrir(null)">+ Carte</button></div>
+        ${bascule(caDeplacement,parEtiq&&!caReordonner,'caDeplacementBascule()',parEtiq?(caDeplacement?'Fin du déplacement':'Changer l\'ordre des cartes dans leur section'):'Seulement dans la vue par étiquette','✥','Déplacer')}
+        ${bascule(caReordonner,parEtiq||parSet,'caOrdreBascule()',parEtiq||parSet?(caReordonner?'Terminer':'Choisir l\'ordre des groupes'):'Seulement dans les vues par étiquette et par set','⇅','Ordre')}
+        <button class="btn-nav out ca-act" onclick="caRevueOuvrir()" title="Revoir les cartes une à une : état, mon prix, à vendre"><span class="ca-act-i">⚡</span><span class="ca-act-l">Revue</span></button>
+        ${bascule(caChiffres,true,'caChiffresBascule()',`${caChiffres?'Masquer':'Afficher'} les totaux et les indicateurs`,'Σ','Chiffres')}
+        <button class="btn-nav ca-act" onclick="caOuvrir(null)" title="Ajouter une carte"><span class="ca-act-i">+</span><span class="ca-act-l">Carte</span></button></div>
     </div>
-    <div id="caKpis">${caKpisHtml(vues)}</div>
+    <div class="ca-vues" role="tablist" aria-label="Vue">${CA_VUES.map(([v,l])=>
+      `<button class="ca-vue${caGroupe===v?' on':''}" role="tab" aria-selected="${caGroupe===v}" onclick="caGrouper('${v}')">${l}</button>`).join('')}</div>
     <div class="ca-barre">
       <input type="search" class="ca-q" id="caQ" placeholder="Chercher une carte…" value="${MD_ATT(caRecherche)}"
         oninput="caRecherche=this.value;caRedessinerBientot()">
-      ${parTab||parVentes?'':`<select class="ca-tri" onchange="caTri=this.value;caRedessiner()" title="Trier les cartes de chaque groupe">
+      <select class="ca-tri ca-tri-t" onchange="caTri=this.value;caRedessiner()" ${parEtiq||parEtat?'':'disabled'}
+        title="${parEtiq||parEtat?'Trier les cartes de chaque groupe':parTab?'Dans le tableau, on trie par les titres de colonnes':'Sans objet dans cette vue'}">
         ${[['ordre',parEtat?'Prix estimé ↓':'Ordre'],['prix-','Prix ↓'],['prix+','Prix ↑'],['nom','Nom A→Z']].map(([v,l])=>
           `<option value="${v}"${caTri===v?' selected':''}>${l}</option>`).join('')}
-      </select>`}
-      ${`<select class="ca-tri${caEtatFiltre?' ca-filtre-on':''}" id="caEtatF" onchange="caEtatFiltre=this.value;caRedessiner();this.classList.toggle('ca-filtre-on',!!this.value)" title="Filtrer par état">
+      </select>
+      <select class="ca-tri ca-tri-e${caEtatFiltre?' ca-filtre-on':''}" id="caEtatF" onchange="caEtatFiltre=this.value;caRedessiner();this.classList.toggle('ca-filtre-on',!!this.value)" title="Filtrer par état">
         <option value="">Tous les états</option>${CA_ETATS.map(([v,l])=>`<option value="${v}"${caEtatFiltre===v?' selected':''}>${v} — ${l} (${cartes.filter(c=>c.condition===v).length})</option>`).join('')}
-        <option value="${CA_SANS_ETAT}"${caEtatFiltre===CA_SANS_ETAT?' selected':''}>Sans état (${cartes.filter(c=>!c.condition).length})</option></select>`}
-      ${lieux.length+(sansEt?1:0)>1&&!parSet?`<div class="ca-lieux">${['',...lieux,...(sansEt?[CA_SANS_ET]:[])].map(o=>{
-        const cle=caOrdreNorm(o===CA_SANS_ET?'Sans étiquette':o);
-        return `<button class="sb-tag${caOu===o?' active':''}${o&&rangEt.has(cle)?' ca-f':''}${o===CA_SANS_ET?' ca-f-sans':''}" onclick="caOuChoisir(this.dataset.o)" data-o="${MD_ATT(o)}"${o?caFiltreStyle('etiquette',rangEt.get(cle)):''}>${o===CA_SANS_ET?'Sans étiquette':o?tdEsc(o):'Tous'}</button>`;}).join('')}</div>`:''}
+        <option value="${CA_SANS_ETAT}"${caEtatFiltre===CA_SANS_ETAT?' selected':''}>Sans état (${cartes.filter(c=>!c.condition).length})</option></select>
     </div>
-        ${parSet&&!caReordonner?`<div class="ca-lieux ca-setf">${[['','Tous']].concat(caOrdonner(CA_COLLECTIONS,'set',x=>x.nom).map(c=>[c.id,c.nom]))
-      .map(([id,n],i)=>`<button class="sb-tag${caSetFiltre===id?' active':''}${id?' ca-f':''}" data-s="${id}" onclick="caSetFiltrer('${id}',true)"${id?caFiltreStyle('set',i-1,n):''}>${tdEsc(n)}</button>`).join('')}</div>`:''}
+    <div class="ca-lieux${parSet?' ca-setf':''}">${puces}</div>
     <div class="ca-etat" id="caEtat"></div>
-    ${caDeplacement&&!parSet&&(caTri!=='ordre'||caRecherche.trim())?'<div class="ca-aide-dep">Pour déplacer des cartes, retire la recherche : on déplace une carte parmi TOUTES celles de sa section.</div>'
-      :caDeplacement&&!parSet&&caOu?`<div class="ca-aide-dep">Seule la section « ${tdEsc(caOu===CA_SANS_ET?'Sans étiquette':caOu)} » se déplace : les autres n'en montrent qu'une partie.</div>`:''}
+    ${caReordonner?`<div class="ca-aide-dep">Range les groupes avec les flèches, puis « ⇅ Ordre » pour finir.${(caOrdre[modeOrdre]||[]).length?` <button class="ca-lienbtn" onclick="caOrdreRaz('${modeOrdre}')">Revenir ${modeOrdre==='set'?'à l\'ordre de sortie':'à l\'ordre alphabétique'}</button>`:''}</div>`
+      :caDeplacement&&parEtiq&&(caTri!=='ordre'||caRecherche.trim())?'<div class="ca-aide-dep">Pour déplacer des cartes, retire la recherche : on déplace une carte parmi TOUTES celles de sa section.</div>'
+      :caDeplacement&&parEtiq&&caOu?`<div class="ca-aide-dep">Seule la section « ${tdEsc(caOu===CA_SANS_ET?'Sans étiquette':caOu)} » se déplace : les autres n'en montrent qu'une partie.</div>`:''}
+    <div id="caKpis">${caKpisHtml(vues)}</div>
     </div>
     <div id="caInd">${caChiffres&&!parVentes?caIndicateursHtml(vues.filter(c=>!caHorsTotal(c))):''}</div>
     ${parSet?`<div class="ca-cocher-l">
@@ -22329,6 +22357,7 @@ const CA_TAB_COLS=[
   ['prix','Achat',c=>c.prix],
   ['cote','Cote',c=>c.cote],
   ['estimee','Mon prix',c=>caEstimee(c)],
+  ['lien','Cardmarket',null],
   ['pv','Plus-value',c=>caPv(c)],
   ['revu','Revu le',c=>caRevuLe(c.id)||null],
   ['statut','À vendre',c=>c.statut==='a_vendre'?1:0]];
@@ -22339,7 +22368,7 @@ function caTabTrier(col){
 }
 // Les vides en dernier, dans les deux sens.
 function caTabOrdonner(l){
-  const col=CA_TAB_COLS.find(x=>x[0]===caTabTri.col)||CA_TAB_COLS[7], memo=new Map(), d=caTabTri.dir;
+  const col=CA_TAB_COLS.find(x=>x[0]===caTabTri.col&&x[2])||CA_TAB_COLS[7], memo=new Map(), d=caTabTri.dir;
   const v=new Map(l.map(c=>[c.id,col[2](c,memo)]));
   return l.slice().sort((a,b)=>{ const x=v.get(a.id), y=v.get(b.id);
     const vx=x==null||x==='', vy=y==null||y==='';
@@ -22348,6 +22377,12 @@ function caTabOrdonner(l){
     return r*d||a.nom.localeCompare(b.nom,'fr'); });
 }
 const caDateCourte=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(2,4)}`:'';
+// Le lien vers la fiche de la carte (Cardmarket le plus souvent), dans un nouvel onglet.
+function caLienCm(c,libelle){
+  const u=caWeb(c&&c.url); if(!u)return '';
+  const cm=/cardmarket\.com/i.test(u);
+  return `<a class="ca-cm" href="${MD_ATT(u)}" target="_blank" rel="noopener noreferrer" title="${cm?'Ouvrir sur Cardmarket':'Ouvrir la fiche'} (nouvel onglet)">${libelle||(cm?'Cardmarket':'Fiche')} ↗</a>`;
+}
 const caTabNum=v=>v==null?'':String(v).replace('.',',');
 const caPvHtml=c=>{ const v=caPv(c); if(v==null)return '';
   return `<span class="${v>0?'ca-gain':v<0?'ca-perte':''}">${caSigne(v)}</span> <small>${caPct(v/c.prix*100)}</small>`; };
@@ -22364,6 +22399,7 @@ function caTabLigne(c,memo){
     <td><input class="ca-tab-in" data-f="prix" value="${caTabNum(c.prix)}" inputmode="decimal" onchange="caTabEdit(this)" onkeydown="caTabTouche(event)" aria-label="Prix d'achat"></td>
     <td class="ca-tc-num ca-tc-cote">${c.cote!=null?caEur(c.cote):''}</td>
     <td><input class="ca-tab-in ca-tab-vente" data-f="vente" value="${caTabNum(c.vente)}" inputmode="decimal" placeholder="${c.cote!=null?MD_ATT(caTabNum(c.cote)):'—'}" onchange="caTabEdit(this)" onkeydown="caTabTouche(event)" aria-label="Mon prix de vente"></td>
+    <td class="ca-tc-lien">${caLienCm(c)}</td>
     <td class="ca-tc-num ca-tc-pv">${caPvHtml(c)}</td>
     <td class="ca-tc-revu" title="${revu?'Prix fixé ou confirmé le '+revu:'Prix jamais revu'}">${revu?caDateCourte(revu):'<span class="ca-jamais">jamais</span>'}</td>
     <td class="ca-tc-av"><input type="checkbox" data-f="statut" onchange="caTabEdit(this)" ${c.statut==='a_vendre'?'checked':''} aria-label="À vendre"></td>
@@ -22375,7 +22411,7 @@ function caTabPied(l){
   const c=l.filter(x=>!caHorsTotal(x)), pv=c.filter(x=>caPv(x)!=null);
   const s=f=>c.reduce((t,x)=>t+(f(x)||0),0), tpv=pv.reduce((t,x)=>t+caPv(x),0);
   return `<tr><td>${c.length} carte${c.length>1?'s':''}${caHors.length?` <small>sans ${tdEsc(caHors.join(', '))}</small>`:''}</td><td class="ca-tc-et"></td><td class="ca-tc-set"></td><td class="ca-tc-lg"></td><td></td>
-    <td class="ca-tc-num">${caEur(s(x=>x.prix))}</td><td class="ca-tc-num ca-tc-cote">${caEur(s(x=>x.cote))}</td><td class="ca-tc-num">${caEur(s(caEstimee))}</td>
+    <td class="ca-tc-num">${caEur(s(x=>x.prix))}</td><td class="ca-tc-num ca-tc-cote">${caEur(s(x=>x.cote))}</td><td class="ca-tc-num">${caEur(s(caEstimee))}</td><td class="ca-tc-lien"></td>
     <td class="ca-tc-num"><span class="${tpv>0?'ca-gain':tpv<0?'ca-perte':''}">${caSigne(tpv)}</span></td><td></td><td></td></tr>`;
 }
 // Les 60 premières lignes tout de suite (de quoi remplir l'écran), le reste
@@ -22398,7 +22434,8 @@ function caTableauHtml(l){
   if(!l.length)return '<div class="ca-vide">Aucune carte ne correspond.</div>';
   const memo=caTabMemo=new Map();
   const tri=caTabOrdonner(l); caTabListe=tri; caTabReste=tri.slice(CA_TAB_D);
-  const th=CA_TAB_COLS.map(([k,t])=>`<th class="ca-th-${k}${caTabTri.col===k?' on':''}"><button onclick="caTabTrier('${k}')" title="Trier">${t}${caTabTri.col===k?(caTabTri.dir>0?' ▲':' ▼'):''}</button></th>`).join('');
+  const th=CA_TAB_COLS.map(([k,t,f])=>f?`<th class="ca-th-${k}${caTabTri.col===k?' on':''}"><button onclick="caTabTrier('${k}')" title="Trier">${t}${caTabTri.col===k?(caTabTri.dir>0?' ▲':' ▼'):''}</button></th>`
+    :`<th class="ca-th-${k}"><span class="ca-th">${t}</span></th>`).join('');
   return `<div class="ca-tab-wrap"><table class="ca-tab"><thead><tr>${th}</tr></thead>
     <tbody>${tri.slice(0,CA_TAB_D).map(c=>caTabLigne(c,memo)).join('')}</tbody>
     <tfoot id="caTabPied">${caTabPied(l)}</tfoot></table></div>
@@ -22478,9 +22515,10 @@ function caVentesHtml(){
       ${kpi('À vendre',`${av.length} <small>${caEur(demande)} demandés</small>`)}</div>${parAn}`:''}
     <section class="ca-sec ca-sec-ventes">
       <div class="ca-sec-h"><span class="ca-sec-t">À vendre</span><span class="ca-sec-n">${av.length}${av.length?` · ${caEur(demande)} demandés`:''}</span></div>
-      ${av.length?`<div class="ca-tab-wrap"><table class="ca-tab"><thead><tr><th><span class="ca-th">Carte</span></th><th><span class="ca-th">État</span></th><th><span class="ca-th">Achat</span></th><th><span class="ca-th">Mon prix</span></th><th><span class="ca-th">Plus-value prévue</span></th><th></th></tr></thead><tbody>
+      ${av.length?`<div class="ca-tab-wrap"><table class="ca-tab"><thead><tr><th><span class="ca-th">Carte</span></th><th><span class="ca-th">État</span></th><th><span class="ca-th">Achat</span></th><th><span class="ca-th">Mon prix</span></th><th><span class="ca-th">Cardmarket</span></th><th><span class="ca-th">Plus-value prévue</span></th><th></th></tr></thead><tbody>
         ${av.map(c=>`<tr data-k="${MD_ATT(c.id)}">${nom(c)}${etat(c)}<td class="ca-tc-num">${c.prix!=null?caEur(c.prix):''}</td>
           <td class="ca-tc-num">${c.vente!=null?caEur(c.vente):'<span class="ca-jamais">à fixer</span>'}</td>
+          <td class="ca-tc-lien">${caLienCm(c)}</td>
           <td class="ca-tc-num">${c.prix>0&&c.vente!=null?pv(c.vente-c.prix,c.prix):''}</td>
           <td class="ca-tc-act"><button class="btn-nav" onclick="caVendre(this.closest('tr').dataset.k)">Vendue…</button>
             <button class="btn-nav out" onclick="caRetirerVente(this.closest('tr').dataset.k)" title="Retirer de la vente">Retirer</button></td></tr>`).join('')}
@@ -22599,6 +22637,7 @@ async function caRevueDessiner(){
     <div class="ca-revue-ch">
       <div class="ca-revue-nom">${tdEsc(c.nom)}${lg?` <span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}" role="img" aria-label="${lg[1]}">${lg[2]}</span>`:''}</div>
       <div class="ca-revue-meta">${t.map(x=>`<span class="ca-ou">${tdEsc(x)}</span>`).join(' ')}${set?` <span class="ca-aide">${tdEsc(set)}</span>`:''}</div>
+      <div class="ca-revue-rappel">${caEtat(c)?`État noté : <span class="ca-mini-cond ca-cond-${c.condition}">${c.condition}</span> ${caEtat(c)[1]}`:'<span class="ca-jamais">Aucun état noté</span>'}${c.commentaire?` · <q>${tdEsc(c.commentaire)}</q>`:''}</div>
       <div class="ca-revue-faits">
         <span>Achat <b>${c.prix!=null?caEur(c.prix):'—'}</b></span>
         ${c.cote!=null?`<span title="La cote de la base : la même pour tous les états">Cote <b>${caEur(c.cote)}</b> <small>tous états</small></span>`:''}
@@ -22607,7 +22646,8 @@ async function caRevueDessiner(){
       <div class="field"><label>État <span class="ca-aide">— touches 1 à 6</span></label><div class="ca-lgs" id="caRevueEtats"></div></div>
       <div class="field"><label>Mon prix de vente</label>
         <div class="ca-revue-prix"><input type="text" inputmode="decimal" id="caRevuePrix" value="${caTabNum(c.vente)}" placeholder="${c.cote!=null?MD_ATT(caTabNum(c.cote)):'—'}" autocomplete="off"> €
-        ${c.cote!=null?`<button type="button" class="btn-nav out" onclick="document.getElementById('caRevuePrix').value='${caTabNum(c.cote)}'" title="Reprendre la cote">= cote</button>`:''}</div></div>
+        ${c.cote!=null?`<button type="button" class="btn-nav out" onclick="document.getElementById('caRevuePrix').value='${caTabNum(c.cote)}'" title="Reprendre la cote">= cote</button>`:''}
+        ${caLienCm(c,/cardmarket\.com/i.test(c.url||'')?'Vérifier sur Cardmarket':'Voir la fiche')}</div></div>
       <div class="field"><label>Commentaire sur l'état</label><input type="text" id="caRevueComm" value="${MD_ATT(c.commentaire||'')}" autocomplete="off" placeholder="rayure, coin blanchi…"></div>
       <label class="ca-manq"><input type="checkbox" id="caRevueAV" ${c.statut==='a_vendre'?'checked':''}> À vendre</label>
       <div class="ca-revue-act">
@@ -25959,7 +25999,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.141.0';
+const APP_VERSION='v1.142.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

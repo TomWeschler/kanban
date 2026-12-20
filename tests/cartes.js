@@ -796,27 +796,28 @@ console.log('=== 9 quinquies. MASQUER LES CHIFFRES ===');
 const mc=await p.evaluate(async()=>{
   const out={};
   out.defaut=caChiffres; renderCartes(); await new Promise(r=>setTimeout(r,200));
-  out.libelle0=[...document.querySelectorAll('.ca-actions button')].find(x=>/chiffres/.test(x.textContent)).textContent;
+  out.libelle0=[...document.querySelectorAll('.ca-actions button')].find(x=>/Chiffres/.test(x.textContent)).getAttribute('aria-pressed');
   out.kpi0=!!document.querySelector('.ca-tete .jp-kpis'); out.ind0=!!document.querySelector('.ca-ind');
   caChiffres=true; renderCartes(); await new Promise(r=>setTimeout(r,200));
   const kp=()=>[...document.querySelectorAll('.ca-tete .jp-kpi-l')].map(x=>x.textContent);
   out.avant=kp();
-  const b=[...document.querySelectorAll('.ca-actions button')].find(x=>/chiffres/.test(x.textContent));
-  out.libelle=b&&b.textContent;
+  const b=[...document.querySelectorAll('.ca-actions button')].find(x=>/Chiffres/.test(x.textContent));
+  out.libelle=b&&b.getAttribute('aria-pressed')+'|'+b.textContent+'|'+Math.round(b.getBoundingClientRect().width);
   b.click(); await new Promise(r=>setTimeout(r,200));
   out.masques=!document.querySelector('.ca-tete .jp-kpis');
-  out.libelle2=[...document.querySelectorAll('.ca-actions button')].find(x=>/chiffres/.test(x.textContent)).textContent;
+  { const b2=[...document.querySelectorAll('.ca-actions button')].find(x=>/Chiffres/.test(x.textContent));
+    out.libelle2=b2.getAttribute('aria-pressed')+'|'+b2.textContent+'|'+Math.round(b2.getBoundingClientRect().width); }
   out.memo=localStorage.getItem('kanban_cartes_chiffres');
   out.grilleLa=document.querySelectorAll('.ca-tuile').length>0;
-  [...document.querySelectorAll('.ca-actions button')].find(x=>/chiffres/.test(x.textContent)).click();
+  [...document.querySelectorAll('.ca-actions button')].find(x=>/Chiffres/.test(x.textContent)).click();
   await new Promise(r=>setTimeout(r,200));
   out.revenus=kp().length>0;
   return out;
 });
-chk('Les chiffres sont masqués à l\'ouverture : ni totaux ni indicateurs',mc.defaut===false&&mc.libelle0==='Afficher les chiffres'&&!mc.kpi0&&!mc.ind0,JSON.stringify(mc));
+chk('Les chiffres sont masqués à l\'ouverture : ni totaux ni indicateurs',mc.defaut===false&&mc.libelle0==='false'&&!mc.kpi0&&!mc.ind0,JSON.stringify(mc));
 chk('Le prix moyen a disparu des totaux',!mc.avant.some(t=>/moyen/i.test(t))&&mc.avant.length>=2,JSON.stringify(mc.avant));
-chk('Un bouton « Masquer les chiffres »',mc.libelle==='Masquer les chiffres',String(mc.libelle));
-chk('...qui les masque, et devient « Afficher »',mc.masques&&mc.libelle2==='Afficher les chiffres',JSON.stringify(mc));
+chk('Un bouton « Σ Chiffres », enfoncé quand ils sont affichés',/^true\|ΣChiffres\|\d+$/.test(mc.libelle),String(mc.libelle));
+chk('...qui les masque, sans changer de libellé ni de largeur',mc.masques&&mc.libelle2.split('|')[0]==='false'&&mc.libelle2.split('|').slice(1).join()===mc.libelle.split('|').slice(1).join(),JSON.stringify(mc));
 chk('...sans toucher aux cartes',mc.grilleLa===true);
 chk('...réversible, sans être mémorisé (masqués à la prochaine ouverture)',mc.memo===null&&mc.revenus===true,JSON.stringify(mc));
 
@@ -1960,7 +1961,7 @@ const ve=await p.evaluate(async()=>{
   out.coul=[...document.querySelectorAll('#caSections .ca-sec')].map(x=>x.style.getPropertyValue('--sec')||'∅').join();
   out.compte=document.querySelector('#caSections .ca-sec .ca-sec-n').textContent.replace(/\s+/g,' ').trim();
   out.badge=getComputedStyle(document.querySelector('#caSections .ca-sec-h .ca-cond')).position;
-  out.boutons=[...document.querySelectorAll('.ca-actions button')].map(b=>b.textContent.trim()).filter(t=>/Déplacer|Ordre/.test(t)).length;
+  out.boutons=[...document.querySelectorAll('.ca-actions button')].filter(b=>/Déplacer|Ordre/.test(b.textContent)&&!b.disabled).length;
   out.premierTri=document.querySelectorAll('.ca-tri')[0].options[0].textContent;
   out.puces=[...document.querySelectorAll('.ca-lieux .sb-tag')].map(b=>b.textContent).join();
   // Les filtres marchent dans la vue par état.
@@ -2009,7 +2010,7 @@ chk('Vue par état : MT → PO puis sans état, la plus chère d\'abord au prix 
 chk('...chaque section à la couleur de son état',ve.coul==='#17a2b8,#279a42,#dc3545,∅',ve.coul);
 chk('...avec son total d\'achat et son total estimé',ve.compte==='1 · 60 € d\'achat · 90 € estimés',ve.compte);
 chk('...la pastille d\'état dans l\'en-tête, à sa place',ve.badge==='static',ve.badge);
-chk('...ni « Déplacer » ni « Ordre », et le tri par défaut s\'appelle « Prix estimé »',ve.boutons===0&&ve.premierTri==='Prix estimé ↓',JSON.stringify([ve.boutons,ve.premierTri]));
+chk('...« Déplacer » et « Ordre » grisés, et le tri par défaut s\'appelle « Prix estimé »',ve.boutons===0&&ve.premierTri==='Prix estimé ↓',JSON.stringify([ve.boutons,ve.premierTri]));
 chk('...le filtre d\'étiquette y marche, sans redessiner le bandeau',ve.wizard.join(' ; ')==='Mint:MT ; Near Mint:NM moyenne'&&ve.memeChamp&&ve.actif==='Wizard',JSON.stringify(ve.wizard)+ve.actif);
 chk('...le filtre d\'état aussi',ve.po.join()==='Poor:PO',ve.po.join());
 chk('...pas de filtre pour les cadeaux, qui n\'y figurent pas',ve.puces==='Tous,Wizard,X',ve.puces);
