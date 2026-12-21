@@ -1908,6 +1908,11 @@ td.nba-qt-faible{color:var(--danger)}
   justify-content:center;gap:0.35rem 0.9rem;max-width:min(760px,94vw);padding:0.55rem 0.9rem;background:var(--surface2);
   border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:0.76rem;color:var(--text-mid)}
 .g-aide b{color:var(--text);font-weight:700}
+.g-aide .g-aide-p{opacity:0.7}
+.sc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:0.3rem 0.8rem;font-size:0.78rem;margin:0.3rem 0 0.2rem}
+.sc-g span{display:flex;align-items:center;gap:0.45rem;white-space:nowrap}
+.sc-g kbd{font-family:var(--font-mono);font-size:0.66rem;min-width:1.5rem;text-align:center;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px;color:var(--text)}
+@media (hover:none),(max-width:760px){.sc-btn{display:none}}
 .g-aide kbd{font-family:var(--font-mono);font-size:0.7rem;padding:0 0.35rem;border:1px solid var(--border2);border-radius:4px;color:var(--text);background:var(--surface)}
 .ca-ver{display:inline-flex;align-items:center;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;color:#fff;
   font-family:var(--font-mono);font-size:0.55rem;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap;
@@ -2023,6 +2028,10 @@ td.nba-qt-faible{color:var(--danger)}
   color:var(--text-dim);font-size:0.56rem;font-family:var(--font-mono);cursor:pointer;padding:0}
 .ca-coul-ch.active{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}
 .ca-sec-n{margin-left:auto;font-family:var(--font-mono);font-size:0.64rem;color:var(--text-dim)}
+.ca-sens{flex:none;width:3.4rem;font-family:var(--font-mono);font-size:0.64rem;padding:0.18rem 0;border-radius:99px;cursor:pointer;
+  background:var(--surface2);border:1px solid var(--border);color:var(--text-dim)}
+.ca-sens:hover{color:var(--text);border-color:var(--border2)}
+.ca-sens.on{color:var(--accent);border-color:var(--accent)}
 .ca-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:0.75rem}
 .ca-tuile{display:flex;flex-direction:column;gap:0.3rem;background:var(--surface);border:1px solid var(--border);
   border-radius:10px;padding:0.45rem;cursor:pointer;color:inherit;font:inherit;text-align:left;
@@ -3184,6 +3193,7 @@ body,body *{font-family:var(--font-body)}
     <div class="hstats" id="hStats"></div>
     <div class="sync-status"><div class="sync-dot ok" id="syncDot"></div><span id="syncLabel">PRÊT</span></div>
     <button class="btn-theme" onclick="openCmd()" title="Rechercher partout (Ctrl+K)" aria-label="Rechercher">🔍</button>
+    <button class="btn-theme sc-btn" onclick="openShortcuts()" title="Raccourcis clavier (?)" aria-label="Raccourcis clavier"><svg viewBox="0 0 24 16" width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5 5h1M9 5h1M13 5h1M17 5h2M5 8.5h1M9 8.5h1M13 8.5h1M17 8.5h2M7 12h10" stroke-linecap="round"/></svg></button>
     <button class="btn-nav" id="hAction" title="Nouvelle tâche (N)">+ TÂCHE</button>
     <div class="more-wrap">
       <button class="btn-theme" onclick="toggleMoreMenu(event)" title="Réglages">⋯</button>
@@ -3203,7 +3213,7 @@ body,body *{font-family:var(--font-body)}
           <button class="om-i" onclick="setTheme('matrix');renderMoreMenu()"><span class="om-d" data-theme-id="matrix"></span>⑧ Matrix</button>
         </div>
         <div class="om-t">Outils</div>
-        <button class="om-i" onclick="closeMoreMenu();openShortcuts()">⌨ Raccourcis clavier</button>
+        <button class="om-i" onclick="closeMoreMenu();openShortcuts()">⌨ Raccourcis clavier <span class="om-v">?</span></button>
         <button class="om-i" onclick="closeMoreMenu();exportBackup()">⬇ Exporter la sauvegarde</button>
         <button class="om-i" onclick="closeMoreMenu();pickBackup()">⬆ Restaurer une sauvegarde</button>
         <button class="om-i" onclick="closeMoreMenu();openSigCfg()">⚙ Seuils des signaux</button>
@@ -10884,22 +10894,36 @@ document.addEventListener('click',e=>{
 });
 
 // ── Aide-memoire des raccourcis ───────────────────────────────────────────
-const SHORTCUTS=[
-  ['Navigation',[['G puis une lettre','Aller direct à une page : B Board · A Aujourd\'hui · S Séance · N Notes · O Objectifs · H Habitudes · C Cartes · M Mesures · F Finances · K Cryptobot · P NBA'],
-                 ['1 … 6','Board · Aujourd\'hui · Séance · Notes · Omega · NBA'],
-                 ['[ et ]','Sous-onglet précédent / suivant dans Omega'],
-                 ['Ctrl + K','Palette : chercher partout, ou lancer une action']]],
-  ['Actions',[['N','Nouvel élément selon la page (tâche, note, objectif)'],
+// La fiche se construit à l'ouverture : elle reprend les lettres de NAV_G et
+// les états des cartes tels qu'ils sont, sans copie à tenir à jour.
+const SHORTCUTS=()=>[
+  ['Partout',[['?','Cette fiche'],
+              ['Ctrl + K','Palette : chercher partout, ou lancer une action'],
+              ['1 … 6','Board · Aujourd\'hui · Séance · Notes · Omega · NBA'],
+              ['[ et ]','Sous-onglet précédent / suivant dans Omega'],
+              ['N','Nouvel élément selon la page (tâche, note, objectif)'],
               ['/','Aller à la recherche de la page'],
-              ['Ctrl + Z','Annuler la dernière action'],
-              ['Échap','Quitter la recherche, puis fermer le formulaire']]],
+              ['Ctrl + Z','Annuler la dernière action']]],
+  ['Formulaires',[['Ctrl + Entrée','Enregistrer (tâche, habitude, objectif, plan de sport)'],
+                  ['Échap','Quitter la recherche, puis fermer la fenêtre du dessus'],
+                  ['Tab','Champ suivant, sans sortir de la fenêtre'],
+                  ['Entrée ou Espace','Activer le bouton sélectionné']]],
+  ['Palette (Ctrl + K)',[['↑ ↓','Choisir un résultat'],['Entrée','L\'ouvrir']]],
   ['Board',[['Maj + 0 … 4','Filtrer par projet (tous, DCB, GLD, Airside, Perso)']]],
+  ['Cartes — revue rapide',[['1 … 6',`Choisir l'état (${CA_ETATS.map(e=>e[0]).join(', ')})`],
+                            ['Entrée','Valider et passer à la suivante'],
+                            ['→ / ←','Passer / revenir à la précédente']]],
+  ['Cartes — vue tableau',[['Entrée, ↑ ↓','Même colonne, ligne suivante / précédente']]],
   ['Éditeur de note',[['Ctrl + B / I / U','Gras · italique · souligné'],
                       ['Ctrl + E','Code'],
-                      ['[[','Suggestions de liens vers une autre note']]]
+                      ['[[','Suggestions de liens vers une autre note']]],
+  ['Tableau dans une note',[['Entrée / Maj + Entrée','Cellule du dessous / du dessus'],['↑ ↓','Monter / descendre d\'une ligne']]]
 ];
 function openShortcuts(){
-  document.getElementById('scList').innerHTML=SHORTCUTS.map(([sec,rows])=>
+  closeMoreMenu(); gFin();
+  document.getElementById('scList').innerHTML=
+    `<div class="mh-sec">Aller à une page — G puis une lettre</div><div class="sc-g">${NAV_G.map(([k,,l])=>`<span><kbd>${k.toUpperCase()}</kbd>${l}</span>`).join('')}</div>`+
+    SHORTCUTS().map(([sec,rows])=>
     `<div class="mh-sec">${sec}</div><table class="mh-tbl"><tbody>`+
     rows.map(([k,d])=>`<tr><td class="mh-k2"><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')+
     '</tbody></table>').join('');
@@ -10917,7 +10941,7 @@ let gAttente=null;
 function gDebut(){
   gFin();
   const el=document.createElement('div'); el.className='g-aide'; el.id='gAide'; el.setAttribute('role','status');
-  el.innerHTML='<b>Aller à…</b>'+NAV_G.map(([k,,l])=>`<span><kbd>${k.toUpperCase()}</kbd> ${l}</span>`).join('');
+  el.innerHTML='<b>Aller à…</b>'+NAV_G.map(([k,,l])=>`<span><kbd>${k.toUpperCase()}</kbd> ${l}</span>`).join('')+'<span class="g-aide-p"><kbd>?</kbd> toutes les touches</span>';
   document.body.appendChild(el);
   gAttente=setTimeout(gFin,2000);
 }
@@ -10945,7 +10969,8 @@ document.addEventListener('keydown',e=>{
 // quelque chose il fallait deja savoir ou c'etait.
 let cmdItems=[], cmdSel=0;
 const PAGES=[['board','Board'],['today',"Aujourd'hui"],['brain','Notes'],['adp','ADP'],['omega','Omega'],['review','Revue'],['metrics','Mesures'],
-             ['objectifs','Objectifs'],['habits','Habitudes'],['sport','Séance'],['finances','Finances'],['crypto','Cryptobot']];
+             ['objectifs','Objectifs'],['habits','Habitudes'],['sport','Séance'],['finances','Finances'],['crypto','Cryptobot'],
+             ['cartes','Cartes'],['nba','NBA']];
 
 function openCmd(){
   modalOuvre('cmdModal');
@@ -10976,6 +11001,7 @@ const CMD_ACTIONS=[
   ['Tâches terminées',        'historique archive fait done',    ()=>openDoneModal()],
   ['Exporter la sauvegarde',  'backup export json donnees',      ()=>exportBackup()],
   ['Forcer la mise à jour',   'version cache vider recharger',   ()=>hardReset()],
+  ['Raccourcis clavier',      'aide touches clavier fiche raccourci', ()=>openShortcuts()],
 ];
 
 function cmdSearch(q){
@@ -21557,73 +21583,8 @@ async function loadCartes(){
   // L'historique rattrape ce qui a changé sans lui (autre appareil d'avant,
   // classeur modifié à la main) ; la première fois, il note le point de départ.
   if(hist||(!lireHist&&caHistPret))caHistSynchroniser();
-  caImport151(); caImport151Versions();
   cacheSet('cartes',caTout());
 }
-// ── IMPORT UNIQUE : LE SET 151 (décembre 2026) ── à retirer une fois passé.
-// Le set acheté en classeur : les 165 cartes, en français, Near Mint, 1 €
-// pièce, étiquette « 151 ». L'adresse Cardmarket filtre les offres en
-// français, Near Mint, et en reverse quand la carte en a une (les ex n'en
-// ont pas) ; la cote est la tendance Cardmarket du reverse (relevée par
-// TCGdex le 20 décembre 2026). L'image est la française de TCGdex.
-// Une fois : la configuration du classeur garde « 151 » dans ses imports,
-// et une carte déjà étiquetée « 151 » suffit à l'empêcher.
-const CA_IMPORT_151=[[1,"Bulbasaur-V1",0.41,1],[2,"Ivysaur-V1",0.53,1],[3,"Venusaur-ex-V1",2.56,0],[4,"Charmander-V1",0.49,1],[5,"Charmeleon-V1",0.41,1],[6,"Charizard-ex-V1",8.45,0],[7,"Squirtle-V1",0.5,1],[8,"Wartortle-V1",0.53,1],[9,"Blastoise-ex-V1",3.51,0],[10,"Caterpie-V1",0.31,1],[11,"Metapod",2.67,1],[12,"Butterfree",0.28,1],[13,"Weedle",0.28,1],[14,"Kakuna",2.14,1],[15,"Beedrill",1.41,1],[16,"Pidgey",0.29,1],[17,"Pidgeotto",3.19,1],[18,"Pidgeot",0.32,1],[19,"Rattata",0.28,1],[20,"Raticate",0.23,1],[21,"Spearow",1.53,1],[22,"Fearow",0.22,1],[23,"Ekans",0.25,1],[24,"Arbok-ex-V1",2.98,0],[25,"Pikachu-V1",1.27,1],[26,"Raichu",1.81,1],[27,"Sandshrew",0.23,1],[28,"Sandslash",0.22,1],[29,"Nidoran",3.4,1],[30,"Nidorina",0.3,1],[31,"Nidoqueen",0.3,1],[32,"Nidoran",2.81,1],[33,"Nidorino",0.27,1],[34,"Nidoking-V1",2.34,1],[35,"Clefairy",0.28,1],[36,"Clefable",0.34,1],[37,"Vulpix",0.26,1],[38,"Ninetales-ex-V1",2.08,0],[39,"Jigglypuff",0.39,1],[40,"Wigglytuff-ex-V1",1.71,0],[41,"Zubat",0.28,1],[42,"Golbat",0.24,1],[43,"Oddish",0.32,1],[44,"Gloom",0.25,1],[45,"Vileplume",1.33,1],[46,"Paras",0.21,1],[47,"Parasect",0.23,1],[48,"Venonat",0.23,1],[49,"Venomoth",0.26,1],[50,"Diglett",0.26,1],[51,"Dugtrio",0.28,1],[52,"Meowth",0.23,1],[53,"Persian",0.26,1],[54,"Psyduck-V1",0.39,1],[55,"Golduck",0.25,1],[56,"Mankey",0.24,1],[57,"Primeape",0.22,1],[58,"Growlithe",0.35,1],[59,"Arcanine",0.35,1],[60,"Poliwag",0.21,1],[61,"Poliwhirl-V1",2.2,1],[62,"Poliwrath",0.25,1],[63,"Abra",0.33,1],[64,"Kadabra",0.26,1],[65,"Alakazam-ex-V1",2.79,0],[66,"Machop",0.26,1],[67,"Machoke-V1",0.29,1],[68,"Machamp",1.5,1],[69,"Bellsprout",0.26,1],[70,"Weepinbell",1.94,1],[71,"Victreebel",0.22,1],[72,"Tentacool",0.25,1],[73,"Tentacruel",0.33,1],[74,"Geodude",0.23,1],[75,"Graveler",0.19,1],[76,"Golem-ex-V1",1.98,0],[77,"Ponyta",0.34,1],[78,"Rapidash",0.27,1],[79,"Slowpoke",0.31,1],[80,"Slowbro",0.28,1],[81,"Magnemite",0.25,1],[82,"Magneton",0.25,1],[83,"Farfetchd",0.27,1],[84,"Doduo",0.24,1],[85,"Dodrio",1.46,1],[86,"Seel",0.25,1],[87,"Dewgong",0.27,1],[88,"Grimer",0.31,1],[89,"Muk",0.24,1],[90,"Shellder",0.25,1],[91,"Cloyster",0.27,1],[92,"Gastly",0.33,1],[93,"Haunter",0.41,1],[94,"Gengar",9.45,1],[95,"Onix",1.71,1],[96,"Drowzee",0.23,1],[97,"Hypno",1.71,1],[98,"Krabby",0.2,1],[99,"Kingler",1.76,1],[100,"Voltorb",0.21,1],[101,"Electrode",2.56,1],[102,"Exeggcute",0.25,1],[103,"Exeggutor",1.28,1],[104,"Cubone",0.32,1],[105,"Marowak",1.09,1],[106,"Hitmonlee",1.78,1],[107,"Hitmonchan",2.16,1],[108,"Lickitung",0.25,1],[109,"Koffing",0.22,1],[110,"Weezing",1.24,1],[111,"Rhyhorn",0.3,1],[112,"Rhydon",0.24,1],[113,"Chansey",1.27,1],[114,"Tangela-V1",0.26,1],[115,"Kangaskhan-ex-V1",1.82,0],[116,"Horsea",0.37,1],[117,"Seadra",0.27,1],[118,"Goldeen",0.21,1],[119,"Seaking",1.69,1],[120,"Staryu",0.21,1],[121,"Starmie",1.2,1],[122,"Mr-Mime-V1",1.2,1],[123,"Scyther",2.17,1],[124,"Jynx-ex-V1",2.19,0],[125,"Electabuzz",1.34,1],[126,"Magmar",1.55,1],[127,"Pinsir",1.48,1],[128,"Tauros",1.38,1],[129,"Magikarp",0.32,1],[130,"Gyarados",1.76,1],[131,"Lapras",2.73,1],[132,"Ditto",1.85,1],[133,"Eevee",0.48,1],[134,"Vaporeon",2.98,1],[135,"Jolteon",2.76,1],[136,"Flareon",2.94,1],[137,"Porygon",0.25,1],[138,"Omanyte-V1",2.41,1],[139,"Omastar",1.2,1],[140,"Kabuto",1.7,1],[141,"Kabutops",1.83,1],[142,"Aerodactyl",2.93,1],[143,"Snorlax",3.25,1],[144,"Articuno",1.83,1],[145,"Zapdos-ex-V1",2.73,0],[146,"Moltres",1.8,1],[147,"Dratini",0.45,1],[148,"Dragonair-V1",3.93,1],[149,"Dragonite",3.57,1],[150,"Mewtwo",4.33,1],[151,"Mew-ex-V1",6.96,0],[152,"Antique-Dome-Fossil",0.74,1],[153,"Antique-Helix-Fossil",1.27,1],[154,"Antique-Old-Amber",1.09,1],[155,"Big-Air-Balloon",0.86,1],[156,"Bills-Transfer-V1",1.03,1],[157,"Cycling-Road",1.06,1],[158,"Daisys-Help-V1",1.14,1],[159,"Energy-Sticker",1.41,1],[160,"Erikas-Invitation-V1",0.9,1],[161,"Giovannis-Charisma-V1",1.2,1],[162,"Grabber",1.34,1],[163,"Leftovers",1.15,1],[164,"Protective-Goggles",1.28,1],[165,"Rigid-Band",1.02,1]];
-function caImport151(){
-  if(!accessToken||cfg.spreadsheetId!==CA_CLASSEUR_REEL)return;
-  if((caOrdre.imports||[]).includes('151')||cartes.some(c=>caTags(c.tags).includes('151')))return;
-  const set=CA_SETS.find(s=>s[0]==='sv3pt5'); if(!set)return;
-  const noms=new Map(set[2].map(([n,nom])=>[String(n),nom])), aujd=td();
-  const l=CA_IMPORT_151.map(([n,slug,cote,rev],i)=>{ const p=String(n).padStart(3,'0');
-    return {id:caId(),section:'',nom:noms.get(String(n)),
-      url:`https://www.cardmarket.com/fr/Pokemon/Products/Singles/151/${slug}-MEW${p}?language=2&minCondition=2${rev?'&isReverseHolo=Y':''}`,
-      prix:1,vente:null,tags:['151'],image:`https://assets.tcgdex.net/fr/sv/sv03.5/${p}/high.webp`,drive_id:'',ref:`151 ${p}`,
-      cote:cote==null?null:cote,ordre:i+1,etat:'',raison:'',created_at:aujd,updated_at:aujd,langue:'fr',case:'',
-      condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:''}; });
-  caOrdre={...caOrdre,imports:[...(caOrdre.imports||[]),'151']};
-  caSauver(l); caCfgSauver();
-  toast(`151 : ${l.length} cartes ajoutées (FR, NM, 1 € pièce)`,'ok');
-  offerUndo(`151 : ${l.length} cartes ajoutées`,async()=>{
-    const ids=new Set(l.map(c=>c.id));
-    cartes=cartes.filter(c=>!ids.has(c.id)); cacheSet('cartes',caTout());
-    if(accessToken)await sheetBatchUpsert(CA_SHEET,[...ids].map(caTombe));
-    caCompacter(); renderCartes();
-  },20000);
-}
-// ── IMPORT UNIQUE : LES VERSIONS DU 151 (décembre 2026) ── à retirer une fois passé.
-// Le classeur contient, pour chaque numéro, la normale (holo pour les rares)
-// ET la reverse. Les 153 cartes importées avec un lien « reverse » sont rangées
-// dans leur case reverse, les 12 ex dans la leur ; la version normale de
-// chacune est créée (cote : la tendance Cardmarket de la normale), et le
-// classeur se range numéro par numéro, la normale avant la reverse.
-const CA_IMPORT_151_NORMALE=[[1,0.18],[2,0.15],[4,0.11],[5,0.12],[7,0.21],[8,0.22],[10,0.08],[11,0.12],[12,0.07],[13,0.07],[14,0.2],[15,0.29],[16,0.08],[17,0.3],[18,0.1],[19,0.07],[20,0.08],[21,0.06],[22,0.09],[23,0.06],[25,0.18],[26,0.29],[27,0.05],[28,0.11],[29,0.37],[30,0.1],[31,0.08],[32,0.17],[33,0.08],[34,0.28],[35,0.07],[36,0.08],[37,0.07],[39,0.11],[41,0.06],[42,0.06],[43,0.05],[44,0.06],[45,0.21],[46,0.06],[47,0.08],[48,0.06],[49,0.08],[50,0.05],[51,0.06],[52,0.07],[53,0.07],[54,0.12],[55,0.08],[56,0.06],[57,0.06],[58,0.09],[59,0.12],[60,0.06],[61,0.44],[62,0.13],[63,0.09],[64,0.08],[66,0.08],[67,0.07],[68,0.33],[69,0.06],[70,0.44],[71,0.08],[72,0.07],[73,0.08],[74,0.07],[75,0.07],[77,0.05],[78,0.09],[79,0.09],[80,0.09],[81,0.06],[82,0.06],[83,0.07],[84,0.08],[85,0.25],[86,0.06],[87,0.07],[88,0.06],[89,0.07],[90,0.08],[91,0.11],[92,0.08],[93,0.12],[94,2.32],[95,0.06],[96,0.06],[97,0.08],[98,0.07],[99,0.11],[100,0.05],[101,0.17],[102,0.06],[103,0.08],[104,0.08],[105,0.23],[106,0.09],[107,0.09],[108,0.07],[109,0.06],[110,0.21],[111,0.06],[112,0.07],[113,0.27],[114,0.04],[116,0.06],[117,0.07],[118,0.06],[119,0.07],[120,0.07],[121,0.24],[122,0.18],[123,0.1],[125,0.09],[126,0.08],[127,0.09],[128,0.09],[129,0.11],[130,0.35],[131,0.11],[132,0.41],[133,0.11],[134,0.32],[135,0.37],[136,0.37],[137,0.06],[138,0.11],[139,0.25],[140,0.11],[141,0.28],[142,0.33],[143,0.16],[144,0.35],[146,0.46],[147,0.13],[148,0.12],[149,0.71],[150,1.15],[152,0.11],[153,0.14],[154,0.13],[155,0.09],[156,0.06],[157,0.08],[158,0.06],[159,0.13],[160,0.08],[161,0.09],[162,0.19],[163,0.1],[164,0.15],[165,0.1]];
-function caImport151Versions(){
-  if(!accessToken||cfg.spreadsheetId!==CA_CLASSEUR_REEL)return;
-  const im=caOrdre.imports||[]; if(!im.includes('151')||im.includes('151v'))return;
-  const l=cartes.filter(c=>caTags(c.tags).includes('151')&&/^151 \d{3}$/.test(c.ref||''));
-  const avant=l.map(c=>({...c})), maj=[], aujd=td();
-  l.forEach(c=>{ const n=parseInt(c.ref.slice(4),10), rev=/isReverseHolo=Y/.test(c.url||'');
-    const k=`sv3pt5/${n}`+(rev?':r':''), o=2*n-(rev?0:1);
-    if(c.case!==k||c.ordre!==o){ c.case=k; c.ordre=o; maj.push(c); } });
-  const deja=new Set(l.map(c=>c.case)), nouv=[];
-  CA_IMPORT_151_NORMALE.forEach(([n,cote])=>{ const k=`sv3pt5/${n}`; if(deja.has(k))return;
-    const r=l.find(c=>c.case===k+':r'); if(!r)return;
-    const p=String(n).padStart(3,'0');
-    nouv.push({...r,id:caId(),case:k,ordre:2*n-1,cote:cote==null?null:cote,drive_id:'',
-      url:r.url.replace('&isReverseHolo=Y',''),created_at:aujd,updated_at:aujd,etat:'',raison:''}); });
-  caOrdre={...caOrdre,imports:[...im,'151v']};
-  caSauver(maj.concat(nouv)); caCfgSauver();
-  toast(`151 : ${nouv.length} normales ajoutées, ${maj.length} cartes rangées par version`,'ok');
-  offerUndo(`151 : ${nouv.length} normales ajoutées`,async()=>{
-    const ids=new Set(nouv.map(c=>c.id));
-    cartes=cartes.filter(c=>!ids.has(c.id)); cacheSet('cartes',caTout());
-    if(accessToken)await sheetBatchUpsert(CA_SHEET,[...ids].map(caTombe));
-    await caSauver(avant.filter(a=>maj.some(m=>m.id===a.id)));
-    caCompacter(); renderCartes();
-  },20000);
-}
-// Le classeur de l'application : l'import ne touche que lui (pas un classeur d'essai).
-const CA_CLASSEUR_REEL='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 // Une carte vendue n'est plus dans « cartes » : elle vit dans « cartesVendues »,
 // d'où l'onglet Ventes la tire. Toutes les vues, tous les totaux, ne voient
 // ainsi que la collection, sans avoir à l'exclure.
@@ -23342,6 +23303,27 @@ function caHorsCatalogue(col){
     return !!t&&m.includes(t)&&!CA_COLLECTIONS.some(o=>o!==col&&o.lignee&&caMots(c.nom).some(w=>caMembres(o).includes(w)));
   }).sort(caParOrdre);
 }
+// L'ORDRE D'UN SET : du premier numéro au dernier, ou l'inverse. Le 151
+// s'affiche à l'envers par défaut (promos, puis 207 … 1) ; le bouton « n° »
+// de l'en-tête bascule, et l'appareil retient ce choix, set par set. Les
+// versions d'un même numéro (normale, holo, reverse) gardent leur ordre :
+// seuls les numéros s'inversent.
+const CA_SET_INVERSE=new Set(['sv3pt5']);
+const LS_CA_SENS='kanban_cartes_set_sens';
+let caSetSensPerso=(()=>{ try{ const o=JSON.parse(localStorage.getItem(LS_CA_SENS)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } })();
+const caSetInverse=col=>!col.lignee&&(typeof caSetSensPerso[col.id]==='boolean'?caSetSensPerso[col.id]:CA_SET_INVERSE.has(col.id));
+function caSetSensBascule(id){
+  const col=CA_COLLECTIONS.find(c=>c.id===id); if(!col)return;
+  const v=!caSetInverse(col);
+  if(v===CA_SET_INVERSE.has(id))delete caSetSensPerso[id]; else caSetSensPerso[id]=v;
+  try{ localStorage.setItem(LS_CA_SENS,JSON.stringify(caSetSensPerso)); }catch(e){}
+  caRedessiner();
+}
+function caCasesInverser(l){
+  const g=[];
+  l.forEach(e=>{ const d=g[g.length-1]; if(d&&d[0].ext===e.ext&&d[0].num===e.num)d.push(e); else g.push([e]); });
+  return g.reverse().flat();
+}
 // LE FILTRE PAR SET : n'afficher qu'une collection, pour la voir d'un coup.
 const LS_CA_SETF='kanban_cartes_set_filtre';
 let caSetFiltre=(()=>{ try{ return localStorage.getItem(LS_CA_SETF)||''; }catch(e){ return ''; } })();
@@ -23369,7 +23351,8 @@ function caSetsVue(){
     const valeur=l.reduce((t,e)=>t+caSomme((eues[e.k]||[]).filter(c=>!caHorsTotal(c))),0);
     // Le filtre d'état garde les cases dont un exemplaire a cet état ; une case
     // manquante n'a pas d'état : elle s'efface. La progression reste celle du set.
-    const cases=l.filter(e=>(!q||tabSansAccent(e.nom+' '+e.num+' '+e.ext).includes(q))&&(!caManquantes||!eues[e.k])
+    const inv=caSetInverse(col);
+    const cases=(inv?caCasesInverser(l):l).filter(e=>(!q||tabSansAccent(e.nom+' '+e.num+' '+e.ext).includes(q))&&(!caManquantes||!eues[e.k])
       &&(!caEtatFiltre||(eues[e.k]||[]).some(caEtatOk)));
     const jp=e=>e.k.startsWith('ja:');
     // Dans une lignée, le numéro seul ne dit rien : on l'accompagne de l'extension.
@@ -23393,7 +23376,8 @@ function caSetsVue(){
     return `<section class="ca-sec${caReordonner?' plie':''}" data-t="${MD_ATT(col.nom)}"${caSecStyle('set',col.nom,caRang(col))}>
       <div class="ca-sec-h">${caFleches('set',col.nom,ix,cols.length)}${caPastille('set',col.nom)}<span class="ca-sec-t">${tdEsc(col.nom)}</span>
         <span class="ca-prog" title="${pc} %"><span style="width:${pc}%"></span></span>
-        <span class="ca-sec-n">${nb} / ${l.length}${hors.length?` + ${hors.length} hors catalogue`:''}${valeur+vHors?` · ${caEur(valeur+vHors)}`:''}</span></div>
+        <span class="ca-sec-n">${nb} / ${l.length}${hors.length?` + ${hors.length} hors catalogue`:''}${valeur+vHors?` · ${caEur(valeur+vHors)}`:''}</span>
+        ${caReordonner||col.lignee?'':`<button class="ca-sens${inv?' on':''}" onclick="caSetSensBascule('${col.id}')" aria-pressed="${inv}" title="${inv?'Du dernier numéro au premier — clic : du premier au dernier':'Du premier numéro au dernier — clic : du dernier au premier'}">n° ${inv?'↓':'↑'}</button>`}</div>
       ${caReordonner?'':tuiles?`<div class="ca-grille">${tuiles}</div>`:'<div class="ca-vide-s">'+(caManquantes&&nb===l.length?'Collection complète !':'Aucune carte ne correspond.')+'</div>'}
       ${caReordonner||!hors.length?'':`<div class="ca-hors-cat"><div class="ca-hors-t">Hors catalogue — ${hors.length} carte${hors.length>1?'s':''} que les bases ne recensent pas
           <span class="ca-aide">(Vending, CoroCoro, promos…) · comptées dans la valeur, pas dans la progression</span></div>
@@ -26214,6 +26198,7 @@ document.addEventListener('keydown',e=>{
   // G puis une lettre : aller direct à une page (G, puis B pour le Board…).
   if(gAttente){ const x=NAV_G.find(([k])=>k===e.key.toLowerCase()); gFin(); if(x){ e.preventDefault(); switchPage(x[1]); } return; }
   if(e.key==='g'||e.key==='G'){ e.preventDefault(); gDebut(); return; }
+  if(e.key==='?'){ e.preventDefault(); openShortcuts(); return; }
   if(e.key==='/'){ e.preventDefault();focusPageSearch();return; }
   if(e.key==='n'||e.key==='N'){
     e.preventDefault();
@@ -26280,7 +26265,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.150.0';
+const APP_VERSION='v1.151.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
