@@ -918,8 +918,8 @@ const ps=await p.evaluate(async()=>{
   cartes=sauve; caGroupe='etiquette'; renderCartes(); await new Promise(r=>setTimeout(r,200));
   return out;
 });
-chk('Sept sets complets, avec toutes leurs cartes (dont 151, sans ses illustrations)',
-    JSON.stringify(ps.sets)===JSON.stringify([['base1','Set de base',102],['base2','Jungle',64],['base3','Fossile',62],['base5','Team Rocket',83],['gym1','Gym Heroes',132],['gym2','Gym Challenge',132],['sv3pt5','151',165]]),JSON.stringify(ps.sets));
+chk('Sept sets complets, avec toutes leurs cartes (151 : 207 cartes par version, et ses promos)',
+    JSON.stringify(ps.sets)===JSON.stringify([['base1','Set de base',102],['base2','Jungle',64],['base3','Fossile',62],['base5','Team Rocket',83],['gym1','Gym Heroes',132],['gym2','Gym Challenge',132],['sv3pt5','151',370]]),JSON.stringify(ps.sets));
 chk('...avec les noms français',ps.frBase.join()==='Alakazam,Tortank,Leveinard',ps.frBase.join());
 chk('La case se lit aussi dans une image TCGdex (« Choisir l\'image… »)',
     JSON.stringify(ps.tcgdex)===JSON.stringify(['base1/58','base3/1','gym1/12','base2/1','','sv3pt5/80']),JSON.stringify(ps.tcgdex));
@@ -1432,7 +1432,7 @@ console.log('=== 9 undevicies. LA RARETÉ ===');
 const ra=await p.evaluate(async()=>{
   const out={};
   out.base=['base1/1','base1/26','base1/32','base1/58'].map(k=>CA_RARETES[k]);
-  out.couverture=CA_COLLECTIONS.flatMap(x=>x.cases).filter(c=>CA_RARETES[c.k]).length/CA_COLLECTIONS.flatMap(x=>x.cases).length;
+  out.couverture=CA_COLLECTIONS.flatMap(x=>x.cases).filter(c=>CA_RARETES[caCleBase(c.k)]).length/CA_COLLECTIONS.flatMap(x=>x.cases).length;
   out.moderne=['sv4pt5/148','sv4pt5/215','sv3pt5/65'].map(k=>CA_RARETES[k]);
   const sauve=cartes;
   cartes=[{id:caId(),section:'',nom:'Alakazam SDB',url:'',prix:30,vente:null,tags:['Wizard'],langue:'',image:'https://images.pokemontcg.io/base1/1_hires.png',

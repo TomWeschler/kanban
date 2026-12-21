@@ -521,40 +521,82 @@ chk('...pas à chaque relecture des cartes',!/cartes_prix/.test(h12.ensuite),h12
 chk('...un changement venu d\'ailleurs reste noté',h12.suivi===true);
 chk('...et il se relit au bout de 30 minutes',/cartes_prix/.test(h12.trenteMin),h12.trenteMin);
 
-console.log('=== 13. LE SET 151, IMPORTÉ UNE FOIS ===');
+console.log('=== 13. LE SET 151, IMPORTÉ UNE FOIS, PAR VERSION ===');
 const i13=await p.evaluate(async()=>{
   const out={};
   // Sur un classeur d'essai, rien n'est importé.
   const n0=cartes.length; cartesLoaded=false; await loadCartes(); out.essai=cartes.length===n0;
-  // Sur le classeur de l'application : 165 cartes, une seule fois.
+  // Sur le classeur de l'application : la normale et la reverse de chaque numéro.
   const id0=cfg.spreadsheetId; cfg.spreadsheetId=CA_CLASSEUR_REEL;
   cartesLoaded=false; await loadCartes(); await attendre(50); await caVider(); await attendre(30);
   const l=cartes.filter(c=>caTags(c.tags).includes('151'));
   out.nb=l.length;
-  const b=l.find(c=>c.ref==='151 001'), m=l.find(c=>c.ref==='151 151');
-  out.bulbi=[b.nom,b.prix,b.langue,b.condition,b.url,b.image,caCaseDe(b)].join('|');
-  out.mew=[m.nom,m.url].join('|');
+  const par=k=>l.find(c=>c.case===k);
+  const n1=par('sv3pt5/1'), r1=par('sv3pt5/1:r'), m=par('sv3pt5/151'), dra=par('sv3pt5/15');
+  out.normale=[n1.nom,n1.prix,n1.langue,n1.condition,n1.url,n1.image,n1.cote].join('|');
+  out.reverse=[r1.nom,r1.url,r1.cote,caCaseDe(r1)].join('|');
+  out.ordre=[n1.ordre,r1.ordre].join('<');
+  out.mew=[m.nom,m.url,l.filter(c=>/^Mew-ex$/.test(c.nom)).length].join('|');
+  out.rare=!!dra&&!!par('sv3pt5/15:r');
   out.ecrites=ONGLETS.cartes.filter(x=>/151/.test(x[6]||'')).length;
   out.cfg=JSON.parse((ONGLETS.cartes.find(x=>x[0]==='cfg:ordre')||[])[13]||'{}').imports;
   // Un second chargement n'importe rien de plus.
   cartesLoaded=false; await loadCartes(); out.uneFois=cartes.filter(c=>caTags(c.tags).includes('151')).length;
-  // La vue par set : le set 151 est complet, et son filtre existe.
+  // La vue par set : chaque version a sa case ; le reste du set (166–207) et les promos manquent.
   caGroupe='set'; caSetFiltre=''; renderCartes(); await attendre(250);
   const sec=[...document.querySelectorAll('.ca-sec')].find(x=>x.dataset.t==='151');
   out.set=sec?sec.querySelector('.ca-sec-n').textContent.replace(/\s+/g,' ').trim():'';
+  out.badges=sec?sec.querySelectorAll('.ca-num .ca-ver-r').length:0;
+  out.promo=!!sec&&[...sec.querySelectorAll('.ca-manque .ca-num')].some(x=>/SVP 53/.test(x.textContent));
   out.puceSet=!!document.querySelector('.ca-setf .sb-tag[data-s="sv3pt5"]');
   caGroupe='etiquette'; renderCartes(); await attendre(150);
   out.puceEtiquette=[...document.querySelectorAll('.ca-lieux .sb-tag')].some(x=>x.textContent==='151');
+  out.tuileRev=(document.querySelector(`.ca-tuile[data-k="${r1.id}"] .ca-ver`)||{}).textContent+'|'+!document.querySelector(`.ca-tuile[data-k="${n1.id}"] .ca-ver`);
+  // La fiche : choisir la version range la carte dans l'autre case.
+  caOuvrir(n1.id); await attendre(40);
+  out.choix=[...document.querySelectorAll('#caVersion button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join('|');
+  [...document.querySelectorAll('#caVersion button')].find(b=>b.textContent==='Reverse').click();
+  await caEnregistrer(); await attendre(40);
+  out.change=caParId(n1.id).case;
+  caOuvrir(n1.id); await attendre(30); [...document.querySelectorAll('#caVersion button')].find(b=>b.textContent==='Normale').click(); await caEnregistrer();
+  out.retour=caParId(n1.id).case;
+  // Une carte d'un set sans versions n'a pas de choix.
+  caOuvrir('a'); await attendre(30); out.sansChoix=document.getElementById('caVersionF').hidden; caFermer();
   cfg.spreadsheetId=id0;
   return out;
 });
 chk('151 : rien n\'est importé sur un classeur d\'essai',i13.essai===true);
-chk('151 : les 165 cartes du set principal, écrites dans le classeur',i13.nb===165&&i13.ecrites===165,JSON.stringify([i13.nb,i13.ecrites]));
-chk('...en français, Near Mint, 1 € pièce, image française, rangée dans sa case',
-  i13.bulbi==='Bulbizarre|1|fr|NM|https://www.cardmarket.com/fr/Pokemon/Products/Singles/151/Bulbasaur-V1-MEW001?language=2&minCondition=2&isReverseHolo=Y|https://assets.tcgdex.net/fr/sv/sv03.5/001/high.webp|sv3pt5/1',i13.bulbi);
-chk('...une carte ex (sans reverse) : lien sans le filtre reverse',i13.mew==='Mew-ex|https://www.cardmarket.com/fr/Pokemon/Products/Singles/151/Mew-ex-V1-MEW151?language=2&minCondition=2',i13.mew);
-chk('...une seule fois, retenu dans la configuration du classeur',i13.uneFois===165&&JSON.stringify(i13.cfg)==='["151"]',JSON.stringify([i13.uneFois,i13.cfg]));
-chk('...le set 151 complet dans la vue par set, avec son filtre, et l\'étiquette « 151 »',/^165 \/ 165/.test(i13.set)&&i13.puceSet&&i13.puceEtiquette,JSON.stringify(i13));
+chk('151 : la normale et la reverse de chaque numéro (153 + 153), les 12 ex une fois : 318 cartes écrites',i13.nb===318&&i13.ecrites===318,JSON.stringify([i13.nb,i13.ecrites]));
+chk('...la normale : française, NM, 1 €, lien sans filtre reverse, cote de la normale',
+  i13.normale==='Bulbizarre|1|fr|NM|https://www.cardmarket.com/fr/Pokemon/Products/Singles/151/Bulbasaur-V1-MEW001?language=2&minCondition=2|https://assets.tcgdex.net/fr/sv/sv03.5/001/high.webp|0.18',i13.normale);
+chk('...la reverse : rangée dans sa case reverse, lien et cote du reverse',
+  i13.reverse==='Bulbizarre|https://www.cardmarket.com/fr/Pokemon/Products/Singles/151/Bulbasaur-V1-MEW001?language=2&minCondition=2&isReverseHolo=Y|0.41|sv3pt5/1:r',i13.reverse);
+chk('...rangées numéro par numéro, la normale avant la reverse',i13.ordre==='1<2',i13.ordre);
+chk('...un ex n\'a qu\'une version, une rare a sa holo et sa reverse',/^Mew-ex\|.*MEW151\?language=2&minCondition=2\|1$/.test(i13.mew)&&i13.rare,JSON.stringify([i13.mew,i13.rare]));
+chk('...une seule fois, retenu dans la configuration du classeur',i13.uneFois===318&&JSON.stringify(i13.cfg)==='["151","151v"]',JSON.stringify([i13.uneFois,i13.cfg]));
+chk('Vue par set : 151 complet (207 cartes, chaque version, promos) : 318 / 370',/^318 \/ 370/.test(i13.set),i13.set);
+chk('...les cases reverse portent leur version, les promos de 151 sont là',i13.badges===153&&i13.promo&&i13.puceSet&&i13.puceEtiquette,JSON.stringify(i13));
+chk('...la vignette d\'une reverse le dit, celle d\'une normale non',i13.tuileRev==='Rev|true',i13.tuileRev);
+chk('La fiche propose la version ; la choisir range la carte dans l\'autre case',i13.choix==='Normale*|Reverse'&&i13.change==='sv3pt5/1:r'&&i13.retour==='sv3pt5/1',JSON.stringify(i13));
+chk('...pas de choix pour une carte d\'un set sans versions',i13.sansChoix===true);
+
+console.log('=== 14. G PUIS UNE LETTRE ===');
+const g14=await p.evaluate(async()=>{
+  const out={}, touche=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
+  switchPage('board'); await attendre(80);
+  touche('g'); out.aide=!!document.getElementById('gAide')&&/Cartes/.test(document.getElementById('gAide').textContent);
+  touche('c'); await attendre(120); out.cartes=curPage+'|'+!document.getElementById('gAide');
+  touche('g'); touche('f'); await attendre(150); out.finances=curPage;
+  touche('g'); touche('x'); await attendre(50); out.autre=curPage+'|'+!document.getElementById('gAide');
+  touche('c'); await attendre(50); out.sansG=curPage;
+  touche('g'); await attendre(2200); out.efface=!document.getElementById('gAide');
+  openShortcuts(); out.fenetre=/G puis une lettre/.test(document.getElementById('scList').textContent); closeShortcuts();
+  switchPage('cartes'); await attendre(80);
+  return out;
+});
+chk('G affiche les lettres ; G puis C ouvre les Cartes',g14.aide&&g14.cartes==='cartes|true',JSON.stringify(g14));
+chk('...G puis F les Finances ; une autre lettre ne fait rien',g14.finances==='finances'&&g14.autre==='finances|true'&&g14.sansG==='finances',JSON.stringify(g14));
+chk('...le rappel s\'efface seul, et la fenêtre des raccourcis le présente',g14.efface&&g14.fenetre,JSON.stringify(g14));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();

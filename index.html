@@ -1904,6 +1904,16 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-fh-d{font-family:var(--font-mono);font-size:0.68rem;color:var(--text-dim);min-width:4.2rem}
 .ca-fh-l b{font-family:var(--font-mono);min-width:4rem}
 /* Les ventes. */
+.g-aide{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:1200;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:center;gap:0.35rem 0.9rem;max-width:min(760px,94vw);padding:0.55rem 0.9rem;background:var(--surface2);
+  border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:0.76rem;color:var(--text-mid)}
+.g-aide b{color:var(--text);font-weight:700}
+.g-aide kbd{font-family:var(--font-mono);font-size:0.7rem;padding:0 0.35rem;border:1px solid var(--border2);border-radius:4px;color:var(--text);background:var(--surface)}
+.ca-ver{display:inline-flex;align-items:center;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;color:#fff;
+  font-family:var(--font-mono);font-size:0.55rem;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap;
+  background:linear-gradient(120deg,#5b6dff,#b06bff,#4fd1c5)}
+.ca-ver-h{background:linear-gradient(120deg,#d4a017,#f6e27a,#c98a00);color:#2a1d00}
+.ca-num .ca-ver{height:auto;padding:0 0.25rem;font-size:0.5rem;box-shadow:none;vertical-align:1px}
 .ca-av{display:inline-flex;align-items:center;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;background:#0f766e;color:#fff;
   font-family:var(--font-mono);font-size:0.55rem;font-weight:700;letter-spacing:0.02em;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap}
 .ca-ventes-kpis{margin-bottom:0.6rem}
@@ -3656,6 +3666,7 @@ body,body *{font-family:var(--font-body)}
           <input type="text" id="caComm" autocomplete="off" placeholder="ex : léger blanchiment au dos, coin haut gauche"></div>
         <div class="ca-info" id="caCaseFiche"></div>
         <div class="field" id="caStatutF"><label>Vente</label><div class="ca-lgs" id="caStatut"></div></div>
+        <div class="field" id="caVersionF" hidden><label>Version</label><div class="ca-lgs" id="caVersion"></div></div>
         <div id="caFicheHist"></div>
         <div class="field"><label>Étiquettes <span class="ca-aide">— la première sert au regroupement</span></label>
           <div class="ca-tags" id="caTagsBox" onclick="document.getElementById('caTagIn').focus()">
@@ -10874,7 +10885,8 @@ document.addEventListener('click',e=>{
 
 // ── Aide-memoire des raccourcis ───────────────────────────────────────────
 const SHORTCUTS=[
-  ['Navigation',[['1 … 6','Board · Aujourd\'hui · Séance · Notes · Omega · NBA'],
+  ['Navigation',[['G puis une lettre','Aller direct à une page : B Board · A Aujourd\'hui · S Séance · N Notes · O Objectifs · H Habitudes · C Cartes · M Mesures · F Finances · K Cryptobot · P NBA'],
+                 ['1 … 6','Board · Aujourd\'hui · Séance · Notes · Omega · NBA'],
                  ['[ et ]','Sous-onglet précédent / suivant dans Omega'],
                  ['Ctrl + K','Palette : chercher partout, ou lancer une action']]],
   ['Actions',[['N','Nouvel élément selon la page (tâche, note, objectif)'],
@@ -10894,6 +10906,22 @@ function openShortcuts(){
   modalOuvre('scModal');
 }
 function closeShortcuts(){ modalFerme('scModal'); }
+// ── G puis une lettre : chaque page à deux touches ──
+// Les chiffres 1 à 6 ne mènent qu'aux entrées du menu ; les pages d'Omega
+// demandaient encore des clics. Après G, un petit panneau rappelle les
+// lettres, et s'efface au bout de deux secondes (ou à la touche suivante).
+const NAV_G=[['b','board','Board'],['a','today',"Aujourd'hui"],['s','sport','Séance'],['n','brain','Notes'],
+  ['o','objectifs','Objectifs'],['h','habits','Habitudes'],['c','cartes','Cartes'],['m','metrics','Mesures'],
+  ['f','finances','Finances'],['k','crypto','Cryptobot'],['p','nba','NBA']];
+let gAttente=null;
+function gDebut(){
+  gFin();
+  const el=document.createElement('div'); el.className='g-aide'; el.id='gAide'; el.setAttribute('role','status');
+  el.innerHTML='<b>Aller à…</b>'+NAV_G.map(([k,,l])=>`<span><kbd>${k.toUpperCase()}</kbd> ${l}</span>`).join('');
+  document.body.appendChild(el);
+  gAttente=setTimeout(gFin,2000);
+}
+function gFin(){ clearTimeout(gAttente); gAttente=null; const el=document.getElementById('gAide'); if(el)el.remove(); }
 
 // ── Piège de focus ────────────────────────────────────────────────────────
 // Sans lui, la tabulation sortait du formulaire ouvert et parcourait la page
@@ -21529,7 +21557,7 @@ async function loadCartes(){
   // L'historique rattrape ce qui a changé sans lui (autre appareil d'avant,
   // classeur modifié à la main) ; la première fois, il note le point de départ.
   if(hist||(!lireHist&&caHistPret))caHistSynchroniser();
-  caImport151();
+  caImport151(); caImport151Versions();
   cacheSet('cartes',caTout());
 }
 // ── IMPORT UNIQUE : LE SET 151 (décembre 2026) ── à retirer une fois passé.
@@ -21559,6 +21587,38 @@ function caImport151(){
     const ids=new Set(l.map(c=>c.id));
     cartes=cartes.filter(c=>!ids.has(c.id)); cacheSet('cartes',caTout());
     if(accessToken)await sheetBatchUpsert(CA_SHEET,[...ids].map(caTombe));
+    caCompacter(); renderCartes();
+  },20000);
+}
+// ── IMPORT UNIQUE : LES VERSIONS DU 151 (décembre 2026) ── à retirer une fois passé.
+// Le classeur contient, pour chaque numéro, la normale (holo pour les rares)
+// ET la reverse. Les 153 cartes importées avec un lien « reverse » sont rangées
+// dans leur case reverse, les 12 ex dans la leur ; la version normale de
+// chacune est créée (cote : la tendance Cardmarket de la normale), et le
+// classeur se range numéro par numéro, la normale avant la reverse.
+const CA_IMPORT_151_NORMALE=[[1,0.18],[2,0.15],[4,0.11],[5,0.12],[7,0.21],[8,0.22],[10,0.08],[11,0.12],[12,0.07],[13,0.07],[14,0.2],[15,0.29],[16,0.08],[17,0.3],[18,0.1],[19,0.07],[20,0.08],[21,0.06],[22,0.09],[23,0.06],[25,0.18],[26,0.29],[27,0.05],[28,0.11],[29,0.37],[30,0.1],[31,0.08],[32,0.17],[33,0.08],[34,0.28],[35,0.07],[36,0.08],[37,0.07],[39,0.11],[41,0.06],[42,0.06],[43,0.05],[44,0.06],[45,0.21],[46,0.06],[47,0.08],[48,0.06],[49,0.08],[50,0.05],[51,0.06],[52,0.07],[53,0.07],[54,0.12],[55,0.08],[56,0.06],[57,0.06],[58,0.09],[59,0.12],[60,0.06],[61,0.44],[62,0.13],[63,0.09],[64,0.08],[66,0.08],[67,0.07],[68,0.33],[69,0.06],[70,0.44],[71,0.08],[72,0.07],[73,0.08],[74,0.07],[75,0.07],[77,0.05],[78,0.09],[79,0.09],[80,0.09],[81,0.06],[82,0.06],[83,0.07],[84,0.08],[85,0.25],[86,0.06],[87,0.07],[88,0.06],[89,0.07],[90,0.08],[91,0.11],[92,0.08],[93,0.12],[94,2.32],[95,0.06],[96,0.06],[97,0.08],[98,0.07],[99,0.11],[100,0.05],[101,0.17],[102,0.06],[103,0.08],[104,0.08],[105,0.23],[106,0.09],[107,0.09],[108,0.07],[109,0.06],[110,0.21],[111,0.06],[112,0.07],[113,0.27],[114,0.04],[116,0.06],[117,0.07],[118,0.06],[119,0.07],[120,0.07],[121,0.24],[122,0.18],[123,0.1],[125,0.09],[126,0.08],[127,0.09],[128,0.09],[129,0.11],[130,0.35],[131,0.11],[132,0.41],[133,0.11],[134,0.32],[135,0.37],[136,0.37],[137,0.06],[138,0.11],[139,0.25],[140,0.11],[141,0.28],[142,0.33],[143,0.16],[144,0.35],[146,0.46],[147,0.13],[148,0.12],[149,0.71],[150,1.15],[152,0.11],[153,0.14],[154,0.13],[155,0.09],[156,0.06],[157,0.08],[158,0.06],[159,0.13],[160,0.08],[161,0.09],[162,0.19],[163,0.1],[164,0.15],[165,0.1]];
+function caImport151Versions(){
+  if(!accessToken||cfg.spreadsheetId!==CA_CLASSEUR_REEL)return;
+  const im=caOrdre.imports||[]; if(!im.includes('151')||im.includes('151v'))return;
+  const l=cartes.filter(c=>caTags(c.tags).includes('151')&&/^151 \d{3}$/.test(c.ref||''));
+  const avant=l.map(c=>({...c})), maj=[], aujd=td();
+  l.forEach(c=>{ const n=parseInt(c.ref.slice(4),10), rev=/isReverseHolo=Y/.test(c.url||'');
+    const k=`sv3pt5/${n}`+(rev?':r':''), o=2*n-(rev?0:1);
+    if(c.case!==k||c.ordre!==o){ c.case=k; c.ordre=o; maj.push(c); } });
+  const deja=new Set(l.map(c=>c.case)), nouv=[];
+  CA_IMPORT_151_NORMALE.forEach(([n,cote])=>{ const k=`sv3pt5/${n}`; if(deja.has(k))return;
+    const r=l.find(c=>c.case===k+':r'); if(!r)return;
+    const p=String(n).padStart(3,'0');
+    nouv.push({...r,id:caId(),case:k,ordre:2*n-1,cote:cote==null?null:cote,drive_id:'',
+      url:r.url.replace('&isReverseHolo=Y',''),created_at:aujd,updated_at:aujd,etat:'',raison:''}); });
+  caOrdre={...caOrdre,imports:[...im,'151v']};
+  caSauver(maj.concat(nouv)); caCfgSauver();
+  toast(`151 : ${nouv.length} normales ajoutées, ${maj.length} cartes rangées par version`,'ok');
+  offerUndo(`151 : ${nouv.length} normales ajoutées`,async()=>{
+    const ids=new Set(nouv.map(c=>c.id));
+    cartes=cartes.filter(c=>!ids.has(c.id)); cacheSet('cartes',caTout());
+    if(accessToken)await sheetBatchUpsert(CA_SHEET,[...ids].map(caTombe));
+    await caSauver(avant.filter(a=>maj.some(m=>m.id===a.id)));
     caCompacter(); renderCartes();
   },20000);
 }
@@ -23031,7 +23091,7 @@ function caTuile(c,extra){
   const im=caImmediate(c);
   const lg=caLangue(c);
   return `<button class="ca-tuile" data-k="${MD_ATT(c.id)}" onclick="caOuvrir(this.dataset.k)" title="${MD_ATT(c.nom)}">
-    ${lg||caEtat(c)||c.statut==='a_vendre'?`<span class="ca-coin">${c.statut==='a_vendre'?'<span class="ca-av" title="À vendre">À vendre</span>':''}${caEtat(c)?`<span class="ca-cond ca-cond-${c.condition}" title="${MD_ATT(caEtat(c)[1]+(c.commentaire?' — '+c.commentaire:''))}">${c.condition}${c.commentaire?'*':''}</span>`:''}${lg?`<span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}" role="img" aria-label="${lg[1]}">${lg[2]}</span>`:''}</span>`:''}${extra||''}
+    ${(()=>{ const ver=caVersionDe(c.case); return lg||caEtat(c)||c.statut==='a_vendre'||ver?`<span class="ca-coin">${c.statut==='a_vendre'?'<span class="ca-av" title="À vendre">À vendre</span>':''}${ver?`<span class="ca-ver ca-ver-${ver}" title="${CA_VERSIONS[ver]}">${ver==='r'?'Rev':'Holo'}</span>`:''}${caEtat(c)?`<span class="ca-cond ca-cond-${c.condition}" title="${MD_ATT(caEtat(c)[1]+(c.commentaire?' — '+c.commentaire:''))}">${c.condition}${c.commentaire?'*':''}</span>`:''}${lg?`<span class="ca-lg ca-lg-${lg[0]}" title="${lg[1]}" role="img" aria-label="${lg[1]}">${lg[2]}</span>`:''}</span>`:''; })()}${extra||''}
     <div class="ca-img${im?'':' attente'}">${im?caImgTag(im):caImgVide(c,'attente')}</div>
     <div class="ca-nom">${tdEsc(c.nom)}</div>
     <div class="ca-meta">${c.prix!=null?`<span class="ca-prix">${caEur(c.prix)}</span>`:''}${caTagsHtml(c)}${caVenteHtml(c)}</div>
@@ -23188,17 +23248,21 @@ const CA_RARETES={"base1/1":"H","base1/10":"H","base1/11":"H","base1/12":"H","ba
 // Les identifiants d'extension de TCGdex vers ceux de pokemontcg.io, pour
 // qu'une image choisie chez l'un range la carte dans la case de l'autre.
 const CA_DEX_PT={"base2":"base2","basep":"basep","base3":"base3","base4":"base4","base5":"base5","gym1":"gym1","gym2":"gym2","neo1":"neo1","neo2":"neo2","si1":"si1","neo3":"neo3","neo4":"neo4","lc":"base6","ecard1":"ecard1","bog":"bp","ecard2":"ecard2","ecard3":"ecard3","ex1":"ex1","ex2":"ex2","ex3":"ex3","np":"np","ex4":"ex4","tk-ex-latia":"tk1a","tk-ex-latio":"tk1b","ex5":"ex5","ex6":"ex6","pop1":"pop1","ex7":"ex7","ex8":"ex8","ex9":"ex9","ex10":"ex10","pop2":"pop2","ex11":"ex11","ex12":"ex12","tk-ex-p":"tk2a","tk-ex-m":"tk2b","pop3":"pop3","ex13":"ex13","ex14":"ex14","pop4":"pop4","ex15":"ex15","pop5":"pop5","ex16":"ex16","dp1":"dp1","dpp":"dpp","dp2":"dp2","pop6":"pop6","dp3":"dp3","dp4":"dp4","pop7":"pop7","dp5":"dp5","dp6":"dp6","pop8":"pop8","dp7":"dp7","pl1":"pl1","pop9":"pop9","pl2":"pl2","pl3":"pl3","pl4":"pl4","ru1":"ru1","hgss1":"hgss1","hgssp":"hsp","col1":"col1","bwp":"bwp","bw1":"bw1","2011bw":"mcd11","bw2":"bw2","bw3":"bw3","bw4":"bw4","bw5":"bw5","2012bw":"mcd12","bw6":"bw6","dv1":"dv1","bw7":"bw7","bw8":"bw8","bw9":"bw9","bw10":"bw10","xyp":"xyp","bw11":"bw11","xy0":"xy0","xy1":"xy1","xy2":"xy2","2014xy":"mcd14","xy3":"xy3","xy4":"xy4","xy5":"xy5","dc1":"dc1","xy6":"xy6","xy7":"xy7","xy8":"xy8","2015xy":"mcd15","xy9":"xy9","g1":"g1","xy10":"xy10","xy11":"xy11","xy12":"xy12","sm1":"sm1","smp":"smp","sm2":"sm2","sm3":"sm3","sm3.5":"sm35","sm4":"sm4","sm5":"sm5","sm6":"sm6","sm7":"sm7","sm7.5":"sm75","sm8":"sm8","sm9":"sm9","det1":"det1","sm10":"sm10","sm11":"sm11","sm115":"sm115","sma":"sma","2019sm":"mcd19","sm12":"sm12","swshp":"swshp","swsh1":"swsh1","swsh2":"swsh2","swsh3":"swsh3","fut2020":"fut20","swsh3.5":"swsh35","swsh4":"swsh4","swsh4.5":"swsh45","swsh4.5sv":"swsh45sv","swsh5":"swsh5","swsh6":"swsh6","swsh7":"swsh7","2021swsh":"mcd21","cel25":"cel25","cel25cc":"cel25c","swsh8":"swsh8","swsh9":"swsh9","swsh9tg":"swsh9tg","swsh10":"swsh10","swsh10tg":"swsh10tg","swsh10.5":"pgo","2022swsh":"mcd22","swsh11":"swsh11","swsh11tg":"swsh11tg","swsh12":"swsh12","swsh12tg":"swsh12tg","swsh12.5":"swsh12pt5","swsh12.5gg":"swsh12pt5gg","sv01":"sve","sv02":"sv2","sv03":"sv3","sv03.5":"sv3pt5","sv04":"sv4","sv04.5":"sv4pt5","sv05":"sv5","sv06":"sv6","sv06.5":"sv6pt5","sv07":"sv7","sv08":"sv8","sv08.5":"sv8pt5","sv09":"sv9","sv10":"sv10","sv10.5b":"zsv10pt5","sv10.5w":"rsv10pt5","me01":"me1","me02":"me2","me02.5":"me2pt5","me03":"me3","me04":"me4","me05":"me5","30th":"me55","base1":"base1","hgss2":"hgss2","hgss3":"hgss3","hgss4":"hgss4","svp":"svp"};
-// LE SET 151 (Écarlate et Violet, sv3pt5) : les 165 cartes du set principal,
-// sans les illustrations et les dorées (166 à 207). Noms et raretés d'après
-// TCGdex. Ses cases partagent leurs clés avec les lignées (Abra, Minidraco…) :
-// une carte s'y range des deux côtés, comme celles du Set de base.
-CA_SETS.push(["sv3pt5","151",[["1","Bulbizarre",0],["2","Herbizarre",0],["3","Florizarre-ex",1],["4","Salamèche",0],["5","Reptincel",0],["6","Dracaufeu-ex",1],["7","Carapuce",0],["8","Carabaffe",0],["9","Tortank-ex",1],["10","Chenipan",0],["11","Chrysacier",0],["12","Papilusion",0],["13","Aspicot",0],["14","Coconfort",0],["15","Dardargnan",1],["16","Roucool",0],["17","Roucoups",0],["18","Roucarnage",0],["19","Rattata",0],["20","Rattatac",0],["21","Piafabec",0],["22","Rapasdepic",0],["23","Abo",0],["24","Arbok-ex",1],["25","Pikachu",0],["26","Raichu",1],["27","Sabelette",0],["28","Sablaireau",0],["29","Nidoran♀",0],["30","Nidorina",0],["31","Nidoqueen",0],["32","Nidoran♂",0],["33","Nidorino",0],["34","Nidoking",1],["35","Mélofée",0],["36","Mélodelfe",0],["37","Goupix",0],["38","Feunard-ex",1],["39","Rondoudou",0],["40","Grodoudou-ex",1],["41","Nosferapti",0],["42","Nosferalto",0],["43","Mystherbe",0],["44","Ortide",0],["45","Rafflesia",1],["46","Paras",0],["47","Parasect",0],["48","Mimitoss",0],["49","Aéromite",0],["50","Taupiqueur",0],["51","Triopikeur",0],["52","Miaouss",0],["53","Persian",0],["54","Psykokwak",0],["55","Akwakwak",0],["56","Férosinge",0],["57","Colossinge",0],["58","Caninos",0],["59","Arcanin",0],["60","Ptitard",0],["61","Têtarte",0],["62","Tartard",0],["63","Abra",0],["64","Kadabra",0],["65","Alakazam-ex",1],["66","Machoc",0],["67","Machopeur",0],["68","Mackogneur",1],["69","Chétiflor",0],["70","Boustiflor",0],["71","Empiflor",0],["72","Tentacool",0],["73","Tentacruel",0],["74","Racaillou",0],["75","Gravalanch",0],["76","Grolem-ex",1],["77","Ponyta",0],["78","Galopa",0],["79","Ramoloss",0],["80","Flagadoss",0],["81","Magnéti",0],["82","Magnéton",0],["83","Canarticho",0],["84","Doduo",0],["85","Dodrio",1],["86","Otaria",0],["87","Lamantine",0],["88","Tadmorv",0],["89","Grotadmorv",0],["90","Kokiyas",0],["91","Crustabri",0],["92","Fantominus",0],["93","Spectrum",0],["94","Ectoplasma",1],["95","Onix",0],["96","Soporifik",0],["97","Hypnomade",0],["98","Krabby",0],["99","Krabboss",0],["100","Voltorbe",0],["101","Électrode",1],["102","Noeunoeuf",0],["103","Noadkoko",0],["104","Osselait",0],["105","Ossatueur",1],["106","Kicklee",0],["107","Tygnon",0],["108","Excelangue",0],["109","Smogo",0],["110","Smogogo",1],["111","Rhinocorne",0],["112","Rhinoféros",0],["113","Leveinard",1],["114","Saquedeneu",0],["115","Kangourex-ex",1],["116","Hypotrempe",0],["117","Hypocéan",0],["118","Poissirène",0],["119","Poissoroy",0],["120","Stari",0],["121","Staross",1],["122","M. Mime",1],["123","Insécateur",0],["124","Lippoutou-ex",1],["125","Élektek",0],["126","Magmar",0],["127","Scarabrute",0],["128","Tauros",0],["129","Magicarpe",0],["130","Léviator",1],["131","Lokhlass",0],["132","Métamorph",1],["133","Évoli",0],["134","Aquali",1],["135","Voltali",1],["136","Pyroli",1],["137","Porygon",0],["138","Amonita",0],["139","Amonistar",1],["140","Kabuto",0],["141","Kabutops",1],["142","Ptéra",1],["143","Ronflex",0],["144","Artikodin",1],["145","Électhor-ex",1],["146","Sulfura",1],["147","Minidraco",0],["148","Draco",0],["149","Dracolosse",1],["150","Mewtwo",1],["151","Mew-ex",1],["152","Fossile Dôme Ancien",0],["153","Fossile Nautile Ancien",0],["154","Vieil Ambre Ancien",0],["155","Gros Ballon",0],["156","Transfert de Léo",0],["157","Piste Cyclable",0],["158","Aide de Nina",0],["159","Stickers Énergie",0],["160","Invitation d'Erika",0],["161","Charisme de Giovanni",0],["162","Pince Attrapeuse",0],["163","Restes",0],["164","Lunettes de Protection",0],["165","Bandeau Rigide",0]]]);
-Object.assign(CA_RARETES,{"sv3pt5/1":"C","sv3pt5/2":"U","sv3pt5/3":"X","sv3pt5/4":"C","sv3pt5/5":"U","sv3pt5/6":"X","sv3pt5/7":"C","sv3pt5/8":"U","sv3pt5/9":"X","sv3pt5/10":"C","sv3pt5/11":"C","sv3pt5/12":"U","sv3pt5/13":"C","sv3pt5/14":"C","sv3pt5/15":"R","sv3pt5/16":"C","sv3pt5/17":"C","sv3pt5/18":"U","sv3pt5/19":"C","sv3pt5/20":"U","sv3pt5/21":"C","sv3pt5/22":"U","sv3pt5/23":"C","sv3pt5/24":"X","sv3pt5/25":"C","sv3pt5/26":"R","sv3pt5/27":"C","sv3pt5/28":"U","sv3pt5/29":"C","sv3pt5/30":"U","sv3pt5/31":"U","sv3pt5/32":"C","sv3pt5/33":"U","sv3pt5/34":"R","sv3pt5/35":"C","sv3pt5/36":"U","sv3pt5/37":"C","sv3pt5/38":"X","sv3pt5/39":"C","sv3pt5/40":"X","sv3pt5/41":"C","sv3pt5/42":"U","sv3pt5/43":"C","sv3pt5/44":"U","sv3pt5/45":"R","sv3pt5/46":"C","sv3pt5/47":"U","sv3pt5/48":"C","sv3pt5/49":"U","sv3pt5/50":"C","sv3pt5/51":"U","sv3pt5/52":"C","sv3pt5/53":"U","sv3pt5/54":"C","sv3pt5/55":"U","sv3pt5/56":"C","sv3pt5/57":"U","sv3pt5/58":"C","sv3pt5/59":"U","sv3pt5/60":"C","sv3pt5/61":"C","sv3pt5/62":"U","sv3pt5/63":"C","sv3pt5/64":"U","sv3pt5/65":"X","sv3pt5/66":"C","sv3pt5/67":"U","sv3pt5/68":"R","sv3pt5/69":"C","sv3pt5/70":"C","sv3pt5/71":"U","sv3pt5/72":"C","sv3pt5/73":"U","sv3pt5/74":"C","sv3pt5/75":"U","sv3pt5/76":"X","sv3pt5/77":"C","sv3pt5/78":"U","sv3pt5/79":"C","sv3pt5/80":"U","sv3pt5/81":"C","sv3pt5/82":"U","sv3pt5/83":"C","sv3pt5/84":"C","sv3pt5/85":"R","sv3pt5/86":"C","sv3pt5/87":"U","sv3pt5/88":"C","sv3pt5/89":"U","sv3pt5/90":"C","sv3pt5/91":"U","sv3pt5/92":"C","sv3pt5/93":"U","sv3pt5/94":"R","sv3pt5/95":"U","sv3pt5/96":"C","sv3pt5/97":"U","sv3pt5/98":"C","sv3pt5/99":"U","sv3pt5/100":"C","sv3pt5/101":"R","sv3pt5/102":"C","sv3pt5/103":"U","sv3pt5/104":"C","sv3pt5/105":"R","sv3pt5/106":"U","sv3pt5/107":"U","sv3pt5/108":"C","sv3pt5/109":"C","sv3pt5/110":"R","sv3pt5/111":"C","sv3pt5/112":"U","sv3pt5/113":"R","sv3pt5/114":"C","sv3pt5/115":"X","sv3pt5/116":"C","sv3pt5/117":"U","sv3pt5/118":"C","sv3pt5/119":"U","sv3pt5/120":"C","sv3pt5/121":"R","sv3pt5/122":"R","sv3pt5/123":"U","sv3pt5/124":"X","sv3pt5/125":"C","sv3pt5/126":"C","sv3pt5/127":"U","sv3pt5/128":"U","sv3pt5/129":"C","sv3pt5/130":"R","sv3pt5/131":"U","sv3pt5/132":"R","sv3pt5/133":"C","sv3pt5/134":"R","sv3pt5/135":"R","sv3pt5/136":"R","sv3pt5/137":"C","sv3pt5/138":"U","sv3pt5/139":"R","sv3pt5/140":"U","sv3pt5/141":"R","sv3pt5/142":"R","sv3pt5/143":"U","sv3pt5/144":"R","sv3pt5/145":"X","sv3pt5/146":"R","sv3pt5/147":"C","sv3pt5/148":"U","sv3pt5/149":"R","sv3pt5/150":"R","sv3pt5/151":"X","sv3pt5/152":"C","sv3pt5/153":"C","sv3pt5/154":"C","sv3pt5/155":"U","sv3pt5/156":"U","sv3pt5/157":"U","sv3pt5/158":"U","sv3pt5/159":"U","sv3pt5/160":"U","sv3pt5/161":"U","sv3pt5/162":"U","sv3pt5/163":"U","sv3pt5/164":"U","sv3pt5/165":"U"});
+// LE SET 151 (Écarlate et Violet, sv3pt5), au complet : les 207 cartes, et
+// chacune dans chacune de ses versions — la normale (la holo pour les rares
+// et les illustrations), la reverse (clé « …:r »), et la holo en plus pour les
+// deux qui en ont une (« …:h ») —, puis les promos de 151 (SVP 046 à 053).
+// Noms, versions et raretés d'après TCGdex. Format d'une case : [numéro, nom,
+// holo, clé (si elle n'est pas « set/numéro »), version ('r', 'h' ou '')].
+// Les cases principales partagent leurs clés avec les lignées (Abra,
+// Minidraco…) : une carte s'y range des deux côtés.
+CA_SETS.push(["sv3pt5","151",[["1","Bulbizarre",0,"",""],["1","Bulbizarre",0,"sv3pt5/1:r","r"],["2","Herbizarre",0,"",""],["2","Herbizarre",0,"sv3pt5/2:r","r"],["3","Florizarre-ex",1,"",""],["4","Salamèche",0,"",""],["4","Salamèche",1,"sv3pt5/4:h","h"],["4","Salamèche",0,"sv3pt5/4:r","r"],["5","Reptincel",0,"",""],["5","Reptincel",1,"sv3pt5/5:h","h"],["5","Reptincel",0,"sv3pt5/5:r","r"],["6","Dracaufeu-ex",1,"",""],["7","Carapuce",0,"",""],["7","Carapuce",0,"sv3pt5/7:r","r"],["8","Carabaffe",0,"",""],["8","Carabaffe",0,"sv3pt5/8:r","r"],["9","Tortank-ex",1,"",""],["10","Chenipan",0,"",""],["10","Chenipan",0,"sv3pt5/10:r","r"],["11","Chrysacier",0,"",""],["11","Chrysacier",0,"sv3pt5/11:r","r"],["12","Papilusion",0,"",""],["12","Papilusion",0,"sv3pt5/12:r","r"],["13","Aspicot",0,"",""],["13","Aspicot",0,"sv3pt5/13:r","r"],["14","Coconfort",0,"",""],["14","Coconfort",0,"sv3pt5/14:r","r"],["15","Dardargnan",1,"",""],["15","Dardargnan",0,"sv3pt5/15:r","r"],["16","Roucool",0,"",""],["16","Roucool",0,"sv3pt5/16:r","r"],["17","Roucoups",0,"",""],["17","Roucoups",0,"sv3pt5/17:r","r"],["18","Roucarnage",0,"",""],["18","Roucarnage",0,"sv3pt5/18:r","r"],["19","Rattata",0,"",""],["19","Rattata",0,"sv3pt5/19:r","r"],["20","Rattatac",0,"",""],["20","Rattatac",0,"sv3pt5/20:r","r"],["21","Piafabec",0,"",""],["21","Piafabec",0,"sv3pt5/21:r","r"],["22","Rapasdepic",0,"",""],["22","Rapasdepic",0,"sv3pt5/22:r","r"],["23","Abo",0,"",""],["23","Abo",0,"sv3pt5/23:r","r"],["24","Arbok-ex",1,"",""],["25","Pikachu",0,"",""],["25","Pikachu",0,"sv3pt5/25:r","r"],["26","Raichu",1,"",""],["26","Raichu",0,"sv3pt5/26:r","r"],["27","Sabelette",0,"",""],["27","Sabelette",0,"sv3pt5/27:r","r"],["28","Sablaireau",0,"",""],["28","Sablaireau",0,"sv3pt5/28:r","r"],["29","Nidoran♀",0,"",""],["29","Nidoran♀",0,"sv3pt5/29:r","r"],["30","Nidorina",0,"",""],["30","Nidorina",0,"sv3pt5/30:r","r"],["31","Nidoqueen",0,"",""],["31","Nidoqueen",0,"sv3pt5/31:r","r"],["32","Nidoran♂",0,"",""],["32","Nidoran♂",0,"sv3pt5/32:r","r"],["33","Nidorino",0,"",""],["33","Nidorino",0,"sv3pt5/33:r","r"],["34","Nidoking",1,"",""],["34","Nidoking",0,"sv3pt5/34:r","r"],["35","Mélofée",0,"",""],["35","Mélofée",0,"sv3pt5/35:r","r"],["36","Mélodelfe",0,"",""],["36","Mélodelfe",0,"sv3pt5/36:r","r"],["37","Goupix",0,"",""],["37","Goupix",0,"sv3pt5/37:r","r"],["38","Feunard-ex",1,"",""],["39","Rondoudou",0,"",""],["39","Rondoudou",0,"sv3pt5/39:r","r"],["40","Grodoudou-ex",1,"",""],["41","Nosferapti",0,"",""],["41","Nosferapti",0,"sv3pt5/41:r","r"],["42","Nosferalto",0,"",""],["42","Nosferalto",0,"sv3pt5/42:r","r"],["43","Mystherbe",0,"",""],["43","Mystherbe",0,"sv3pt5/43:r","r"],["44","Ortide",0,"",""],["44","Ortide",0,"sv3pt5/44:r","r"],["45","Rafflesia",1,"",""],["45","Rafflesia",0,"sv3pt5/45:r","r"],["46","Paras",0,"",""],["46","Paras",0,"sv3pt5/46:r","r"],["47","Parasect",0,"",""],["47","Parasect",0,"sv3pt5/47:r","r"],["48","Mimitoss",0,"",""],["48","Mimitoss",0,"sv3pt5/48:r","r"],["49","Aéromite",0,"",""],["49","Aéromite",0,"sv3pt5/49:r","r"],["50","Taupiqueur",0,"",""],["50","Taupiqueur",0,"sv3pt5/50:r","r"],["51","Triopikeur",0,"",""],["51","Triopikeur",0,"sv3pt5/51:r","r"],["52","Miaouss",0,"",""],["52","Miaouss",0,"sv3pt5/52:r","r"],["53","Persian",0,"",""],["53","Persian",0,"sv3pt5/53:r","r"],["54","Psykokwak",0,"",""],["54","Psykokwak",0,"sv3pt5/54:r","r"],["55","Akwakwak",0,"",""],["55","Akwakwak",0,"sv3pt5/55:r","r"],["56","Férosinge",0,"",""],["56","Férosinge",0,"sv3pt5/56:r","r"],["57","Colossinge",0,"",""],["57","Colossinge",0,"sv3pt5/57:r","r"],["58","Caninos",0,"",""],["58","Caninos",0,"sv3pt5/58:r","r"],["59","Arcanin",0,"",""],["59","Arcanin",0,"sv3pt5/59:r","r"],["60","Ptitard",0,"",""],["60","Ptitard",0,"sv3pt5/60:r","r"],["61","Têtarte",0,"",""],["61","Têtarte",0,"sv3pt5/61:r","r"],["62","Tartard",0,"",""],["62","Tartard",0,"sv3pt5/62:r","r"],["63","Abra",0,"",""],["63","Abra",0,"sv3pt5/63:r","r"],["64","Kadabra",0,"",""],["64","Kadabra",0,"sv3pt5/64:r","r"],["65","Alakazam-ex",1,"",""],["66","Machoc",0,"",""],["66","Machoc",0,"sv3pt5/66:r","r"],["67","Machopeur",0,"",""],["67","Machopeur",0,"sv3pt5/67:r","r"],["68","Mackogneur",1,"",""],["68","Mackogneur",0,"sv3pt5/68:r","r"],["69","Chétiflor",0,"",""],["69","Chétiflor",0,"sv3pt5/69:r","r"],["70","Boustiflor",0,"",""],["70","Boustiflor",0,"sv3pt5/70:r","r"],["71","Empiflor",0,"",""],["71","Empiflor",0,"sv3pt5/71:r","r"],["72","Tentacool",0,"",""],["72","Tentacool",0,"sv3pt5/72:r","r"],["73","Tentacruel",0,"",""],["73","Tentacruel",0,"sv3pt5/73:r","r"],["74","Racaillou",0,"",""],["74","Racaillou",0,"sv3pt5/74:r","r"],["75","Gravalanch",0,"",""],["75","Gravalanch",0,"sv3pt5/75:r","r"],["76","Grolem-ex",1,"",""],["77","Ponyta",0,"",""],["77","Ponyta",0,"sv3pt5/77:r","r"],["78","Galopa",0,"",""],["78","Galopa",0,"sv3pt5/78:r","r"],["79","Ramoloss",0,"",""],["79","Ramoloss",0,"sv3pt5/79:r","r"],["80","Flagadoss",0,"",""],["80","Flagadoss",0,"sv3pt5/80:r","r"],["81","Magnéti",0,"",""],["81","Magnéti",0,"sv3pt5/81:r","r"],["82","Magnéton",0,"",""],["82","Magnéton",0,"sv3pt5/82:r","r"],["83","Canarticho",0,"",""],["83","Canarticho",0,"sv3pt5/83:r","r"],["84","Doduo",0,"",""],["84","Doduo",0,"sv3pt5/84:r","r"],["85","Dodrio",1,"",""],["85","Dodrio",0,"sv3pt5/85:r","r"],["86","Otaria",0,"",""],["86","Otaria",0,"sv3pt5/86:r","r"],["87","Lamantine",0,"",""],["87","Lamantine",0,"sv3pt5/87:r","r"],["88","Tadmorv",0,"",""],["88","Tadmorv",0,"sv3pt5/88:r","r"],["89","Grotadmorv",0,"",""],["89","Grotadmorv",0,"sv3pt5/89:r","r"],["90","Kokiyas",0,"",""],["90","Kokiyas",0,"sv3pt5/90:r","r"],["91","Crustabri",0,"",""],["91","Crustabri",0,"sv3pt5/91:r","r"],["92","Fantominus",0,"",""],["92","Fantominus",0,"sv3pt5/92:r","r"],["93","Spectrum",0,"",""],["93","Spectrum",0,"sv3pt5/93:r","r"],["94","Ectoplasma",1,"",""],["94","Ectoplasma",0,"sv3pt5/94:r","r"],["95","Onix",0,"",""],["95","Onix",0,"sv3pt5/95:r","r"],["96","Soporifik",0,"",""],["96","Soporifik",0,"sv3pt5/96:r","r"],["97","Hypnomade",0,"",""],["97","Hypnomade",0,"sv3pt5/97:r","r"],["98","Krabby",0,"",""],["98","Krabby",0,"sv3pt5/98:r","r"],["99","Krabboss",0,"",""],["99","Krabboss",0,"sv3pt5/99:r","r"],["100","Voltorbe",0,"",""],["100","Voltorbe",0,"sv3pt5/100:r","r"],["101","Électrode",1,"",""],["101","Électrode",0,"sv3pt5/101:r","r"],["102","Noeunoeuf",0,"",""],["102","Noeunoeuf",0,"sv3pt5/102:r","r"],["103","Noadkoko",0,"",""],["103","Noadkoko",0,"sv3pt5/103:r","r"],["104","Osselait",0,"",""],["104","Osselait",0,"sv3pt5/104:r","r"],["105","Ossatueur",1,"",""],["105","Ossatueur",0,"sv3pt5/105:r","r"],["106","Kicklee",0,"",""],["106","Kicklee",0,"sv3pt5/106:r","r"],["107","Tygnon",0,"",""],["107","Tygnon",0,"sv3pt5/107:r","r"],["108","Excelangue",0,"",""],["108","Excelangue",0,"sv3pt5/108:r","r"],["109","Smogo",0,"",""],["109","Smogo",0,"sv3pt5/109:r","r"],["110","Smogogo",1,"",""],["110","Smogogo",0,"sv3pt5/110:r","r"],["111","Rhinocorne",0,"",""],["111","Rhinocorne",0,"sv3pt5/111:r","r"],["112","Rhinoféros",0,"",""],["112","Rhinoféros",0,"sv3pt5/112:r","r"],["113","Leveinard",1,"",""],["113","Leveinard",0,"sv3pt5/113:r","r"],["114","Saquedeneu",0,"",""],["114","Saquedeneu",0,"sv3pt5/114:r","r"],["115","Kangourex-ex",1,"",""],["116","Hypotrempe",0,"",""],["116","Hypotrempe",0,"sv3pt5/116:r","r"],["117","Hypocéan",0,"",""],["117","Hypocéan",0,"sv3pt5/117:r","r"],["118","Poissirène",0,"",""],["118","Poissirène",0,"sv3pt5/118:r","r"],["119","Poissoroy",0,"",""],["119","Poissoroy",0,"sv3pt5/119:r","r"],["120","Stari",0,"",""],["120","Stari",0,"sv3pt5/120:r","r"],["121","Staross",1,"",""],["121","Staross",0,"sv3pt5/121:r","r"],["122","M. Mime",1,"",""],["122","M. Mime",0,"sv3pt5/122:r","r"],["123","Insécateur",0,"",""],["123","Insécateur",0,"sv3pt5/123:r","r"],["124","Lippoutou-ex",1,"",""],["125","Élektek",0,"",""],["125","Élektek",0,"sv3pt5/125:r","r"],["126","Magmar",0,"",""],["126","Magmar",0,"sv3pt5/126:r","r"],["127","Scarabrute",0,"",""],["127","Scarabrute",0,"sv3pt5/127:r","r"],["128","Tauros",0,"",""],["128","Tauros",0,"sv3pt5/128:r","r"],["129","Magicarpe",0,"",""],["129","Magicarpe",0,"sv3pt5/129:r","r"],["130","Léviator",1,"",""],["130","Léviator",0,"sv3pt5/130:r","r"],["131","Lokhlass",0,"",""],["131","Lokhlass",0,"sv3pt5/131:r","r"],["132","Métamorph",1,"",""],["132","Métamorph",0,"sv3pt5/132:r","r"],["133","Évoli",0,"",""],["133","Évoli",0,"sv3pt5/133:r","r"],["134","Aquali",1,"",""],["134","Aquali",0,"sv3pt5/134:r","r"],["135","Voltali",1,"",""],["135","Voltali",0,"sv3pt5/135:r","r"],["136","Pyroli",1,"",""],["136","Pyroli",0,"sv3pt5/136:r","r"],["137","Porygon",0,"",""],["137","Porygon",0,"sv3pt5/137:r","r"],["138","Amonita",0,"",""],["138","Amonita",0,"sv3pt5/138:r","r"],["139","Amonistar",1,"",""],["139","Amonistar",0,"sv3pt5/139:r","r"],["140","Kabuto",0,"",""],["140","Kabuto",0,"sv3pt5/140:r","r"],["141","Kabutops",1,"",""],["141","Kabutops",0,"sv3pt5/141:r","r"],["142","Ptéra",1,"",""],["142","Ptéra",0,"sv3pt5/142:r","r"],["143","Ronflex",0,"",""],["143","Ronflex",0,"sv3pt5/143:r","r"],["144","Artikodin",1,"",""],["144","Artikodin",0,"sv3pt5/144:r","r"],["145","Électhor-ex",1,"",""],["146","Sulfura",1,"",""],["146","Sulfura",0,"sv3pt5/146:r","r"],["147","Minidraco",0,"",""],["147","Minidraco",0,"sv3pt5/147:r","r"],["148","Draco",0,"",""],["148","Draco",0,"sv3pt5/148:r","r"],["149","Dracolosse",1,"",""],["149","Dracolosse",0,"sv3pt5/149:r","r"],["150","Mewtwo",1,"",""],["150","Mewtwo",0,"sv3pt5/150:r","r"],["151","Mew-ex",1,"",""],["152","Fossile Dôme Ancien",0,"",""],["152","Fossile Dôme Ancien",0,"sv3pt5/152:r","r"],["153","Fossile Nautile Ancien",0,"",""],["153","Fossile Nautile Ancien",0,"sv3pt5/153:r","r"],["154","Vieil Ambre Ancien",0,"",""],["154","Vieil Ambre Ancien",0,"sv3pt5/154:r","r"],["155","Gros Ballon",0,"",""],["155","Gros Ballon",0,"sv3pt5/155:r","r"],["156","Transfert de Léo",0,"",""],["156","Transfert de Léo",0,"sv3pt5/156:r","r"],["157","Piste Cyclable",0,"",""],["157","Piste Cyclable",0,"sv3pt5/157:r","r"],["158","Aide de Nina",0,"",""],["158","Aide de Nina",0,"sv3pt5/158:r","r"],["159","Stickers Énergie",0,"",""],["159","Stickers Énergie",0,"sv3pt5/159:r","r"],["160","Invitation d'Erika",0,"",""],["160","Invitation d'Erika",0,"sv3pt5/160:r","r"],["161","Charisme de Giovanni",0,"",""],["161","Charisme de Giovanni",0,"sv3pt5/161:r","r"],["162","Pince Attrapeuse",0,"",""],["162","Pince Attrapeuse",0,"sv3pt5/162:r","r"],["163","Restes",0,"",""],["163","Restes",0,"sv3pt5/163:r","r"],["164","Lunettes de Protection",0,"",""],["164","Lunettes de Protection",0,"sv3pt5/164:r","r"],["165","Bandeau Rigide",0,"",""],["165","Bandeau Rigide",0,"sv3pt5/165:r","r"],["166","Bulbizarre",1,"",""],["167","Herbizarre",1,"",""],["168","Salamèche",1,"",""],["169","Reptincel",1,"",""],["170","Carapuce",1,"",""],["171","Carabaffe",1,"",""],["172","Chenipan",1,"",""],["173","Pikachu",1,"",""],["174","Nidoking",1,"",""],["175","Psykokwak",1,"",""],["176","Têtarte",1,"",""],["177","Machopeur",1,"",""],["178","Saquedeneu",1,"",""],["179","M. Mime",1,"",""],["180","Amonita",1,"",""],["181","Draco",1,"",""],["182","Florizarre-ex",1,"",""],["183","Dracaufeu-ex",1,"",""],["184","Tortank-ex",1,"",""],["185","Arbok-ex",1,"",""],["186","Feunard-ex",1,"",""],["187","Grodoudou-ex",1,"",""],["188","Alakazam-ex",1,"",""],["189","Grolem-ex",1,"",""],["190","Kangourex-ex",1,"",""],["191","Lippoutou-ex",1,"",""],["192","Électhor-ex",1,"",""],["193","Mew-ex",1,"",""],["194","Transfert de Léo",1,"",""],["195","Aide de Nina",1,"",""],["196","Invitation d'Erika",1,"",""],["197","Charisme de Giovanni",1,"",""],["198","Florizarre-ex",1,"",""],["199","Dracaufeu-ex",1,"",""],["200","Tortank-ex",1,"",""],["201","Alakazam-ex",1,"",""],["202","Électhor-ex",1,"",""],["203","Invitation d'Erika",1,"",""],["204","Charisme de Giovanni",1,"",""],["205","Mew-ex",1,"",""],["206","Échange",1,"",""],["207","Énergie Psychic de base",1,"",""],["SVP 46","Bulbizarre",1,"svp/46",""],["SVP 47","Salamèche",1,"svp/47",""],["SVP 48","Carapuce",1,"svp/48",""],["SVP 49","Électhor-ex",1,"svp/49",""],["SVP 50","Alakazam-ex",1,"svp/50",""],["SVP 51","Ronflex",1,"svp/51",""],["SVP 52","Mewtwo",1,"svp/52",""],["SVP 53","Mew-ex",1,"svp/53",""]]]);
+Object.assign(CA_RARETES,{"sv3pt5/1":"C","sv3pt5/2":"U","sv3pt5/3":"X","sv3pt5/4":"C","sv3pt5/5":"U","sv3pt5/6":"X","sv3pt5/7":"C","sv3pt5/8":"U","sv3pt5/9":"X","sv3pt5/10":"C","sv3pt5/11":"C","sv3pt5/12":"U","sv3pt5/13":"C","sv3pt5/14":"C","sv3pt5/15":"R","sv3pt5/16":"C","sv3pt5/17":"C","sv3pt5/18":"U","sv3pt5/19":"C","sv3pt5/20":"U","sv3pt5/21":"C","sv3pt5/22":"U","sv3pt5/23":"C","sv3pt5/24":"X","sv3pt5/25":"C","sv3pt5/26":"R","sv3pt5/27":"C","sv3pt5/28":"U","sv3pt5/29":"C","sv3pt5/30":"U","sv3pt5/31":"U","sv3pt5/32":"C","sv3pt5/33":"U","sv3pt5/34":"R","sv3pt5/35":"C","sv3pt5/36":"U","sv3pt5/37":"C","sv3pt5/38":"X","sv3pt5/39":"C","sv3pt5/40":"X","sv3pt5/41":"C","sv3pt5/42":"U","sv3pt5/43":"C","sv3pt5/44":"U","sv3pt5/45":"R","sv3pt5/46":"C","sv3pt5/47":"U","sv3pt5/48":"C","sv3pt5/49":"U","sv3pt5/50":"C","sv3pt5/51":"U","sv3pt5/52":"C","sv3pt5/53":"U","sv3pt5/54":"C","sv3pt5/55":"U","sv3pt5/56":"C","sv3pt5/57":"U","sv3pt5/58":"C","sv3pt5/59":"U","sv3pt5/60":"C","sv3pt5/61":"C","sv3pt5/62":"U","sv3pt5/63":"C","sv3pt5/64":"U","sv3pt5/65":"X","sv3pt5/66":"C","sv3pt5/67":"U","sv3pt5/68":"R","sv3pt5/69":"C","sv3pt5/70":"C","sv3pt5/71":"U","sv3pt5/72":"C","sv3pt5/73":"U","sv3pt5/74":"C","sv3pt5/75":"U","sv3pt5/76":"X","sv3pt5/77":"C","sv3pt5/78":"U","sv3pt5/79":"C","sv3pt5/80":"U","sv3pt5/81":"C","sv3pt5/82":"U","sv3pt5/83":"C","sv3pt5/84":"C","sv3pt5/85":"R","sv3pt5/86":"C","sv3pt5/87":"U","sv3pt5/88":"C","sv3pt5/89":"U","sv3pt5/90":"C","sv3pt5/91":"U","sv3pt5/92":"C","sv3pt5/93":"U","sv3pt5/94":"R","sv3pt5/95":"U","sv3pt5/96":"C","sv3pt5/97":"U","sv3pt5/98":"C","sv3pt5/99":"U","sv3pt5/100":"C","sv3pt5/101":"R","sv3pt5/102":"C","sv3pt5/103":"U","sv3pt5/104":"C","sv3pt5/105":"R","sv3pt5/106":"U","sv3pt5/107":"U","sv3pt5/108":"C","sv3pt5/109":"C","sv3pt5/110":"R","sv3pt5/111":"C","sv3pt5/112":"U","sv3pt5/113":"R","sv3pt5/114":"C","sv3pt5/115":"X","sv3pt5/116":"C","sv3pt5/117":"U","sv3pt5/118":"C","sv3pt5/119":"U","sv3pt5/120":"C","sv3pt5/121":"R","sv3pt5/122":"R","sv3pt5/123":"U","sv3pt5/124":"X","sv3pt5/125":"C","sv3pt5/126":"C","sv3pt5/127":"U","sv3pt5/128":"U","sv3pt5/129":"C","sv3pt5/130":"R","sv3pt5/131":"U","sv3pt5/132":"R","sv3pt5/133":"C","sv3pt5/134":"R","sv3pt5/135":"R","sv3pt5/136":"R","sv3pt5/137":"C","sv3pt5/138":"U","sv3pt5/139":"R","sv3pt5/140":"U","sv3pt5/141":"R","sv3pt5/142":"R","sv3pt5/143":"U","sv3pt5/144":"R","sv3pt5/145":"X","sv3pt5/146":"R","sv3pt5/147":"C","sv3pt5/148":"U","sv3pt5/149":"R","sv3pt5/150":"R","sv3pt5/151":"X","sv3pt5/152":"C","sv3pt5/153":"C","sv3pt5/154":"C","sv3pt5/155":"U","sv3pt5/156":"U","sv3pt5/157":"U","sv3pt5/158":"U","sv3pt5/159":"U","sv3pt5/160":"U","sv3pt5/161":"U","sv3pt5/162":"U","sv3pt5/163":"U","sv3pt5/164":"U","sv3pt5/165":"U","sv3pt5/166":"I","sv3pt5/167":"I","sv3pt5/168":"I","sv3pt5/169":"I","sv3pt5/170":"I","sv3pt5/171":"I","sv3pt5/172":"I","sv3pt5/173":"I","sv3pt5/174":"I","sv3pt5/175":"I","sv3pt5/176":"I","sv3pt5/177":"I","sv3pt5/178":"I","sv3pt5/179":"I","sv3pt5/180":"I","sv3pt5/181":"I","sv3pt5/182":"X","sv3pt5/183":"X","sv3pt5/184":"X","sv3pt5/185":"X","sv3pt5/186":"X","sv3pt5/187":"X","sv3pt5/188":"X","sv3pt5/189":"X","sv3pt5/190":"X","sv3pt5/191":"X","sv3pt5/192":"X","sv3pt5/193":"X","sv3pt5/194":"X","sv3pt5/195":"X","sv3pt5/196":"X","sv3pt5/197":"X","sv3pt5/198":"S","sv3pt5/199":"S","sv3pt5/200":"S","sv3pt5/201":"S","sv3pt5/202":"S","sv3pt5/203":"S","sv3pt5/204":"S","sv3pt5/205":"G","sv3pt5/206":"G","sv3pt5/207":"G","svp/46":"P","svp/47":"P","svp/48":"P","svp/49":"P","svp/50":"P","svp/51":"P","svp/52":"P","svp/53":"P"});
 // Les collections affichées « par set » : les sets, puis les lignées.
 // Une case porte une CLÉ d'impression : « base1/58 » (extension pokemontcg.io,
 // numéro sans zéros) ou « ja:SV4a/326 » (extension japonaise TCGdex).
 const CA_COLLECTIONS=CA_SETS.map(([sid,nom,l])=>({id:sid,nom,
-    cases:l.map(([n,nm,holo])=>({k:`${sid}/${n}`,nom:nm,num:n,ext:nom,holo:!!holo}))}))
+    cases:l.map(([n,nm,holo,k,v])=>({k:k||`${sid}/${n}`,nom:nm,num:n,ext:nom,holo:!!holo,ver:v||''}))}))
   .concat(CA_LIGNEES.map(([id,nom,l])=>({id,nom,lignee:true,
     cases:l.map(([k,nm,ext,n,alt])=>({k,nom:nm,num:n,ext,holo:false,alt:alt||[]}))})));
 // Une impression japonaise fusionnée renvoie à la case de son équivalent.
@@ -23228,9 +23292,14 @@ function caCleDe(c){
 // rapproche de son équivalent peut ainsi se ranger dans le set, en gardant
 // sa propre image.
 const caCaseDe=c=>{ let k=c.case||caCleDe(c); if(CA_ALIAS.has(k))k=CA_ALIAS.get(k); return CA_CLES_SUIVIES.has(k)?k:''; };
-const caCaseLibelle=k=>{ for(const col of CA_COLLECTIONS){ const e=col.cases.find(x=>x.k===k); if(e)return `${e.ext} ${e.num}`; } return k; };
+// Les versions d'une carte : sa clé porte « :r » (reverse) ou « :h » (holo).
+const CA_VERSIONS={'':'',r:'Reverse',h:'Holo'};
+const caVersionDe=k=>{ const m=/:([rh])$/.exec(k||''); return m?m[1]:''; };
+const caCleBase=k=>String(k||'').replace(/:[rh]$/,'');
+const caCaseLibelle=k=>{ for(const col of CA_COLLECTIONS){ const e=col.cases.find(x=>x.k===k); if(e)return `${e.ext} ${e.num}${e.ver?' '+CA_VERSIONS[e.ver].toLowerCase():''}`; } return k; };
 // L'image d'une case, à partir de sa seule clé.
 function caCaseImage(k,q){
+  k=caCleBase(k);
   if(k.startsWith('ja:')){ const [set,local]=k.slice(3).split('/');
     const serie=(CA_JA.find(x=>x[0]===set)||[])[1]||'SV';
     return `https://assets.tcgdex.net/ja/${serie}/${set}/${local}/${q==='hd'?'high':'low'}.webp`; }
@@ -23246,7 +23315,7 @@ const CA_RAR={C:['●','Commune'],U:['◆','Peu commune'],R:['★','Rare'],H:['�
   X:['★★','Ultra rare (ex, V, GX…)'],I:['IR','Illustration rare'],S:['SIR','Illustration spéciale rare'],
   G:['★★★','Secrète / hyper rare'],B:['✦','Brillante (shiny, radieuse…)'],P:['Promo','Promo'],
   N:['Deck','Sans rareté : carte de deck préconstruit']};
-const caRarHtml=k=>{ const r=CA_RARETES[k], d=r&&CA_RAR[r];
+const caRarHtml=k=>{ const r=CA_RARETES[caCleBase(k)], d=r&&CA_RAR[r];
   return d?`<span class="ca-rar ca-rar-${r}" title="${MD_ATT(d[1])}">${d[0]}</span>`:''; };
 let caManquantes=false;
 // LES CARTES HORS CATALOGUE. Une carte de la famille qu'aucune case ne
@@ -23308,7 +23377,7 @@ function caSetsVue(){
     const tuiles=cases.map(e=>{
       const l2=eues[e.k]&&caEtatFiltre?eues[e.k].filter(caEtatOk):eues[e.k];
       const autres=(e.alt||[]).map(a=>a.slice(3).replace('/',' '));
-      const num=`<span class="ca-num" title="${MD_ATT(e.ext+' n° '+e.num+(autres.length?' — aussi en japonais : '+autres.join(', '):''))}">${tdEsc(etiq(e))}${autres.length?' <span class="ca-alt">+JP</span>':''}</span>`;
+      const num=`<span class="ca-num" title="${MD_ATT(e.ext+' n° '+e.num+(e.ver?' — '+CA_VERSIONS[e.ver]:'')+(autres.length?' — aussi en japonais : '+autres.join(', '):''))}">${tdEsc(etiq(e))}${e.ver?` <span class="ca-ver ca-ver-${e.ver}">${CA_VERSIONS[e.ver]}</span>`:''}${autres.length?' <span class="ca-alt">+JP</span>':''}</span>`;
       if(l2){ vues.push(l2[0]);
         return caTu(col.id+'|'+e.k,caTuile(l2[0],num+caRarHtml(e.k)+(l2.length>1?`<span class="ca-nb" title="${l2.length} exemplaires">×${l2.length}</span>`:''))); }
       return caTu(col.id+'|'+e.k,`<button class="ca-tuile ca-manque${caCocher?' cochable':''}" onclick="${caCocher?'caCocherCase':'caCase'}('${col.id}','${MD_ATT(e.k)}')" title="${caCocher?'Clic : je l\'ai':'Il te manque'} : ${MD_ATT(e.nom)} (${MD_ATT(e.ext+' '+e.num)})">
@@ -23392,6 +23461,7 @@ function caCaseNouvelle(){
   caOuvrir(null);
   document.getElementById('caNom').value=e.nom;
   caEd.image=caCaseImage(e.k,'hd');
+  if(caVersionDe(e.k)){ caEd.caseFixe=e.k; caVersionDessiner(null); }
   if(e.jp){ caEd.langue='jp'; caLgsDessiner(); }
   caApercu(null);
   document.getElementById('caInfo').innerHTML=`${tdEsc(e.set)} n° ${tdEsc(e.n)} — l'image sera enregistrée dans Google Drive.`;
@@ -23517,7 +23587,7 @@ function caCocherCase(cid,k){
   const {e}=t, st=[null,e.ext], n=e.num;
   const jp=e.k.startsWith('ja:');
   const c={id:caId(),section:'',nom:e.nom,url:'',prix:null,vente:null,tags:caTags(caCocherTag),langue:jp?'jp':caCocherLg,
-    image:caCaseImage(e.k,'hd'),drive_id:'',ref:`${e.ext} ${n}`,cote:null,
+    image:caCaseImage(e.k,'hd'),drive_id:'',ref:`${e.ext} ${n}`,cote:null,case:e.ver?e.k:'',
     ordre:cartes.reduce((m,x)=>Math.max(m,x.ordre||0),0)+1,etat:'',raison:'',created_at:td(),updated_at:td()};
   caEnDernier(c);
   caPlusTard(c,true);                                 // regroupées : vingt clics, une écriture
@@ -23600,9 +23670,11 @@ function caOuvrir(id){
   document.getElementById('caTagIn').value='';
   document.getElementById('caOuListe').innerHTML=caToutesEtiquettes()
     .map(o=>`<option value="${MD_ATT(o)}">`).join('');
+  caEd.caseFixe=undefined;
   caTagsDessiner(); caLgsDessiner(); caEtatsDessiner(); caCaseFiche(c);
   document.getElementById('caFicheHist').innerHTML=caFicheHistHtml(c);
   caEd.statut=c?c.statut||'':''; caStatutDessiner(c);
+  caVersionDessiner(c);
   document.getElementById('caSuppr').style.display=c?'':'none';
   caLienMaj(c?c.url:'');
   caApercu(c);
@@ -23680,6 +23752,18 @@ function caStatutDessiner(c){
     +(c?`<button type="button" class="ca-lg-choix" onclick="caFicheVendre()">Vendue…</button>`:'');
 }
 async function caFicheVendre(){ const id=caEd&&caEd.id; if(!id)return; await caEnregistrer(); if(caEd)return; caVendre(id); }
+// LA VERSION D'UNE CARTE (normale, reverse, holo), quand son set les suit
+// séparément : chaque version a sa case. Choisir une version range la carte
+// dans la case correspondante.
+function caVersionDessiner(c){
+  const f=document.getElementById('caVersionF'), el=document.getElementById('caVersion'); if(!f||!el||!caEd)return;
+  const cle=caEd.caseFixe!==undefined?caEd.caseFixe:(c?caCaseDe(c):''), base=caCleBase(cle);
+  const vs=base?CA_COLLECTIONS.flatMap(col=>col.lignee?[]:col.cases.filter(x=>caCleBase(x.k)===base)):[];
+  if(vs.length<2){ f.hidden=true; el.innerHTML=''; return; }
+  f.hidden=false;
+  const cur=caVersionDe(cle);
+  el.innerHTML=vs.map(x=>`<button type="button" class="ca-lg-choix${x.ver===cur?' on':''}" onclick="caEd.caseFixe='${MD_ATT(x.k)}';caVersionDessiner(caEd.id?caParId(caEd.id):null)">${x.ver?CA_VERSIONS[x.ver]:x.holo?'Holo':'Normale'}</button>`).join('');
+}
 function caLgsDessiner(){
   document.getElementById('caLgs').innerHTML=[['','—','—']].concat(CA_LANGUES).map(([v,l,c])=>
     `<button type="button" class="ca-lg-choix${caEd.langue===v?' on':''}" onclick="caEd.langue='${v}';caLgsDessiner()" title="${l}">${v?`<span class="ca-lg ca-lg-${v}" aria-hidden="true"></span>${c}`:'Aucune'}</button>`).join('');
@@ -23750,6 +23834,7 @@ async function caEnregistrer(suivante){
     condition:caEd.condition||'',commentaire:document.getElementById('caComm').value.trim()});
   if(c.statut!=='vendue')c.statut=caEd.statut==='a_vendre'?'a_vendre':'';
   if(caEd.caseRetiree)c.case='';
+  if(caEd.caseFixe!==undefined)c.case=caEd.caseFixe;
   // L'image suit ce qu'on a fait : photo, choix, ou adresse nouvelle.
   if(caEd.photo){ Object.assign(c,{drive_id:caEd.photo.id,image:'',etat:'',raison:''}); }
   else if(caEd.image!=null){ Object.assign(c,{image:caWeb(caEd.image),drive_id:'',etat:'',raison:''});
@@ -26126,6 +26211,9 @@ document.addEventListener('keydown',e=>{
   // formulaire est ouvert, ni combinés à un modificateur.
   if(anyModalOpen()||isTyping(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;
 
+  // G puis une lettre : aller direct à une page (G, puis B pour le Board…).
+  if(gAttente){ const x=NAV_G.find(([k])=>k===e.key.toLowerCase()); gFin(); if(x){ e.preventDefault(); switchPage(x[1]); } return; }
+  if(e.key==='g'||e.key==='G'){ e.preventDefault(); gDebut(); return; }
   if(e.key==='/'){ e.preventDefault();focusPageSearch();return; }
   if(e.key==='n'||e.key==='N'){
     e.preventDefault();
@@ -26192,7 +26280,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.149.0';
+const APP_VERSION='v1.150.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
