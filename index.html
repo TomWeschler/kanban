@@ -21498,9 +21498,14 @@ async function loadCartes(){
   await ensureCartesSheet();
   // L'historique ne doit jamais empêcher de lire les cartes : si son onglet
   // manque ou refuse, les cartes se lisent seules et l'historique attend.
-  let tout,hist;
-  try{ [tout,hist]=await sheetBatchGet([`${CA_SHEET}!A:W`,`${CA_HIST}!A:I`]); }
-  catch(e){ [tout]=await sheetBatchGet([`${CA_SHEET}!A:W`]); hist=null; caHistPret=false; }
+  // L'historique grandit (une ligne par carte et par changement) : il se relit
+  // au premier chargement puis au plus toutes les 30 minutes, pas à chaque
+  // relecture des cartes (toutes les 2 minutes). Ce que cet appareil note, il
+  // le garde en mémoire.
+  const lireHist=!caHistLuA||Date.now()-caHistLuA>CA_HIST_RELIRE;
+  let tout,hist=null;
+  try{ if(lireHist)[tout,hist]=await sheetBatchGet([`${CA_SHEET}!A:W`,`${CA_HIST}!A:I`]); else [tout]=await sheetBatchGet([`${CA_SHEET}!A:W`]); }
+  catch(e){ if(!lireHist)throw e; [tout]=await sheetBatchGet([`${CA_SHEET}!A:W`]); hist=null; caHistPret=false; }
   // L'en-tête suit le schéma : l'onglet reste lisible tel quel dans Sheets.
   if(tout.length&&(tout[0]||[]).join('|')!==CA_HEADER.join('|'))await sheetPut(`${CA_SHEET}!A1`,[CA_HEADER]);
   const l=tout.slice(1).filter(x=>x[0]);
@@ -21513,7 +21518,7 @@ async function loadCartes(){
   Object.values(caAttenteEcr).forEach(c=>{ if(c&&c.id&&c.nom)m[c.id]=c; });
   const toutes=Object.values(m);
   cartes=toutes.filter(c=>c.statut!=='vendue'); cartesVendues=toutes.filter(c=>c.statut==='vendue');
-  if(hist)caHistLire(hist.slice(1));
+  if(hist){ caHistLire(hist.slice(1)); caHistLuA=Date.now(); }
   const exPl=toutes.filter(c=>c.pl); exPl.forEach(c=>{ delete c.pl; });
   if(exPl.length)caSauver(exPl);
   cartesLoaded=true; cartesLoadedAt=Date.now();
@@ -21523,7 +21528,7 @@ async function loadCartes(){
   caCompacter();
   // L'historique rattrape ce qui a changé sans lui (autre appareil d'avant,
   // classeur modifié à la main) ; la première fois, il note le point de départ.
-  if(hist)caHistSynchroniser();
+  if(hist||(!lireHist&&caHistPret))caHistSynchroniser();
   cacheSet('cartes',caTout());
 }
 // Une carte vendue n'est plus dans « cartes » : elle vit dans « cartesVendues »,
@@ -21677,7 +21682,8 @@ function caCacheEcrire(){ if(caCacheT){ clearTimeout(caCacheT); caCacheT=null; }
 // est un « départ » : il ne compte pas comme une revue.
 const CA_HIST='cartes_prix';
 const CA_HIST_HEADER=['id','carte','date','vente','cote','etat','source','nom','updated_at'];
-let caHist=new Map(), caHistPret=false, caHistAttente={}, caHistT=null;
+let caHist=new Map(), caHistPret=false, caHistAttente={}, caHistT=null, caHistLuA=0;
+const CA_HIST_RELIRE=30*60000;
 const caHistRow=p=>[p.carte+'|'+p.date,p.carte,p.date,caNum(p.vente),caNum(p.cote),p.etat||'',p.source||'',p.nom||'',p.updated_at||''];
 function caHistDeLigne(x){
   const g=i=>String(x[i]==null?'':x[i]).trim(), n=i=>{ const v=g(i); return v===''?null:nbFr(v,null); };
@@ -26146,7 +26152,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.147.0';
+const APP_VERSION='v1.148.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

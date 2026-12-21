@@ -435,7 +435,7 @@ const c10=await p.evaluate(async()=>{
   out.ecrite=ONGLETS.cartes.find(x=>x[0]==='b')[5];
   // 3. Un onglet d'historique qui refuse : les cartes se lisent quand même.
   window.sheetBatchGet=r=>r.some(x=>/^cartes_prix!/.test(x))?Promise.reject(new Error('400')):sb(r);
-  cartes=[]; cartesLoaded=false; let erreur=null;
+  cartes=[]; cartesLoaded=false; caHistLuA=0; let erreur=null;
   try{ await loadCartes(); }catch(e){ erreur=e.message; }
   window.sheetBatchGet=sb;
   out.sansHist=[erreur,cartes.length>0,caHistPret].join('|');
@@ -501,6 +501,25 @@ const e11=await p.evaluate(async()=>{
 chk('Une écriture de cartes refusée garde les cartes en attente, puis les écrit',e11.gardee&&e11.ecrite,JSON.stringify(e11));
 chk('...une écriture qui jette (réseau coupé) aussi, sans erreur',e11.jette&&e11.rattrape,JSON.stringify(e11));
 chk('La file hors ligne garde ce qui arrive pendant son envoi',e11.file===true);
+
+console.log('=== 12. L\'HISTORIQUE NE SE RELIT PAS TOUTES LES 2 MINUTES ===');
+const h12=await p.evaluate(async()=>{
+  const out={}, sb=window.sheetBatchGet, lus=[];
+  window.sheetBatchGet=r=>{ lus.push(r.join('+')); return sb(r); };
+  caHistLuA=0; cartesLoaded=false; await loadCartes();
+  out.premier=lus.pop();
+  await loadCartes(); out.ensuite=lus.pop();
+  // Un changement de prix relu ailleurs reste suivi, sans relire l'historique.
+  const n0=caHistDe('e').length; const l=ONGLETS.cartes.find(x=>x[0]==='e'); l[5]='45';
+  await loadCartes(); out.suivi=caHistDe('e').length===n0+1&&caHistDernier('e').vente===45;
+  caHistLuA=Date.now()-31*60000; await loadCartes(); out.trenteMin=lus.pop();
+  window.sheetBatchGet=sb;
+  return out;
+});
+chk('L\'historique se lit au premier chargement…',/cartes_prix/.test(h12.premier),h12.premier);
+chk('...pas à chaque relecture des cartes',!/cartes_prix/.test(h12.ensuite),h12.ensuite);
+chk('...un changement venu d\'ailleurs reste noté',h12.suivi===true);
+chk('...et il se relit au bout de 30 minutes',/cartes_prix/.test(h12.trenteMin),h12.trenteMin);
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
