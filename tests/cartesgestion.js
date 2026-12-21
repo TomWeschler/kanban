@@ -414,6 +414,62 @@ chk('La revue rappelle l\'état noté et son commentaire',b9.rappel==='État not
 chk('...et donne le lien pour vérifier le prix sur Cardmarket',b9.lienRevue==='Vérifier sur Cardmarket ↗|_blank',b9.lienRevue);
 chk('...ou dit qu\'aucun état n\'est noté',/^(Aucun état noté|État noté : )/.test(b9.rappelSans),b9.rappelSans);
 
+console.log('=== 10. LE BILAN DE SANTÉ : CE QUI POUVAIT CASSER ===');
+const c10=await p.evaluate(async()=>{
+  const out={};
+  JOUR='2026-12-20'; caGroupe='etiquette'; caOu=''; caRecherche=''; caEtatFiltre='';
+  cartesLoaded=false; await loadCartes(); await caVider(); renderCartes(); await attendre(120);
+  // 1. Un changement fait LE MÊME JOUR sur un autre appareil est vu par la relecture.
+  const l=ONGLETS.cartes.find(x=>x[0]==='a'); l[2]='Dracaufeu (autre appareil)'; l[15]=JOUR;
+  const av=caEmpreinte(); cartesLoaded=true; cartesLoadedAt=0;
+  await caRelireFond(); await attendre(80);
+  out.memeJour=(document.querySelector('.ca-tuile[data-k="a"] .ca-nom')||{}).textContent;
+  // 2. Une modification faite pendant la relecture n'est pas écrasée.
+  const sb=window.sheetBatchGet; let lacher;
+  window.sheetBatchGet=r=>new Promise(ok=>{ lacher=()=>ok(sb(r)); });
+  const rel=loadCartes(); await attendre(20);
+  const b=caParId('b'); b.vente=99; caSauverBientot(b,'tableau');
+  lacher(); await rel; window.sheetBatchGet=sb;
+  out.pendant=caParId('b').vente;
+  await caVider(); await attendre(30);
+  out.ecrite=ONGLETS.cartes.find(x=>x[0]==='b')[5];
+  // 3. Un onglet d'historique qui refuse : les cartes se lisent quand même.
+  window.sheetBatchGet=r=>r.some(x=>/^cartes_prix!/.test(x))?Promise.reject(new Error('400')):sb(r);
+  cartes=[]; cartesLoaded=false; let erreur=null;
+  try{ await loadCartes(); }catch(e){ erreur=e.message; }
+  window.sheetBatchGet=sb;
+  out.sansHist=[erreur,cartes.length>0,caHistPret].join('|');
+  cartesLoaded=false; await loadCartes();
+  // 4. Des exemplaires en plus d'une carte vendue sont de nouvelles cartes.
+  const v=cartesVendues[0]; caOuvrir(v.id); await attendre(40);
+  document.getElementById('caNb').value='2'; await caEnregistrer(); await attendre(60);
+  const nouvelles=cartes.filter(c=>c.nom===v.nom&&c.id!==v.id);
+  out.copies=nouvelles.length+'|'+nouvelles.every(c=>!c.statut&&c.vendue_prix==null)+'|'+caParId(v.id).statut;
+  // 5. « Vendue… » depuis une fiche invalide (sans nom) n'ouvre pas la vente.
+  caOuvrir('c'); await attendre(40); document.getElementById('caNom').value='';
+  await caFicheVendre(); await attendre(40);
+  out.ficheInvalide=document.getElementById('caVenteModal').classList.contains('open')+'|'+document.getElementById('caModal').classList.contains('open');
+  caFermer();
+  // 6. La revue lancée depuis l'onglet Ventes passe les cartes à vendre.
+  caGrouper('ventes'); await attendre(80);
+  caRevueOuvrir('toutes'); out.revueVentes=caRv.ids.every(id=>caParId(id).statut==='a_vendre')&&caRv.ids.length>0; caRevueFermer();
+  // 7. Une cellule du tableau en cours de saisie n'est pas remplacée par la relecture.
+  caGrouper('tableau'); await attendre(120);
+  const inp=document.querySelector('.ca-tab tbody tr [data-f="vente"]'); inp.focus(); inp.value='12';
+  const l2=ONGLETS.cartes.find(x=>x[0]==='d'); l2[2]='Mélofée (ailleurs)';
+  cartesLoadedAt=0; await caRelireFond(); await attendre(60);
+  out.saisie=(document.activeElement===inp)+'|'+inp.value+'|'+caParId('d').nom;
+  inp.blur(); caGrouper('etiquette'); await attendre(60);
+  return out;
+});
+chk('Bilan : un changement fait le même jour ailleurs est vu par la relecture',c10.memeJour==='Dracaufeu (autre appareil)',c10.memeJour);
+chk('Bilan : une modification pendant la relecture n\'est pas écrasée',c10.pendant===99&&c10.ecrite==='99',JSON.stringify([c10.pendant,c10.ecrite]));
+chk('Bilan : l\'historique en panne n\'empêche pas de lire les cartes',c10.sansHist==='|true|false',c10.sansHist);
+chk('Bilan : des exemplaires en plus d\'une carte vendue sont de nouvelles cartes',c10.copies==='2|true|vendue',c10.copies);
+chk('Bilan : « Vendue… » sur une fiche invalide n\'ouvre pas la vente',c10.ficheInvalide==='false|true',c10.ficheInvalide);
+chk('Bilan : la revue depuis l\'onglet Ventes passe les cartes à vendre',c10.revueVentes===true);
+chk('Bilan : une cellule en cours de saisie n\'est pas remplacée par la relecture',c10.saisie==='true|12|Mélofée (ailleurs)',c10.saisie);
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

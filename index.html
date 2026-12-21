@@ -18850,7 +18850,9 @@ function switchPage(name){
   if(name==='review'){applyPageWallpaper('reviewBg',randomWallpaper());renderReviewPage();}
   if(name==='brain')renderBrain();
   if(name==='crypto')renderCryptoBot();
-  if(name==='finances')renderFinancesPage();
+  // Chaque ouverture des Finances revient sur l'année en cours ; un onglet
+  // d'année choisi vaut tant qu'on reste sur la page.
+  if(name==='finances'){ finAnnee=finAnneeCourante(); renderFinancesPage(); }
   if(name==='sport')renderSportPage();
   if(name==='jp'){applyPageWallpaper('jpBg',randomWallpaper());renderJp();}
   if(name==='cartes')renderCartes();
@@ -21468,7 +21470,11 @@ async function ensureCartesSheet(){
 async function loadCartes(){
   if(!accessToken)return;
   await ensureCartesSheet();
-  const [tout,hist]=await sheetBatchGet([`${CA_SHEET}!A:W`,`${CA_HIST}!A:I`]);
+  // L'historique ne doit jamais empêcher de lire les cartes : si son onglet
+  // manque ou refuse, les cartes se lisent seules et l'historique attend.
+  let tout,hist;
+  try{ [tout,hist]=await sheetBatchGet([`${CA_SHEET}!A:W`,`${CA_HIST}!A:I`]); }
+  catch(e){ [tout]=await sheetBatchGet([`${CA_SHEET}!A:W`]); hist=null; caHistPret=false; }
   // L'en-tête suit le schéma : l'onglet reste lisible tel quel dans Sheets.
   if(tout.length&&(tout[0]||[]).join('|')!==CA_HEADER.join('|'))await sheetPut(`${CA_SHEET}!A1`,[CA_HEADER]);
   const l=tout.slice(1).filter(x=>x[0]);
@@ -21476,9 +21482,12 @@ async function loadCartes(){
   l.forEach(x=>{ const c=caDeLigne(x); if(!c.id)return;
     if(c.id===CA_CFG_ID){ caCfgLire(String(x[13]==null?'':x[13])); return; }   // le réglage n'est pas une carte
     if(c.nom)m[c.id]=c; else delete m[c.id]; });
+  // Ce qui attend d'être écrit (une modification faite pendant la relecture)
+  // l'emporte sur ce qu'on vient de relire.
+  Object.values(caAttenteEcr).forEach(c=>{ if(c&&c.id&&c.nom)m[c.id]=c; });
   const toutes=Object.values(m);
   cartes=toutes.filter(c=>c.statut!=='vendue'); cartesVendues=toutes.filter(c=>c.statut==='vendue');
-  caHistLire((hist||[]).slice(1));
+  if(hist)caHistLire(hist.slice(1));
   const exPl=toutes.filter(c=>c.pl); exPl.forEach(c=>{ delete c.pl; });
   if(exPl.length)caSauver(exPl);
   cartesLoaded=true; cartesLoadedAt=Date.now();
@@ -21488,7 +21497,7 @@ async function loadCartes(){
   caCompacter();
   // L'historique rattrape ce qui a changé sans lui (autre appareil d'avant,
   // classeur modifié à la main) ; la première fois, il note le point de départ.
-  caHistSynchroniser();
+  if(hist)caHistSynchroniser();
   cacheSet('cartes',caTout());
 }
 // Une carte vendue n'est plus dans « cartes » : elle vit dans « cartesVendues »,
@@ -22308,7 +22317,10 @@ async function renderCartes(){
 // champ de recherche si on est en train d'y taper. Pas pendant qu'une fiche
 // est ouverte : la relecture attendra la prochaine fois.
 let caRelectureEnCours=false;
-const caEmpreinte=()=>cartes.length+'|'+cartes.map(c=>c.id+':'+(c.updated_at||'')).join(',');
+// Le contenu des lignes, vendues comprises : « updated_at » n'est qu'une date
+// (sans l'heure), un changement fait le même jour sur un autre appareil passait
+// inaperçu.
+const caEmpreinte=()=>caTout().map(c=>caRow(c).join('\u0001')).sort().join('\u0002');
 async function caRelireFond(){
   if(caRelectureEnCours||caEd)return;
   caRelectureEnCours=true;
@@ -22316,7 +22328,12 @@ async function caRelireFond(){
   try{ await caVider(); await loadCartes(); }catch(e){}
   finally{ caRelectureEnCours=false; }
   if(curPage!=='cartes'||caEd||caGl||caEmpreinte()===avant)return;
-  if(document.activeElement&&document.activeElement.id==='caQ')caRedessiner(); else renderCartes();
+  const f=document.activeElement;
+  if(f&&f.id==='caQ')caRedessiner();
+  // Une cellule du tableau en cours de saisie : on ne la remplace pas sous les
+  // doigts ; les cartes en mémoire sont à jour, l'affichage suivra.
+  else if(f&&f.closest&&f.closest('#caSections')&&/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName))return;
+  else renderCartes();
 }
 // Déplacer n'a de sens que sur la section entière, rangée par ordre : avec un
 // filtre ou un autre tri, la voisine visible ne serait pas la vraie voisine.
@@ -22619,7 +22636,7 @@ function caARevoir(c){
   return d<ymd(lim);
 }
 const caRevueTest={arevoir:caARevoir,sansetat:c=>!c.condition,sansprix:c=>c.vente==null,toutes:()=>true};
-const caRevueSource=()=>(caGroupe==='etat'?caSectionsEtat():caSections()).flatMap(s=>caVisibles(s));
+const caRevueSource=()=>caGroupe==='ventes'?caAVendre():(caGroupe==='etat'?caSectionsEtat():caSections()).flatMap(s=>caVisibles(s));
 function caRevueFile(crit){
   const t=caRevueTest[crit]||caARevoir;
   return caRevueSource().filter(t).sort((a,b)=>((caEstimee(b)??-1)-(caEstimee(a)??-1))||((b.prix??-1)-(a.prix??-1))||a.nom.localeCompare(b.nom,'fr')).map(c=>c.id);
@@ -22713,7 +22730,7 @@ function caRevueValider(){
 document.addEventListener('keydown',e=>{
   if(!caRv||!document.getElementById('caRevueModal').classList.contains('open'))return;
   const champ=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox';
-  if(e.key==='Enter'&&!e.target.closest('button')){ e.preventDefault(); caRevueValider(); return; }
+  if(e.key==='Enter'&&!e.target.closest('button,a')){ e.preventDefault(); caRevueValider(); return; }
   if(champ)return;
   if(/^[1-6]$/.test(e.key)){ e.preventDefault(); caRevueEtat(CA_ETATS[+e.key-1][0]); }
   else if(e.key==='ArrowRight'){ e.preventDefault(); caRevuePasser(); }
@@ -23536,6 +23553,8 @@ function caSuggDessiner(){
   box.innerHTML=caSuggL.map((t,i)=>`<button type="button" class="ca-sugg-i${i===caSuggI?' on':''}"
     onmousedown="event.preventDefault();caSuggPrendre(${i})">${tdEsc(t)}</button>`).join('');
   box.hidden=false;
+  // La fiche défile désormais : au bas de l'écran, la liste serait cachée.
+  try{ box.scrollIntoView({block:'nearest'}); }catch(e){}
 }
 function caSuggSurligner(){
   document.querySelectorAll('#caSugg .ca-sugg-i').forEach((b,i)=>b.classList.toggle('on',i===caSuggI));
@@ -23575,7 +23594,7 @@ function caStatutDessiner(c){
     `<button type="button" class="ca-lg-choix${caEd.statut===v?' on':''}" onclick="caEd.statut='${v}';caStatutDessiner(caEd.id?caParId(caEd.id):null)">${l}</button>`).join('')
     +(c?`<button type="button" class="ca-lg-choix" onclick="caFicheVendre()">Vendue…</button>`:'');
 }
-async function caFicheVendre(){ const id=caEd&&caEd.id; if(!id)return; await caEnregistrer(); caVendre(id); }
+async function caFicheVendre(){ const id=caEd&&caEd.id; if(!id)return; await caEnregistrer(); if(caEd)return; caVendre(id); }
 function caLgsDessiner(){
   document.getElementById('caLgs').innerHTML=[['','—','—']].concat(CA_LANGUES).map(([v,l,c])=>
     `<button type="button" class="ca-lg-choix${caEd.langue===v?' on':''}" onclick="caEd.langue='${v}';caLgsDessiner()" title="${l}">${v?`<span class="ca-lg ca-lg-${v}" aria-hidden="true"></span>${c}`:'Aucune'}</button>`).join('');
@@ -23664,7 +23683,8 @@ async function caEnregistrer(suivante){
   const cleG=caGroupeCle();
   if(!avant||cleG(avant)!==cleG(c))caEnDernier(c);
   const k=cleG(c), dernier=Math.max(c.ordre||0,...cartes.filter(x=>x.id!==c.id&&cleG(x)===k).map(x=>x.ordre||0));
-  const copies=Array.from({length:enPlus},(_,i)=>({...c,id:caId(),created_at:td(),ordre:dernier+1+i}));
+  const copies=Array.from({length:enPlus},(_,i)=>({...c,id:caId(),created_at:td(),ordre:dernier+1+i,
+    ...(c.statut==='vendue'?{statut:'',vendue_prix:null,vendue_le:''}:{})}));
   const lot=[c,...copies];
   const ok=suite?(caSauver(lot,'fiche'),true):await caSauver(lot,'fiche');
   caCompacter();
@@ -23836,7 +23856,6 @@ const FIN_MILESTONES = [
   { label:'750K€', val:750_000,  icon:'🔥' },
   { label:'1M€',   val:1_000_000,icon:'👑' },
 ];
-const FIN_START_DATE = new Date('2026-01-01');
 // Les mois écoulés d'une année : jusqu'à aujourd'hui pour l'année en cours,
 // douze pour une année passée (au moins un, pour ne pas diviser par zéro).
 const finMoisEcoules=annee=>{ const now=new Date(), deb=new Date(annee,0,1), fin=annee<now.getFullYear()?new Date(annee+1,0,1):now;
@@ -26081,7 +26100,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.144.0';
+const APP_VERSION='v1.145.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
