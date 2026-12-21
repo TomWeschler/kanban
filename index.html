@@ -2199,6 +2199,10 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-ind-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ca-ind-v{font-family:var(--font-mono);font-size:0.7rem;font-weight:700;white-space:nowrap}
 .ca-ind-v small{font-weight:400;color:var(--text-dim)}
+.ca-ind-v small.ca-gain{color:var(--green)}.ca-ind-v small.ca-perte{color:var(--danger)}
+.ca-cote-l{display:flex;flex-direction:column;margin:0.3rem 0 0.6rem}
+.ca-cote-sans{font-size:0.78rem;margin-top:0.4rem}.ca-cote-sans summary{cursor:pointer;color:var(--text-mid)}
+.ca-cote-sans div{padding:0.15rem 0}
 .ca-prix-l{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:0.7rem;align-items:end}
 .ca-f-sans{font-style:italic}
 /* Glisser une carte */
@@ -3725,6 +3729,14 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 <!-- CARTES : une case manquante d'un set -->
+<div class="modal-bg" id="caCoteModal">
+  <div class="modal modal-flex" style="width:min(560px,94vw)">
+    <div class="modal-hdr">COTES SYNCHRONISÉES</div>
+    <button class="modal-close" onclick="modalFerme('caCoteModal')">✕</button>
+    <div class="modal-corps" id="caCoteCorps"></div>
+    <div class="modal-pied"><button class="btn-nav" onclick="modalFerme('caCoteModal')">OK</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="caCaseModal">
   <div class="modal" style="width:min(640px,94vw)">
     <div class="modal-hdr" id="caCaseTitre">SET</div>
@@ -21583,7 +21595,7 @@ async function loadCartes(){
   // L'historique rattrape ce qui a changé sans lui (autre appareil d'avant,
   // classeur modifié à la main) ; la première fois, il note le point de départ.
   if(hist||(!lireHist&&caHistPret))caHistSynchroniser();
-  caImport30();
+  caImport30(); caCoteAuto();
   cacheSet('cartes',caTout());
 }
 // ── IMPORT UNIQUE : LES 30 ANS (décembre 2026) ── à retirer une fois passé.
@@ -22407,6 +22419,7 @@ async function renderCartes(){
         ${bascule(caDeplacement,parEtiq&&!caReordonner,'caDeplacementBascule()',parEtiq?(caDeplacement?'Fin du déplacement':'Changer l\'ordre des cartes dans leur section'):'Seulement dans la vue par étiquette','✥','Déplacer')}
         ${bascule(caReordonner,parEtiq||parSet,'caOrdreBascule()',parEtiq||parSet?(caReordonner?'Terminer':'Choisir l\'ordre des groupes'):'Seulement dans les vues par étiquette et par set','⇅','Ordre')}
         <button class="btn-nav out ca-act" onclick="caRevueOuvrir()" title="Revoir les cartes une à une : état, mon prix, à vendre"><span class="ca-act-i">⚡</span><span class="ca-act-l">Revue</span></button>
+        <button class="btn-nav out ca-act" id="caCoteBtn" onclick="caCoteSynchro()" ${caCoteEnCours?'disabled':''} title="Synchroniser la cote de toutes les cartes : la tendance Cardmarket de chaque impression, lue chez TCGdex. Mon prix ne bouge pas."><span class="ca-act-i">↻</span><span class="ca-act-l">Cotes</span></button>
         ${bascule(caChiffres,true,'caChiffresBascule()',`${caChiffres?'Masquer':'Afficher'} les totaux et les indicateurs`,'Σ','Chiffres')}
         <button class="btn-nav ca-act" onclick="caOuvrir(null)" title="Ajouter une carte"><span class="ca-act-i">+</span><span class="ca-act-l">Carte</span></button></div>
     </div>
@@ -22426,6 +22439,7 @@ async function renderCartes(){
     </div>
     <div class="ca-lieux${parSet?' ca-setf':''}">${puces}</div>
     <div class="ca-etat" id="caEtat"></div>
+    <div class="ca-etat" id="caCoteEtat">${caCoteEtatHtml()}</div>
     ${caReordonner?`<div class="ca-aide-dep">Range les groupes avec les flèches, puis « ⇅ Ordre » pour finir.${(caOrdre[modeOrdre]||[]).length?` <button class="ca-lienbtn" onclick="caOrdreRaz('${modeOrdre}')">Revenir ${modeOrdre==='set'?'à l\'ordre de sortie':'à l\'ordre alphabétique'}</button>`:''}</div>`
       :caDeplacement&&parEtiq&&(caTri!=='ordre'||caRecherche.trim())?'<div class="ca-aide-dep">Pour déplacer des cartes, retire la recherche : on déplace une carte parmi TOUTES celles de sa section.</div>'
       :caDeplacement&&parEtiq&&caOu?`<div class="ca-aide-dep">Seule la section « ${tdEsc(caOu===CA_SANS_ET?'Sans étiquette':caOu)} » se déplace : les autres n'en montrent qu'une partie.</div>`:''}
@@ -22901,6 +22915,8 @@ const caEstimee=c=>c.vente!=null?c.vente:c.cote!=null?c.cote:null;
 const caPv=c=>c.prix!=null&&c.prix>0?(c.vente!=null?c.vente:0)-c.prix:null;
 const caPvPct=c=>{ const v=caPv(c); return v==null?null:v/c.prix*100; };
 const caPct=p=>`${p>0?'+':''}${Math.round(p)} %`;
+// L'écart entre mon prix et la cote (positif : mon prix est au-dessus).
+const caEcart=c=>c.vente!=null&&c.cote!=null&&c.cote>0?c.vente-c.cote:null;
 const caSigne=v=>`${v>0?'+':v<0?'−':''}${caEur(Math.abs(v))}`;
 function caPvTotale(l){
   const a=l.filter(c=>caPv(c)!=null); if(!a.length)return '';
@@ -23028,6 +23044,10 @@ function caIndicateursHtml(l){
     <span class="ca-ind-n">${tdEsc(c.nom)}</span><span class="ca-ind-v ${v.d>0?'ca-gain':'ca-perte'}">${caSigne(v.d)}${v.pct!=null?` <small>(${caPct(v.pct)})</small>`:''}</span></button>`;
   const blocV=(titre,cs)=>`<div class="ca-ind-b"><div class="ca-ind-t">${titre}</div>${cs.length?cs.map(ligneV).join('')
     :`<div class="ca-ind-vide">Aucun changement de prix sur ${caPeriode?'les '+caPeriodeNom():'la période'}.</div>`}</div>`;
+  const blocE=(titre,cs,cls,aide)=>`<div class="ca-ind-b"><div class="ca-ind-t">${titre}</div>${cs.length?cs.map(c=>{ const e=caEcart(c);
+    return `<button class="ca-ind-l" onclick="caOuvrir('${MD_ATT(c.id)}')" title="${MD_ATT(`${c.nom} — mon prix ${caEur(c.vente)}, cote ${caEur(c.cote)}`)}">
+    <span class="ca-ind-n">${tdEsc(c.nom)}</span><span class="ca-ind-v ${cls}">${caSigne(e)} <small>(${caPct(e/c.cote*100)})</small></span></button>`; }).join('')
+    :`<div class="ca-ind-vide">${aide}</div>`}</div>`;
   const hausses=varis.filter(x=>x.v.d>0).sort((a,b)=>b.v.d-a.v.d).slice(0,10);
   const baisses=varis.filter(x=>x.v.d<0).sort((a,b)=>a.v.d-b.v.d).slice(0,10);
   const blocs=[
@@ -23039,6 +23059,10 @@ function caIndicateursHtml(l){
     bloc('Moins-values en €',top(caPv,-1),c=>caSigne(caPv(c)),'ca-perte','Aucune carte en perte.'),
     blocV('Mon prix a monté',hausses),
     blocV('Mon prix a baissé',baisses),
+    // Les plus grands écarts entre mon prix et la cote : là où l'un des deux
+    // est sans doute à revoir.
+    blocE('Mon prix au-dessus de la cote',top(caEcart,1),'ca-gain','Aucune carte au-dessus de sa cote.'),
+    blocE('Mon prix sous la cote',top(caEcart,-1),'ca-perte','Aucune carte sous sa cote.'),
   ];
   const conn=l.filter(c=>caPv(c)!=null).length;
   return `<details class="ca-ind"${caIndOuvert?' open':''} ontoggle="caIndBascule(this)"><summary>Indicateurs
@@ -23115,6 +23139,118 @@ function caMontrer(c,src){
   t.classList.remove('attente'); t.innerHTML=caImgTag(src);
 }
 
+// ── LA COTE, SYNCHRONISÉE ─────────────────────────────────────────────────
+// La cote d'une carte est la tendance Cardmarket de SON impression — celle
+// des reverses pour une reverse —, lue chez TCGdex : une requête par set, puis
+// une par carte, six à la fois. Mon prix (« vente ») n'est jamais touché ; les
+// indicateurs montrent ensuite les plus grands écarts entre les deux. Une
+// carte qu'aucune clé ne situe (ni case, ni image, ni lien reconnus) n'a pas
+// de cote ; une carte japonaise non plus, faute de prix chez TCGdex.
+let caCoteEnCours=false, caCoteProg=null, caCoteBilan=null, caPtDexM=null;
+const caDexSets=new Map();
+const caPtDex=p=>{ if(!caPtDexM){ caPtDexM={}; Object.entries(CA_DEX_PT).forEach(([d,pt])=>{ if(!(pt in caPtDexM))caPtDexM[pt]=d; }); } return caPtDexM[p]||p; };
+function caDexAdresse(c){
+  const k=caCleBase(c.case||caCleDe(c)); if(!k)return null;
+  if(k.startsWith('ja:')){ const [set,n]=k.slice(3).split('/'); return set&&n?{lang:'ja',set,n}:null; }
+  if(c.langue==='ja')return null;
+  const [sid,n]=k.split('/'); return sid&&n?{lang:'en',set:caPtDex(sid),n}:null;
+}
+// La liste d'un set : numéro → identifiant TCGdex (en anglais, à défaut en français).
+function caDexSet(lang,set){
+  const cle=lang+'|'+set; if(caDexSets.has(cle))return caDexSets.get(cle);
+  const p=(async()=>{
+    for(const lg of lang==='ja'?['ja']:['en','fr']){
+      const r=await caGet(`${CA_API_DEX}/${lg}/sets/${encodeURIComponent(set)}`);
+      if(r.ok&&r.json&&Array.isArray(r.json.cards))return {lang:lg,ids:new Map(r.json.cards.map(x=>[caNumPt(String(x.localId)),x.id]))};
+      if(r.passager){ caDexSets.delete(cle); return {passager:true}; }
+    }
+    return null;
+  })();
+  caDexSets.set(cle,p); return p;
+}
+async function caDexCarte(a){
+  const s=await caDexSet(a.lang,a.set); if(!s||s.passager)return s;
+  const id=s.ids.get(a.n); if(!id)return null;
+  const r=await caGet(`${CA_API_DEX}/${s.lang}/cards/${encodeURIComponent(id)}`);
+  return r.ok?{json:r.json}:r.passager?{passager:true}:null;
+}
+// La tendance de la version : « trend » pour la normale (ou la holo d'une
+// rare), « trend-holo » pour la reverse ; la holo en plus de 151 a sa propre
+// fiche dans le détail des versions.
+function caDexCoteVersion(j,v){
+  const ok=x=>Number.isFinite(x)&&x>0?Math.round(x*100)/100:null;
+  const cm=j&&j.pricing&&j.pricing.cardmarket; if(!cm)return null;
+  if(v==='r')return ok(cm['trend-holo'])??ok(cm['avg30-holo']);
+  if(v==='h'){ const d=(j.variants_detailed||[]).find(x=>/holo/i.test(x.type||'')&&x.pricing&&x.pricing.cardmarket&&x.pricing.cardmarket.idProduct!==cm.idProduct);
+    if(d)return ok(d.pricing.cardmarket.trend)??ok(d.pricing.cardmarket.avg30); }
+  return ok(cm.trend)??ok(cm.avg30);
+}
+function caCoteEtatHtml(){
+  const p=caCoteProg, b=caCoteBilan;
+  if(p)return `Cotes : <b>${p.fait}</b> / ${p.total} cartes lues chez TCGdex…`;
+  if(!b)return '';
+  return `Cotes synchronisées le ${caDateCourte(b.date)} : <b>${b.maj}</b> mise${b.maj>1?'s':''} à jour${b.introuvables.length?` · ${b.introuvables.length} sans cote`:''}${b.passagers.length?` · ${b.passagers.length} non obtenue${b.passagers.length>1?'s':''} (réseau)`:''} <button class="ca-lienbtn" onclick="caCoteBilanOuvrir()">le détail</button>`;
+}
+function caCoteMaj(){ const el=document.getElementById('caCoteEtat'); if(el)el.innerHTML=caCoteEtatHtml(); }
+async function caCoteSynchro(auto){
+  if(caCoteEnCours)return;
+  const l=cartes.filter(c=>c.nom);
+  const groupes=new Map(), introuvables=[], passagers=[];
+  l.forEach(c=>{ const a=caDexAdresse(c); if(!a){ introuvables.push({c,pourquoi:'ni set ni numéro reconnus'}); return; }
+    const k=`${a.lang}|${a.set}|${a.n}`; if(!groupes.has(k))groupes.set(k,{a,cs:[]}); groupes.get(k).cs.push(c); });
+  // Les listes de sets se relisent à chaque synchro : un set absent hier peut
+  // être arrivé chez TCGdex depuis.
+  caDexSets.clear();
+  caCoteEnCours=true; caCoteProg={fait:0,total:groupes.size};
+  const b=document.getElementById('caCoteBtn'); if(b)b.disabled=true;
+  caCoteMaj();
+  const nouvelles=new Map(), file=[...groupes.values()];
+  const ouvrier=async()=>{ while(file.length){ const g=file.shift();
+    const r=await caDexCarte(g.a);
+    if(r&&r.json)g.cs.forEach(c=>{ const n=caDexCoteVersion(r.json,caVersionDe(c.case||''));
+      if(n==null)introuvables.push({c,pourquoi:'pas de prix Cardmarket'}); else nouvelles.set(c.id,n); });
+    else g.cs.forEach(c=>(r&&r.passager?passagers:introuvables).push(r&&r.passager?c:{c,pourquoi:'absente de TCGdex'}));
+    caCoteProg.fait++; caCoteMaj(); } };
+  try{ await Promise.all(Array.from({length:6},ouvrier)); }
+  finally{ caCoteEnCours=false; caCoteProg=null; }
+  // On repart des cartes telles qu'elles sont MAINTENANT : une relecture ou
+  // une saisie pendant la synchro n'est pas écrasée — seule la cote change.
+  const mouv=[], changees=[];
+  nouvelles.forEach((n,id)=>{ const c=caParId(id); if(!c||c.statut==='vendue'||c.cote===n)return;
+    mouv.push({id,nom:c.nom,set:caSetDe(c),de:c.cote??null,a:n}); c.cote=n; changees.push(c); });
+  if(changees.length){
+    await caSauver(changees,'maj');
+    offerUndo(`${changees.length} cote${changees.length>1?'s':''} synchronisée${changees.length>1?'s':''}`,async()=>{
+      const l2=mouv.map(m=>{ const c=caParId(m.id); if(c)c.cote=m.de; return c; }).filter(Boolean);
+      await caSauver(l2,'maj'); renderCartes();
+    },20000);
+  }
+  caCoteBilan={date:td(),n:l.length,maj:changees.length,mouv,introuvables,passagers};
+  renderCartes();
+  if(!auto||changees.length)caCoteBilanOuvrir();
+}
+function caCoteBilanOuvrir(){
+  const b=caCoteBilan; if(!b)return;
+  const gros=b.mouv.slice().sort((x,y)=>Math.abs(y.a-(y.de||0))-Math.abs(x.a-(x.de||0))).slice(0,15);
+  document.getElementById('caCoteCorps').innerHTML=`
+    <p>Tendance Cardmarket (via TCGdex) du ${caDateCourte(b.date)} : <b>${b.maj}</b> cote${b.maj>1?'s':''} mise${b.maj>1?'s':''} à jour sur ${b.n} carte${b.n>1?'s':''}.
+      <span class="ca-aide">Mon prix n'a pas bougé. Les plus grands écarts entre mon prix et la cote sont dans les indicateurs.</span></p>
+    ${gros.length?`<div class="ca-ind-t">Les plus grands mouvements de cote</div><div class="ca-cote-l">${gros.map(m=>`<button class="ca-ind-l" onclick="modalFerme('caCoteModal');caOuvrir('${MD_ATT(m.id)}')">
+      <span class="ca-ind-n">${tdEsc(m.nom)} <small class="ca-aide">${tdEsc(m.set)}</small></span>
+      <span class="ca-ind-v">${m.de==null?'—':caEur(m.de)} → ${caEur(m.a)}${m.de!=null?` <small class="${m.a>m.de?'ca-gain':'ca-perte'}">${caSigne(m.a-m.de)}</small>`:''}</span></button>`).join('')}</div>`:''}
+    ${b.passagers.length?`<p class="ca-aide">${b.passagers.length} carte${b.passagers.length>1?'s':''} non obtenue${b.passagers.length>1?'s':''} (réseau ou base saturée) : relance la synchro plus tard.</p>`:''}
+    ${b.introuvables.length?`<details class="ca-cote-sans"><summary>${b.introuvables.length} carte${b.introuvables.length>1?'s':''} sans cote</summary>
+      ${b.introuvables.map(x=>`<div>${tdEsc(x.c.nom)} <span class="ca-aide">${tdEsc(caSetDe(x.c)||x.c.ref||'')} — ${x.pourquoi}</span></div>`).join('')}</details>`:''}`;
+  modalOuvre('caCoteModal');
+}
+// Une fois : la première synchro se lance seule, sur le classeur de
+// l'application (demandée en décembre 2026) ; ensuite, c'est le bouton.
+function caCoteAuto(){
+  if(!accessToken||cfg.spreadsheetId!==CA_CLASSEUR_REEL)return;
+  if((caOrdre.imports||[]).includes('cotes'))return;
+  caOrdre={...caOrdre,imports:[...(caOrdre.imports||[]),'cotes']}; caCfgSauver();
+  setTimeout(()=>caCoteSynchro(true),1500);
+}
 // ── Le chargeur ───────────────────────────────────────────────────────────
 // D'abord tout ce qui est DÉJÀ sur l'appareil, en parallèle : c'est instantané.
 // Puis le réseau, trois à la fois : archives Drive, recherches, archivages.
@@ -26310,7 +26446,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.152.0';
+const APP_VERSION='v1.153.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

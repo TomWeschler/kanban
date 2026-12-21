@@ -407,7 +407,7 @@ const b9=await p.evaluate(async()=>{
   return out;
 });
 chk('Les boutons, les onglets, la recherche et les filtres restent à la même place dans les cinq vues',b9.stables===true,b9.diff);
-chk('...les mêmes boutons partout, grisés quand ils n\'ont pas d\'objet',b9.grises==='✥Déplacer(gris)|⇅Ordre(gris)|⚡Revue|ΣChiffres|+Carte',b9.grises);
+chk('...les mêmes boutons partout, grisés quand ils n\'ont pas d\'objet',b9.grises==='✥Déplacer(gris)|⇅Ordre(gris)|⚡Revue|↻Cotes|ΣChiffres|+Carte',b9.grises);
 chk('...un mode actif remplit le bouton sans changer son libellé ni sa largeur',b9.mode==='true|✥Déplacer|true',b9.mode);
 chk('Le tableau a un lien Cardmarket qui ouvre un nouvel onglet',b9.lien==='Cardmarket ↗|https://www.cardmarket.com/fr/Pokemon/Products/Singles/Base-Set/Charizard-BS4|_blank|noopener noreferrer'&&b9.sansLien,JSON.stringify([b9.lien,b9.sansLien]));
 chk('La revue rappelle l\'état noté et son commentaire',b9.rappel==='État noté : NM Near Mint · coin haut gauche blanchi',b9.rappel);
@@ -664,6 +664,66 @@ chk('...les cases manquantes ont l\'image française de TCGdex',/^https:\/\/asse
 chk('...un filtre de set et une étiquette « 30 ans »',t15.puceSet&&t15.puceEtiquette,JSON.stringify(t15));
 chk('Une image TCGdex des 30 ans range la carte dans sa case',t15.cle==='me55/149|me55c/14',t15.cle);
 chk('Annuler l\'import retire les 44 cartes',t15.annule===0,String(t15.annule));
+
+console.log('=== 16. LA COTE SYNCHRONISÉE, LES PLUS GRANDS ÉCARTS ===');
+const s16=await p.evaluate(async()=>{
+  const out={};
+  await attendre(1700); for(let i=0;i<80&&caCoteEnCours;i++)await attendre(100);
+  modalFerme('caCoteModal');
+  // TCGdex simulé : le set 151, Bulbizarre (normale 0,18 €, reverse 0,37 €),
+  // Herbizarre (le réseau échoue), Mew-ex (6,96 €).
+  const appels=[], f0=window.fetch, rep=(code,j)=>({ok:code===200,status:code,json:async()=>j});
+  window.fetch=async u=>{ u=String(u); if(!/api\.tcgdex\.net/.test(u))return f0(u); appels.push(u.replace(/^.*\/v2\//,''));
+    if(/\/en\/sets\/sv03\.5$/.test(u))return rep(200,{cards:[{id:'sv03.5-001',localId:'001'},{id:'sv03.5-002',localId:'002'},{id:'sv03.5-151',localId:'151'}]});
+    if(/\/en\/cards\/sv03\.5-001$/.test(u))return rep(200,{pricing:{cardmarket:{idProduct:1,trend:0.18,avg30:0.16,'trend-holo':0.37}}});
+    if(/\/en\/cards\/sv03\.5-002$/.test(u))return rep(500,null);
+    if(/\/en\/cards\/sv03\.5-151$/.test(u))return rep(200,{pricing:{cardmarket:{idProduct:3,trend:6.96}}});
+    return rep(404,null); };
+  caParId('p1').vente=2; caParId('p151').vente=3; caHistSuivre(caParId('p1'),'fiche'); caHistSuivre(caParId('p151'),'fiche');
+  const h0=caHistDe('p1').length;
+  caGroupe='etiquette'; caChiffres=true; renderCartes(); await attendre(80);
+  out.bouton=!!document.getElementById('caCoteBtn');
+  await caCoteSynchro(); await attendre(60);
+  const c=id=>caParId(id);
+  out.cotes=[c('p1').cote,c('p1r').cote,c('p151').cote,c('p2r').cote].join('|');
+  out.ventes=[c('p1').vente,c('p1r').vente,c('p151').vente].join('|');
+  out.appels=appels.filter(x=>/sets/.test(x)).length+'|'+appels.filter(x=>/cards/.test(x)).length;
+  out.ecrite=String(ONGLETS.cartes.find(x=>x[0]==='p1')[10])+'|'+String(ONGLETS.cartes.find(x=>x[0]==='p1')[5]);
+  out.hist=caHistDe('p1').length===h0;
+  const m=document.getElementById('caCoteModal'); out.fenetre=m.classList.contains('open');
+  const t=document.getElementById('caCoteCorps').textContent.replace(/\s+/g,' ');
+  out.bilan=/3 cotes mises à jour/.test(t)+'|'+/Mew-ex/.test(t)+'|'+/1 carte non obtenue/.test(t)+'|'+/sans cote/.test(t);
+  modalFerme('caCoteModal'); await attendre(30);
+  out.etat=document.getElementById('caCoteEtat').textContent.replace(/\s+/g,' ');
+  // Les écarts, dans les indicateurs.
+  const bl=t2=>[...document.querySelectorAll('.ca-ind-b')].find(b=>b.querySelector('.ca-ind-t').textContent===t2);
+  const au=bl('Mon prix au-dessus de la cote'), sous=bl('Mon prix sous la cote');
+  out.dessus=au?au.textContent.replace(/\s+/g,' ').trim():'';
+  out.sous=sous?sous.textContent.replace(/\s+/g,' ').trim():'';
+  // Annuler remet les cotes d'avant.
+  const an=ANNUL.filter(a=>/cotes? synchronisée/.test(a.m)).pop(); out.annuls=ANNUL.slice(-3).map(a=>a.m).join(' / ');
+  if(an){ await an.fn(); await attendre(30); }
+  out.annule=[c('p1').cote,c('p151').cote].join('|');
+  // La première fois, la synchro se lance seule sur le classeur de l'application ; une seule fois.
+  const id0=cfg.spreadsheetId; cfg.spreadsheetId=CA_CLASSEUR_REEL;
+  caOrdre={...caOrdre,imports:(caOrdre.imports||[]).filter(x=>x!=='cotes')};
+  const n0=appels.length; caCoteAuto(); await attendre(1800); for(let i=0;i<50&&caCoteEnCours;i++)await attendre(100);
+  out.auto=(appels.length>n0)+'|'+c('p1').cote+'|'+(caOrdre.imports||[]).includes('cotes')+'|'+m.classList.contains('open');
+  modalFerme('caCoteModal');
+  const n1=appels.length; caCoteAuto(); await attendre(1800); out.uneFois=appels.length===n1;
+  cfg.spreadsheetId=id0; window.fetch=f0; caChiffres=false;
+  return out;
+});
+chk('Le bouton « Cotes » est dans l\'en-tête des cartes',s16.bouton===true);
+chk('La synchro remplit la cote : la normale (trend), la reverse (trend-holo), un ex',s16.cotes==='0.18|0.37|6.96|',s16.cotes);
+chk('...sans toucher à mon prix',s16.ventes==='2||3',s16.ventes);
+chk('...un set lu une fois, une carte lue une fois pour ses deux versions',s16.appels==='1|3',s16.appels);
+chk('...écrite dans le classeur, sans point d\'historique de mon prix',s16.ecrite==='0.18|2'&&s16.hist===true,JSON.stringify([s16.ecrite,s16.hist]));
+chk('...et un bilan : mises à jour, mouvements, réseau, sans cote',s16.fenetre&&s16.bilan==='true|true|true|true',JSON.stringify([s16.fenetre,s16.bilan]));
+chk('...rappelé sous l\'en-tête',/Cotes synchronisées le .* 3 mises à jour/.test(s16.etat),s16.etat);
+chk('Indicateurs : les plus grands écarts entre mon prix et la cote',/Bulbizarre.*\+1,82.*\(\+1011 %\)/.test(s16.dessus)&&/Mew-ex.*−3,96.*\([-−]57 %\)/.test(s16.sous),JSON.stringify([s16.dessus,s16.sous]));
+chk('Annuler remet les cotes d\'avant',s16.annule==='|',JSON.stringify(s16));
+chk('La première synchro se lance seule sur le classeur de l\'application, une seule fois',s16.auto==='true|0.18|true|true'&&s16.uneFois===true,JSON.stringify([s16.auto,s16.uneFois]));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
