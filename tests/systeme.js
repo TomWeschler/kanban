@@ -1228,6 +1228,41 @@ chk('Le rapport ouvre la revue de la semaine, qui le porte (avant « La semaine 
 chk('...poser une des trois choses qui comptent coche « Planning semaine & Revue », une fois',p17.pasEncore&&p17.cochee&&p17.uneFois,JSON.stringify([p17.pasEncore,p17.cochee,p17.uneFois]));
 chk('...une revue déjà écrite reçoit le rapport, une seule fois',p17.insere===true);
 
+console.log('=== 18. DES FENÊTRES QUI TIENNENT DANS L\'ÉCRAN ===');
+await p.setViewportSize({width:1300,height:700});
+const p18=await p.evaluate(async()=>{
+  const out={};
+  document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open')); modalPile.length=0;
+  const T=Array.from({length:14},(_,i)=>'Habitude '+i);
+  const sauveH=habits, sauveL=habitsLog;
+  habits=T.map((t,i)=>({id:900+i,title:t,frequency:'daily',reward_eur:0.5,category:['Santé','Esprit','Productivité'][i%3],active:true})); habitsLog=[];
+  const dans=sel=>{ const r=document.querySelector(sel).getBoundingClientRect(); return r.top>=0&&r.bottom<=innerHeight; };
+  sysRapportOuvrir(sysDecale(sysLundi(td()),-7)); await new Promise(r=>setTimeout(r,120));
+  out.rapport=dans('#sysRapportModal .modal')&&dans('#sysRapportModal .modal-pied');
+  out.replies=[...document.querySelectorAll('#sysRapCorps .sys-rap-s')].filter(x=>x.offsetParent).length;
+  out.total=document.querySelectorAll('#sysRapCorps .sys-rap-s').length;
+  const voir=document.querySelector('.sys-rap-voir'); if(voir)voir.click();
+  out.deplies=[...document.querySelectorAll('#sysRapCorps .sys-rap-s')].filter(x=>x.offsetParent).length;
+  const corps=document.getElementById('sysRapCorps'); out.defile=corps.scrollHeight>corps.clientHeight&&getComputedStyle(corps).overflowY==='auto';
+  modalFerme('sysRapportModal');
+  sysTitresOuvrir(); await new Promise(r=>setTimeout(r,80));
+  out.titres=dans('#sysTitresModal .modal')&&getComputedStyle(document.getElementById('sysTitresListe')).overflowY==='auto';
+  modalFerme('sysTitresModal');
+  sysQueteOuvrir(); await new Promise(r=>setTimeout(r,80));
+  out.quete=dans('#sysQueteModal .modal')&&dans('#sysQueteModal .modal-pied')&&!!document.querySelector('#sysQueteModal .modal-pied button[onclick="sysRepartir()"]');
+  modalFerme('sysQueteModal');
+  renderSysteme(); await new Promise(r=>setTimeout(r,60));
+  out.bouton=!!document.querySelector('.sys-quete .sys-reg[onclick="sysRepartir()"]');
+  habits=sauveH; habitsLog=sauveL; renderSysteme();
+  return out;
+});
+await p.setViewportSize({width:1300,height:950});
+chk('Le rapport tient dans l\'écran, ses boutons toujours visibles ; le corps défile',p18.rapport&&p18.defile,JSON.stringify(p18));
+chk('...cinq ajustements d\'abord, les autres à la demande',p18.replies===5&&p18.total>5&&p18.deplies===p18.total,JSON.stringify(p18));
+chk('Les titres tiennent dans l\'écran, la liste défile',p18.titres===true);
+chk('La quête tient dans l\'écran, « Repartir de zéro… » toujours visible',p18.quete===true);
+chk('« ↺ » à côté du rapport et de la quête : repartir de zéro',p18.bouton===true);
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

@@ -730,7 +730,15 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .modal-bg{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.78);backdrop-filter:blur(10px);align-items:center;justify-content:center}
 .modal-bg.open{display:flex;animation:fadein 0.11s}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-.modal{background:var(--surface);border:1px solid var(--border2);padding:1.6rem;width:410px;max-width:95vw;position:relative;animation:slideup 0.17s ease-out}
+.modal{background:var(--surface);border:1px solid var(--border2);padding:1.6rem;width:410px;max-width:95vw;position:relative;animation:slideup 0.17s ease-out;
+  /* Jamais plus haute que l'écran : au-delà, elle défile. Centrée sans limite,
+     une longue fenêtre perdait son haut et son bas, hors d'atteinte. */
+  max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}
+/* Les longues fenêtres : en-tête et boutons restent en place, seul le corps défile. */
+.modal.modal-flex{display:flex;flex-direction:column;overflow:hidden}
+.modal-flex>*{flex:none}
+.modal-flex>.modal-corps{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -0.6rem;padding:0 0.6rem}
+.modal-pied{display:flex;gap:0.5rem;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding-top:0.7rem;margin-top:0.5rem;border-top:1px solid rgba(124,192,255,.18)}
 @keyframes slideup{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .modal-hdr{font-family:'Space Mono',var(--sys-mono);font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1.3rem}
 .modal-close{position:absolute;top:0.9rem;right:0.9rem;background:none;border:none;color:var(--text-dim);font-size:1.05rem;cursor:pointer;line-height:1;transition:color 0.1s}.modal-close:hover{color:var(--text)}
@@ -1325,6 +1333,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .sys-ann-titre{font-family:var(--font-mono);font-size:1.6rem;font-weight:800;color:#fff;margin:0.6rem 0;text-shadow:0 0 14px rgba(124,192,255,.9)}
 .sys-ann-txt{font-size:0.84rem;color:#bcd4f5;line-height:1.5}
 .sys-qliste{display:flex;flex-direction:column;gap:0.3rem;margin:0.6rem 0;max-height:55vh;overflow-y:auto}
+.modal-flex>.sys-qliste{max-height:none;margin:0.6rem -0.6rem}
 .sys-ql{display:grid;grid-template-columns:auto 1fr minmax(140px,0.9fr);gap:0.5rem;align-items:center;padding:0.3rem 0.4rem;border:1px solid var(--border);border-radius:6px}
 .sys-ql-t{font-size:0.82rem}.sys-ql-t small{display:block;color:var(--text-dim);font-size:0.66rem}
 .sys-ql-min{min-width:0!important;padding:0.3rem 0.45rem!important;font-size:0.76rem!important}
@@ -1344,8 +1353,10 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .sys-porte-c small{font-size:0.62rem;color:#9cb8de}
 .sys-porte .sys-xp-b{width:100%}
 .sys-titre-p{background:none;border:0;padding:0;color:#ffd76a;font-size:0.72rem;font-style:italic;cursor:pointer;text-align:left}
-.sys-titres{display:flex;flex-direction:column;gap:0.3rem;margin-top:0.5rem}
-.sys-titre{display:flex;flex-direction:column;align-items:flex-start;gap:0.1rem;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.sys-titres{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:0.3rem;margin-top:0.5rem;align-content:start}
+.sys-titres-n{color:var(--text-dim);letter-spacing:0.05em;margin-left:0.4rem}
+.sys-titres-s{grid-column:1/-1;font-family:var(--font-mono);font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin:0.4rem 0 0.1rem}
+.sys-titre{display:flex;flex-direction:column;align-items:flex-start;gap:0.1rem;padding:0.32rem 0.55rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:left}
 .sys-titre small{color:var(--text-dim);font-size:0.68rem}
 .sys-titre.actif{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .sys-titre.verrou{opacity:0.45;cursor:default}
@@ -1492,6 +1503,10 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .sys-rap-dom b{color:var(--cat)}.sys-rap-dom i{display:block;height:6px;border-radius:3px;background:rgba(124,192,255,.12);overflow:hidden}
 .sys-rap-dom u{display:block;height:100%;background:var(--cat);box-shadow:0 0 6px var(--cat)}
 .sys-rap-s{display:flex;gap:0.4rem;align-items:center;padding:0.35rem 0.45rem;border:1px solid rgba(124,192,255,.2);border-radius:4px;margin-bottom:0.3rem;font-size:0.76rem;color:#dbe9ff}
+.sys-rap-s.sys-rap-plus{display:none}
+#sysRapCorps.tout .sys-rap-s.sys-rap-plus{display:flex}
+.sys-rap-voir{margin:0.2rem 0 0.4rem}
+.sys-rap-n{font-family:var(--font-mono);color:#7cc0ff;margin-left:0.3rem}
 .sys-rap-s span{flex:1}.sys-rap-s.bravo{border-color:rgba(124,217,146,.45);color:#a9e8b8}.sys-rap-s.fait{opacity:0.45}
 .sys-rap-s.pause{border-color:rgba(255,107,107,.4)}.sys-rap-s.focus{border-color:rgba(255,215,106,.45)}
 /* Le Codex */
@@ -3434,12 +3449,12 @@ body,body *{font-family:var(--font-body)}
 </div>
 <div id="sysCodex" class="sys-codex" hidden role="dialog" aria-label="Codex du Joueur"></div>
 <div class="modal-bg" id="sysRapportModal">
-  <div class="modal sys-ann" style="width:min(620px,94vw);text-align:left">
+  <div class="modal sys-ann modal-flex" style="width:min(620px,94vw);text-align:left">
     <div class="modal-hdr">[ Rapport du Système ]</div>
     <button class="modal-close" onclick="modalFerme('sysRapportModal')">✕</button>
     <div class="sys-ann-titre" id="sysRapT" style="font-size:1.05rem;text-align:center"></div>
-    <div id="sysRapCorps"></div>
-    <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.8rem"><button class="btn-nav out" onclick="sysRevueOuvrir()" title="La note de revue de la semaine, avec ce rapport dedans">📝 Écrire ma revue</button><button class="btn-nav" onclick="modalFerme('sysRapportModal')">Accepter</button></div>
+    <div id="sysRapCorps" class="modal-corps"></div>
+    <div class="modal-pied"><button class="btn-nav out" onclick="sysRevueOuvrir()" title="La note de revue de la semaine, avec ce rapport dedans">📝 Écrire ma revue</button><button class="btn-nav" onclick="modalFerme('sysRapportModal')">Accepter</button></div>
   </div>
 </div>
 <div class="modal-bg" id="sysPacteModal">
@@ -3464,11 +3479,11 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 <div class="modal-bg" id="sysTitresModal">
-  <div class="modal" style="width:min(520px,94vw)">
-    <div class="modal-hdr">LES TITRES</div>
+  <div class="modal modal-flex" style="width:min(640px,94vw)">
+    <div class="modal-hdr">LES TITRES <span class="sys-titres-n" id="sysTitresN"></span></div>
     <button class="modal-close" onclick="modalFerme('sysTitresModal')">✕</button>
     <div class="ca-aide">Gagnés par tes actes, jamais perdus. Un clic sur un titre gagné le porte (un second l'enlève).</div>
-    <div id="sysTitresListe" class="sys-titres"></div>
+    <div id="sysTitresListe" class="sys-titres modal-corps"></div>
   </div>
 </div>
 <div class="modal-bg" id="sysDonjonModal">
@@ -3497,13 +3512,13 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 <div class="modal-bg" id="sysQueteModal">
-  <div class="modal" style="width:min(560px,94vw)">
+  <div class="modal modal-flex" style="width:min(560px,94vw)">
     <div class="modal-hdr" id="sysQTitre">QUÊTE QUOTIDIENNE</div>
     <button class="modal-close" onclick="modalFerme('sysQueteModal')">✕</button>
     <div class="ca-aide" id="sysQAide"></div>
-    <div id="sysQListe" class="sys-qliste"></div>
+    <div id="sysQListe" class="sys-qliste modal-corps"></div>
     <div id="sysQCompte" class="sys-qc"></div>
-    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.6rem">
+    <div class="modal-pied">
       <button class="btn-nav out" onclick="sysRepartir()" style="margin-right:auto;color:var(--danger)" title="Effacer l'historique des habitudes, remettre l'or et l'expérience à zéro">Repartir de zéro…</button>
       <button class="btn-nav out" onclick="modalFerme('sysQueteModal')">Annuler</button>
       <button class="btn-nav" onclick="sysQueteEnregistrer()">Enregistrer</button></div>
@@ -5863,8 +5878,14 @@ const SYS_TITRES=[
 const sysTitresGagnes=e=>SYS_TITRES.filter(t=>t[3](e)).map(t=>t[0]);
 function sysTitresOuvrir(){
   const e=sysEtat(), g=new Set(sysTitresGagnes(e));
-  document.getElementById('sysTitresListe').innerHTML=SYS_TITRES.map(([k,lib,cond])=>`<button class="sys-titre${g.has(k)?'':' verrou'}${sysTitres.actif===k?' actif':''}"
-    ${g.has(k)?`onclick="sysTitrePorter('${k}')"`:'disabled'}><b>${g.has(k)?'« '+tdEsc(lib)+' »':'??? '}</b><small>${tdEsc(cond)}</small></button>`).join('');
+  // Les titres gagnés d'abord, puis ceux à gagner : la liste est longue, ce
+  // qu'on peut porter doit se trouver sans défiler.
+  const bouton=([k,lib,cond])=>`<button class="sys-titre${g.has(k)?'':' verrou'}${sysTitres.actif===k?' actif':''}"
+    ${g.has(k)?`onclick="sysTitrePorter('${k}')"`:'disabled'}><b>${g.has(k)?'« '+tdEsc(lib)+' »':'??? '}</b><small>${tdEsc(cond)}</small></button>`;
+  const gagnes=SYS_TITRES.filter(t=>g.has(t[0])), aGagner=SYS_TITRES.filter(t=>!g.has(t[0]));
+  document.getElementById('sysTitresN').textContent=`${gagnes.length} / ${SYS_TITRES.length}`;
+  document.getElementById('sysTitresListe').innerHTML=(gagnes.length?`<div class="sys-titres-s">Gagnés</div>`+gagnes.map(bouton).join(''):'')
+    +(aGagner.length?`<div class="sys-titres-s">À gagner</div>`+aGagner.map(bouton).join(''):'');
   modalOuvre('sysTitresModal');
 }
 async function sysTitrePorter(k){ sysTitres={actif:sysTitres.actif===k?'':k}; modalFerme('sysTitresModal'); renderSysteme(); await sysSauver('titres'); }
@@ -7091,6 +7112,8 @@ function sysRapport(lundi){
   return {lundi,z,prevus,faits,minisQ,hab,dom,sugg,monstre:ch?{nom:ch.nom,vaincu:!!ch.vaincu}:null,moi,elle,serie:sysSerieBouclier()};
 }
 let sysRapportCur=null;
+// Au-delà de cinq ajustements, les suivants se déplient à la demande.
+const SYS_RAP_MAX=5;
 function sysRapportOuvrir(lundi){
   const r=sysRapportCur=sysRapport(lundi||sysLundi(td()));
   const jour=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
@@ -7102,10 +7125,12 @@ function sysRapportOuvrir(lundi){
       <span><b>${r.elle?(r.moi>r.elle?'Battue':r.moi===r.elle?'Égalité':'Gagnante'):'—'}</b>ton ombre (${r.moi} contre ${r.elle} XP)</span></div>
     <div class="sys-t">Par domaine</div><div class="sys-rap-dom">${HAB_CAT_ORDER.filter(c=>r.dom[c]).map(c=>`<span style="--cat:${HAB_CAT_COLOR[c]}"><b>${c}</b>
       <i><u style="width:${Math.round(r.dom[c].f/r.dom[c].p*100)}%"></u></i>${r.dom[c].f}/${r.dom[c].p}</span>`).join('')}</div>
-    <div class="sys-t">Ajustements proposés</div>
-    ${r.sugg.length?r.sugg.map((s,i)=>`<div class="sys-rap-s ${s.k}"><span>${tdEsc(s.txt)}</span>${s.k==='pause'?`<button class="btn-nav out nba-mini" onclick="sysRapportAction(${i},'pause')">Pause</button><button class="btn-nav out nba-mini" onclick="sysRapportAction(${i},'minimum')">Minimum</button>`
+    <div class="sys-t">Ajustements proposés${r.sugg.length?` <span class="sys-rap-n">${r.sugg.length}</span>`:''}</div>
+    ${r.sugg.length?r.sugg.map((s,i)=>`<div class="sys-rap-s ${s.k}${i>=SYS_RAP_MAX?' sys-rap-plus':''}"><span>${tdEsc(s.txt)}</span>${s.k==='pause'?`<button class="btn-nav out nba-mini" onclick="sysRapportAction(${i},'pause')">Pause</button><button class="btn-nav out nba-mini" onclick="sysRapportAction(${i},'minimum')">Minimum</button>`
       :s.k==='minimum'?`<button class="btn-nav out nba-mini" onclick="sysRapportAction(${i},'minimum')">Relever</button>`:s.k==='focus'?`<button class="btn-nav out nba-mini" onclick="sysRapportAction(${i},'focus')">Focus</button>`:''}</div>`).join('')
+      +(r.sugg.length>SYS_RAP_MAX?`<button class="btn-nav out nba-mini sys-rap-voir" onclick="this.parentNode.classList.add('tout');this.remove()">Voir les ${r.sugg.length-SYS_RAP_MAX} autres</button>`:'')
       :'<div class="sys-vide">Rien à ajuster : continue.</div>'}`;
+  document.getElementById('sysRapCorps').classList.remove('tout');
   modalOuvre('sysRapportModal');
   // Vu : une semaine terminée (ou le dimanche même) ne se rouvre plus seule.
   if(r.z<=td()&&(sysQuete.rapport||'')<r.lundi){ sysQuete={...sysQuete,rapport:r.lundi}; sysSauver('quete'); }
@@ -7221,7 +7246,7 @@ function renderSysteme(){
   const vue=vues.some(v=>v[0]===sysVueCur)?sysVueCur:'quete';
   const queteHtml=`<div class="sys-quete">
       <div class="sys-t">Quête quotidienne <span><span class="sys-serie" title="Série de quêtes accomplies d'affilée · boucliers (une semaine complète en donne un, deux au plus ; un jour raté en consomme un, mais pas deux jours de suite)">🔥 ${sb.serie} · ${'🛡'.repeat(sb.boucliers)||'<i>sans bouclier</i>'}</span>
-        <button class="sys-reg" onclick="sysRapportOuvrir()" title="Le rapport de la semaine">📜</button><button class="sys-reg" onclick="sysQueteOuvrir()" title="${sysQuete.auto?'La quête du Système : pourquoi ces habitudes, les versions minimales':'Choisir les habitudes de la quête'}">${sysQuete.auto?'ℹ':'⚙'}</button></span></div>
+        <button class="sys-reg" onclick="sysRapportOuvrir()" title="Le rapport de la semaine">📜</button><button class="sys-reg" onclick="sysQueteOuvrir()" title="${sysQuete.auto?'La quête du Système : pourquoi ces habitudes, les versions minimales':'Choisir les habitudes de la quête'}">${sysQuete.auto?'ℹ':'⚙'}</button><button class="sys-reg" onclick="sysRepartir()" title="Repartir de zéro : effacer le suivi des habitudes, remettre l'or et l'expérience à zéro (demande confirmation)">↺</button></span></div>
       ${!choisie?(sysQuete.auto?`<div class="sys-vide">Le Système prépare ta quête : il lui faut au moins trois habitudes quotidiennes actives.</div>`
         :`<div class="sys-vide">Le Système attend ta quête : 3 à 5 habitudes, pas plus.<br><button class="btn-nav" onclick="sysQueteOuvrir()">Choisir ma quête quotidienne</button></div>`)
       :!q.length?`<div class="sys-vide">Aucune habitude de la quête n'est prévue aujourd'hui. Repos.</div>`
@@ -25999,7 +26024,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.142.0';
+const APP_VERSION='v1.143.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
