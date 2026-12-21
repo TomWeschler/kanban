@@ -1251,17 +1251,16 @@ const p18=await p.evaluate(async()=>{
   sysQueteOuvrir(); await new Promise(r=>setTimeout(r,80));
   out.quete=dans('#sysQueteModal .modal')&&dans('#sysQueteModal .modal-pied')&&!!document.querySelector('#sysQueteModal .modal-pied button[onclick="sysRepartir()"]');
   modalFerme('sysQueteModal');
-  renderSysteme(); await new Promise(r=>setTimeout(r,60));
-  out.bouton=!!document.querySelector('.sys-quete .sys-reg[onclick="sysRepartir()"]');
   habits=sauveH; habitsLog=sauveL; renderSysteme();
+  out.signaux=!!(document.getElementById('tdGrid').compareDocumentPosition(document.getElementById('sigBox'))&Node.DOCUMENT_POSITION_FOLLOWING);
   return out;
 });
 await p.setViewportSize({width:1300,height:950});
 chk('Le rapport tient dans l\'écran, ses boutons toujours visibles ; le corps défile',p18.rapport&&p18.defile,JSON.stringify(p18));
 chk('...cinq ajustements d\'abord, les autres à la demande',p18.replies===5&&p18.total>5&&p18.deplies===p18.total,JSON.stringify(p18));
 chk('Les titres tiennent dans l\'écran, la liste défile',p18.titres===true);
-chk('La quête tient dans l\'écran, « Repartir de zéro… » toujours visible',p18.quete===true);
-chk('« ↺ » à côté du rapport et de la quête : repartir de zéro',p18.bouton===true);
+chk('La quête (« ℹ ») tient dans l\'écran, « Repartir de zéro… » toujours visible en bas',p18.quete===true);
+chk('Aujourd\'hui : les signaux viennent sous les tâches, projets, quêtes et séance',p18.signaux===true);
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();

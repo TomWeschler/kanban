@@ -1863,6 +1863,7 @@ td.nba-qt-faible{color:var(--danger)}
   padding:0.36rem 0.85rem;border-radius:7px;cursor:pointer;white-space:nowrap}
 .ca-vue:hover{color:var(--text)}
 .ca-vue.on{background:var(--accent);color:#09090e}
+.fin-annees{margin-bottom:0.9rem}
 /* Une section hors de l'écran n'est ni mise en page ni peinte : une longue
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -2431,7 +2432,7 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
 @media(max-width:900px){.mes-detail{grid-template-columns:1fr}}
 
 /* ── Signaux ─────────────────────────────────────────────────────────────── */
-#sigBox{display:none;margin-bottom:1rem}
+#sigBox{display:none;margin-top:1rem}
 .sig-hdr{font-family:var(--font-mono);font-size:0.53rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.5rem}
 .sig{display:flex;align-items:flex-start;gap:0.55rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border2);border-radius:8px;padding:0.5rem 0.7rem;margin-bottom:0.35rem}
 .sig-rouge{border-left-color:var(--danger)}
@@ -3208,7 +3209,6 @@ body,body *{font-family:var(--font-body)}
   <div class="td-wrap">
     <div class="td-hdr" id="tdDate"></div>
     <div id="sysBox"></div>
-    <div id="sigBox"></div>
     <div class="td-pills" id="tdPills"></div>
     <div id="tdGrid">
     <div class="td-grid">
@@ -3218,6 +3218,8 @@ body,body *{font-family:var(--font-body)}
       <section class="td-col" id="tdSport"></section>
     </div>
     </div>
+    <!-- Les signaux sous ce qu'il y a à faire aujourd'hui : la journée d'abord. -->
+    <div id="sigBox"></div>
   </div>
 </div>
 
@@ -3409,6 +3411,7 @@ body,body *{font-family:var(--font-body)}
 
 <!-- FINANCES PAGE -->
 <div class="page" id="pagefinances">
+  <div id="finAnnees"></div>
   <div id="finBanner"></div>
   <div id="finAccounts" class="fin-section"></div>
   <div id="finCharts" class="fin-section"></div>
@@ -7246,7 +7249,7 @@ function renderSysteme(){
   const vue=vues.some(v=>v[0]===sysVueCur)?sysVueCur:'quete';
   const queteHtml=`<div class="sys-quete">
       <div class="sys-t">Quête quotidienne <span><span class="sys-serie" title="Série de quêtes accomplies d'affilée · boucliers (une semaine complète en donne un, deux au plus ; un jour raté en consomme un, mais pas deux jours de suite)">🔥 ${sb.serie} · ${'🛡'.repeat(sb.boucliers)||'<i>sans bouclier</i>'}</span>
-        <button class="sys-reg" onclick="sysRapportOuvrir()" title="Le rapport de la semaine">📜</button><button class="sys-reg" onclick="sysQueteOuvrir()" title="${sysQuete.auto?'La quête du Système : pourquoi ces habitudes, les versions minimales':'Choisir les habitudes de la quête'}">${sysQuete.auto?'ℹ':'⚙'}</button><button class="sys-reg" onclick="sysRepartir()" title="Repartir de zéro : effacer le suivi des habitudes, remettre l'or et l'expérience à zéro (demande confirmation)">↺</button></span></div>
+        <button class="sys-reg" onclick="sysRapportOuvrir()" title="Le rapport de la semaine">📜</button><button class="sys-reg" onclick="sysQueteOuvrir()" title="${sysQuete.auto?'La quête du Système : pourquoi ces habitudes, les versions minimales':'Choisir les habitudes de la quête'}">${sysQuete.auto?'ℹ':'⚙'}</button></span></div>
       ${!choisie?(sysQuete.auto?`<div class="sys-vide">Le Système prépare ta quête : il lui faut au moins trois habitudes quotidiennes actives.</div>`
         :`<div class="sys-vide">Le Système attend ta quête : 3 à 5 habitudes, pas plus.<br><button class="btn-nav" onclick="sysQueteOuvrir()">Choisir ma quête quotidienne</button></div>`)
       :!q.length?`<div class="sys-vide">Aucune habitude de la quête n'est prévue aujourd'hui. Repos.</div>`
@@ -23834,6 +23837,10 @@ const FIN_MILESTONES = [
   { label:'1M€',   val:1_000_000,icon:'👑' },
 ];
 const FIN_START_DATE = new Date('2026-01-01');
+// Les mois écoulés d'une année : jusqu'à aujourd'hui pour l'année en cours,
+// douze pour une année passée (au moins un, pour ne pas diviser par zéro).
+const finMoisEcoules=annee=>{ const now=new Date(), deb=new Date(annee,0,1), fin=annee<now.getFullYear()?new Date(annee+1,0,1):now;
+  return Math.max(1,(fin-deb)/(1000*60*60*24*30.44)); };
 let finComptes = [], finDepenses = [], finLoaded = false;
 let usdToEur = 0.92; // fallback rate, updated at load time
 
@@ -24604,20 +24611,56 @@ function finParseDate(raw) {
   return isNaN(d) ? '' : d.toISOString().split('T')[0];
 }
 
-function parseComptes() {
+// ── UN ONGLET PAR ANNÉE ──
+// L'onglet « Comptes » a une colonne par année : « INIT » (le point de départ
+// du suivi), puis « 2026 », « 2027 »… — la valeur des comptes cette année-là,
+// la colonne de l'année d'avant servant de point de départ. Les transactions
+// se rangent par l'année de leur colonne « Mois » (« 26 9 SEPT »), plus sûre
+// que la date : une date mal saisie (« 2029 ») ne crée pas d'année fantôme.
+const finAnneeCourante=()=>new Date().getFullYear();
+let finAnnee=finAnneeCourante();
+let finComptesInfo={annee:finAnnee,manque:false,debut:'',fin:''};
+function finColonnes(){
+  const h=(finComptes[0]||[]).map(x=>String(x==null?'':x).trim());
+  const ans={}; let init=-1, type=-1;
+  h.forEach((t,i)=>{ if(/^\d{4}$/.test(t))ans[+t]=i; else if(/^init/i.test(t))init=i; else if(/^type/i.test(t))type=i; });
+  // Un en-tête sans années lisibles : l'ancien format, B = départ, C = actuel.
+  if(!Object.keys(ans).length)return {ans:{2026:2},init:1,type:3,h};
+  return {ans,init:init<0?1:init,type,h};
+}
+function parseComptes(annee=finAnneeCourante()) {
   if (!finComptes.length) return [];
-  // Always skip row 0 (confirmed header: "Compte / Valeur init. / Valeur 2026")
-  // col A (0)=nom, col B (1)=valeur initiale début 2026, col C (2)=valeur actuelle
+  const {ans,init,type,h}=finColonnes();
+  const annees=Object.keys(ans).map(Number).sort((a,b)=>a-b);
+  const avant=annees.filter(a=>a<annee), jusqua=annees.filter(a=>a<=annee);
+  const cDeb=ans[annee-1]!=null?ans[annee-1]:avant.length?ans[avant[avant.length-1]]:init;
+  let cFin=ans[annee];
+  // L'année n'a pas encore sa colonne (janvier, avant de l'ajouter) : on
+  // reprend la plus récente, et on le signale.
+  const manque=cFin==null;
+  if(manque)cFin=jusqua.length?ans[jusqua[jusqua.length-1]]:init;
+  finComptesInfo={annee,manque,debut:h[cDeb]||'',fin:h[cFin]||''};
   return finComptes.slice(1)
     .filter(r => r.some(c => c !== ''))
     .map(r => ({
       name:    String(r[0] || '').trim(),
-      initial: finParseNum(r[1]),   // col B — référence début 2026
-      current: finParseNum(r[2]),   // col C — valeur actuelle
-      type:    String(r[3] || '').trim(),
+      initial: finParseNum(r[cDeb]),   // la valeur au début de l'année
+      current: finParseNum(r[cFin]),   // la valeur de l'année (ou actuelle)
+      type:    type>=0?String(r[type] || '').trim():'',
     }))
     .filter(c => c.name && !/^total$/i.test(c.name));
 }
+// L'année d'une transaction : celle de sa colonne « Mois », à défaut sa date.
+function finAnneeDe(d){ const m=/^(\d{2})\s/.exec(d.mois||''); return m?2000+parseInt(m[1],10):parseInt(String(d.date).slice(0,4),10)||0; }
+// Les années à montrer : celles des colonnes et des transactions, jusqu'à
+// l'année en cours (incluse, même vide).
+function finAnnees(){
+  const cur=finAnneeCourante(), l=new Set([cur]);
+  if(finComptes.length)Object.keys(finColonnes().ans).forEach(a=>l.add(+a));
+  parseDepenses().forEach(d=>{ const a=finAnneeDe(d); if(a)l.add(a); });
+  return [...l].filter(a=>a>=2000&&a<=cur).sort((a,b)=>a-b);
+}
+function finChoisirAnnee(a){ finAnnee=a; renderFinancesPage(); }
 
 function parseDepenses() {
   if (!finDepenses.length) return [];
@@ -24656,11 +24699,17 @@ async function renderFinancesPage() {
     ]);
     showLoad(false);
   }
-  const comptes  = parseComptes();
-  const depenses = parseDepenses();
+  const annees=finAnnees();
+  if(!annees.includes(finAnnee))finAnnee=finAnneeCourante();
+  const enCours=finAnnee===finAnneeCourante();
+  document.getElementById('finAnnees').innerHTML=`<div class="ca-vues fin-annees" role="tablist" aria-label="Année">${annees.map(a=>
+    `<button class="ca-vue${a===finAnnee?' on':''}" role="tab" aria-selected="${a===finAnnee}" onclick="finChoisirAnnee(${a})">${a}</button>`).join('')}</div>`;
+  const comptes  = parseComptes(finAnnee);
+  const depenses = parseDepenses().filter(d=>finAnneeDe(d)===finAnnee);
 
   // Override the crypto account's current value with CryptoBot portfolio (USD → EUR)
-  const cryptoPortfolioEur = calcPortfolioValue() * usdToEur;
+  // — la valeur du jour : seulement pour l'année en cours.
+  const cryptoPortfolioEur = enCours ? calcPortfolioValue() * usdToEur : 0;
   if (cryptoPortfolioEur > 0) {
     const cryptoCompte = comptes.find(c =>
       /crypto/i.test(c.name) || /bot/i.test(c.name)
@@ -24671,7 +24720,8 @@ async function renderFinancesPage() {
   renderFinBanner(comptes, depenses);
   renderFinAccounts(comptes);
   renderFinCharts(comptes, depenses);
-  renderFinMilestone(comptes, depenses);
+  // Le plan vers le million regarde devant : il n'a de sens que sur l'année en cours.
+  if(enCours)renderFinMilestone(comptes, depenses); else document.getElementById('finMilestone').innerHTML='';
   renderFinTable(depenses);
 }
 
@@ -24685,10 +24735,11 @@ function renderFinBanner(comptes, depenses) {
   const deltaPct = totalInitial > 0 ? deltaEur / totalInitial * 100 : 0;
 
   const now = new Date();
+  const annee = finComptesInfo.annee, enCours = annee===now.getFullYear();
   const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   // If current month has no data, fall back to the most recent month present
   // Dépenses = negative amounts only
-  let monthDeps = depenses.filter(d => d.date.startsWith(thisMonth) && d.amount < 0);
+  let monthDeps = enCours ? depenses.filter(d => d.date.startsWith(thisMonth) && d.amount < 0) : [];
   let shownMonth = thisMonth;
   if (!monthDeps.length && depenses.length) {
     const months = [...new Set(depenses.filter(d => d.amount < 0).map(d => d.date.slice(0,7)))].filter(Boolean).sort();
@@ -24699,8 +24750,10 @@ function renderFinBanner(comptes, depenses) {
   const MONTHS_FR2 = ['janv.','fév.','mars','avr.','mai','juin','juil.','août','sep.','oct.','nov.','déc.'];
   const shownMonthLabel = (() => { const [y,m] = shownMonth.split('-'); return `${MONTHS_FR2[parseInt(m)-1]} ${y}`; })();
 
-  const monthsElapsed = Math.max(1, (now - FIN_START_DATE) / (1000*60*60*24*30.44));
+  const monthsElapsed = finMoisEcoules(annee);
   const mthSavings = deltaEur / monthsElapsed;
+  // Une année passée : ses dépenses de l'année entière.
+  const yearDeps = depenses.filter(d => d.amount < 0), totalYearDep = yearDeps.reduce((s, d) => s + Math.abs(d.amount), 0);
 
   const fmtEur = (v, sign=true) => {
     const s = sign && v >= 0 ? '+' : '';
@@ -24712,20 +24765,24 @@ function renderFinBanner(comptes, depenses) {
   document.getElementById('finBanner').innerHTML = `
     <div class="fin-banner">
       <div class="fin-kpi">
-        <div class="fin-kpi-lbl">Patrimoine Total</div>
+        <div class="fin-kpi-lbl">${enCours?'Patrimoine Total':'Patrimoine fin '+annee}</div>
         <div class="fin-kpi-val" style="color:var(--accent)">${fmtEur(totalCurrent,false)}</div>
-        <div class="fin-kpi-sub">Ref. janv. 2026 : ${fmtEur(totalInitial,false)}</div>
+        <div class="fin-kpi-sub">Début ${annee} : ${fmtEur(totalInitial,false)}${finComptesInfo.manque?` · <span style="color:var(--warn)" title="Ajoute une colonne « ${annee} » dans l'onglet Comptes du classeur Finances">pas encore de colonne ${annee}</span>`:''}</div>
       </div>
       <div class="fin-kpi">
-        <div class="fin-kpi-lbl">Plus-value depuis janv. 2026</div>
+        <div class="fin-kpi-lbl">Plus-value ${annee}</div>
         <div class="fin-kpi-val" style="color:${deltaEur>=0?'var(--green)':'var(--danger)'}">${fmtEur(deltaEur)}</div>
         <div class="fin-kpi-sub">${deltaEur>=0?'+':''}${deltaPct.toFixed(1)}% · moy. ${fmtEur(mthSavings)}/mois</div>
       </div>
-      <div class="fin-kpi">
+      ${enCours?`<div class="fin-kpi">
         <div class="fin-kpi-lbl">Dépenses · ${shownMonthLabel}</div>
         <div class="fin-kpi-val" style="color:var(--warn)">${fmtEur(totalMonthDep,false)}</div>
         <div class="fin-kpi-sub">${monthDeps.length} opération${monthDeps.length>1?'s':''}${shownMonth!==thisMonth?' · (dernier mois avec données)':''}</div>
-      </div>
+      </div>`:`<div class="fin-kpi">
+        <div class="fin-kpi-lbl">Dépenses ${annee}</div>
+        <div class="fin-kpi-val" style="color:var(--warn)">${fmtEur(totalYearDep,false)}</div>
+        <div class="fin-kpi-sub">${yearDeps.length} opération${yearDeps.length>1?'s':''} · moy. ${fmtEur(totalYearDep/12,false)}/mois</div>
+      </div>`}
       <div class="fin-kpi">
         <div class="fin-kpi-lbl">Objectif 1 000 000 €</div>
         <div class="fin-kpi-val" style="color:var(--accent)">${pct1M.toFixed(2)}%</div>
@@ -24936,8 +24993,8 @@ function renderFinMilestone(comptes, depenses) {
   const totalInitial = comptes.reduce((s,c) => s + c.initial, 0);
   const deltaEur     = totalCurrent - totalInitial;
   const now          = new Date();
-  const monthsElapsed = Math.max(1, (now - FIN_START_DATE) / (1000*60*60*24*30.44));
-  const mthSavings   = deltaEur / monthsElapsed;  // avg monthly savings since Jan 2026
+  const monthsElapsed = finMoisEcoules(finComptesInfo.annee);
+  const mthSavings   = deltaEur / monthsElapsed;  // épargne moyenne par mois sur l'année
 
   const pct1M = Math.min(100, totalCurrent / FIN_GOAL * 100);
 
@@ -25058,7 +25115,7 @@ function renderFinTable(depenses) {
   }).join('');
 
   document.getElementById('finTable').innerHTML = `
-    <div class="fin-section-lbl">TRANSACTIONS RÉCENTES</div>
+    <div class="fin-section-lbl">TRANSACTIONS ${finComptesInfo.annee}</div>
     <div class="fin-box">
       ${recent.length
         ? `<table class="fin-table">
@@ -26024,7 +26081,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.143.0';
+const APP_VERSION='v1.144.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

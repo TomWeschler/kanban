@@ -16,6 +16,7 @@ node tests/cartes.js
 node tests/cartesgestion.js
 node tests/nba.js
 node tests/systeme.js
+node tests/finances.js
 ```
 
 ## Les suites
@@ -29,6 +30,7 @@ node tests/systeme.js
 | `cartesgestion.js` | Gérer la collection : historique de mes prix, ce qui a bougé, vue tableau, revue rapide, ventes, sauvegarde. |
 | `nba.js` | Le défi NBA : saisons, paris et leur règlement, statistiques d'équipes et de joueurs lues chez ESPN (simulé). |
 | `systeme.js` | Le Système : niveau, rang (G à S), stats, quête quotidienne, annonces. |
+| `finances.js` | Les finances, un onglet par année : colonnes de l'onglet Comptes, transactions rangées par leur mois. |
 | `maj.js` | La mise à jour de l'application : les trois paliers, et le refus de boucler en silence. |
 
 Le navigateur est cherché dans `/opt/pw-browsers/chromium` (le lien vers la version installée), à défaut `/opt/pw-browsers/chromium-1194/…` ; sur une
