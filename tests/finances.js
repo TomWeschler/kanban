@@ -89,6 +89,29 @@ console.log('=== 3. 2027 AVEC SA COLONNE ===');
   chk('...et l\'onglet 2026 garde ses valeurs de 2026',v.replace(/[\u202f\u00a0]/g,' ')==='12 949 €',v);
   errs.push(...e); await ctx.close(); }
 
+console.log('=== 4. LE CRYPTOBOT EN JANVIER 2027 ===');
+{ const {p,errs:e,ctx}=await ouvrir(b,'2027-01-28T10:00:00+01:00',COMPTES26);
+  const c=await p.evaluate(async()=>{
+    const out={};
+    out.periodes=CRP_FILTERS.map(f=>f.id).join();
+    // Deux positions ADA : l'une en 2026, la plus récente en janvier 2027.
+    const T=(date,f)=>({idx:0,date,dateClose:'',symbol:'ADA',action:'',price:1,colD:1,colF:f,net:0,pct:0,invested:0,colM:1,posFinale:null});
+    cryptoTradesAll=[T('2026-06-10 10:00:00',100),T('2027-01-05 10:00:00',250)]; cryptoTrades=cryptoTradesAll.slice(); cryptoLoaded=true;
+    // Une période passée choisie dans le Cryptobot…
+    setCryptoFilter('2026');
+    out.periodeChoisie=cryptoFilter+'|'+calcPortfolioValue(cryptoTrades);
+    // …ne change pas la valeur d'aujourd'hui, celle que lisent les Finances.
+    out.valeurDuJour=calcPortfolioValue();
+    // Rouvrir le Cryptobot revient sur l'année en cours.
+    switchPage('crypto'); await new Promise(r=>setTimeout(r,200));
+    out.rouvert=cryptoFilter+'|'+cryptoTrades.length+'|'+(document.querySelector('.crp-filter.active')||{}).textContent;
+    return out;
+  });
+  chk('Cryptobot : une période par année jusqu\'à l\'année en cours (plus de liste figée jusqu\'en 2029)',c.periodes==='intro,2026,2027,all',c.periodes);
+  chk('...la valeur du portefeuille lue par les Finances ne dépend pas de la période affichée',c.periodeChoisie==='2026|100'&&c.valeurDuJour===250,JSON.stringify(c));
+  chk('...rouvrir le Cryptobot revient sur l\'année en cours',/^2027\|1\|2027/.test(c.rouvert),c.rouvert);
+  errs.push(...e); await ctx.close(); }
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

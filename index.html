@@ -4357,7 +4357,9 @@ async function flushWriteQueue(){
       else if(!(await sheetBatchUpsert(op.sheet,op.rows,true))) rest.push(op);
     }catch(e){ rest.push(op); }
   }
-  writeQueue=rest; queueSave();
+  // Ce qui a été mis en file PENDANT l'envoi (le réseau tombe au milieu) est
+  // gardé : « writeQueue=rest » tout court l'effaçait.
+  writeQueue=rest.concat(writeQueue.filter(o=>!pending.includes(o))); queueSave();
   flushEnCours=false;
   if(rest.length){ setSyncStatus('error',`${rest.length} EN ATTENTE`); }
   else { setSyncStatus('ok','SYNCED'); toast(`${pending.length} modification(s) envoyée(s)`,'ok'); }
@@ -17895,7 +17897,7 @@ async function renderReviewPage(){
   const patri=cptes.reduce((s,c)=>s+c.current,0);
   const initial=cptes.reduce((s,c)=>s+c.initial,0);
   const gain=patri-initial;
-  const crypto=(cryptoTrades||[]).length;
+  const crypto=((cryptoTradesAll&&cryptoTradesAll.length)?cryptoTradesAll:(cryptoTrades||[])).length;
   const cash=cagnotte();
   document.getElementById('rvMoney').innerHTML=
     `<div class="td-t">Patrimoine</div>`+
@@ -18873,7 +18875,7 @@ function switchPage(name){
   if(name==='today'){applyPageWallpaper('todayBg',randomWallpaper());renderTodayPage();}
   if(name==='review'){applyPageWallpaper('reviewBg',randomWallpaper());renderReviewPage();}
   if(name==='brain')renderBrain();
-  if(name==='crypto')renderCryptoBot();
+  if(name==='crypto'){ cryptoFilter=detectDefaultCryptoFilter(); if(cryptoLoaded)applyCryptoFilter(); renderCryptoBot(); }
   // Chaque ouverture des Finances revient sur l'année en cours ; un onglet
   // d'année choisi vaut tant qu'on reste sur la page.
   if(name==='finances'){ finAnnee=finAnneeCourante(); renderFinancesPage(); }
@@ -21728,8 +21730,10 @@ async function caHistVider(){
   if(!accessToken||!caHistPret)return;
   const l=Object.values(caHistAttente); if(!l.length)return;
   caHistAttente={};
-  const ok=await sheetBatchUpsert(CA_HIST,l.map(caHistRow));
-  if(ok===false)l.forEach(p=>{ caHistAttente[p.carte+'|'+p.date]=caHistAttente[p.carte+'|'+p.date]||p; });
+  let ok=false;
+  try{ ok=await sheetBatchUpsert(CA_HIST,l.map(caHistRow)); }catch(e){ ok=false; }
+  if(ok===false){ l.forEach(p=>{ caHistAttente[p.carte+'|'+p.date]=caHistAttente[p.carte+'|'+p.date]||p; });
+    clearTimeout(caHistT); caHistT=setTimeout(caHistVider,30000); }
 }
 // Au chargement : une carte sans historique reçoit son point de départ ; une
 // carte dont le prix ou l'état a changé hors de l'historique, un point « maj ».
@@ -21747,12 +21751,23 @@ function caHistA(id,date){
   return r;
 }
 const caHistEst=p=>p?(p.vente!=null?p.vente:p.cote!=null?p.cote:null):null;
+// Une écriture qui échoue (réseau coupé, session expirée) remet ses cartes en
+// attente et retente plus tard : la liste était vidée AVANT d'écrire, et un
+// échec perdait les changements pour le classeur. Sans connexion Google, rien
+// n'est vidé.
 async function caVider(){
-  await caHistVider();
+  try{ await caHistVider(); }catch(e){}
   if(caCacheT)caCacheEcrire();
   clearTimeout(caAttenteT);
-  const l=Object.values(caAttenteEcr); caAttenteEcr={};
-  if(l.length&&accessToken)await sheetBatchUpsert(CA_SHEET,l.map(caRow));
+  const l=Object.values(caAttenteEcr);
+  if(!l.length||!accessToken)return;
+  caAttenteEcr={};
+  let ok=false;
+  try{ ok=await sheetBatchUpsert(CA_SHEET,l.map(caRow)); }catch(e){ ok=false; }
+  if(ok===false){
+    l.forEach(c=>{ if(!caAttenteEcr[c.id])caAttenteEcr[c.id]=c; });
+    clearTimeout(caAttenteT); caAttenteT=setTimeout(caVider,30000);
+  }
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden)caVider(); });
 
@@ -23927,7 +23942,7 @@ async function loadCryptoData() {
     if (!r.ok) throw new Error(r.status);
     const data = await r.json();
     const rows = data.values || [];
-    if (rows.length < 2) { cryptoTrades = []; cryptoLoaded = true; return; }
+    if (rows.length < 2) { cryptoTrades = []; cryptoTradesAll = []; cryptoLoaded = true; return; }
 
     // Confirmed column layout (user):
     //   B=1  buy price  |  C=2  open datetime  |  E=4  close datetime
@@ -23977,6 +23992,10 @@ async function loadCryptoData() {
         posFinale,                               // "Position Finale" column (auto-detected)
       };
     }).filter(t => t.symbol);
+    // La liste complète, quelle que soit la page qui charge (les Finances la
+    // chargent aussi) ; « cryptoTrades » n'est que la période choisie.
+    cryptoTradesAll = cryptoTrades.slice();
+    if (cryptoFilter) applyCryptoFilter();
 
     cryptoLoaded = true;
   } catch(e) {
@@ -24077,11 +24096,14 @@ function getCryptoStats(sym) {
   };
 }
 
-function calcPortfolioValue() {
+// Par défaut sur TOUTES les transactions : la valeur d'aujourd'hui ne dépend
+// pas de la période affichée dans le Cryptobot (les Finances la lisent).
+function calcPortfolioValue(liste) {
   // For each crypto: last row (by date) → col M × col F = position value
+  const base = liste || (cryptoTradesAll.length ? cryptoTradesAll : cryptoTrades);
   let total = 0;
   CRYPTOS.forEach(c => {
-    const trades = cryptoTrades.filter(t => t.symbol === c.sym && t.date);
+    const trades = base.filter(t => t.symbol === c.sym && t.date);
     if (!trades.length) return;
     const last = [...trades].sort((a,b) => a.date < b.date ? -1 : 1).at(-1);
     const val = (last.colM || 0) * (last.colF || 0);
@@ -24113,15 +24135,15 @@ const crpCol = v => v >= 0 ? 'var(--green)' : 'var(--danger)';
 // CRYPTOBOT — TIME FILTERS
 // ════════════════════════════════════════════════════
 let cryptoTradesAll = []; // master copy (untouched)
-const LS_CRP_FILTER = 'kanban_crp_filter';
-const CRP_FILTERS = [
-  { id:'intro',  label:'INTRO',  from:'',                      to:'2026-05-23 00:00:00' },
-  { id:'2026',   label:'2026',   from:'2026-05-23 00:00:00',   to:'2026-12-31 23:59:59' },
-  { id:'2027',   label:'2027',   from:'2027-01-01 00:00:00',   to:'2027-12-31 23:59:59' },
-  { id:'2028',   label:'2028',   from:'2028-01-01 00:00:00',   to:'2028-12-31 23:59:59' },
-  { id:'2029',   label:'2029',   from:'2029-01-01 00:00:00',   to:'2029-12-31 23:59:59' },
-  { id:'all',    label:'TOUT',   from:'',                      to:'' },
-];
+// Les périodes : l'intro, 2026 (depuis le 23 mai), puis une année par année
+// jusqu'à l'année en cours — plus de liste figée qui s'arrêtait en 2029.
+const CRP_FILTERS = (()=>{
+  const l=[{ id:'intro', label:'INTRO', from:'', to:'2026-05-23 00:00:00' },
+           { id:'2026',  label:'2026',  from:'2026-05-23 00:00:00', to:'2026-12-31 23:59:59' }];
+  for(let y=2027;y<=new Date().getFullYear();y++)l.push({ id:String(y), label:String(y), from:`${y}-01-01 00:00:00`, to:`${y}-12-31 23:59:59` });
+  l.push({ id:'all', label:'TOUT', from:'', to:'' });
+  return l;
+})();
 let cryptoFilter = null;
 
 function detectDefaultCryptoFilter() {
@@ -24151,9 +24173,10 @@ function applyCryptoFilter() {
   cryptoTrades = cryptoTradesAll.filter(t => tradeInFilter(t, f));
 }
 
+// Comme les Finances : chaque ouverture revient sur l'année en cours ; la
+// période choisie vaut tant qu'on reste sur la page.
 function setCryptoFilter(id) {
   cryptoFilter = id;
-  localStorage.setItem(LS_CRP_FILTER, id);
   applyCryptoFilter();
   renderCryptoBanner();
   renderCryptoCards();
@@ -24286,9 +24309,7 @@ async function renderCryptoBot() {
   if (!cryptoLoaded) {
     showLoad(true);
     try{ await loadCryptoData(); }catch(e){}
-    // Capture master copy + init filter
-    cryptoTradesAll = cryptoTrades.slice();
-    cryptoFilter = localStorage.getItem(LS_CRP_FILTER) || detectDefaultCryptoFilter();
+    if(!cryptoFilter)cryptoFilter = detectDefaultCryptoFilter();
     applyCryptoFilter();
     await fetchCryptoPrices();
     showLoad(false);
@@ -24312,7 +24333,8 @@ function renderCryptoBanner() {
   const g = getCryptoStats(null);
   const active = CRYPTOS.map(c => ({ c, n: getCryptoStats(c.sym).totalNet })).filter(x => x.n !== 0);
   const best = [...active].sort((a,b) => b.n - a.n)[0];
-  const portfolio = calcPortfolioValue();
+  // Le bandeau du Cryptobot compare la période affichée : sa propre liste.
+  const portfolio = calcPortfolioValue(cryptoTrades);
   const firstPF = calcFirstPosFinale();
   const portfolioStr = portfolio > 0 ? portfolio.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'$' : '—';
   const portfolioPct = (portfolio > 0 && firstPF > 0) ? (portfolio - firstPF) / firstPF * 100 : null;
@@ -24625,7 +24647,7 @@ async function loadFinancesData() {
 
 async function reloadFinancesData() {
   finLoaded = false; finComptes = []; finDepenses = [];
-  cryptoLoaded = false; cryptoTrades = []; // also reload crypto for fresh portfolio value
+  cryptoLoaded = false; cryptoTrades = []; cryptoTradesAll = []; // also reload crypto for fresh portfolio value
   await renderFinancesPage();
 }
 
@@ -26124,7 +26146,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.146.0';
+const APP_VERSION='v1.147.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

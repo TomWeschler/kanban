@@ -470,6 +470,38 @@ chk('Bilan : « Vendue… » sur une fiche invalide n\'ouvre pas la vente',c10.f
 chk('Bilan : la revue depuis l\'onglet Ventes passe les cartes à vendre',c10.revueVentes===true);
 chk('Bilan : une cellule en cours de saisie n\'est pas remplacée par la relecture',c10.saisie==='true|12|Mélofée (ailleurs)',c10.saisie);
 
+console.log('=== 11. LES ÉCRITURES QUI ÉCHOUENT ===');
+const e11=await p.evaluate(async()=>{
+  const out={};
+  // Une écriture de cartes refusée : les cartes restent en attente, et partent ensuite.
+  const sbu=window.sheetBatchUpsert; let refus=true;
+  window.sheetBatchUpsert=async(sh,rows)=>{ if(sh==='cartes'&&refus)return false; return sbu(sh,rows); };
+  const c=caParId('a'); c.vente=321; caSauverBientot(c,'tableau');
+  await caVider();
+  out.gardee=!!caAttenteEcr['a']&&ONGLETS.cartes.find(x=>x[0]==='a')[5]!=='321';
+  refus=false; await caVider();
+  out.ecrite=ONGLETS.cartes.find(x=>x[0]==='a')[5]==='321'&&!caAttenteEcr['a'];
+  // Une écriture qui jette (réseau coupé) : pareil, et l'historique ne bloque rien.
+  window.sheetBatchUpsert=async()=>{ throw new Error('réseau'); };
+  c.vente=322; caSauverBientot(c,'tableau'); let jete=null;
+  try{ await caVider(); }catch(e){ jete=e.message; }
+  out.jette=jete===null&&!!caAttenteEcr['a'];
+  window.sheetBatchUpsert=sbu; await caVider(); await attendre(20);
+  out.rattrape=ONGLETS.cartes.find(x=>x[0]==='a')[5]==='322';
+  // La file hors ligne : ce qui arrive pendant l'envoi n'est pas effacé.
+  const sauveQ=writeQueue.slice(); writeQueue=[{kind:'upsert',sheet:'cartes',rows:[caRow(c)]}];
+  let lacher; window.sheetBatchUpsert=(sh,rows,rej)=>new Promise(ok=>{ lacher=()=>ok(sbu(sh,rows)); });
+  const f=flushWriteQueue(); await attendre(10);
+  enqueueWrite({kind:'upsert',sheet:'cartes',rows:[caRow(caParId('b'))]});
+  lacher(); await f;
+  out.file=writeQueue.length===1&&writeQueue[0].rows[0][0]==='b';
+  window.sheetBatchUpsert=sbu; writeQueue=sauveQ; queueSave();
+  return out;
+});
+chk('Une écriture de cartes refusée garde les cartes en attente, puis les écrit',e11.gardee&&e11.ecrite,JSON.stringify(e11));
+chk('...une écriture qui jette (réseau coupé) aussi, sans erreur',e11.jette&&e11.rattrape,JSON.stringify(e11));
+chk('La file hors ligne garde ce qui arrive pendant son envoi',e11.file===true);
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);
