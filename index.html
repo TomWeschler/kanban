@@ -704,6 +704,9 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .hg-equil-t{font-family:var(--font-mono);font-size:0.58rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-dim)}
 .hg-equil-c{position:relative;padding-bottom:4px;min-width:7.5rem}
 .hg-equil-c i{position:absolute;left:0;bottom:0;height:2px;border-radius:1px;opacity:0.8}
+.hg-equil-c{cursor:help}
+.hg-equil-s{display:block;font-size:0.6rem;color:var(--text-dim);margin-top:-0.05rem}
+.hg-equil-t small{letter-spacing:0.04em;text-transform:none;color:var(--text-mid);margin-left:0.3rem}
 .hg-dot.notdue{opacity:0.3;cursor:pointer}
 .hg-dot.notdue:not(.done){border-style:dashed}
 .hg-dot.future{opacity:0.18;cursor:not-allowed;pointer-events:none;border-style:dotted}
@@ -5347,8 +5350,9 @@ function habChangeWeek(dir){
 function renderHabHeader(){
   const TODAY = habDateToYmd(new Date());
   const thisMonth = TODAY.slice(0,7);
-  const monthEarned = habitsLog.filter(l => l.date.startsWith(thisMonth)).reduce((s,l) => s + l.reward_eur, 0);
-  const totalEarned = habitsLog.reduce((s,l) => s + l.reward_eur, 0);
+  // Comme la cagnotte : une ligne sans montant compte pour 0, pas pour « NaN ».
+  const monthEarned = habitsLog.filter(l => String(l.date||'').startsWith(thisMonth)).reduce((s,l) => s + (l.reward_eur||0), 0);
+  const totalEarned = habitsLog.reduce((s,l) => s + (l.reward_eur||0), 0);
   const dueToday = habits.filter(h => h.active && isHabitDueToday(h.frequency));
   const doneToday = dueToday.filter(h => habitsLog.some(l => String(l.habit_id)===String(h.id) && l.date===TODAY));
   const miniToday = dueToday.filter(h => habitsLog.some(l => String(l.habit_id)===String(h.id) && l.date===TODAY && l.mini)).length;
@@ -5372,10 +5376,14 @@ function renderHabHeader(){
 // jour (hebdomadaires ramenées à la journée, séances de sport en Santé).
 function habEquilibreHtml(){
   if(typeof orParDomaine!=='function')return '';
-  const o=orParDomaine(), cats=HAB_CAT_ORDER.filter(c=>c!=='Autre'||o[c]), max=Math.max(...cats.map(c=>o[c]||0),0.01);
-  return `<div class="hg-equil" title="L'or possible par jour dans chaque domaine (les hebdomadaires ramenées à la journée, les séances de sport en Santé)">
-    <span class="hg-equil-t">Or possible par jour</span>${cats.map(c=>`<span class="hg-equil-c"><i style="background:${HAB_CAT_COLOR[c]};width:${Math.round((o[c]||0)/max*100)}%"></i>
-      <b style="color:${HAB_CAT_COLOR[c]}">${c}</b> ${(o[c]||0).toFixed(2).replace('.',',')} €</span>`).join('')}</div>`;
+  const {o,det,ps,sp}=orParDomaine(true), cats=HAB_CAT_ORDER.filter(c=>c!=='Autre'||o[c]), max=Math.max(...cats.map(c=>o[c]||0),0.01);
+  const e=v=>v.toFixed(2).replace('.',',')+' €', total=cats.reduce((t,c)=>t+(o[c]||0),0);
+  // Le détail au survol : chaque habitude, sa part du jour ; le sport à part.
+  const detail=c=>(det[c]||[]).sort((a,b)=>b.v-a.v).map(x=>`${x.t} : ${e(x.v)}${x.f!=='daily'?` (${e(x.r)} · ${freqLabel(x.f)})`:''}`)
+    .concat(c==='Santé'?[`Séances de sport : ${e(sp)} (${String(Math.round(ps*10)/10).replace('.',',')} par semaine × ${e(SPORT_OR.done)})`]:[]).join('\n');
+  return `<div class="hg-equil" title="L'or possible par jour dans chaque domaine (les hebdomadaires ramenées à la journée, les séances de sport en Santé). Survole un domaine pour le détail.">
+    <span class="hg-equil-t">Or possible par jour <small>≈ ${e(total)}</small></span>${cats.map(c=>`<span class="hg-equil-c" title="${MD_ATT(detail(c))}"><i style="background:${HAB_CAT_COLOR[c]};width:${Math.round((o[c]||0)/max*100)}%"></i>
+      <b style="color:${HAB_CAT_COLOR[c]}">${c}</b> ${e(o[c]||0)}${c==='Santé'?`<small class="hg-equil-s">dont sport ${e(sp)}</small>`:''}</span>`).join('')}</div>`;
 }
 function renderHabToolbar() {
   const week = habWeekDates(habWeekOffset);
@@ -6953,13 +6961,29 @@ function sysQueteArchive(){
 const sysQueteRaison=(date,id)=>{ const v=sysQuete.versions.filter(x=>x.depuis<=date).sort((a,b)=>a.depuis.localeCompare(b.depuis)).pop();
   const i=v&&v.r?v.habits.map(String).indexOf(String(id)):-1; return i>=0?SYS_RAISONS[v.r[i]]||'':''; };
 // L'or possible par jour dans chaque domaine : les habitudes actives à leur
-// fréquence, et les séances programmées (en Santé).
-function orParDomaine(){
-  const o={}; habits.filter(h=>h.active).forEach(h=>{ o[h.category]=(o[h.category]||0)+sysParJour(h.frequency)*(h.reward_eur||0); });
-  const a=new Date(td()+'T12:00:00'), z=new Date(a); z.setDate(z.getDate()+28);
-  const seances=(sportPlans||[]).filter(p=>p.date>=ymd(a)&&p.date<ymd(z)&&!/repos/i.test(p.type||'')).length;
-  o['Santé']=(o['Santé']||0)+(seances?seances/28:3/7)*SPORT_OR.done;
-  return o;
+// fréquence (une hebdomadaire ramenée au jour), et le sport en Santé.
+// Le rythme de sport : le plus grand des deux, séances programmées sur les
+// 4 prochaines semaines ou faites sur les 4 dernières ; 3 par semaine quand il
+// n'y a ni l'un ni l'autre. Compter seulement les programmées faisait tomber
+// le sport à 0,04 €/jour dès qu'une seule séance (celle de demain) l'était,
+// et remonter à 0,43 € quand aucune ne l'était.
+function sportSeancesParSemaine(){
+  const a=new Date(td()+'T12:00:00'), z=new Date(a), d=new Date(a); z.setDate(z.getDate()+28); d.setDate(d.getDate()-28);
+  const futur=(sportPlans||[]).filter(p=>p.date>=ymd(a)&&p.date<ymd(z)&&!/repos/i.test(p.type||'')).length;
+  const passe=(sportLogs||[]).filter(l=>String(l.date)>=ymd(d)&&String(l.date)<ymd(a)&&SPORT_OR[l.status]).length;
+  const n=Math.max(futur,passe);
+  return n?n/4:3;
+}
+function orParDomaine(detail){
+  const o={}, det={};
+  habits.filter(h=>h.active).forEach(h=>{
+    // Une catégorie inconnue compte dans « Autre » plutôt que de disparaître.
+    const c=HAB_CAT_ORDER.includes(h.category)?h.category:'Autre', v=sysParJour(h.frequency)*(h.reward_eur||0);
+    o[c]=(o[c]||0)+v; (det[c]=det[c]||[]).push({t:h.title,v,r:h.reward_eur||0,f:h.frequency});
+  });
+  const ps=sportSeancesParSemaine(), sp=ps/7*SPORT_OR.done;
+  o['Santé']=(o['Santé']||0)+sp;
+  return detail?{o,det,ps,sp}:o;
 }
 
 
@@ -26100,7 +26124,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.145.0';
+const APP_VERSION='v1.146.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

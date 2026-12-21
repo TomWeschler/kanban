@@ -942,14 +942,27 @@ const p11=await p.evaluate(async()=>{
   const o=orParDomaine(); out.o=['Santé','Productivité','Esprit','Finance'].map(c=>o[c].toFixed(2)).join('|');
   out.equilibre=['Santé','Productivité','Esprit','Finance'].every(c=>Math.abs(o[c]-1.5)<0.05);
   sportPlans=[0,2,4,7,9,11].map(i=>({date:sysDecale(td(),i),type:'Muscu'})); out.seances=Math.abs(orParDomaine()['Santé']-(1.05+6/28))<0.001;
+  // Une seule séance programmée (celle de demain) ne fait plus chuter le sport :
+  // le rythme des 4 dernières semaines compte aussi.
+  sportPlans=[{date:sysDecale(td(),1),type:'Muscu'}];
+  const sauveL=sportLogs; sportLogs=[1,3,5,8,10,12,15,17,19,22,24,26].map(i=>({date:sysDecale(td(),-i),status:'done'}));
+  out.unePlanifiee=Math.abs(orParDomaine()['Santé']-(1.05+3/7))<0.001;
+  sportLogs=[]; out.uneSeule=Math.abs(orParDomaine()['Santé']-(1.05+1/28))<0.001;
+  sportPlans=[]; sportLogs=sauveL;
+  const d=orParDomaine(true); out.detail=d.det['Productivité'].length===4&&Math.abs(d.sp-3/7)<0.001;
   habDayFilter='all'; switchPage('habits'); await new Promise(r=>setTimeout(r,80));
   out.indic=document.querySelectorAll('#habHeader .hg-equil-c').length>=4&&/Or possible par jour/.test(document.getElementById('habHeader').textContent);
+  const sante=document.querySelector('#habHeader .hg-equil-c');
+  out.dontSport=/dont sport 0,43 €/.test(sante.textContent)&&/Pas de sucre : 0,40 €/.test(sante.title)&&/Séances de sport : 0,43 €/.test(sante.title);
+  out.total=/≈ \d+,\d\d €/.test(document.querySelector('#habHeader .hg-equil-t').textContent);
   switchPage('today'); await new Promise(r=>setTimeout(r,60));
   return out;
 });
 chk('L\'or possible par jour dans chaque domaine (hebdomadaires ramenées au jour, inactives exclues, sport en Santé)',p11.equilibre===true,p11.o);
 chk('...les séances programmées comptent en Santé',p11.seances===true);
 chk('...l\'indicateur d\'équilibre sur la page Habitudes',p11.indic===true);
+chk('...le rythme de sport : programmé ou fait sur 4 semaines, le plus grand (une séance de demain ne le fait plus chuter)',p11.unePlanifiee&&p11.uneSeule,JSON.stringify([p11.unePlanifiee,p11.uneSeule]));
+chk('...Santé dit sa part de sport, chaque domaine son détail au survol, et le total du jour',p11.dontSport&&p11.total&&p11.detail,JSON.stringify([p11.dontSport,p11.total,p11.detail]));
 
 console.log('=== 20. LES FOCUS DU JOUR ===');
 const p12=await p.evaluate(async()=>{
