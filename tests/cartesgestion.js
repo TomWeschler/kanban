@@ -521,6 +521,41 @@ chk('...pas à chaque relecture des cartes',!/cartes_prix/.test(h12.ensuite),h12
 chk('...un changement venu d\'ailleurs reste noté',h12.suivi===true);
 chk('...et il se relit au bout de 30 minutes',/cartes_prix/.test(h12.trenteMin),h12.trenteMin);
 
+console.log('=== 13. LE SET 151, IMPORTÉ UNE FOIS ===');
+const i13=await p.evaluate(async()=>{
+  const out={};
+  // Sur un classeur d'essai, rien n'est importé.
+  const n0=cartes.length; cartesLoaded=false; await loadCartes(); out.essai=cartes.length===n0;
+  // Sur le classeur de l'application : 165 cartes, une seule fois.
+  const id0=cfg.spreadsheetId; cfg.spreadsheetId=CA_CLASSEUR_REEL;
+  cartesLoaded=false; await loadCartes(); await attendre(50); await caVider(); await attendre(30);
+  const l=cartes.filter(c=>caTags(c.tags).includes('151'));
+  out.nb=l.length;
+  const b=l.find(c=>c.ref==='151 001'), m=l.find(c=>c.ref==='151 151');
+  out.bulbi=[b.nom,b.prix,b.langue,b.condition,b.url,b.image,caCaseDe(b)].join('|');
+  out.mew=[m.nom,m.url].join('|');
+  out.ecrites=ONGLETS.cartes.filter(x=>/151/.test(x[6]||'')).length;
+  out.cfg=JSON.parse((ONGLETS.cartes.find(x=>x[0]==='cfg:ordre')||[])[13]||'{}').imports;
+  // Un second chargement n'importe rien de plus.
+  cartesLoaded=false; await loadCartes(); out.uneFois=cartes.filter(c=>caTags(c.tags).includes('151')).length;
+  // La vue par set : le set 151 est complet, et son filtre existe.
+  caGroupe='set'; caSetFiltre=''; renderCartes(); await attendre(250);
+  const sec=[...document.querySelectorAll('.ca-sec')].find(x=>x.dataset.t==='151');
+  out.set=sec?sec.querySelector('.ca-sec-n').textContent.replace(/\s+/g,' ').trim():'';
+  out.puceSet=!!document.querySelector('.ca-setf .sb-tag[data-s="sv3pt5"]');
+  caGroupe='etiquette'; renderCartes(); await attendre(150);
+  out.puceEtiquette=[...document.querySelectorAll('.ca-lieux .sb-tag')].some(x=>x.textContent==='151');
+  cfg.spreadsheetId=id0;
+  return out;
+});
+chk('151 : rien n\'est importé sur un classeur d\'essai',i13.essai===true);
+chk('151 : les 165 cartes du set principal, écrites dans le classeur',i13.nb===165&&i13.ecrites===165,JSON.stringify([i13.nb,i13.ecrites]));
+chk('...en français, Near Mint, 1 € pièce, image française, rangée dans sa case',
+  i13.bulbi==='Bulbizarre|1|fr|NM|https://www.cardmarket.com/fr/Pokemon/Products/Singles/151/Bulbasaur-V1-MEW001?language=2&minCondition=2&isReverseHolo=Y|https://assets.tcgdex.net/fr/sv/sv03.5/001/high.webp|sv3pt5/1',i13.bulbi);
+chk('...une carte ex (sans reverse) : lien sans le filtre reverse',i13.mew==='Mew-ex|https://www.cardmarket.com/fr/Pokemon/Products/Singles/151/Mew-ex-V1-MEW151?language=2&minCondition=2',i13.mew);
+chk('...une seule fois, retenu dans la configuration du classeur',i13.uneFois===165&&JSON.stringify(i13.cfg)==='["151"]',JSON.stringify([i13.uneFois,i13.cfg]));
+chk('...le set 151 complet dans la vue par set, avec son filtre, et l\'étiquette « 151 »',/^165 \/ 165/.test(i13.set)&&i13.puceSet&&i13.puceEtiquette,JSON.stringify(i13));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);
