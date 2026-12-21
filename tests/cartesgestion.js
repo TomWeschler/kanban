@@ -609,6 +609,62 @@ chk('...le rappel s\'efface seul, et la fenêtre des raccourcis le présente',g1
 chk('La fiche des raccourcis : touche ?, bouton ⌨ de l\'en-tête, palette',g14.touche&&g14.bouton&&g14.clic&&g14.palette==='true|true',JSON.stringify(g14));
 chk('...elle liste les 11 pages (G + lettre) et les touches de la revue des cartes',g14.lettres==='11|true|true'&&g14.renvoi,JSON.stringify(g14));
 
+console.log('=== 15. LES 30 ANS : LE SET, ET LES 44 CARTES IMPORTÉES UNE FOIS ===');
+const t15=await p.evaluate(async()=>{
+  const out={};
+  // Sur un classeur d'essai, rien n'est importé.
+  const n0=cartes.length; cartesLoaded=false; await loadCartes(); out.essai=cartes.length===n0;
+  const id0=cfg.spreadsheetId; cfg.spreadsheetId=CA_CLASSEUR_REEL;
+  cartesLoaded=false; await loadCartes(); await attendre(50);
+  const l=cartes.filter(c=>caTags(c.tags).includes('30 ans'));
+  out.nb=l.length;
+  const somme=f=>Math.round(l.filter(f).reduce((t,c)=>t+c.prix,0)*100)/100;
+  out.pikachu=l.filter(c=>c.nom==='Pikachu').length+'|'+somme(c=>c.nom==='Pikachu');
+  out.ex=l.filter(c=>/-ex$/.test(c.nom)).length+'|'+somme(c=>/-ex$/.test(c.nom));
+  out.fr=l.every(c=>c.langue==='fr'&&c.condition==='NM');
+  const par=k=>l.find(c=>c.case===k);
+  const p23=par('me55/23'), u=par('me55/92'), g=par('mep/99');
+  out.p23=[p23.url,p23.image,p23.ref,p23.cote,caCaseDe(p23)].join('|');
+  out.umbreon=[u.nom,u.url,u.prix].join('|');
+  out.promo=[g.nom,g.url,g.ref,caCaseDe(g)].join('|');
+  await caVider(); await attendre(30);
+  out.ecrites=ONGLETS.cartes.filter(x=>/30 ans/.test(x[6]||'')).length;
+  out.cfg=JSON.parse((ONGLETS.cartes.find(x=>x[0]==='cfg:ordre')||[])[13]||'{}').imports;
+  cartesLoaded=false; await loadCartes(); out.uneFois=cartes.filter(c=>caTags(c.tags).includes('30 ans')).length;
+  // La vue par set : 44 sur 208, la Collection Classique et les promos y sont.
+  caGroupe='set'; caSetFiltre=''; caManquantes=false; renderCartes(); await attendre(250);
+  const sec=[...document.querySelectorAll('.ca-sec')].find(x=>x.dataset.t==='30 ans');
+  out.set=sec?sec.querySelector('.ca-sec-n').textContent.replace(/\s+/g,' ').trim():'';
+  const nums=sec?[...sec.querySelectorAll('.ca-grille .ca-num')].map(x=>x.textContent.trim()):[];
+  out.ordre=nums.slice(0,2).join(',')+'|'+nums.includes('CC 1')+'|'+nums.slice(-1)[0];
+  out.sens=sec?sec.querySelector('.ca-sens').textContent:'';
+  out.image=(sec.querySelector('.ca-manque img')||{}).getAttribute?sec.querySelector('.ca-manque img').getAttribute('src'):'';
+  out.puceSet=!!document.querySelector('.ca-setf .sb-tag[data-s="me55"]');
+  caGroupe='etiquette'; renderCartes(); await attendre(150);
+  out.puceEtiquette=[...document.querySelectorAll('.ca-lieux .sb-tag')].some(x=>x.textContent==='30 ans');
+  // Une image TCGdex d'une carte saisie à la main la range dans sa case.
+  out.cle=caCleDe({image:'https://assets.tcgdex.net/fr/me/30th/149/high.webp'})+'|'+caCleDe({image:'https://assets.tcgdex.net/fr/me/30th-c/014/high.webp'});
+  // Annuler retire les 44 cartes.
+  const an=ANNUL.filter(a=>/30 ans/.test(a.m)).pop(); await an.fn(); await attendre(30);
+  out.annule=cartes.filter(c=>caTags(c.tags).includes('30 ans')).length;
+  cfg.spreadsheetId=id0;
+  return out;
+});
+chk('30 ans : rien n\'est importé sur un classeur d\'essai',t15.essai===true);
+chk('30 ans : 44 cartes, en français, NM',t15.nb===44&&t15.fr,JSON.stringify(t15));
+chk('...les 30 Pikachu pour 22 € tout rond, les 14 ex pour 8 €',t15.pikachu==='30|22'&&t15.ex==='14|8',JSON.stringify([t15.pikachu,t15.ex]));
+chk('...le lien Cardmarket de la fiche (offres en français, NM), l\'image TCGdex française, la cote',
+  t15.p23==='https://www.cardmarket.com/fr/Pokemon/Products/Singles/30th-Celebration/Pikachu-30C023?language=2&minCondition=2|https://assets.tcgdex.net/fr/me/30th/023/high.webp|30C 023|0.37|me55/23',t15.p23);
+chk('...un ex du set et une promo MEP, chacun dans sa case',
+  t15.umbreon==='Noctali-ex|https://www.cardmarket.com/fr/Pokemon/Products/Singles/30th-Celebration/Umbreon-ex-30C092?language=2&minCondition=2|0.57'
+  &&t15.promo==='Amphinobi-ex|https://www.cardmarket.com/fr/Pokemon/Products/Singles/MEP-Black-Star-Promos/Greninja-ex-MEP099?language=2&minCondition=2|MEP 099|mep/99',JSON.stringify([t15.umbreon,t15.promo]));
+chk('...écrites dans le classeur, une seule fois, retenu dans la configuration',t15.ecrites===44&&t15.uneFois===44&&JSON.stringify(t15.cfg).includes('"30ans"'),JSON.stringify([t15.ecrites,t15.uneFois,t15.cfg]));
+chk('Vue par set : 30 ans, 44 / 208, du n° 1 aux promos, Collection Classique comprise',/^44 \/ 208/.test(t15.set)&&t15.ordre==='1,2|true|MEP 110'&&t15.sens==='n° ↑',JSON.stringify([t15.set,t15.ordre,t15.sens]));
+chk('...les cases manquantes ont l\'image française de TCGdex',/^https:\/\/assets\.tcgdex\.net\/fr\/me\/30th\/\d{3}\/low\.webp$/.test(t15.image),t15.image);
+chk('...un filtre de set et une étiquette « 30 ans »',t15.puceSet&&t15.puceEtiquette,JSON.stringify(t15));
+chk('Une image TCGdex des 30 ans range la carte dans sa case',t15.cle==='me55/149|me55c/14',t15.cle);
+chk('Annuler l\'import retire les 44 cartes',t15.annule===0,String(t15.annule));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

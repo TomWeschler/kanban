@@ -918,8 +918,8 @@ const ps=await p.evaluate(async()=>{
   cartes=sauve; caGroupe='etiquette'; renderCartes(); await new Promise(r=>setTimeout(r,200));
   return out;
 });
-chk('Sept sets complets, avec toutes leurs cartes (151 : 207 cartes par version, et ses promos)',
-    JSON.stringify(ps.sets)===JSON.stringify([['base1','Set de base',102],['base2','Jungle',64],['base3','Fossile',62],['base5','Team Rocket',83],['gym1','Gym Heroes',132],['gym2','Gym Challenge',132],['sv3pt5','151',370]]),JSON.stringify(ps.sets));
+chk('Huit sets complets, avec toutes leurs cartes (151 : 207 cartes par version et ses promos ; 30 ans : 161 + Classique + promos)',
+    JSON.stringify(ps.sets)===JSON.stringify([['base1','Set de base',102],['base2','Jungle',64],['base3','Fossile',62],['base5','Team Rocket',83],['gym1','Gym Heroes',132],['gym2','Gym Challenge',132],['sv3pt5','151',370],['me55','30 ans',208]]),JSON.stringify(ps.sets));
 chk('...avec les noms français',ps.frBase.join()==='Alakazam,Tortank,Leveinard',ps.frBase.join());
 chk('La case se lit aussi dans une image TCGdex (« Choisir l\'image… »)',
     JSON.stringify(ps.tcgdex)===JSON.stringify(['base1/58','base3/1','gym1/12','base2/1','','sv3pt5/80']),JSON.stringify(ps.tcgdex));
@@ -931,7 +931,7 @@ chk('La progression compte les cartes possédées, les cadeaux hors valeur',ps.c
 chk('Une carte possédée s\'affiche, avec ses exemplaires',ps.t1.possedee&&ps.t1.nb==='×2'&&ps.t1.nom==='Alakazam SDB',JSON.stringify(ps.t1));
 chk('Une carte manquante est grisée, avec son image',ps.t3.manque&&/grayscale\(1\)/.test(ps.t3.gris)&&ps.t3.img==='https://images.pokemontcg.io/base1/3.png',JSON.stringify(ps.t3));
 chk('Les cartes hors de ces sets n\'y apparaissent pas',ps.horsSet===true);
-chk('Le sous-titre compte les sets',/7 sets/.test(ps.sous),ps.sous);
+chk('Le sous-titre compte les sets',/8 sets/.test(ps.sous),ps.sous);
 chk('« Manquantes seulement »',ps.manquantes===99,String(ps.manquantes));
 chk('La recherche filtre les cases',ps.recherche.join('|')==='Kadabra',ps.recherche.join('|'));
 chk('Une case manquante propose TOUTES les cartes, les ressemblantes d\'abord',
@@ -1278,7 +1278,7 @@ chk('...avec ses exemplaires réunis, toutes langues',li.nb3==='×4',String(li.n
 chk('Dans une lignée, chaque case dit son extension et son numéro',li.premiere&&/Set de Base 1/i.test(li.premiere.num)&&li.premiere.possedee,JSON.stringify(li.premiere));
 chk('Une case japonaise manquante : pastille JP, image TCGdex',
     li.manqueJp&&/assets\.tcgdex\.net\/ja\//.test(li.manqueJp.img),JSON.stringify(li.manqueJp));
-chk('Le sous-titre compte sets et lignées',/7 sets, 4 lignées/.test(li.sous),li.sous);
+chk('Le sous-titre compte sets et lignées',/8 sets, 4 lignées/.test(li.sous),li.sous);
 chk('Cocher une case japonaise donne une carte japonaise, dans sa case',
     li.cocheJp.langue==='jp'&&li.cocheJp.cle===li.cocheJp.attendu,JSON.stringify(li.cocheJp));
 
