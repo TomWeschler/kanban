@@ -1882,6 +1882,9 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-imp-t tr.gras td:nth-child(3){font-weight:700}
 .fin-imp-t tr.deja td{opacity:0.55}
 .fin-imp-t tr.remp td.ou{color:var(--accent)}
+.fin-imp-t td.ou b{color:var(--text-mid);font-weight:600}
+.fin-fmt-l{margin:0.4rem 0 0.8rem 1.1rem;font-size:0.82rem;line-height:1.5}.fin-fmt-l li{margin-bottom:0.35rem}
+.fin-fmt-ok{margin:0.6rem 0;color:var(--green);font-size:0.82rem}
 /* Une section hors de l'écran n'est ni mise en page ni peinte : une longue
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -3761,6 +3764,15 @@ body,body *{font-family:var(--font-body)}
     <div class="modal-pied"><span class="ca-aide" id="finImpResume"></span>
       <button class="btn-nav out" onclick="finImpFermer()">Annuler</button>
       <button class="btn-nav" id="finImpGo" onclick="finImpPlacer()" disabled>Placer</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="finFmtModal">
+  <div class="modal modal-flex" style="width:min(640px,96vw)">
+    <div class="modal-hdr">NOUVEAU FORMAT DU FICHIER FINANCES</div>
+    <button class="modal-close" onclick="modalFerme('finFmtModal')">✕</button>
+    <div class="modal-corps" id="finFmtCorps"></div>
+    <div class="modal-pied"><button class="btn-nav out" onclick="modalFerme('finFmtModal')">Fermer</button>
+      <button class="btn-nav" id="finFmtGo" onclick="finFmtLancer()">Transformer le fichier</button></div>
   </div>
 </div>
 <div class="modal-bg" id="caCoteModal">
@@ -24926,8 +24938,11 @@ async function loadFinancesData() {
       finLoaded = true; return;
     }
     const meta = await metaR.json();
-    const titles = (meta.sheets || []).map(s => s.properties.title);
+    // Les copies « (sauvegarde) » ne se lisent jamais.
+    const titles = (meta.sheets || []).map(s => s.properties.title).filter(t=>!/sauvegarde/i.test(t));
     finDebugInfo.sheetTitles = titles;
+    const anneesOnglets = titles.filter(finEstAnnee).sort();
+    finDebugInfo.anneesOnglets = anneesOnglets;
 
     // Step 2: fuzzy-match sheet names
     const findSheet = (...names) =>
@@ -24935,11 +24950,14 @@ async function loadFinancesData() {
       titles.find(t => names.some(n => t.toLowerCase().includes(n.toLowerCase()))) ||
       null;
     const comptesSheet  = findSheet('Comptes','Compte','Accounts','comptes');
-    const financeSheet  = findSheet('Finances','Finance','Dépenses','Depenses','depenses','Expenses','Budget');
+    // Au nouveau format, « Finances » n'existe plus (il est devenu « 2026 ») :
+    // seul un onglet de ce nom exactement se lit encore, pour ses autres années.
+    const financeSheet  = anneesOnglets.length ? (titles.find(t=>/^(finances?|d[ée]penses)$/i.test(t.trim()))||null)
+      : findSheet('Finances','Finance','Dépenses','Depenses','depenses','Expenses','Budget');
     finDebugInfo.comptesSheet = comptesSheet;
     finDebugInfo.financeSheet = financeSheet;
 
-    if (!comptesSheet && !financeSheet) {
+    if (!comptesSheet && !financeSheet && !anneesOnglets.length) {
       finDebugInfo.error = `Aucun onglet "Comptes" ou "Finance" trouvé`;
       finLoaded = true; return;
     }
@@ -24954,10 +24972,27 @@ async function loadFinancesData() {
       authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${FIN_SHEET_ID}/values/${encodeURIComponent(financeSheet)}!A:Z`,
         { headers: { Authorization: `Bearer ${accessToken}` } })
     );
+    anneesOnglets.forEach(t=>fetches.push(
+      authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${FIN_SHEET_ID}/values/${encodeURIComponent(t)}!A:F`,
+        { headers: { Authorization: `Bearer ${accessToken}` } })));
     const results = await Promise.all(fetches);
     let ri = 0;
     if (comptesSheet) { const r = results[ri++]; if (r.ok) { const d = await r.json(); finComptes  = d.values || []; } }
     if (financeSheet) { const r = results[ri++]; if (r.ok) { const d = await r.json(); finDepenses = d.values || []; } }
+    finOnglets={};
+    for(const t of anneesOnglets){ const r=results[ri++]; if(r&&r.ok){ const d=await r.json(); finOnglets[+t]=d.values||[]; } }
+    // Le nouveau format : les onglets d'année, mis bout à bout au format
+    // d'avant (la colonne Mois reconstituée), plus les lignes de l'ancien
+    // onglet dont l'année n'a pas encore le sien. Le reste de la page ne
+    // voit pas la différence.
+    if(anneesOnglets.length){
+      const lignes=[['Date','Description','Montant','Type','Compte','Mois']];
+      finDepenses.slice(1).forEach(r=>{ const a=finAnneeDe({mois:String(r[5]||''),date:finParseDate(r[0])}); if(!finOnglets[a])lignes.push(r); });
+      anneesOnglets.forEach(t=>{ const y=+t, v=finOnglets[y]||[], moisCol=/mois/i.test(String((v[0]||[])[5]||''));
+        v.slice(1).forEach(r=>{ if(!r.some(c=>c!==''))return; const d=finParseDate(r[0]), m=d?+d.slice(5,7):0;
+          lignes.push([r[0],r[1],r[2],r[3],r[4],moisCol&&r[5]?r[5]:`${String(y).slice(2)} ${m} ${FIN_MOIS_DEF[m-1]||''}`.trim()]); }); });
+      finDepenses=lignes;
+    }
     // Finances etait la seule page sans repli local : hors ligne elle
     // s'ouvrait vide alors que tout le reste fonctionnait.
     if (finComptes.length || finDepenses.length) {
@@ -25141,9 +25176,10 @@ function finImpApercu(){
   // Une ligne « remplace » corrige la ligne du fichier de même date et de même
   // montant (description, type, compte, gras) ; les autres s'ajoutent, sauf
   // celles qui y sont déjà.
-  const pris=new Set();
-  finImp.lignes.forEach(l=>{ l.deja=finImpDeja(finDepenses,l,l.remplace?pris:null);
-    if(l.remplace){ if(l.deja!=null)pris.add(l.deja); l.ok=l.deja!=null; } else l.ok=l.deja==null; });
+  const pris={};
+  finImp.lignes.forEach(l=>{ l.cible=finImpCible(l); const v=finImpValeursDe(l.cible)||[], p=pris[l.cible]=pris[l.cible]||new Set();
+    l.deja=finImpDeja(v,l,l.remplace?p:null);
+    if(l.remplace){ if(l.deja!=null)p.add(l.deja); l.ok=l.deja!=null; } else l.ok=l.deja==null; });
   finImpDessiner();
 }
 function finImpCocher(i,v){ const l=finImp.lignes[i]; if(l&&!(l.remplace&&l.deja==null))l.ok=v; finImpResume(); }
@@ -25160,93 +25196,126 @@ function finImpDessiner(){
   const eur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
   el.innerHTML=(finImp.erreurs.length?`<div class="fin-imp-err">${finImp.erreurs.map(tdEsc).join('<br>')}</div>`:'')+
     (L.length?`<div class="fin-imp-tw"><table class="fin-imp-t"><thead><tr><th></th><th>Date</th><th>Description</th><th>Montant</th><th>Type</th><th>Compte</th><th>Mois</th><th>Place</th></tr></thead><tbody>${tri.map(({l,i})=>{
-      const apres=finImpApres(finDepenses,l.date);
-      const ancienne=l.deja!=null?finDepenses[l.deja]:null;
+      const v=finImpValeursDe(l.cible), V=v||[], apres=v?finImpApres(V,l.date):0, ancienne=l.deja!=null?V[l.deja]:null;
+      const tab=finEstAnnee(l.cible)?`<b>${tdEsc(l.cible)}</b> · `:'';
       const ou=l.remplace?(ancienne?`remplace la ligne ${l.deja+1} : « ${tdEsc(String(ancienne[1]||'').trim())} »${ancienne[3]?' · '+tdEsc(ancienne[3]):''}`:`rien à remplacer : aucune ligne le ${l.date.slice(8)}/${l.date.slice(5,7)} à ce montant`)
-        :l.deja!=null?`déjà là ? ligne ${l.deja+1} — ${tdEsc(finImpLigneTxt(ancienne))}`:apres?`après ${tdEsc(finImpLigneTxt(finDepenses[apres]))}`:'en tête';
+        :l.deja!=null?`déjà là ? ligne ${l.deja+1} — ${tdEsc(finImpLigneTxt(ancienne))}`:!v?`nouvel onglet ${tdEsc(l.cible)}`:apres?`après ${tdEsc(finImpLigneTxt(V[apres]))}`:'en tête';
       return `<tr class="${l.remplace?(l.deja!=null?'remp':'deja'):l.deja!=null?'deja':''}${l.gras?' gras':''}"><td><input type="checkbox" ${l.ok?'checked':''} ${l.remplace&&l.deja==null?'disabled':''} onchange="finImpCocher(${i},this.checked)" aria-label="Placer cette ligne"></td>
         <td>${l.date.slice(8)}/${l.date.slice(5,7)}/${l.date.slice(0,4)}</td><td>${tdEsc(l.desc)}</td>
         <td class="num${l.montant!=null&&l.montant<0?' neg':''}"${l.formule?` title="${MD_ATT(l.formule)}"`:''}>${eur(l.montant)}${l.formule?' <small>Σ</small>':''}</td>
-        <td>${tdEsc(l.type)}</td><td>${tdEsc(l.compte)}</td><td>${tdEsc(finMoisEtiquette(l.date,finDepenses))}</td>
-        <td class="ou">${ou}</td></tr>`; }).join('')}</tbody></table></div>`:'');
+        <td>${tdEsc(l.type)}</td><td>${tdEsc(l.compte)}</td><td>${finImpAMois(l.cible)?tdEsc(finMoisEtiquette(l.date,V)):'—'}</td>
+        <td class="ou">${tab}${ou}</td></tr>`; }).join('')}</tbody></table></div>`:'');
   finImpResume();
 }
-async function finImpLireFichier(){
+// ── LES ONGLETS D'ANNÉE ── Le nouveau format du fichier : un onglet par
+// année (« 2026 », « 2027 »…), Date | Description | Montant | Type | Compte.
+// Une ligne va dans l'onglet de son année ; à l'ancien format, dans
+// « Finances ». Un onglet d'année qui manque se crée à la première ligne.
+const finEstAnnee=t=>/^\d{4}$/.test(String(t==null?'':t).trim());
+let finOnglets={};
+const finFormatAnnees=()=>(finDebugInfo.anneesOnglets||[]).length>0;
+function finImpCible(l){ return finFormatAnnees()?l.date.slice(0,4):(finDebugInfo.financeSheet||'Finances'); }
+function finImpValeursDe(titre){ return finEstAnnee(titre)&&finFormatAnnees()?(finOnglets[+titre]||null):finDepenses; }
+function finImpAMois(titre){ if(!finEstAnnee(titre)||!finFormatAnnees())return true; const v=finOnglets[+titre]; return !!v&&/mois/i.test(String((v[0]||[])[5]||'')); }
+const finSepArg=locale=>{ try{ return new Intl.NumberFormat(String(locale).replace('_','-')).format(1.5).includes(',')?';':','; }catch(e){ return ';'; } };
+const finGr=(id,r0,r1,c0,c1)=>({sheetId:id,startRowIndex:r0,endRowIndex:r1,startColumnIndex:c0,endColumnIndex:c1});
+const finQ=t=>`'${String(t).replace(/'/g,"''")}'`;
+const finCol=i=>i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);
+async function finBatch(base,req){ if(!req.length)return; const r=await authFetch(`${base}:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:req})}); if(!r.ok)throw new Error(`modification refusée (HTTP ${r.status})`); return r.json(); }
+async function finValeurs(base,data){ if(!data.length)return; const r=await authFetch(`${base}/values:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valueInputOption:'USER_ENTERED',data})}); if(!r.ok)throw new Error(`écriture refusée (HTTP ${r.status})`); }
+async function finMeta(){
   const base=`https://sheets.googleapis.com/v4/spreadsheets/${FIN_SHEET_ID}`;
-  const meta=await authFetch(`${base}?fields=properties.locale,sheets.properties(sheetId,title)`);
+  const meta=await authFetch(`${base}?fields=properties.locale,sheets.properties(sheetId,title,index,hidden)`);
   if(!meta.ok)throw new Error(`fichier inaccessible (HTTP ${meta.status})`);
-  const mj=await meta.json(), titre=finDebugInfo.financeSheet||'Finances';
-  const sh=(mj.sheets||[]).find(x=>x.properties&&x.properties.title===titre);
-  if(!sh)throw new Error(`onglet « ${titre} » introuvable`);
-  const plage=encodeURIComponent(`${titre}!A:F`);
-  const [rv,rf]=await Promise.all([authFetch(`${base}/values/${plage}`),authFetch(`${base}/values/${plage}?valueRenderOption=FORMULA`)]);
-  if(!rv.ok||!rf.ok)throw new Error('lecture de l\'onglet impossible');
-  return {base,titre,sheetId:sh.properties.sheetId,locale:(mj.properties&&mj.properties.locale)||'fr_FR',
-    valeurs:(await rv.json()).values||[],formules:(await rf.json()).values||[]};
+  const mj=await meta.json();
+  return {base,locale:(mj.properties&&mj.properties.locale)||'fr_FR',sheets:(mj.sheets||[]).map(x=>x.properties||{})};
+}
+async function finLireOnglet(base,titre,formules){
+  const r=await authFetch(`${base}/values/${encodeURIComponent(`${titre}!A:F`)}${formules?'?valueRenderOption=FORMULA':''}`);
+  if(!r.ok)throw new Error(`lecture de « ${titre} » impossible`);
+  return (await r.json()).values||[];
+}
+// L'onglet (relu) où écrire : sans titre, l'onglet de l'ancien format.
+async function finImpLireFichier(titre){
+  const m=await finMeta(); titre=titre||finDebugInfo.financeSheet||'Finances';
+  const sh=m.sheets.find(x=>x.title===titre);
+  if(!sh)return {...m,titre,sheetId:null,valeurs:[],formules:[]};
+  const [valeurs,formules]=await Promise.all([finLireOnglet(m.base,titre,false),finLireOnglet(m.base,titre,true)]);
+  return {...m,titre,sheetId:sh.sheetId,valeurs,formules};
 }
 async function finImpPlacer(){
   const tout=finImp.lignes.filter(l=>l.ok); if(!tout.length)return;
-  const choisies=tout.filter(l=>!l.remplace), corrections=tout.filter(l=>l.remplace);
   const go=document.getElementById('finImpGo'); go.disabled=true; go.textContent='Écriture…';
   try{
-    // Relu juste avant d'écrire : le fichier a pu changer depuis l'aperçu.
-    const f=await finImpLireFichier();
-    const virgule=(()=>{ try{ return new Intl.NumberFormat(f.locale.replace('_','-')).format(1.5).includes(','); }catch(e){ return true; } })();
-    const ordre=choisies.map((l,i)=>({l,i,apres:finImpApres(f.valeurs,l.date)}))
-      .sort((a,b)=>a.apres-b.apres||a.l.date.localeCompare(b.l.date)||a.i-b.i);
-    const groupes=[]; ordre.forEach(o=>{ const g=groupes[groupes.length-1]; if(g&&g.apres===o.apres)g.l.push(o.l); else groupes.push({apres:o.apres,l:[o.l]}); });
-    const req=[], data=[], place=[], corr=[];
-    // Les insertions, du bas vers le haut : les indices du haut ne bougent pas.
-    groupes.slice().reverse().forEach(g=>req.push({insertDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:g.apres+1,endIndex:g.apres+1+g.l.length},inheritFromBefore:g.apres>0}}));
-    let dec=0;
-    groupes.forEach(g=>{
-      const ref=g.apres||1, fRef=String(((f.formules[ref]||[])[5])||'');
-      const moisFormule=fRef.startsWith('='), refFinal=ref+(g.apres?dec:g.l.length);
-      g.l.forEach((l,t)=>{
-        const r=g.apres+1+dec+t;
-        let mt=l.montant==null?'':l.montant;
-        if(l.formule){ mt='='+l.formule.replace(/^=/,'').replace(/\s/g,'').replace(/[−–]/g,'-').replace(/,/g,'.'); if(virgule)mt=mt.replace(/\./g,','); }
-        const desc=/^[=+\-@]/.test(l.desc)?"'"+l.desc:l.desc;
-        const ligne=[l.date,desc,mt,l.type,l.compte]; if(!moisFormule)ligne.push(finMoisEtiquette(l.date,f.valeurs));
-        data.push({range:`'${f.titre.replace(/'/g,"''")}'!A${r+1}:${moisFormule?'E':'F'}${r+1}`,values:[ligne]});
-        req.push({repeatCell:{range:{sheetId:f.sheetId,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:6},
-          cell:{userEnteredFormat:{textFormat:{bold:!!l.gras}}},fields:'userEnteredFormat.textFormat.bold'}});
-        if(moisFormule)req.push({copyPaste:{source:{sheetId:f.sheetId,startRowIndex:refFinal,endRowIndex:refFinal+1,startColumnIndex:5,endColumnIndex:6},
-          destination:{sheetId:f.sheetId,startRowIndex:r,endRowIndex:r+1,startColumnIndex:5,endColumnIndex:6},pasteType:'PASTE_FORMULA'}});
-        place.push({r,date:l.date,desc:l.desc});
-      });
-      dec+=g.l.length;
-    });
-    // Les corrections : la ligne de même date et de même montant, retrouvée
-    // dans le fichier relu ; son indice après les insertions faites au-dessus.
-    const pris=new Set(), cibles=[];
-    for(const l of corrections){ const i=finImpDeja(f.valeurs,l,pris);
-      if(i==null)throw new Error(`plus de ligne à remplacer le ${l.date.slice(8)}/${l.date.slice(5,7)} (${String(l.montant).replace('.',',')})`);
-      pris.add(i); cibles.push({l,i}); }
-    if(cibles.length){
-      const gras=await finImpGrasDe(f,cibles.map(c=>c.i));
-      cibles.forEach(({l,i},k)=>{
-        const r=i+groupes.filter(g=>g.apres<i).reduce((t,g)=>t+g.l.length,0), v=f.valeurs[i]||[];
-        const desc=/^[=+\-@]/.test(l.desc)?"'"+l.desc:l.desc, feuille=`'${f.titre.replace(/'/g,"''")}'`;
-        data.push({range:`${feuille}!B${r+1}`,values:[[desc]]},{range:`${feuille}!D${r+1}:E${r+1}`,values:[[l.type,l.compte]]});
-        req.push({repeatCell:{range:{sheetId:f.sheetId,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:6},
-          cell:{userEnteredFormat:{textFormat:{bold:!!l.gras}}},fields:'userEnteredFormat.textFormat.bold'}});
-        corr.push({r,date:l.date,desc:l.desc,ancien:{desc:String(v[1]||''),type:String(v[3]||''),compte:String(v[4]||''),gras:gras[k]}});
-      });
+    const parOnglet=new Map();
+    tout.forEach(l=>{ const t=finImpCible(l); if(!parOnglet.has(t))parOnglet.set(t,[]); parOnglet.get(t).push(l); });
+    const place=[], corr=[], crees=[];
+    for(const [titre,ls] of parOnglet){
+      // Relu juste avant d'écrire : le fichier a pu changer depuis l'aperçu.
+      let f=await finImpLireFichier(titre);
+      if(f.sheetId==null){
+        if(!finEstAnnee(titre))throw new Error(`onglet « ${titre} » introuvable`);
+        await finCreerAnnee(+titre,f); crees.push(titre); f=await finImpLireFichier(titre);
+      }
+      const r=await finImpEcrire(f,ls.filter(l=>!l.remplace),ls.filter(l=>l.remplace));
+      place.push(...r.place); corr.push(...r.corr);
     }
-    const hdr={'Content-Type':'application/json'};
-    if(req.length){ const r1=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({requests:req})});
-      if(!r1.ok)throw new Error(`insertion refusée (HTTP ${r1.status})`); }
-    const r2=await authFetch(`${f.base}/values:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({valueInputOption:'USER_ENTERED',data})});
-    if(!r2.ok)throw new Error(`écriture refusée (HTTP ${r2.status}) — les lignes vides insérées restent à supprimer`);
     finImpFermer();
-    const pl=x=>x>1?'s':'', msg=[place.length?`${place.length} ligne${pl(place.length)} placée${pl(place.length)}`:'',corr.length?`${corr.length} corrigée${pl(corr.length)}`:''].filter(Boolean).join(', ')+' dans Finances';
+    const pl=x=>x>1?'s':'', msg=[place.length?`${place.length} ligne${pl(place.length)} placée${pl(place.length)}`:'',corr.length?`${corr.length} corrigée${pl(corr.length)}`:'',
+      crees.length?`onglet${pl(crees.length)} ${crees.join(', ')} créé${pl(crees.length)}`:''].filter(Boolean).join(', ')+' dans Finances';
     toast(msg,'ok');
     offerUndo(msg,()=>finImpAnnuler(place,corr),30000);
     await reloadFinancesData();
   }catch(e){
     toast(`Finances : ${e.message||e}`,'err'); go.disabled=false; finImpResume();
   }
+}
+async function finImpEcrire(f,choisies,corrections){
+  const virgule=finSepArg(f.locale)===';';
+  const ordre=choisies.map((l,i)=>({l,i,apres:finImpApres(f.valeurs,l.date)}))
+    .sort((a,b)=>a.apres-b.apres||a.l.date.localeCompare(b.l.date)||a.i-b.i);
+  const groupes=[]; ordre.forEach(o=>{ const g=groupes[groupes.length-1]; if(g&&g.apres===o.apres)g.l.push(o.l); else groupes.push({apres:o.apres,l:[o.l]}); });
+  const req=[], data=[], place=[], corr=[], feuille=finQ(f.titre);
+  // La colonne Mois n'existe qu'à l'ancien format (et dans l'onglet qui en vient).
+  const moisCol=/mois/i.test(String((f.valeurs[0]||[])[5]||''));
+  // Les insertions, du bas vers le haut : les indices du haut ne bougent pas.
+  groupes.slice().reverse().forEach(g=>req.push({insertDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:g.apres+1,endIndex:g.apres+1+g.l.length},inheritFromBefore:g.apres>0}}));
+  let dec=0;
+  groupes.forEach(g=>{
+    const ref=g.apres||1, fRef=String(((f.formules[ref]||[])[5])||'');
+    const moisFormule=moisCol&&fRef.startsWith('='), refFinal=ref+(g.apres?dec:g.l.length);
+    g.l.forEach((l,t)=>{
+      const r=g.apres+1+dec+t;
+      let mt=l.montant==null?'':l.montant;
+      if(l.formule){ mt='='+l.formule.replace(/^=/,'').replace(/\s/g,'').replace(/[−–]/g,'-').replace(/,/g,'.'); if(virgule)mt=mt.replace(/\./g,','); }
+      const desc=/^[=+\-@]/.test(l.desc)?"'"+l.desc:l.desc;
+      const ligne=[l.date,desc,mt,l.type,l.compte]; if(moisCol&&!moisFormule)ligne.push(finMoisEtiquette(l.date,f.valeurs));
+      data.push({range:`${feuille}!A${r+1}:${ligne.length>5?'F':'E'}${r+1}`,values:[ligne]});
+      req.push({repeatCell:{range:finGr(f.sheetId,r,r+1,0,moisCol?6:5),cell:{userEnteredFormat:{textFormat:{bold:!!l.gras}}},fields:'userEnteredFormat.textFormat.bold'}});
+      if(moisFormule)req.push({copyPaste:{source:finGr(f.sheetId,refFinal,refFinal+1,5,6),destination:finGr(f.sheetId,r,r+1,5,6),pasteType:'PASTE_FORMULA'}});
+      place.push({titre:f.titre,r,date:l.date,desc:l.desc});
+    });
+    dec+=g.l.length;
+  });
+  // Les corrections : la ligne de même date et de même montant, retrouvée
+  // dans l'onglet relu ; son indice après les insertions faites au-dessus.
+  const pris=new Set(), cibles=[];
+  for(const l of corrections){ const i=finImpDeja(f.valeurs,l,pris);
+    if(i==null)throw new Error(`plus de ligne à remplacer le ${l.date.slice(8)}/${l.date.slice(5,7)} (${String(l.montant).replace('.',',')})`);
+    pris.add(i); cibles.push({l,i}); }
+  if(cibles.length){
+    const gras=await finImpGrasDe(f,cibles.map(c=>c.i));
+    cibles.forEach(({l,i},k)=>{
+      const r=i+groupes.filter(g=>g.apres<i).reduce((t,g)=>t+g.l.length,0), v=f.valeurs[i]||[];
+      const desc=/^[=+\-@]/.test(l.desc)?"'"+l.desc:l.desc;
+      data.push({range:`${feuille}!B${r+1}`,values:[[desc]]},{range:`${feuille}!D${r+1}:E${r+1}`,values:[[l.type,l.compte]]});
+      req.push({repeatCell:{range:finGr(f.sheetId,r,r+1,0,moisCol?6:5),cell:{userEnteredFormat:{textFormat:{bold:!!l.gras}}},fields:'userEnteredFormat.textFormat.bold'}});
+      corr.push({titre:f.titre,r,date:l.date,desc:l.desc,ancien:{desc:String(v[1]||''),type:String(v[3]||''),compte:String(v[4]||''),gras:gras[k]}});
+    });
+  }
+  if(req.length)await finBatch(f.base,req);
+  await finValeurs(f.base,data);
+  return {place,corr};
 }
 async function finImpGrasDe(f,lignes){
   const q=lignes.map(i=>'ranges='+encodeURIComponent(`${f.titre}!B${i+1}`)).join('&');
@@ -25257,27 +25326,209 @@ async function finImpGrasDe(f,lignes){
   }catch(e){ return lignes.map(()=>false); }
 }
 // Annuler : on retire les lignes posées et on remet les lignes corrigées
-// comme avant, seulement si tout est encore là où on l'a mis (rien n'a bougé
-// entre-temps).
+// comme avant, onglet par onglet, seulement si tout est encore là où on l'a
+// mis (rien n'a bougé entre-temps).
 async function finImpAnnuler(place,corr){
   corr=corr||[];
   try{
-    const f=await finImpLireFichier();
-    const ici=p=>{ const r=f.valeurs[p.r]||[]; return finParseDate(r[0])===p.date&&String(r[1]||'').replace(/^'/,'').trim()===p.desc; };
-    if(!place.every(ici)||!corr.every(ici)){ toast('Le fichier a changé depuis : défais ces lignes à la main.','err'); return; }
-    const feuille=`'${f.titre.replace(/'/g,"''")}'`, hdr={'Content-Type':'application/json'};
-    if(corr.length){
-      const data=corr.flatMap(c=>[{range:`${feuille}!B${c.r+1}`,values:[[/^[=+\-@]/.test(c.ancien.desc)?"'"+c.ancien.desc:c.ancien.desc]]},{range:`${feuille}!D${c.r+1}:E${c.r+1}`,values:[[c.ancien.type,c.ancien.compte]]}]);
-      const r0=await authFetch(`${f.base}/values:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({valueInputOption:'USER_ENTERED',data})});
-      if(!r0.ok)throw new Error(`HTTP ${r0.status}`);
+    const titres=[...new Set(place.concat(corr).map(p=>p.titre))];
+    for(const titre of titres){
+      const f=await finImpLireFichier(titre), pl=place.filter(p=>p.titre===titre), co=corr.filter(c=>c.titre===titre);
+      const ici=p=>{ const r=f.valeurs[p.r]||[]; return finParseDate(r[0])===p.date&&String(r[1]||'').replace(/^'/,'').trim()===p.desc; };
+      if(f.sheetId==null||!pl.every(ici)||!co.every(ici)){ toast('Le fichier a changé depuis : défais ces lignes à la main.','err'); return; }
+      const feuille=finQ(f.titre), moisCol=/mois/i.test(String((f.valeurs[0]||[])[5]||''));
+      await finValeurs(f.base,co.flatMap(c=>[{range:`${feuille}!B${c.r+1}`,values:[[/^[=+\-@]/.test(c.ancien.desc)?"'"+c.ancien.desc:c.ancien.desc]]},{range:`${feuille}!D${c.r+1}:E${c.r+1}`,values:[[c.ancien.type,c.ancien.compte]]}]));
+      // Le gras d'avant d'abord (les indices sont encore bons), puis les suppressions, du bas vers le haut.
+      await finBatch(f.base,co.map(c=>({repeatCell:{range:finGr(f.sheetId,c.r,c.r+1,0,moisCol?6:5),cell:{userEnteredFormat:{textFormat:{bold:!!c.ancien.gras}}},fields:'userEnteredFormat.textFormat.bold'}}))
+        .concat(pl.map(p=>p.r).sort((a,b)=>b-a).map(r=>({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:r,endIndex:r+1}}}))));
     }
-    // Le gras d'avant d'abord (les indices sont encore bons), puis les suppressions, du bas vers le haut.
-    const req=corr.map(c=>({repeatCell:{range:{sheetId:f.sheetId,startRowIndex:c.r,endRowIndex:c.r+1,startColumnIndex:0,endColumnIndex:6},
-      cell:{userEnteredFormat:{textFormat:{bold:!!c.ancien.gras}}},fields:'userEnteredFormat.textFormat.bold'}}))
-      .concat(place.map(p=>p.r).sort((a,b)=>b-a).map(r=>({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:r,endIndex:r+1}}})));
-    const r=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({requests:req})});
-    if(!r.ok)throw new Error(`HTTP ${r.status}`);
     toast('Finances remis comme avant','ok'); await reloadFinancesData();
+  }catch(e){ toast(`Finances : annulation impossible (${e.message||e})`,'err'); }
+}
+// ── CRÉER L'ONGLET D'UNE ANNÉE ──
+// Le modèle est l'onglet de l'année d'avant : son en-tête, les formats et les
+// listes déroulantes de ses lignes, la largeur de ses colonnes — sans la
+// colonne Mois. Comptes reçoit la colonne de l'année (calculée), et le Bilan
+// la propose.
+const finNouvelId=sheets=>{ let id; do{ id=100000+Math.floor(Math.random()*1e9); }while(sheets.some(x=>x.sheetId===id)); return id; };
+async function finLargeurs(f,modele){
+  const def=[95,260,100,130,140];
+  if(!modele)return def;
+  try{ const r=await authFetch(`${f.base}?ranges=${encodeURIComponent(`${modele.title}!A1:E1`)}&fields=sheets(data(columnMetadata(pixelSize)))`);
+    if(!r.ok)return def;
+    const c=(((((await r.json()).sheets||[])[0]||{}).data||[])[0]||{}).columnMetadata||[];
+    return def.map((d,i)=>(c[i]&&c[i].pixelSize)||d);
+  }catch(e){ return def; }
+}
+async function finCreerAnnee(y,f){
+  const ans=f.sheets.filter(x=>finEstAnnee(x.title)&&!x.hidden).sort((a,b)=>a.title-b.title);
+  const modele=ans.filter(x=>+x.title<y).pop()||ans[0]||null;
+  const id=finNouvelId(f.sheets), larg=await finLargeurs(f,modele);
+  const req=[{addSheet:{properties:{sheetId:id,title:String(y),index:modele?modele.index+1:0,gridProperties:{rowCount:1000,columnCount:5,frozenRowCount:1}}}}];
+  if(modele)req.push(
+    {copyPaste:{source:finGr(modele.sheetId,0,1,0,5),destination:finGr(id,0,1,0,5),pasteType:'PASTE_NORMAL'}},
+    {copyPaste:{source:finGr(modele.sheetId,1,2,0,5),destination:finGr(id,1,1000,0,5),pasteType:'PASTE_FORMAT'}},
+    {copyPaste:{source:finGr(modele.sheetId,1,2,0,5),destination:finGr(id,1,1000,0,5),pasteType:'PASTE_DATA_VALIDATION'}},
+    {repeatCell:{range:finGr(id,1,1000,0,5),cell:{userEnteredFormat:{textFormat:{bold:false}}},fields:'userEnteredFormat.textFormat.bold'}});
+  else req.push({repeatCell:{range:finGr(id,0,1,0,5),cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});
+  larg.forEach((px,i)=>req.push({updateDimensionProperties:{range:{sheetId:id,dimension:'COLUMNS',startIndex:i,endIndex:i+1},properties:{pixelSize:px},fields:'pixelSize'}}));
+  await finBatch(f.base,req);
+  if(!modele)await finValeurs(f.base,[{range:`${finQ(y)}!A1:E1`,values:[['Date','Description','Montant','Type','Compte']]}]);
+  f.sheets.push({sheetId:id,title:String(y),index:modele?modele.index+1:0,hidden:false});
+  await finComptesAnnee(y,f);
+  await finBilanAnnees(f);
+  return id;
+}
+// La colonne d'une année dans Comptes : l'année d'avant (ou INIT) plus les
+// mouvements de l'année, compte par compte ; la ligne TOTAL en fait la somme.
+async function finComptesAnnee(y,f){
+  const c=f.sheets.find(x=>/^comptes?$/i.test(String(x.title).trim())); if(!c)return null;
+  const r=await authFetch(`${f.base}/values/${encodeURIComponent(`${c.title}!A:Z`)}`); if(!r.ok)return null;
+  const v=(await r.json()).values||[], h=(v[0]||[]).map(x=>String(x==null?'':x).trim());
+  if(h.includes(String(y)))return null;
+  let prec=-1; h.forEach((t,i)=>{ if(finEstAnnee(t)&&+t<y)prec=i; });
+  if(prec<0)prec=h.findIndex(t=>/^init/i.test(t)); if(prec<0)prec=1;
+  const col=prec+1, occupee=v.some(row=>String(row[col]==null?'':row[col]).trim()!=='');
+  const req=[]; if(occupee)req.push({insertDimension:{range:{sheetId:c.sheetId,dimension:'COLUMNS',startIndex:col,endIndex:col+1},inheritFromBefore:true}});
+  req.push({copyPaste:{source:finGr(c.sheetId,0,Math.max(v.length,1),prec,prec+1),destination:finGr(c.sheetId,0,Math.max(v.length,1),col,col+1),pasteType:'PASTE_FORMAT'}});
+  await finBatch(f.base,req);
+  const sep=finSepArg(f.locale), L=finCol(col), P=finCol(prec), tot=v.findIndex(row=>/^total$/i.test(String(row[0]||'').trim()));
+  const data=[{range:`${finQ(c.title)}!${L}1`,values:[[String(y)]]}];
+  v.forEach((row,i)=>{ if(!i||!String(row[0]||'').trim())return; const n=i+1;
+    data.push({range:`${finQ(c.title)}!${L}${n}`,values:[[i===tot?`=SUM(${L}2:${L}${n-1})`:`=${P}${n}+SUMIF(${finQ(y)}!$E:$E${sep}$A${n}${sep}${finQ(y)}!$C:$C)`]]}); });
+  await finValeurs(f.base,data);
+  return {sheetId:c.sheetId,titre:c.title,col};
+}
+// LE BILAN : l'année choisie en B1 ; les dépenses et rentrées par type
+// (la liste de l'onglet Catégorie) et par mois, lues dans l'onglet de l'année.
+const FIN_MOIS_COURTS=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+async function finBilanAnnees(f){
+  const bi=f.sheets.find(x=>x.title==='Bilan'); if(!bi)return;
+  const ans=f.sheets.filter(x=>finEstAnnee(x.title)&&!x.hidden).map(x=>x.title).sort();
+  await finBatch(f.base,[{setDataValidation:{range:finGr(bi.sheetId,0,1,1,2),rule:{condition:{type:'ONE_OF_LIST',values:ans.map(t=>({userEnteredValue:t}))},showCustomUi:true,strict:true}}}]);
+}
+async function finBilanCreer(f,annee){
+  if(f.sheets.some(x=>x.title==='Bilan'))return null;
+  const id=finNouvelId(f.sheets), sep=finSepArg(f.locale), N=40, cat=f.sheets.find(x=>/^cat[ée]gorie/i.test(String(x.title)));
+  const plage=c=>`INDIRECT("'"&$B$1&"'!${c}:${c}")`;
+  const somme=(m,critere)=>`SUMIFS(${plage('C')}${critere?`${sep}${plage('D')}${sep}${critere}`:''}${sep}${plage('A')}${sep}">="&DATE($B$1${sep}${m}${sep}1)${sep}${plage('A')}${sep}"<"&DATE($B$1${sep}${m+1}${sep}1))`;
+  const lignes=[];
+  for(let k=0;k<N;k++){ const n=4+k, t=cat?`${finQ(cat.title)}!A${k+2}`:'""';
+    lignes.push([cat?`=IF(${t}=""${sep}""${sep}${t})`:'',...FIN_MOIS_COURTS.map((x,m)=>`=IF($A${n}=""${sep}""${sep}${somme(m+1,`$A${n}`)})`),`=IF($A${n}=""${sep}""${sep}SUM(B${n}:M${n}))`]); }
+  const tot=4+N+1;
+  await finBatch(f.base,[{addSheet:{properties:{sheetId:id,title:'Bilan',index:0,gridProperties:{rowCount:tot+2,columnCount:14,frozenRowCount:3,frozenColumnCount:1}}}},
+    {repeatCell:{range:finGr(id,0,1,0,1),cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}},
+    {repeatCell:{range:finGr(id,2,3,0,14),cell:{userEnteredFormat:{textFormat:{bold:true},horizontalAlignment:'CENTER'}},fields:'userEnteredFormat(textFormat.bold,horizontalAlignment)'}},
+    {repeatCell:{range:finGr(id,tot-1,tot,0,14),cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}},
+    {repeatCell:{range:finGr(id,3,tot,1,14),cell:{userEnteredFormat:{numberFormat:{type:'CURRENCY',pattern:'#,##0.00 €;[Red]-#,##0.00 €;"–"'}}},fields:'userEnteredFormat.numberFormat'}},
+    {updateDimensionProperties:{range:{sheetId:id,dimension:'COLUMNS',startIndex:0,endIndex:1},properties:{pixelSize:150},fields:'pixelSize'}}]);
+  f.sheets.push({sheetId:id,title:'Bilan',index:0,hidden:false});
+  await finValeurs(f.base,[{range:'Bilan!A1:B1',values:[['Année',String(annee)]]},
+    {range:'Bilan!A3:N3',values:[['Type',...FIN_MOIS_COURTS,'Total']]},
+    {range:`Bilan!A4:N${3+N}`,values:lignes},
+    {range:`Bilan!A${tot}:N${tot}`,values:[['Total du mois',...FIN_MOIS_COURTS.map((x,m)=>`=${somme(m+1,'')}`),`=SUM(B${tot}:M${tot})`]]}]);
+  await finBilanAnnees(f);
+  return id;
+}
+// ── LE PASSAGE AU NOUVEAU FORMAT (une fois) ──
+// « Finances » devient l'onglet de son année (2026) — renommé, donc les
+// formules qui le lisent suivent ; les lignes d'une autre année vont dans
+// leur onglet. Les deux années suivantes sont créées, Comptes reçoit leurs
+// colonnes, un onglet Bilan résume. Avant tout, une copie cachée de
+// « Finances » et de « Comptes ». Annulable tant que rien n'a bougé.
+let finFmtAnnul=null;
+function finFmtPlan(){
+  const ans={}, cur=finAnneeCourante();
+  parseDepenses().forEach(d=>{ const a=finAnneeDe(d); if(a)ans[a]=(ans[a]||0)+1; });
+  const ys=Object.keys(ans).map(Number).sort((a,b)=>a-b), base=ys.length?ys[0]:cur;
+  const crees=[...new Set(ys.filter(y=>y!==base).concat([cur+1,cur+2]).filter(y=>y>base))].sort((a,b)=>a-b);
+  return {base,crees,ans,deplace:ys.filter(y=>y!==base).reduce((t,y)=>t+ans[y],0)};
+}
+function finFmtOuvrir(){
+  const p=finFmtPlan(), n=p.ans[p.base]||0;
+  document.getElementById('finFmtCorps').innerHTML=`
+    <p>Un onglet par année, pour une compta facile à lire et à tenir année après année. Ce que fera le bouton, une seule fois :</p>
+    <ul class="fin-fmt-l">
+      <li><b>« ${tdEsc(finDebugInfo.financeSheet||'Finances')} » devient l'onglet « ${p.base} »</b> (${n} ligne${n>1?'s':''}) : rien n'est retapé, tes formules suivent.${p.deplace?` ${p.deplace} ligne${p.deplace>1?'s':''} d'une autre année rejoignent l'onglet de leur année.`:''}</li>
+      <li><b>${p.crees.map(y=>`« ${y} »`).join(', ')}</b> : prêts, mêmes colonnes et formats — Date | Description | Montant | Type | Compte. Plus de colonne Mois : le mois vient de la date. Les années suivantes se créent seules, à la première ligne placée.</li>
+      <li><b>Comptes</b> : une colonne par année, calculée (l'année d'avant + les mouvements de l'année).</li>
+      <li><b>Bilan</b> : un nouvel onglet ; tu choisis l'année, il donne chaque type, mois par mois, et le total du mois.</li>
+      <li><b>Sauvegarde</b> : une copie cachée de « Finances » et de « Comptes », avant tout changement.</li>
+    </ul>
+    <p class="ca-aide">L'appli et le skill « maj-finances » suivent le nouveau format : les lignes collées vont dans l'onglet de leur année. Annulable une minute après.</p>
+    <div id="finFmtEtat"></div>`;
+  document.getElementById('finFmtGo').disabled=false;
+  modalOuvre('finFmtModal');
+}
+async function finFmtLancer(){
+  const go=document.getElementById('finFmtGo'), etat=document.getElementById('finFmtEtat');
+  go.disabled=true; etat.textContent='Transformation du fichier…';
+  const fait={crees:[],comptes:[],bilan:null,sauvegardes:[],base:null,ancien:null,deplace:0};
+  try{
+    let f=await finImpLireFichier(null);
+    if(f.sheets.some(x=>finEstAnnee(x.title)&&!x.hidden))throw new Error('le fichier a déjà des onglets d\'année');
+    if(f.sheetId==null)throw new Error(`onglet « ${f.titre} » introuvable`);
+    const p=finFmtPlan(); fait.base=String(p.base); fait.ancien=f.titre;
+    if(f.sheets.some(x=>x.title===fait.base))throw new Error(`un onglet « ${fait.base} » existe déjà`);
+    // 1. Les copies de sauvegarde, puis le renommage.
+    const comptes=f.sheets.find(x=>/^comptes?$/i.test(String(x.title).trim())), req=[];
+    [[f.sheetId,`${f.titre} (sauvegarde)`],...(comptes?[[comptes.sheetId,`${comptes.title} (sauvegarde)`]]:[])].forEach(([src,nom])=>{
+      if(f.sheets.some(x=>x.title===nom))return;
+      const id=finNouvelId(f.sheets.concat(fait.sauvegardes.map(s=>({sheetId:s})))), pos=f.sheets.length+fait.sauvegardes.length; fait.sauvegardes.push(id);
+      req.push({duplicateSheet:{sourceSheetId:src,newSheetId:id,newSheetName:nom,insertSheetIndex:pos}},
+        {updateSheetProperties:{properties:{sheetId:id,hidden:true},fields:'hidden'}}); });
+    req.push({updateSheetProperties:{properties:{sheetId:f.sheetId,title:fait.base},fields:'title'}});
+    await finBatch(f.base,req);
+    // 2. Les années suivantes.
+    f=await finImpLireFichier(fait.base);
+    for(const y of p.crees){ await finCreerAnnee(y,f); fait.crees.push(String(y)); fait.comptes.push(String(y)); }
+    // 3. Les lignes d'une autre année rejoignent leur onglet (formules et formats compris).
+    const autres=[]; f.valeurs.forEach((r,i)=>{ if(!i||!r.some(c=>c!==''))return; const a=finAnneeDe({mois:String(r[5]||''),date:finParseDate(r[0])}); if(a&&String(a)!==fait.base)autres.push({i,a}); });
+    if(autres.length){
+      const m=await finMeta(), q=[], pos={};
+      autres.forEach(({i,a})=>{ const t=m.sheets.find(x=>x.title===String(a)); if(!t)return; pos[a]=(pos[a]||0)+1;
+        q.push({copyPaste:{source:finGr(f.sheetId,i,i+1,0,5),destination:finGr(t.sheetId,pos[a],pos[a]+1,0,5),pasteType:'PASTE_NORMAL'}}); });
+      autres.map(x=>x.i).sort((x,y)=>y-x).forEach(i=>q.push({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:i,endIndex:i+1}}}));
+      await finBatch(f.base,q); fait.deplace=autres.length;
+    }
+    // 4. Le Bilan.
+    f=await finImpLireFichier(fait.base);
+    fait.bilan=await finBilanCreer(f,finAnneeCourante());
+    // 5. Vérifier ce que les formules donnent.
+    const erreurs=await finFmtVerifier(f);
+    finFmtAnnul=fait.deplace?null:fait;
+    etat.innerHTML=`<div class="fin-fmt-ok">Fichier transformé : onglets ${[fait.base,...fait.crees].join(', ')}, Comptes, Bilan.${erreurs.length?`<br><span class="fin-imp-err">Formules à vérifier : ${erreurs.map(tdEsc).join(' · ')}</span>`:''}</div>
+      ${finFmtAnnul?'<button class="ca-lienbtn" onclick="finFmtAnnuler()">Annuler la transformation</button>':'<span class="ca-aide">Des lignes ont changé d\'onglet : pour revenir en arrière, les copies « (sauvegarde) » sont dans le fichier.</span>'}`;
+    go.hidden=true;
+    toast('Finances : nouveau format en place','ok');
+    if(finFmtAnnul)setTimeout(()=>{ if(finFmtAnnul===fait)finFmtAnnul=null; },60000);
+    await reloadFinancesData();
+  }catch(e){
+    etat.innerHTML=`<span class="fin-imp-err">Arrêt : ${tdEsc(e.message||String(e))}. ${fait.sauvegardes.length?'Les copies « (sauvegarde) » sont dans le fichier.':''}</span>`;
+    go.disabled=false;
+  }
+}
+async function finFmtVerifier(f){
+  const err=[], lire=async(rg)=>{ try{ const r=await authFetch(`${f.base}/values/${encodeURIComponent(rg)}`); return r.ok?((await r.json()).values||[]):[]; }catch(e){ return []; } };
+  const c=f.sheets.find(x=>/^comptes?$/i.test(String(x.title).trim()));
+  const v=c?await lire(`${c.title}!A1:Z30`):[];
+  v.forEach((row,i)=>row.forEach((x,j)=>{ if(/^#/.test(String(x)))err.push(`Comptes ${finCol(j)}${i+1} (${x})`); }));
+  (await lire('Bilan!A1:N50')).forEach((row,i)=>row.forEach((x,j)=>{ if(/^#/.test(String(x))&&err.length<8)err.push(`Bilan ${finCol(j)}${i+1} (${x})`); }));
+  return err;
+}
+async function finFmtAnnuler(){
+  const fait=finFmtAnnul; if(!fait)return; finFmtAnnul=null;
+  try{
+    const m=await finMeta(), req=[];
+    const comptes=m.sheets.find(x=>/^comptes?$/i.test(String(x.title).trim()));
+    if(comptes&&fait.comptes.length){
+      const h=((await finLireOnglet(m.base,comptes.title,false))[0]||[]).map(x=>String(x==null?'':x).trim());
+      fait.comptes.map(y=>h.indexOf(y)).filter(i=>i>=0).sort((a,b)=>b-a).forEach(i=>req.push({deleteDimension:{range:{sheetId:comptes.sheetId,dimension:'COLUMNS',startIndex:i,endIndex:i+1}}}));
+    }
+    m.sheets.filter(x=>fait.crees.includes(x.title)||x.title==='Bilan'&&fait.bilan!=null||fait.sauvegardes.includes(x.sheetId)).forEach(x=>req.push({deleteSheet:{sheetId:x.sheetId}}));
+    const b=m.sheets.find(x=>x.title===fait.base); if(b)req.push({updateSheetProperties:{properties:{sheetId:b.sheetId,title:fait.ancien},fields:'title'}});
+    await finBatch(m.base,req);
+    modalFerme('finFmtModal'); toast('Finances : ancien format remis','ok'); await reloadFinancesData();
   }catch(e){ toast(`Finances : annulation impossible (${e.message||e})`,'err'); }
 }
 
@@ -25323,7 +25574,8 @@ async function renderFinancesPage() {
   const enCours=finAnnee===finAnneeCourante();
   document.getElementById('finAnnees').innerHTML=`<div class="fin-tete"><div class="ca-vues fin-annees" role="tablist" aria-label="Année">${annees.map(a=>
     `<button class="ca-vue${a===finAnnee?' on':''}" role="tab" aria-selected="${a===finAnnee}" onclick="finChoisirAnnee(${a})">${a}</button>`).join('')}</div>
-    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 PLACER DES LIGNES</button></div>`;
+    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 PLACER DES LIGNES</button>
+    ${!finFormatAnnees()&&finDebugInfo.financeSheet?`<button class="crp-btn fin-imp-btn fin-fmt-btn" onclick="finFmtOuvrir()" title="Passer le fichier à un onglet par année (2027, 2028…), avec un Bilan — une seule fois">🗂 NOUVEAU FORMAT</button>`:''}</div>`;
   const comptes  = parseComptes(finAnnee);
   const depenses = parseDepenses().filter(d=>finAnneeDe(d)===finAnnee);
 
@@ -26705,7 +26957,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.155.0';
+const APP_VERSION='v1.156.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
