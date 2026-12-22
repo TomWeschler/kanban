@@ -901,9 +901,8 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 /* accounts */
 .fin-accounts-wrap{display:flex;gap:0.7rem;align-items:stretch}
 .fin-accounts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:0.45rem;flex:1;min-width:0}
-.fin-accounts-side{flex-shrink:0;width:260px;display:flex;flex-direction:column;gap:0.45rem}
-.fin-accounts-gif{border-radius:6px;overflow:hidden;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.35);flex:1 1 auto;min-height:90px;display:flex}
-.fin-pv{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--green);padding:0.55rem 0.65rem}
+.fin-accounts-gif{flex-shrink:0;width:260px;border-radius:6px;overflow:hidden;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.35);align-self:stretch;display:flex}
+.fin-pv{flex-shrink:0;width:210px;align-self:stretch;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--green);padding:0.55rem 0.65rem}
 .fin-pv-t{font-family:'Space Mono',var(--sys-mono);font-size:0.54rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-mid);margin-bottom:0.3rem}
 .fin-pv-v{font-family:'Space Mono',var(--sys-mono);font-size:1.05rem;font-weight:700;line-height:1.1}
 .fin-pv-v.gain,.fin-pv-l b.gain{color:var(--green)}.fin-pv-v.perte,.fin-pv-l b.perte{color:var(--danger)}
@@ -913,7 +912,8 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .fin-pv-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fin-pv-l b{font-family:'Space Mono',var(--sys-mono);font-weight:700;white-space:nowrap}
 .fin-accounts-gif img{width:100%;height:100%;object-fit:cover;display:block;opacity:0.92;transition:opacity 0.2s}
 .fin-accounts-gif:hover img{opacity:1}
-@media (max-width:1100px){.fin-accounts-gif{display:none}.fin-accounts-wrap{flex-wrap:wrap}.fin-accounts-side{width:100%}}
+@media (max-width:1100px){.fin-accounts-gif{display:none}}
+@media (max-width:760px){.fin-accounts-wrap{flex-wrap:wrap}.fin-pv{width:100%}}
 .fin-account{background:var(--surface);border:1px solid var(--border);padding:0.55rem 0.65rem;position:relative;overflow:hidden;transition:border-color 0.15s}
 .fin-account:hover{border-color:var(--border2)}
 .fin-account-name{font-family:'Space Mono',var(--sys-mono);font-size:0.48rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-mid);margin-bottom:0.32rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1893,6 +1893,46 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-imp-t tr.remp td.ou{color:var(--accent)}
 .fin-imp-t td.ou b{color:var(--text-mid);font-weight:600}
 .fin-account-lien{cursor:pointer}.fin-account-lien:hover{border-color:var(--border2)}
+.fin-an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.6rem;margin-bottom:0.8rem}
+.fin-an-kpi{background:var(--surface);border:1px solid var(--border);padding:0.6rem 0.75rem;min-width:0}
+.fin-an-kpi-l{font-family:'Space Mono',var(--sys-mono);font-size:0.52rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim)}
+.fin-an-kpi-v{font-family:'Space Mono',var(--sys-mono);font-size:1.15rem;font-weight:700;color:var(--text);margin:0.25rem 0 0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-an-kpi-s{font-size:0.62rem;color:var(--text-dim)}
+.fin-an-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0.8rem;margin-bottom:0.8rem;align-items:start}
+.fin-an-g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.fin-box-aide{font-size:0.58rem;color:var(--text-dim)}
+.fin-mois{width:100%;border-collapse:collapse;font-size:0.7rem}
+.fin-mois th{text-align:right;font-family:'Space Mono',var(--sys-mono);font-size:0.5rem;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);padding:0.25rem 0.4rem;border-bottom:1px solid var(--border)}
+.fin-mois th:first-child,.fin-mois td:first-child{text-align:left}
+.fin-mois td{text-align:right;padding:0.28rem 0.4rem;border-bottom:1px solid rgba(255,255,255,0.04);font-family:'Space Mono',var(--sys-mono);white-space:nowrap;position:relative}
+.fin-mois td:first-child{font-family:inherit;color:var(--text-mid)}
+.fin-mois tbody tr{cursor:pointer}.fin-mois tbody tr:hover td{background:var(--surface2)}.fin-mois tbody tr.on td{background:rgba(124,106,255,0.14)}
+.fin-mois tr.vide td{opacity:0.45}
+.fin-mois .g{color:var(--green)}.fin-mois .r{color:var(--danger)}.fin-mois-t{color:var(--text-mid)}
+.fin-mois-barre{position:absolute;right:0.4rem;bottom:2px;height:2px;background:var(--danger);opacity:0.45;border-radius:2px;max-width:calc(100% - 0.8rem)}
+.fin-mois tfoot td{font-weight:700;border-top:1px solid var(--border);border-bottom:0;padding-top:0.4rem}
+.fin-cats{display:flex;flex-direction:column;gap:0.18rem}
+.fin-cat-l{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) 4.6rem 2.6rem 4.6rem;align-items:center;gap:0.5rem;font-size:0.7rem;padding:0.16rem 0.3rem;border-radius:4px}
+.fin-cat-l[onclick]{cursor:pointer}.fin-cat-l[onclick]:hover,.fin-cat-l.on{background:var(--surface2)}.fin-cat-l.on .fin-cat-n{color:var(--accent)}
+.fin-cat-n{color:var(--text-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-cat-b{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}.fin-cat-b span{display:block;height:100%;background:var(--danger);opacity:0.75;border-radius:4px}
+.fin-cat-v{text-align:right;font-family:'Space Mono',var(--sys-mono);font-weight:700;color:var(--text)}
+.fin-cat-p{text-align:right;font-family:'Space Mono',var(--sys-mono);color:var(--text-mid)}
+.fin-cat-m{text-align:right;font-family:'Space Mono',var(--sys-mono);font-size:0.62rem;color:var(--text-dim)}
+.fin-cat-note{margin-top:0.5rem;padding-top:0.45rem;border-top:1px solid var(--border);font-size:0.66rem;color:var(--text-mid)}
+.fin-rep{display:flex;flex-direction:column;gap:0.4rem}
+.fin-rep-l{display:grid;grid-template-columns:8px minmax(0,1fr) auto 3.2rem;align-items:center;gap:0.45rem;font-size:0.68rem}
+.fin-rep-l i{width:8px;height:8px;border-radius:2px}.fin-rep-l span{color:var(--text-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-rep-l b{font-family:'Space Mono',var(--sys-mono);color:var(--text)}.fin-rep-l em{font-style:normal;text-align:right;font-family:'Space Mono',var(--sys-mono);color:var(--text-dim)}
+.fin-tx-barre{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem}
+.fin-tx-barre .fin-tx-q{flex:1 1 14rem;min-width:0}.fin-tx-barre .ca-tri{flex:0 1 auto;width:auto;max-width:12rem}
+.fin-tx-res{font-size:0.68rem;color:var(--text-mid);margin-bottom:0.5rem}.fin-tx-res .g{color:var(--green)}.fin-tx-res .r{color:var(--danger)}
+.fin-tx-th{cursor:pointer;user-select:none}.fin-tx-th:hover,.fin-tx-th.on{color:var(--text)}.fin-tx-th.d{text-align:right}
+.fin-tx-desc{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.fin-cat-pill{cursor:pointer;line-height:inherit}
+.fin-tx-plus{display:flex;gap:0.8rem;align-items:center;justify-content:center;margin-top:0.7rem}
+@media (max-width:900px){.fin-an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fin-an-g,.fin-an-g2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.fin-cat-l{grid-template-columns:minmax(0,6rem) minmax(0,1fr) 4.4rem 2.4rem}.fin-cat-m{display:none}}
 
 /* Une section hors de l'écran n'est ni mise en page ni peinte : une longue
    collection se filtre aussi vite qu'une courte. */
@@ -25555,13 +25595,13 @@ function finPlusValuesHtml(comptes,depenses){
   const annee=finComptesInfo.annee, l=(depenses||[]).filter(d=>finEstPlusValue(d.cat));
   const eur=v=>`${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR',{maximumFractionDigits:0})} €`;
   const cls=v=>v>0?'gain':v<0?'perte':'';
-  if(!l.length)return `<div class="fin-pv"><div class="fin-pv-t">Plus-values ${annee}</div><div class="fin-pv-v">—</div>
+  if(!l.length)return `<div class="fin-pv"><div class="fin-pv-t">Plus-value Bourse ${annee}</div><div class="fin-pv-v">—</div>
     <div class="fin-pv-sub">Rien pour ${annee} : les lignes de Type « Plus-value » (la mise à jour des placements, en fin d'année) s'additionnent ici.</div></div>`;
   const par={}; l.forEach(d=>{ const k=d.compte||'—'; par[k]=par[k]||{v:0,n:0}; par[k].v+=d.amount; par[k].n++; });
   const total=l.reduce((t,d)=>t+d.amount,0);
   const base=Object.keys(par).reduce((t,k)=>{ const c=comptes.find(x=>x.name.toLowerCase()===k.toLowerCase()); return t+(c&&c.initial>0?c.initial:0); },0);
   const lignes=Object.entries(par).sort((a,b)=>Math.abs(b[1].v)-Math.abs(a[1].v));
-  return `<div class="fin-pv"><div class="fin-pv-t">Plus-values ${annee}</div>
+  return `<div class="fin-pv"><div class="fin-pv-t">Plus-value Bourse ${annee}</div>
     <div class="fin-pv-v ${cls(total)}">${eur(total)}</div>
     <div class="fin-pv-sub">${base>0?`${total>=0?'+':'−'}${Math.abs(total/base*100).toLocaleString('fr-FR',{maximumFractionDigits:1})} % sur ces comptes · `:''}${l.length} ligne${l.length>1?'s':''} « Plus-value »</div>
     <div class="fin-pv-l">${lignes.map(([k,x])=>`<div title="${MD_ATT(`${k} : ${x.n} ligne${x.n>1?'s':''}`)}"><span>${tdEsc(k)}</span><b class="${cls(x.v)}">${eur(x.v)}</b></div>`).join('')}</div></div>`;
@@ -25593,167 +25633,94 @@ function renderFinAccounts(comptes, depenses) {
     <div class="fin-section-lbl">COMPTES & ÉPARGNE</div>
     <div class="fin-accounts-wrap">
       <div class="fin-accounts">${cards}</div>
-      <div class="fin-accounts-side">${finPlusValuesHtml(comptes,depenses)}
-        <div class="fin-accounts-gif"><img src="gifs/zen3.gif" alt="" loading="lazy"></div></div>
+      ${finPlusValuesHtml(comptes,depenses)}
+      <div class="fin-accounts-gif"><img src="gifs/zen3.gif" alt="" loading="lazy"></div>
     </div>`;
 }
 
 // ════════════════════════════════════════════════════
 // FINANCES — CHARTS
 // ════════════════════════════════════════════════════
+// L'ANALYSE DE L'ANNÉE. Les flux d'argent — rentrées et dépenses — sans
+// les mouvements internes ni les plus-values de placement (des réévaluations,
+// pas de l'argent qui entre). Un bilan en quatre chiffres, le mois par mois,
+// les postes de dépense ; puis le patrimoine et sa répartition. Un mois ou un
+// poste cliqué filtre les transactions.
+const FIN_MOIS_NOMS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const finEstFlux=d=>!/^interne$/i.test(String(d.cat||'').trim())&&!finEstPlusValue(d.cat);
+const finEur0=v=>`${v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR',{maximumFractionDigits:0})} €`;
+const finEurS=v=>`${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR',{maximumFractionDigits:0})} €`;
+function finBilan(depenses){
+  const f=depenses.filter(finEstFlux);
+  const rent=f.filter(d=>d.amount>0).reduce((t,d)=>t+d.amount,0), dep=f.filter(d=>d.amount<0).reduce((t,d)=>t-d.amount,0);
+  const parCat={}; f.filter(d=>d.amount<0).forEach(d=>{ parCat[d.cat]=(parCat[d.cat]||0)-d.amount; });
+  const mois={}; f.forEach(d=>{ const k=d.date.slice(0,7); const m=mois[k]=mois[k]||{rent:0,dep:0,n:0}; if(d.amount>0)m.rent+=d.amount; else m.dep-=d.amount; m.n++; });
+  return {rent,dep,parCat,mois};
+}
 function renderFinCharts(comptes, depenses) {
-  const MONTHS_FR = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
-
-  // Map each compte name → palette color (same as account cards)
-  const compteColorMap = {};
-  comptes.forEach((c, i) => { compteColorMap[c.name] = FIN_PALETTE[i % FIN_PALETTE.length]; });
-  // Fuzzy match: find color for a compte string from depenses
-  const compteColor = name => {
-    if (compteColorMap[name]) return compteColorMap[name];
-    const found = Object.keys(compteColorMap).find(k =>
-      k.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(k.toLowerCase())
-    );
-    return found ? compteColorMap[found] : '#94a3b8';
-  };
-
-  // All individual dates sorted ascending (col A — no aggregation)
-  const allDates   = [...new Set(depenses.map(d => d.date).filter(Boolean))].sort();
-  // All unique comptes (each = one stacked area)
-  const allComptes = [...new Set(depenses.map(d => d.compte).filter(Boolean))];
-  // Category totals split by sign: negative = dépense, positive = gain
-  const byCatDep = {}, byCatGain = {};
-  depenses.forEach(d => {
-    const cat = d.cat || 'Autre';
-    if (d.amount < 0) byCatDep[cat]  = (byCatDep[cat]  || 0) + Math.abs(d.amount);
-    if (d.amount > 0) byCatGain[cat] = (byCatGain[cat] || 0) + d.amount;
-  });
-  const catsDep  = Object.keys(byCatDep).sort((a,b)  => byCatDep[b]  - byCatDep[a]);
-  const catsGain = Object.keys(byCatGain).sort((a,b) => byCatGain[b] - byCatGain[a]);
-
-  // Short label for X axis: "14 jan", "2 fév" etc.
-  const shortDateLabel = iso => {
-    const [,mo,day] = iso.split('-');
-    return `${parseInt(day)} ${MONTHS_FR[parseInt(mo)-1]}`;
-  };
-
-  // Build account breakdown HTML — sorted descending by current value
-  const totalCurrent  = comptes.reduce((s,c) => s + (c.current||0), 0);
-  const sortedComptes = [...comptes].filter(c => c.current > 0)
-                          .sort((a,b) => b.current - a.current);
-  // Assign stable colors based on sorted order
-  const breakdownBar = sortedComptes.map((c, i) => {
-    const pct = totalCurrent > 0 ? c.current / totalCurrent * 100 : 0;
-    const col  = FIN_PALETTE[i % FIN_PALETTE.length];
-    return `<div title="${tdEsc(c.name)}: ${c.current.toLocaleString('fr-FR',{maximumFractionDigits:0})} € (${pct.toFixed(1)}%)"
-                 style="width:${pct}%;background:${col};transition:width 0.4s"></div>`;
-  }).join('');
-  const breakdownLegend = sortedComptes.map((c, i) => {
-    const pct = totalCurrent > 0 ? c.current / totalCurrent * 100 : 0;
-    const col  = FIN_PALETTE[i % FIN_PALETTE.length];
-    return `<div style="display:flex;align-items:center;gap:0.35rem;min-width:0">
-      <div style="width:8px;height:8px;flex-shrink:0;background:${col};border-radius:2px"></div>
-      <span style="font-family:'Space Mono',var(--sys-mono);font-size:0.5rem;color:var(--text-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
-            title="${tdEsc(c.name)}">${tdEsc(c.name)}</span>
-      <span style="font-family:'Space Mono',var(--sys-mono);font-size:0.5rem;color:var(--text);margin-left:auto;flex-shrink:0">${pct.toFixed(1)}%</span>
+  const annee=finComptesInfo.annee, B=finBilan(depenses), nbMois=finMoisEcoules(annee);
+  const epargne=B.rent-B.dep, taux=B.rent>0?epargne/B.rent*100:null;
+  const cats=Object.entries(B.parCat).sort((a,b)=>b[1]-a[1]);
+  const kpi=(l,v,sub,col)=>`<div class="fin-an-kpi"><div class="fin-an-kpi-l">${l}</div><div class="fin-an-kpi-v"${col?` style="color:${col}"`:''}>${v}</div><div class="fin-an-kpi-s">${sub}</div></div>`;
+  const kpis=`<div class="fin-an-kpis">
+    ${kpi(`Rentrées ${annee}`,finEur0(B.rent),`moy. ${finEur0(B.rent/nbMois)}/mois`,'var(--green)')}
+    ${kpi(`Dépenses ${annee}`,finEur0(B.dep),`moy. ${finEur0(B.dep/nbMois)}/mois`,'var(--danger)')}
+    ${kpi(`Épargne ${annee}`,finEurS(epargne),taux!=null?`taux d'épargne ${Math.round(taux)} %`:'—',epargne>=0?'var(--green)':'var(--danger)')}
+    ${kpi('Plus gros poste',cats.length?tdEsc(cats[0][0]):'—',cats.length?`${finEur0(cats[0][1])} · ${Math.round(cats[0][1]/(B.dep||1)*100)} % des dépenses`:'aucune dépense')}
+  </div>`;
+  // Le mois par mois : de janvier au mois en cours (ou à décembre).
+  const der=annee<finAnneeCourante()?12:Math.max(new Date().getMonth()+1,...Object.keys(B.mois).filter(k=>k.startsWith(String(annee))).map(k=>+k.slice(5,7)),1);
+  const lignesMois=[]; for(let m=1;m<=der;m++){ const k=`${annee}-${String(m).padStart(2,'0')}`; lignesMois.push([k,m,B.mois[k]||{rent:0,dep:0,n:0}]); }
+  const maxDep=Math.max(1,...lignesMois.map(x=>x[2].dep));
+  const moisHtml=`<table class="fin-mois"><thead><tr><th>Mois</th><th>Rentrées</th><th>Dépenses</th><th>Solde</th><th>Épargne</th></tr></thead><tbody>${lignesMois.map(([k,m,x])=>{
+      const sol=x.rent-x.dep, t=x.rent>0?Math.round(sol/x.rent*100):null;
+      return `<tr class="${x.n?'':'vide'}${finTx.mois===k?' on':''}" onclick="finTxFiltrer({mois:'${k}'})" title="Voir les transactions de ${FIN_MOIS_NOMS[m-1].toLowerCase()}">
+        <td>${FIN_MOIS_NOMS[m-1]}</td><td class="g">${x.rent?finEur0(x.rent):'—'}</td>
+        <td><span class="fin-mois-barre" style="width:${Math.round(x.dep/maxDep*100)}%"></span><span class="r">${x.dep?finEur0(x.dep):'—'}</span></td>
+        <td class="${sol>=0?'g':'r'}">${x.n?finEurS(sol):'—'}</td><td class="fin-mois-t">${t!=null?`${t} %`:'—'}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr><td>${annee}</td><td class="g">${finEur0(B.rent)}</td><td class="r">${finEur0(B.dep)}</td><td class="${epargne>=0?'g':'r'}">${finEurS(epargne)}</td><td class="fin-mois-t">${taux!=null?`${Math.round(taux)} %`:'—'}</td></tr></tfoot></table>`;
+  // Où va l'argent : chaque poste, sa part, sa moyenne par mois.
+  const maxCat=cats.length?cats[0][1]:1, top=cats.slice(0,12), reste=cats.slice(12);
+  const barre=(nom,v,clic)=>`<div class="fin-cat-l${clic&&finTx.cat===nom?' on':''}"${clic?` onclick="finTxFiltrer({cat:'${MD_ATT(nom).replace(/'/g,"\\'")}'})" title="Voir les transactions « ${MD_ATT(nom)} »"`:''}>
+      <span class="fin-cat-n">${tdEsc(nom)}</span><span class="fin-cat-b"><span style="width:${Math.max(2,Math.round(v/maxCat*100))}%"></span></span>
+      <span class="fin-cat-v">${finEur0(v)}</span><span class="fin-cat-p">${Math.round(v/(B.dep||1)*100)} %</span><span class="fin-cat-m">${finEur0(v/nbMois)}/mois</span></div>`;
+  const pk=comptes.find(c=>c.name==='Pokémon'), depPk=B.parCat['Pokémon']||0;
+  const catsHtml=cats.length?top.map(([n,v])=>barre(n,v,true)).join('')+(reste.length?barre(`Autres (${reste.length})`,reste.reduce((t,x)=>t+x[1],0),false):'')
+    +(pk&&depPk?`<div class="fin-cat-note">Pokémon : ${finEur0(depPk)} dépensés en ${annee} · cartes estimées ${finEur0(pk.current)}</div>`:'')
+    :'<div class="fin-empty">Aucune dépense</div>';
+  // La répartition des comptes, triée par valeur.
+  const totalCurrent=comptes.reduce((s,c)=>s+(c.current||0),0);
+  const tries=[...comptes].filter(c=>c.current>0).sort((a,b)=>b.current-a.current);
+  const breakdownBar=tries.map((c,i)=>{ const pct=totalCurrent>0?c.current/totalCurrent*100:0;
+    return `<div title="${tdEsc(c.name)}: ${c.current.toLocaleString('fr-FR',{maximumFractionDigits:0})} € (${pct.toFixed(1)}%)" style="width:${pct}%;background:${FIN_PALETTE[i%FIN_PALETTE.length]}"></div>`; }).join('');
+  const breakdownLegend=tries.map((c,i)=>{ const pct=totalCurrent>0?c.current/totalCurrent*100:0;
+    return `<div class="fin-rep-l"><i style="background:${FIN_PALETTE[i%FIN_PALETTE.length]}"></i><span title="${tdEsc(c.name)}">${tdEsc(c.name)}</span><b>${finEur0(c.current)}</b><em>${pct.toFixed(1)}%</em></div>`; }).join('');
+  document.getElementById('finCharts').innerHTML=`
+    <div class="fin-section-lbl">ANALYSE ${annee}</div>
+    ${kpis}
+    <div class="fin-an-g">
+      <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">MOIS PAR MOIS</span><span class="fin-box-aide">un mois cliqué filtre les transactions</span></div>${moisHtml}</div>
+      <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl" style="color:var(--danger)">OÙ VA L'ARGENT</span><span class="fin-box-aide">part des dépenses · moyenne par mois</span></div><div class="fin-cats">${catsHtml}</div></div>
+    </div>
+    <div class="fin-an-g fin-an-g2">
+      <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">ÉVOLUTION DU PATRIMOINE</span><button class="crp-btn" onclick="reloadFinancesData()">↻ RAFRAÎCHIR</button></div>
+        <div class="fin-wrap" style="height:230px" id="finChartArea"></div></div>
+      <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">RÉPARTITION DES COMPTES</span></div>
+        <div style="height:14px;border-radius:4px;overflow:hidden;display:flex;margin-bottom:0.8rem">${breakdownBar}</div>
+        <div class="fin-rep">${breakdownLegend}</div></div>
     </div>`;
-  }).join('');
-
-  document.getElementById('finCharts').innerHTML = `
-    <div class="fin-section-lbl">ANALYSE DES DÉPENSES</div>
-    <div class="fin-charts">
-      <div class="fin-box" style="display:flex;flex-direction:column">
-        <div class="fin-box-hdr">
-          <span class="fin-box-ttl">ÉVOLUTION DU PATRIMOINE</span>
-          <button class="crp-btn" onclick="reloadFinancesData()">↻ RAFRAÎCHIR</button>
-        </div>
-        <div class="fin-wrap" style="height:240px" id="finChartArea"></div>
-      </div>
-      <div class="fin-box" style="display:flex;flex-direction:column">
-        <div class="fin-box-hdr"><span class="fin-box-ttl">RÉPARTITION DES COMPTES</span></div>
-        <div style="height:14px;border-radius:4px;overflow:hidden;display:flex;margin-bottom:1rem">${breakdownBar}</div>
-        <div style="display:flex;flex-direction:column;gap:0.55rem;flex:1">${breakdownLegend}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:0.85rem">
-        <div class="fin-box" style="flex:1">
-          <div class="fin-box-hdr"><span class="fin-box-ttl" style="color:var(--danger)">▼ DÉPENSES PAR CATÉGORIE</span></div>
-          <div class="fin-wrap" style="height:190px" id="finChartDep"></div>
-        </div>
-        <div class="fin-box" style="flex:1">
-          <div class="fin-box-hdr"><span class="fin-box-ttl" style="color:var(--green)">▲ GAINS PAR CATÉGORIE</span></div>
-          <div class="fin-wrap" style="height:190px" id="finChartGain"></div>
-        </div>
-      </div>
-    </div>`;
-
-  // ── Single-line patrimoine evolution (total across all comptes) ──
-  const hostArea = document.getElementById('finChartArea');
-  if (hostArea && allDates.length) {
-    const getInitial = compteName => {
-      const exact = comptes.find(c => c.name === compteName);
-      if (exact) return exact.initial;
-      const fuzzy = comptes.find(c =>
-        c.name.toLowerCase().includes(compteName.toLowerCase()) ||
-        compteName.toLowerCase().includes(c.name.toLowerCase())
-      );
-      return fuzzy ? fuzzy.initial : 0;
-    };
-
-    // Starting point = ALL comptes from the Comptes sheet (not just those in Finance col E).
-    // Accounts that have no transactions are still part of the patrimoine.
-    const runningMap = {};
-    comptes.forEach(c => { runningMap[c.name] = c.initial || 0; });
-    // Also seed any compte present in Finance but not in Comptes sheet (initial = 0)
-    allComptes.forEach(c => { if (!(c in runningMap)) runningMap[c] = 0; });
-    const totalInitialAll = Object.values(runningMap).reduce((s,v) => s+v, 0);
-
-    const chartLabels = ['Début', ...allDates.map(shortDateLabel)];
-    const totalData   = [parseFloat(totalInitialAll.toFixed(2))];
-
-    allDates.forEach(date => {
-      // Apply transactions for every compte that appears in Finance
-      allComptes.forEach(compte => {
-        const dayDelta = depenses
-          .filter(d => d.date === date && d.compte === compte)
-          .reduce((s,d) => s + d.amount, 0);
-        runningMap[compte] = (runningMap[compte] || 0) + dayDelta;
-      });
-      // Total = sum of all comptes (including those with no transactions)
-      const total = Object.values(runningMap).reduce((s,v) => s+v, 0);
-      totalData.push(parseFloat(total.toFixed(2)));
-    });
-
-    // Une infobulle par point : le detail des transactions du jour, que la
-    // version Chart.js mettait dans son callback `afterBody`.
-    const eur=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:0})+'€';
-    const pts=chartLabels.map((lbl,i)=>{
-      if(!i)return {lbl,val:totalData[0],info:'Point de départ (valeurs initiales)'};
-      const date=allDates[i-1];
-      const txns=depenses.filter(d=>d.date===date);
-      const net=txns.reduce((s,d)=>s+d.amount,0);
-      const det=txns.slice(0,6).map(d=>`${d.desc||d.compte||'—'} : ${d.amount>=0?'+':''}${d.amount.toFixed(2)}€`);
-      if(txns.length>6)det.push(`… et ${txns.length-6} autres`);
-      det.push(`Net du jour : ${net>=0?'+':''}${net.toFixed(2)}€`);
-      return {lbl,val:totalData[i],info:det.join('\n')};
-    });
-    hostArea.innerHTML=gxLine(pts,{w:760,h:230,fmt:eur,titre:'Évolution du patrimoine'});
-  } else if (hostArea) {
-    hostArea.innerHTML = '<div class="fin-empty">Aucune dépense trouvée</div>';
-  }
-
-  // ── Two doughnuts: dépenses (negative) and gains (positive) ──
-  const CAT_COLORS = FIN_PALETTE.concat(['#94a3b8']);
-  const fmtK = v => v >= 1000
-    ? (v/1000).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+'K€'
-    : v.toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:0})+'€';
-
-  const makePie = (id, cats, byMap, key, centerColor) => {
-    const host = document.getElementById(id);
-    if (!host) return;
-    host.innerHTML = gxDonut(cats.map((c,i)=>({lbl:c,val:byMap[c],col:CAT_COLORS[i%CAT_COLORS.length]})),
-      {size:132,fmt:fmtK,centre:centerColor,vide:`Aucun ${key}`,titre:`Répartition — ${key}`});
-  };
-  makePie('finChartDep',  catsDep,  byCatDep,  'dep',  '#f87171');
-  makePie('finChartGain', catsGain, byCatGain, 'gain', '#4ade80');
+  // Le patrimoine fin de mois : le départ de l'année, plus les mouvements de
+  // chaque mois, compte par compte ; le dernier point est la valeur du jour
+  // (comptes et cartes), celle du bandeau.
+  const host=document.getElementById('finChartArea');
+  const total0=comptes.reduce((t,c)=>t+(c.initial||0),0);
+  const pts=[{lbl:'Début',val:Math.round(total0),info:`Début ${annee} : ${finEur0(total0)}`}];
+  let cumul=total0;
+  lignesMois.forEach(([k,m])=>{ const mv=depenses.filter(d=>d.date.slice(0,7)===k), net=mv.reduce((t,d)=>t+d.amount,0); cumul+=net;
+    pts.push({lbl:FIN_MOIS_NOMS[m-1].slice(0,3),val:Math.round(cumul),info:`Fin ${FIN_MOIS_NOMS[m-1].toLowerCase()} : ${finEur0(cumul)}\nMouvements du mois : ${finEurS(net)} (${mv.length} ligne${mv.length>1?'s':''})`}); });
+  const enCours=annee===finAnneeCourante();
+  pts.push({lbl:enCours?'Auj.':'Fin',val:Math.round(totalCurrent),info:`${enCours?'Aujourd\'hui':'Fin '+annee} : ${finEur0(totalCurrent)}\nLa valeur des comptes (onglet Comptes) et des cartes${Math.abs(totalCurrent-cumul)>=1?`\nÉcart avec les mouvements saisis : ${finEurS(totalCurrent-cumul)}`:''}`});
+  host.innerHTML=gxLine(pts,{w:760,h:220,fmt:v=>v.toLocaleString('fr-FR',{maximumFractionDigits:0})+'€',titre:'Évolution du patrimoine'});
 }
 
 // ════════════════════════════════════════════════════
@@ -25837,77 +25804,91 @@ function renderFinMilestone(comptes, depenses) {
 // ════════════════════════════════════════════════════
 // FINANCES — TRANSACTIONS TABLE
 // ════════════════════════════════════════════════════
+// Toutes les transactions de l'année, filtrables (recherche, catégorie,
+// compte, mois, sens) et triables par colonne ; 100 à la fois. Les filtres
+// restent d'une année à l'autre, sauf le mois.
+let finTx={q:'',cat:'',compte:'',mois:'',sens:'',tri:'date',desc:true,n:100}, finTxData=[], finTxT=null;
+const finCatCouleur=cat=>{ const c=tabSansAccent(String(cat||'')).toLowerCase();
+  if(/loyer|logement/.test(c))return '#38bdf8'; if(/essence|transport|voiture|carburant/.test(c))return '#fbbf24';
+  if(/cantine|course|aliment|sortie|resto/.test(c))return '#4ade80'; if(/sante|medecin|pharma/.test(c))return '#22d3ee';
+  if(/sport|jeux|loisir|pokemon/.test(c))return '#a855f7'; if(/salaire|particip|plus-?value/.test(c))return '#7c6aff';
+  if(/poker|bourse|invest/.test(c))return '#eab308'; if(/abonn|telephone/.test(c))return '#fb923c'; if(/voyage|cadeau/.test(c))return '#e879f9';
+  return '#94a3b8'; };
+function finTxFiltres(){
+  const q=tabSansAccent(finTx.q.trim()).toLowerCase();
+  const l=finTxData.filter(d=>(!q||tabSansAccent(`${d.desc} ${d.cat} ${d.compte}`).toLowerCase().includes(q))
+    &&(!finTx.cat||d.cat===finTx.cat)&&(!finTx.compte||d.compte===finTx.compte)&&(!finTx.mois||d.date.slice(0,7)===finTx.mois)
+    &&(!finTx.sens||(finTx.sens==='dep'?d.amount<0:d.amount>0)));
+  const cle={date:d=>d.date,desc:d=>tabSansAccent(d.desc||'').toLowerCase(),cat:d=>tabSansAccent(d.cat||'').toLowerCase(),compte:d=>tabSansAccent(d.compte||'').toLowerCase(),montant:d=>d.amount}[finTx.tri]||(d=>d.date);
+  const s=finTx.desc?-1:1;
+  return l.map((d,i)=>({d,i})).sort((a,b)=>{ const x=cle(a.d), y=cle(b.d); return (x<y?-1:x>y?1:0)*s||(b.d.date<a.d.date?-1:b.d.date>a.d.date?1:0)||a.i-b.i; }).map(x=>x.d);
+}
+function finTxFiltrer(o){
+  Object.assign(finTx,o,{n:100});
+  renderFinTable(finTxData);
+  // Le mois par mois et les postes montrent ce qui filtre.
+  document.querySelectorAll('.fin-mois tbody tr').forEach(tr=>tr.classList.toggle('on',(tr.getAttribute('onclick')||'').includes(`'${finTx.mois}'`)&&!!finTx.mois));
+  document.querySelectorAll('.fin-cat-l').forEach(x=>x.classList.toggle('on',!!finTx.cat&&x.querySelector('.fin-cat-n').textContent===finTx.cat));
+  if(o&&(o.mois||o.cat)){ const t=document.getElementById('finTable'); if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+function finTxTrier(col){ if(finTx.tri===col)finTx.desc=!finTx.desc; else { finTx.tri=col; finTx.desc=col==='date'||col==='montant'; } finTx.n=100; finTxMaj(); }
+function finTxPlus(tout){ finTx.n=tout?1e9:finTx.n+100; finTxMaj(); }
+function finTxRecherche(v){ finTx.q=v; finTx.n=100; clearTimeout(finTxT); finTxT=setTimeout(finTxMaj,150); }
+function finTxMaj(){
+  const el=document.getElementById('finTxCorps'); if(!el)return;
+  const l=finTxFiltres(), vus=l.slice(0,finTx.n);
+  const dep=l.filter(d=>d.amount<0).reduce((t,d)=>t-d.amount,0), rent=l.filter(d=>d.amount>0).reduce((t,d)=>t+d.amount,0);
+  const fmt=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  const th=(k,lib,droite)=>`<th class="fin-tx-th${finTx.tri===k?' on':''}${droite?' d':''}" onclick="finTxTrier('${k}')" title="Trier">${lib}${finTx.tri===k?(finTx.desc?' ↓':' ↑'):''}</th>`;
+  const filtre=finTx.q||finTx.cat||finTx.compte||finTx.mois||finTx.sens;
+  el.innerHTML=`<div class="fin-tx-res">${l.length} transaction${l.length>1?'s':''}${l.length?` · sorties <b class="r">${finEur0(dep)}</b> · entrées <b class="g">${finEur0(rent)}</b> · solde <b class="${rent-dep>=0?'g':'r'}">${finEurS(rent-dep)}</b>`:''}
+      ${filtre?` · <button class="ca-lienbtn" onclick="finTxFiltrer({q:'',cat:'',compte:'',mois:'',sens:''});document.getElementById('finTxQ').value=''">effacer les filtres</button>`:''}</div>
+    ${l.length?`<table class="fin-table"><thead><tr>${th('date','DATE')}${th('desc','DESCRIPTION')}${th('cat','CATÉGORIE')}${th('compte','COMPTE')}${th('montant','MONTANT',true)}</tr></thead><tbody>${vus.map(d=>{ const col=finCatCouleur(d.cat);
+      return `<tr><td style="white-space:nowrap">${d.date.slice(8,10)}/${d.date.slice(5,7)}/${d.date.slice(0,4)}</td>
+        <td class="fin-tx-desc" title="${MD_ATT(d.desc||'')}">${tdEsc(d.desc)||'—'}</td>
+        <td><button class="fin-cat-pill" style="color:${col};border-color:${col}44;background:${col}11" onclick="finTxFiltrer({cat:'${MD_ATT(d.cat).replace(/'/g,"\\'")}'})" title="Filtrer sur « ${MD_ATT(d.cat)} »">${tdEsc(d.cat)||'—'}</button></td>
+        <td style="color:var(--text-dim);white-space:nowrap">${tdEsc(d.compte)||'—'}</td>
+        <td style="text-align:right;font-weight:700;color:${d.amount>=0?'var(--green)':'var(--danger)'};white-space:nowrap">${fmt(d.amount)}</td></tr>`; }).join('')}</tbody></table>
+      ${l.length>vus.length?`<div class="fin-tx-plus"><button class="btn-nav out" onclick="finTxPlus(false)">Afficher 100 de plus</button><button class="ca-lienbtn" onclick="finTxPlus(true)">tout afficher (${l.length})</button></div>`:''}`
+    :'<div class="fin-empty">Aucune transaction ne correspond.</div>'}`;
+}
 function renderFinTable(depenses) {
-  const CAT_PALETTE = [
-    ['logement','loyer','#38bdf8'],['transport','carburant','#fbbf24'],
-    ['alimentation','courses','nourriture','#4ade80'],['restaurant','café','#a3e635'],
-    ['santé','médecin','pharmacie','#22d3ee'],['loisirs','sport','jeux','#a855f7'],
-    ['épargne','livret','#7c6aff'],['investissement','bourse','crypto','#eab308'],
-    ['abonnement','streamin','#fb923c'],['voyage','vacances','#e879f9'],
-  ];
-  const catColor = cat => {
-    const c = cat.toLowerCase();
-    for (const [,,col,...rest] of CAT_PALETTE) {
-      const terms = CAT_PALETTE.find(p => p.slice(0,-1).some(t => c.includes(t)));
-      if (terms && terms.slice(0,-1).some(t => c.includes(t))) return terms[terms.length-1];
-    }
-    return '#94a3b8';
-  };
-  // Simpler cat color approach
-  const getCatColor = cat => {
-    const c = (cat||'').toLowerCase();
-    if (c.includes('logement')||c.includes('loyer')) return '#38bdf8';
-    if (c.includes('transport')||c.includes('carburant')) return '#fbbf24';
-    if (c.includes('aliment')||c.includes('course')||c.includes('nourrit')) return '#4ade80';
-    if (c.includes('restaurant')||c.includes('café')||c.includes('cafe')) return '#a3e635';
-    if (c.includes('santé')||c.includes('sante')||c.includes('médecin')||c.includes('pharma')) return '#22d3ee';
-    if (c.includes('loisir')||c.includes('sport')||c.includes('jeux')||c.includes('jeu')) return '#a855f7';
-    if (c.includes('épargne')||c.includes('epargne')||c.includes('livret')) return '#7c6aff';
-    if (c.includes('invest')||c.includes('bourse')||c.includes('crypto')) return '#eab308';
-    if (c.includes('abonn')||c.includes('stream')) return '#fb923c';
-    if (c.includes('voyage')||c.includes('vacance')) return '#e879f9';
-    return '#94a3b8';
-  };
-
-  const sorted  = [...depenses].sort((a,b) => b.date.localeCompare(a.date));
-  const recent  = sorted.slice(0, 50);
-  const fmtAmt  = v => v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-
-  const rows = recent.map(d => {
-    const catCol = getCatColor(d.cat);
-    const amtColor = d.amount >= 0 ? 'var(--green)' : 'var(--danger)'; // positive=gain(green), negative=dépense(red)
-    return `<tr>
-      <td style="white-space:nowrap">${d.date}</td>
-      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${tdEsc(d.desc)||'—'}</td>
-      <td><span class="fin-cat-pill" style="color:${catCol};border-color:${catCol}44;background:${catCol}11">${tdEsc(d.cat)||'—'}</span></td>
-      <td style="color:var(--text-dim);white-space:nowrap">${tdEsc(d.compte)||'—'}</td>
-      <td style="text-align:right;font-weight:700;color:${amtColor}">${fmtAmt(d.amount)}</td>
-    </tr>`;
-  }).join('');
-
+  finTxData=depenses;
+  if(finTx.mois&&!depenses.some(d=>d.date.slice(0,7)===finTx.mois))finTx.mois='';
+  if(!depenses.length){
+    document.getElementById('finTable').innerHTML = `
+    <div class="fin-section-lbl">TRANSACTIONS ${finComptesInfo.annee}</div>
+    <div class="fin-box">
+      <div class="fin-empty">0 transaction parsée depuis l'onglet "Finance"</div>
+      <div style="font-family:'Space Mono',var(--sys-mono);font-size:0.48rem;color:var(--text-dim);margin-top:0.75rem;padding:0.75rem;background:var(--surface2);border:1px solid var(--border2);line-height:1.8">
+        <div style="color:var(--warn);font-weight:700;margin-bottom:0.4rem">⚠ DIAGNOSTIC</div>
+        ${finDebugInfo.error ? `<div style="color:var(--danger)">Erreur : ${tdEsc(String(finDebugInfo.error))}</div>` : ''}
+        <div>Onglets trouvés dans le spreadsheet : <b style="color:var(--text)">${tdEsc(finDebugInfo.sheetTitles.join(' · ')) || '—'}</b></div>
+        <div>Onglet "Comptes" détecté : <b style="color:${finDebugInfo.comptesSheet?'var(--green)':'var(--danger)'}">${tdEsc(finDebugInfo.comptesSheet||'NON TROUVÉ')}</b></div>
+        <div>Onglet "Finance" détecté : <b style="color:${finDebugInfo.financeSheet?'var(--green)':'var(--danger)'}">${tdEsc(finDebugInfo.financeSheet||'NON TROUVÉ')}</b></div>
+        <div>Lignes brutes reçues (Finance) : <b style="color:var(--text)">${finDepenses.length}</b></div>
+        <div style="margin-top:0.4rem;opacity:0.5">Attendu : col A=date · B=description · C=montant · D=catégorie · E=compte</div>
+      </div>
+    </div>`;
+    return;
+  }
+  const opt=(vals,cur,tous,lib)=>`<option value="">${tous}</option>`+vals.map(v=>`<option value="${MD_ATT(v)}"${v===cur?' selected':''}>${tdEsc(lib?lib(v):v)}</option>`).join('');
+  const cats=[...new Set(depenses.map(d=>d.cat))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const comptesL=[...new Set(depenses.map(d=>d.compte).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const mois=[...new Set(depenses.map(d=>d.date.slice(0,7)))].sort();
   document.getElementById('finTable').innerHTML = `
     <div class="fin-section-lbl">TRANSACTIONS ${finComptesInfo.annee}</div>
     <div class="fin-box">
-      ${recent.length
-        ? `<table class="fin-table">
-            <thead><tr><th>DATE</th><th>DESCRIPTION</th><th>CATÉGORIE</th><th>COMPTE</th><th style="text-align:right">MONTANT</th></tr></thead>
-            <tbody>${rows}</tbody>
-           </table>
-           ${sorted.length > 50 ? `<div style="font-family:'Space Mono',var(--sys-mono);font-size:0.46rem;color:var(--text-dim);text-align:right;margin-top:0.5rem">Affichage des 50 transactions les plus récentes sur ${sorted.length}</div>` : ''}`
-        : `<div class="fin-empty">0 transaction parsée depuis l'onglet "Finance"</div>
-           <div style="font-family:'Space Mono',var(--sys-mono);font-size:0.48rem;color:var(--text-dim);margin-top:0.75rem;padding:0.75rem;background:var(--surface2);border:1px solid var(--border2);line-height:1.9">
-             <div style="color:var(--warn);font-weight:700;margin-bottom:0.4rem">⚠ DIAGNOSTIC</div>
-             ${finDebugInfo.error ? `<div style="color:var(--danger)">Erreur : ${finDebugInfo.error}</div>` : ''}
-             <div>Onglets trouvés dans le spreadsheet : <b style="color:var(--text)">${finDebugInfo.sheetTitles.join(' · ') || '—'}</b></div>
-             <div>Onglet "Comptes" détecté : <b style="color:${finDebugInfo.comptesSheet?'var(--green)':'var(--danger)'}">${finDebugInfo.comptesSheet||'NON TROUVÉ'}</b></div>
-             <div>Onglet "Finance" détecté : <b style="color:${finDebugInfo.financeSheet?'var(--green)':'var(--danger)'}">${finDebugInfo.financeSheet||'NON TROUVÉ'}</b></div>
-             <div>Lignes brutes reçues (Finance) : <b style="color:var(--text)">${finDepenses.length}</b></div>
-             ${finDepenses.length ? finDepenses.slice(0,4).map((r,i)=>`<div style="margin-top:0.2rem;opacity:${i===0?'0.5':'1'}">
-               [${i===0?'header':'L'+i}] ${r.slice(0,6).map(c=>`<span style="border:1px solid var(--border);padding:0 4px;margin-right:2px">${String(c||'∅')}</span>`).join('')}
-             </div>`).join('') : ''}
-             <div style="margin-top:0.4rem;opacity:0.5">Attendu : col A=date · B=description · C=montant · D=catégorie · E=compte</div>
-           </div>`}
+      <div class="fin-tx-barre">
+        <input type="search" class="ca-q fin-tx-q" id="finTxQ" placeholder="Chercher une transaction…" value="${MD_ATT(finTx.q)}" oninput="finTxRecherche(this.value)">
+        <select class="ca-tri" onchange="finTxFiltrer({cat:this.value})" aria-label="Catégorie">${opt(cats,finTx.cat,'Toutes les catégories')}</select>
+        <select class="ca-tri" onchange="finTxFiltrer({compte:this.value})" aria-label="Compte">${opt(comptesL,finTx.compte,'Tous les comptes')}</select>
+        <select class="ca-tri" onchange="finTxFiltrer({mois:this.value})" aria-label="Mois">${opt(mois,finTx.mois,'Toute l\'année',k=>FIN_MOIS_NOMS[+k.slice(5,7)-1])}</select>
+        <select class="ca-tri" onchange="finTxFiltrer({sens:this.value})" aria-label="Sens"><option value="">Dépenses et rentrées</option><option value="dep"${finTx.sens==='dep'?' selected':''}>Dépenses</option><option value="rent"${finTx.sens==='rent'?' selected':''}>Rentrées</option></select>
+      </div>
+      <div id="finTxCorps"></div>
     </div>`;
+  finTxMaj();
 }
 
 // ════════════════════════════════════════════════════
@@ -26856,7 +26837,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.158.0';
+const APP_VERSION='v1.159.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

@@ -60,7 +60,7 @@ console.log('=== 1. DÉCEMBRE 2026 ===');
   chk('...une date mal saisie (2029) ne crée pas d\'année fantôme',!/2029/.test(o.onglets),o.onglets);
   chk('Le patrimoine de 2026 et son point de départ (INIT)',/^Patrimoine Total = 12 949 € \| Début 2026 : 10 880 €$/.test(o.kpis[0].replace(/[\u202f\u00a0]/g,' ')),o.kpis[0]);
   chk('...la plus-value de l\'année',/^Plus-value 2026 = \+2 070 €/.test(o.kpis[1].replace(/[\u202f\u00a0]/g,' ')),o.kpis[1]);
-  chk('Les transactions de 2026 seulement, celle mal datée comprise',o.titreTable==='TRANSACTIONS 2026'&&!/Loyer/.test(o.transactions)&&/Pokemon:2029-09-04/.test(o.transactions),o.transactions);
+  chk('Les transactions de 2026 seulement, celle mal datée comprise',o.titreTable==='TRANSACTIONS 2026'&&!/Loyer/.test(o.transactions)&&/Pokemon:04\/09\/2029/.test(o.transactions),o.transactions);
   chk('Le plan vers le million sur l\'année en cours',o.plan===true);
   errs.push(...e); await ctx.close(); }
 
@@ -304,18 +304,72 @@ console.log('=== 8. LES PLUS-VALUES DE L\'ANNÉE, À CÔTÉ DU GIF ===');
       ['31/12/2026','Intérêts','20','plus value','Livret A','26 12 DEC'],
       ['31/12/2026','Mise à jour AV','-50','Moins-value','Assurance Vie','26 12 DEC']];
     cartes=[]; cartesLoaded=true; finAnnee=2026; await renderFinancesPage(); await att(150);
-    out.y26=lire(); out.place=!!document.querySelector('#finAccounts .fin-accounts-side .fin-pv + .fin-accounts-gif');
+    out.y26=lire(); out.place=!!document.querySelector('#finAccounts .fin-accounts-wrap > .fin-accounts + .fin-pv + .fin-accounts-gif');
     out.couleur=document.querySelector('#finAccounts .fin-pv-v').className;
     finChoisirAnnee(2025); await att(150); out.y25=lire();
     finDepenses=finDepenses.filter(r=>!/value/i.test(r[3])); finChoisirAnnee(2026); await att(150); out.vide=lire();
     return out;
   });
-  chk('L\'encart des plus-values est à côté du gif, au-dessus de lui',o.place===true);
-  chk('...la somme des lignes « Plus-value » de l\'année (moins-values comprises), en vert',/^Plus-values 2026 \+1 070 € /.test(o.y26)&&o.couleur==='fin-pv-v gain',JSON.stringify([o.y26,o.couleur]));
+  chk('L\'encart « Plus-value Bourse » est entre les comptes et le gif, à sa gauche',o.place===true);
+  chk('...la somme des lignes « Plus-value » de l\'année (moins-values comprises), en vert',/^Plus-value Bourse 2026 \+1 070 € /.test(o.y26)&&o.couleur==='fin-pv-v gain',JSON.stringify([o.y26,o.couleur]));
   chk('...rapportée à la valeur de ces comptes en début d\'année, avec le nombre de lignes',/\+6,7 % sur ces comptes · 4 lignes « Plus-value »/.test(o.y26),o.y26);
   chk('...compte par compte, du plus gros au plus petit',/PEE ADP ?\+800 € ?PEA ?\+300 € ?Assurance Vie ?−50 € ?Livret A ?\+20 €$/.test(o.y26),o.y26);
-  chk('...chaque année les siennes',/^Plus-values 2025 \+150 € /.test(o.y25)&&/\+3,8 % sur ces comptes · 1 ligne « Plus-value » PEA ?\+150 €$/.test(o.y25),o.y25);
-  chk('...et sans ligne, il dit quoi saisir',/^Plus-values 2026 ?— ?Rien pour 2026 : les lignes de Type « Plus-value »/.test(o.vide),o.vide);
+  chk('...chaque année les siennes',/^Plus-value Bourse 2025 \+150 € /.test(o.y25)&&/\+3,8 % sur ces comptes · 1 ligne « Plus-value » PEA ?\+150 €$/.test(o.y25),o.y25);
+  chk('...et sans ligne, il dit quoi saisir',/^Plus-value Bourse 2026 ?— ?Rien pour 2026 : les lignes de Type « Plus-value »/.test(o.vide),o.vide);
+  errs.push(...e); await ctx.close(); }
+
+console.log('=== 9. L\'ANALYSE DE L\'ANNÉE ET LES TRANSACTIONS (FILTRES, TRI) ===');
+{ const AN=[['Compte','INIT','2026'],['Compte Courant','1000','2365'],['PEE ADP','5000','6800'],['','',''],['TOTAL','','']];
+  const {p,errs:e,ctx}=await ouvrir(b,'2026-03-20T10:00:00+01:00',AN);
+  const o=await p.evaluate(async()=>{
+    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={}, txt=el=>el?el.innerText.replace(/\s+/g,' ').replace(/[\u202f\u00a0]/g,' ').trim():'';
+    const L=[['Date','Description','Montant','Type','Compte','Mois']];
+    const add=(d,desc,v,t,c)=>L.push([d,desc,String(v).replace('.',','),t,c||'Compte Courant','26 '+(+d.slice(3,5))+' X']);
+    add('05/01/2026','Loyer',-1000,'Loyer'); add('25/01/2026','Salaire',3000,'Salaire'); add('12/01/2026','Pizza',-30,'Sortie');
+    add('05/02/2026','Loyer',-1000,'Loyer'); add('25/02/2026','Salaire',3000,'Salaire'); add('14/02/2026','Poker',-200,'Poker');
+    add('02/03/2026','Intéressement',1500,'Int/Particip','PEE ADP'); add('03/03/2026','McDo',-15,'Sortie');
+    add('10/03/2026','Retrait Crypto',-3700,'Interne'); add('31/03/2026','Mise à jour',300,'Plus-value','PEE ADP');
+    for(let i=0;i<150;i++)add('15/03/2026','Café '+i,-1,'Cantine');
+    finDepenses=L; cartes=[]; cartesLoaded=true; finAnnee=2026; switchPage('finances'); await att(100); await renderFinancesPage(); await att(150);
+    out.kpis=[...document.querySelectorAll('.fin-an-kpi')].map(txt).join(' | ');
+    out.mois=[...document.querySelectorAll('.fin-mois tbody tr')].map(txt).join(' | ')+' || '+txt(document.querySelector('.fin-mois tfoot tr'));
+    out.cats=[...document.querySelectorAll('.fin-cat-l')].map(x=>txt(x.querySelector('.fin-cat-n'))+' '+txt(x.querySelector('.fin-cat-v'))+' '+txt(x.querySelector('.fin-cat-p'))).join(' | ');
+    out.courbe=document.getElementById('finChartArea').innerHTML.length>200;
+    const lignes=()=>[...document.querySelectorAll('#finTxCorps tbody tr')];
+    out.debut=lignes().length+'|'+txt(document.querySelector('.fin-tx-res'))+'|'+!!document.querySelector('.fin-tx-plus');
+    out.premiere=txt(lignes()[0]);
+    // Un mois cliqué dans le mois par mois filtre les transactions.
+    document.querySelectorAll('.fin-mois tbody tr')[1].click(); await att(50);
+    out.fevrier=lignes().map(t=>txt(t.children[1])).join(',')+'|'+document.querySelectorAll('.fin-mois tbody tr')[1].classList.contains('on');
+    // Un poste cliqué aussi (le mois reste).
+    finTxFiltrer({mois:''}); [...document.querySelectorAll('.fin-cat-l')].find(x=>/Sortie/.test(x.textContent)).click(); await att(50);
+    out.sortie=lignes().map(t=>txt(t.children[1])).join(',');
+    // Tri par montant, puis inverse ; recherche ; sens ; compte.
+    finTxFiltrer({cat:''}); document.querySelector('.fin-tx-th:last-child').click(); await att(30);
+    out.triMontant=txt(lignes()[0].children[1])+'|'+txt(document.querySelector('.fin-tx-th.on'));
+    document.querySelector('.fin-tx-th:last-child').click(); await att(30); out.triInverse=txt(lignes()[0].children[1]);
+    finTxRecherche('loy'); await att(250); out.recherche=lignes().length+'|'+txt(document.querySelector('.fin-tx-res'));
+    document.getElementById('finTxQ').value=''; finTxRecherche(''); await att(200);
+    finTxFiltrer({sens:'rent'}); out.rentrees=lignes().map(t=>txt(t.children[1])).join(',');
+    finTxFiltrer({sens:'',compte:'PEE ADP'}); out.compte=lignes().length;
+    finTxFiltrer({compte:''}); finTxTrier('date'); document.querySelector('.fin-tx-plus .ca-lienbtn').click(); await att(30); out.tout=lignes().length;
+    // L'effacement remet tout.
+    finTxFiltrer({cat:'Loyer'}); document.querySelector('.fin-tx-res .ca-lienbtn').click(); await att(30); out.efface=txt(document.querySelector('.fin-tx-res')).split(' · ')[0];
+    return out;
+  });
+  chk('Analyse : rentrées, dépenses, épargne et plus gros poste, sans les mouvements internes ni les plus-values',
+    o.kpis==='RENTRÉES 2026 7 500 € moy. 2 911 €/mois | DÉPENSES 2026 2 395 € moy. 930 €/mois | ÉPARGNE 2026 +5 105 € taux d\'épargne 68 % | PLUS GROS POSTE Loyer 2 000 € · 84 % des dépenses',o.kpis);
+  chk('...le mois par mois jusqu\'au mois en cours, et le total',
+    o.mois==='Janvier 3 000 € 1 030 € +1 970 € 66 % | Février 3 000 € 1 200 € +1 800 € 60 % | Mars 1 500 € 165 € +1 335 € 89 % || 2026 7 500 € 2 395 € +5 105 € 68 %',o.mois);
+  chk('...les postes de dépense du plus gros au plus petit, avec leur part',o.cats==='Loyer 2 000 € 84 % | Poker 200 € 8 % | Cantine 150 € 6 % | Sortie 45 € 2 %',o.cats);
+  chk('...et la courbe du patrimoine',o.courbe===true);
+  chk('Transactions : 100 d\'abord, le total de ce qui est filtré, de quoi voir la suite',/^100\|160 transactions · sorties 6 095 € · entrées 7 800 €/.test(o.debut)&&/\|true$/.test(o.debut),o.debut);
+  chk('...les plus récentes d\'abord, la date en jj/mm/aaaa',/^31\/03\/2026 Mise à jour/.test(o.premiere),o.premiere);
+  chk('...un mois cliqué dans le mois par mois les filtre (et s\'allume)',o.fevrier==='Salaire,Poker,Loyer|true',o.fevrier);
+  chk('...un poste cliqué aussi',o.sortie==='McDo,Pizza',o.sortie);
+  chk('...tri par montant (le plus grand d\'abord), puis inversé',o.triMontant==='Salaire|MONTANT ↓'&&o.triInverse==='Retrait Crypto',JSON.stringify([o.triMontant,o.triInverse]));
+  chk('...recherche, sens, compte',/^2\|2 transactions/.test(o.recherche)&&o.rentrees==='Mise à jour,Intéressement,Salaire,Salaire'&&o.compte===2,JSON.stringify([o.recherche,o.rentrees,o.compte]));
+  chk('...tout afficher, puis effacer les filtres',o.tout===160&&o.efface==='160 transactions',JSON.stringify([o.tout,o.efface]));
   errs.push(...e); await ctx.close(); }
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
