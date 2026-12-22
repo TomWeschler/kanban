@@ -725,6 +725,28 @@ chk('Indicateurs : les plus grands écarts entre mon prix et la cote',/Bulbizarr
 chk('Annuler remet les cotes d\'avant',s16.annule==='|',JSON.stringify(s16));
 chk('La première synchro se lance seule sur le classeur de l\'application, une seule fois',s16.auto==='true|0.18|true|true'&&s16.uneFois===true,JSON.stringify([s16.auto,s16.uneFois]));
 
+console.log('=== 17. LE TABLEAU EN GRANDES CARTES ===');
+const g17=await p.evaluate(async()=>{
+  const out={};
+  try{ localStorage.removeItem(LS_CA_TAB_GRAND); }catch(e){} caTabGrand=false;
+  caGroupe='tableau'; caRecherche=''; caOu=''; caEtatFiltre=''; switchPage('cartes'); renderCartes(); await attendre(200);
+  const sw=()=>document.getElementById('caTabGrand'), taille=()=>{ const r=document.querySelector('.ca-tab .ca-tab-img').getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)]; };
+  out.defaut=!!sw()&&sw().checked===false&&!document.querySelector('.ca-tab-wrap.ca-tab-grand')&&/Grandes cartes/.test(sw().closest('label').textContent);
+  out.petit=taille();
+  const avant=document.querySelector('.ca-tab tbody');
+  sw().click(); await attendre(50);
+  out.grand=taille(); out.meme=document.querySelector('.ca-tab tbody')===avant; out.memo=localStorage.getItem(LS_CA_TAB_GRAND);
+  renderCartes(); await attendre(150);
+  out.garde=sw().checked&&!!document.querySelector('.ca-tab-wrap.ca-tab-grand');
+  sw().click(); await attendre(50);
+  out.retour=taille(); out.memo2=localStorage.getItem(LS_CA_TAB_GRAND);
+  caGroupe='etiquette';
+  return out;
+});
+chk('Tableau : l\'interrupteur « Grandes cartes », éteint par défaut (petites cartes)',g17.defaut===true&&g17.petit[0]<40,JSON.stringify(g17));
+chk('...allumé, les cartes grandissent (environ 3 fois) sans refaire le tableau',g17.grand[0]>=g17.petit[0]*2.5&&g17.grand[1]>=g17.petit[1]*2.5&&g17.meme===true,JSON.stringify(g17));
+chk('...l\'appareil s\'en souvient ; éteint, elles redeviennent petites',g17.memo==='oui'&&g17.garde===true&&g17.retour.join()===g17.petit.join()&&g17.memo2==='non',JSON.stringify(g17));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

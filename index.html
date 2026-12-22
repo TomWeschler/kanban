@@ -2039,6 +2039,18 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-tab-n{overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .ca-tab-img{width:1.9rem;height:2.65rem;flex:none;border-radius:3px;background:var(--surface2);overflow:hidden}
 .ca-tab-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ca-tab-outils{display:flex;justify-content:flex-end;margin-bottom:0.45rem}
+.ca-switch{position:relative;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.74rem;color:var(--text-mid);cursor:pointer;user-select:none}
+.ca-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.ca-switch-t{flex:none;width:2.1rem;height:1.15rem;border-radius:99px;background:var(--surface3);border:1px solid var(--border2);position:relative;transition:background .15s,border-color .15s}
+.ca-switch-t::after{content:'';position:absolute;top:50%;left:2px;width:0.8rem;height:0.8rem;margin-top:-0.4rem;border-radius:50%;background:var(--text-dim);transition:transform .15s,background .15s}
+.ca-switch input:checked+.ca-switch-t{background:var(--accent);border-color:var(--accent)}
+.ca-switch input:checked+.ca-switch-t::after{transform:translateX(0.9rem);background:#fff}
+.ca-switch input:focus-visible+.ca-switch-t{outline:2px solid var(--accent);outline-offset:2px}
+.ca-switch:hover{color:var(--text)}
+.ca-tab-grand .ca-tab-img{width:5.6rem;height:7.8rem;border-radius:5px}
+.ca-tab-grand .ca-tab-ouvrir{max-width:22rem;gap:0.75rem}
+.ca-tab-grand .ca-tc-nom,.ca-tab-grand .ca-tab-n{white-space:normal}
 .ca-tc-set{max-width:11rem;overflow:hidden;text-overflow:ellipsis;color:var(--text-mid)}
 .ca-tc-num{text-align:right;font-family:var(--font-mono);font-size:0.74rem}
 .ca-tc-cote{color:var(--text-dim)}
@@ -2066,6 +2078,8 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
   .ca-tab .ca-tc-et,.ca-tab .ca-tc-set,.ca-tab .ca-tc-lg,.ca-tab .ca-tc-cote{display:none}
   .ca-tc-nom,.ca-tab-ouvrir{max-width:7.5rem}
   .ca-tab-img{width:1.4rem;height:1.95rem}
+  .ca-tab-grand .ca-tab-img{width:3.8rem;height:5.3rem}
+  .ca-tab-grand .ca-tc-nom,.ca-tab-grand .ca-tab-ouvrir{max-width:10.5rem}
   .ca-tab-in{width:3.6rem}
   .ca-tab td{padding:0.25rem 0.35rem}
 }
@@ -22707,6 +22721,14 @@ function caTabSuite(gen){
   };
   setTimeout(pas,0);
 }
+// LES GRANDES CARTES du tableau : un interrupteur au-dessus, petit par
+// défaut ; l'appareil s'en souvient. Basculer ne refait pas le tableau.
+const LS_CA_TAB_GRAND='kanban_cartes_tableau_grand';
+let caTabGrand=(()=>{ try{ return localStorage.getItem(LS_CA_TAB_GRAND)==='oui'; }catch(e){ return false; } })();
+function caTabGrandBascule(v){
+  caTabGrand=!!v; try{ localStorage.setItem(LS_CA_TAB_GRAND,caTabGrand?'oui':'non'); }catch(e){}
+  const w=document.querySelector('#caSections .ca-tab-wrap'); if(w)w.classList.toggle('ca-tab-grand',caTabGrand);
+}
 function caTableauHtml(l){
   caTabListe=[]; caTabReste=[];
   if(!l.length)return '<div class="ca-vide">Aucune carte ne correspond.</div>';
@@ -22714,7 +22736,9 @@ function caTableauHtml(l){
   const tri=caTabOrdonner(l); caTabListe=tri; caTabReste=tri.slice(CA_TAB_D);
   const th=CA_TAB_COLS.map(([k,t,f])=>f?`<th class="ca-th-${k}${caTabTri.col===k?' on':''}"><button onclick="caTabTrier('${k}')" title="Trier">${t}${caTabTri.col===k?(caTabTri.dir>0?' ▲':' ▼'):''}</button></th>`
     :`<th class="ca-th-${k}"><span class="ca-th">${t}</span></th>`).join('');
-  return `<div class="ca-tab-wrap"><table class="ca-tab"><thead><tr>${th}</tr></thead>
+  return `<div class="ca-tab-outils"><label class="ca-switch" title="Afficher les cartes en grand dans le tableau">
+      <input type="checkbox" role="switch" id="caTabGrand" ${caTabGrand?'checked':''} onchange="caTabGrandBascule(this.checked)"><span class="ca-switch-t" aria-hidden="true"></span>Grandes cartes</label></div>
+    <div class="ca-tab-wrap${caTabGrand?' ca-tab-grand':''}"><table class="ca-tab"><thead><tr>${th}</tr></thead>
     <tbody>${tri.slice(0,CA_TAB_D).map(c=>caTabLigne(c,memo)).join('')}</tbody>
     <tfoot id="caTabPied">${caTabPied(l)}</tfoot></table></div>
     <div class="ca-aide ca-tab-aide">Mon prix : vide = la cote (en gris). Entrée ou ↓ : ligne suivante · ↑ : précédente. Enregistré au fil de l'eau.</div>`;
@@ -26852,7 +26876,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.160.0';
+const APP_VERSION='v1.161.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
