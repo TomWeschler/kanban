@@ -112,6 +112,114 @@ console.log('=== 4. LE CRYPTOBOT EN JANVIER 2027 ===');
   chk('...rouvrir le Cryptobot revient sur l\'année en cours',/^2027\|1\|2027/.test(c.rouvert),c.rouvert);
   errs.push(...e); await ctx.close(); }
 
+console.log('=== 5. PLACER DES LIGNES DANS LE FICHIER ===');
+// Un onglet Finances simulé, et l'API Sheets qui l'écrit : insertions,
+// valeurs, gras, copie de formule, suppression. Données fictives.
+const SIMULE=(locale,moisFormule)=>`
+  window.FS={titre:'Finances',sheetId:7,locale:'${locale}',appels:[],
+    rows:[['Date','Description','Montant','Type','Compte','Mois'],
+      ['25/08/2026','Salaire','3000','Salaire','Compte Courant','26 8 AOUT'],
+      ['28/09/2026','Pokémon','-30','Pokémon','Compte Courant','26 8 AOUT'],
+      ['31/08/2026','Loto','-10','Poker','Compte Courant','26 8 AOUT'],
+      ['01/09/2026','Pokemon','-120,4','','Compte Courant','26 9 SEPT'],
+      ['07/09/2026','AV','110','Salaire','Assurance Vie','26 9 SEPT']],
+    form:[], gras:[false,false,false,false,false,true]};
+  FS.form=FS.rows.map((r,i)=>${moisFormule?"i?[,,,,,'=LIBMOIS(A'+(i+1)+')']:[]":"[]"});
+  window.FS0=JSON.stringify(FS.rows);
+  const jj=iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+  const appliquer=l=>l.forEach(q=>{
+    if(q.insertDimension){ const a=q.insertDimension.range.startIndex, k=q.insertDimension.range.endIndex-a, g=FS.gras[q.insertDimension.inheritFromBefore?a-1:a]||false;
+      FS.rows.splice(a,0,...Array.from({length:k},()=>[])); FS.form.splice(a,0,...Array.from({length:k},()=>[])); FS.gras.splice(a,0,...Array(k).fill(g)); }
+    else if(q.deleteDimension){ const a=q.deleteDimension.range.startIndex, k=q.deleteDimension.range.endIndex-a; FS.rows.splice(a,k); FS.form.splice(a,k); FS.gras.splice(a,k); }
+    else if(q.repeatCell){ for(let r=q.repeatCell.range.startRowIndex;r<q.repeatCell.range.endRowIndex;r++)FS.gras[r]=q.repeatCell.cell.userEnteredFormat.textFormat.bold; }
+    else if(q.copyPaste){ const s=q.copyPaste.source.startRowIndex, d=q.copyPaste.destination.startRowIndex;
+      const f=(FS.form[s]||[])[5]||''; (FS.form[d]=FS.form[d]||[])[5]=f.replace(/([A-Z]+)(\\d+)/g,(m,c,n)=>c+(+n+d-s)); FS.rows[d][5]='(formule)'; }
+  });
+  const ecrire=(plage,v)=>{ const i=+/!A(\\d+):/.exec(plage)[1]-1; FS.rows[i]=FS.rows[i]||[];
+    v.forEach((x,j)=>{ if(typeof x==='string'&&x.startsWith('=')){ (FS.form[i]=FS.form[i]||[])[j]=x; FS.rows[i][j]=String(finExprValeur(x)).replace('.',','); }
+      else if(typeof x==='number')FS.rows[i][j]=String(x).replace('.',',');
+      else if(/^\\d{4}-\\d\\d-\\d\\d$/.test(x))FS.rows[i][j]=jj(x);
+      else FS.rows[i][j]=x; }); };
+  window.fetch=async(u,o)=>{ u=String(u); const rep=(j,c=200)=>({ok:c===200,status:c,json:async()=>j});
+    if(!/sheets\\.googleapis\\.com/.test(u))return rep(null,404);
+    const corps=o&&o.body?JSON.parse(o.body):null; FS.appels.push([u.replace(/^.*spreadsheets\\/[^/?:]+/,''),corps]);
+    if(/fields=properties\\.locale/.test(u))return rep({properties:{locale:FS.locale},sheets:[{properties:{sheetId:FS.sheetId,title:FS.titre}},{properties:{sheetId:1,title:'Comptes'}}]});
+    if(/fields=sheets\\.properties\\.title/.test(u))return rep({sheets:[{properties:{title:FS.titre}},{properties:{title:'Comptes'}}]});
+    if(/values:batchUpdate$/.test(u)){ corps.data.forEach(d=>ecrire(d.range,d.values[0])); return rep({}); }
+    if(/:batchUpdate$/.test(u)){ appliquer(corps.requests); return rep({}); }
+    if(/\\/values\\/Comptes/.test(u))return rep({values:[['Compte','INIT','2026'],['Compte Courant','0','0']]});
+    if(/\\/values\\/Finances/.test(u)){ const f=/valueRenderOption=FORMULA/.test(u); return rep({values:FS.rows.map((r,i)=>r.map((c,j)=>f&&(FS.form[i]||[])[j]||c))}); }
+    return rep(null,404); };
+  accessToken='T'; finDebugInfo.financeSheet='Finances'; finDepenses=JSON.parse(FS0); window.ANNUL=[]; window.offerUndo=(m,fn)=>ANNUL.push({m,fn});`;
+const BLOC=['```','Date | Description | Montant | Type | Compte | gras',
+  '01/09/2026 | Pokemon | -120,4 | Pokémon | Compte Courant |',
+  '08/09/2026 | Pokemon | =-9-3,5-7 | Pokémon | Compte Courant |',
+  '25/09/2026 | Salaire | 3210,5 | Salaire | Compte Courant |',
+  '25/09/2026 | Impôts |  | Impôts | Compte Courant |',
+  '28/09/2026 | **Impôts (DGFIP)** | -48 | Impôts | Compte Courant |',
+  '26/08/2026 | MyProtein | -55,1 | Sport | Compte Courant | gras',
+  '05/10/2026 | AV | 110 | Salaire | Assurance Vie |',
+  '32/13/2026 | Rien | -1 | Sortie | Compte Courant |',
+  '10/10/2026 | Piège | =SOMME(A1:A3) | Sortie | Compte Courant |','```'].join('\n');
+{ const {p,errs:e,ctx}=await ouvrir(b,'2026-12-22T10:00:00+01:00',COMPTES26);
+  const o=await p.evaluate(async([sim,bloc])=>{ new Function(sim)();
+    const out={}, att=ms=>new Promise(r=>setTimeout(r,ms));
+    switchPage('finances'); await att(200);
+    out.bouton=!!document.querySelector('#finAnnees .fin-imp-btn');
+    finImpOuvrir(); document.getElementById('finImpTxt').value=bloc; finImpApercu(); await att(30);
+    const tr=[...document.querySelectorAll('#finImpApercu tbody tr')];
+    out.apercu=tr.length+'|'+document.querySelectorAll('#finImpApercu .fin-imp-err').length+'|'+(document.querySelector('#finImpApercu .fin-imp-err')||{}).textContent;
+    out.deja=tr.filter(t=>t.classList.contains('deja')).map(t=>t.children[2].textContent+':'+t.querySelector('input').checked).join();
+    out.ou=tr.map(t=>t.children[2].textContent+'→'+t.children[7].textContent).join(' ; ');
+    out.go=document.getElementById('finImpGo').textContent;
+    await finImpPlacer(); await att(300);
+    out.ordre=FS.rows.slice(1).map(r=>r[0].slice(0,5)+' '+r[1]).join(' ; ');
+    out.gras=FS.gras.map((g,i)=>g?FS.rows[i][1]:'').filter(Boolean).join();
+    const ligne=d=>FS.rows.find(r=>r[1]===d)||[];
+    out.somme=ligne('Pokemon').length&&FS.rows.filter(r=>r[1]==='Pokemon').map(r=>r[2]).join('/')+'|'+FS.form[FS.rows.findIndex(r=>r[0]==='08/09/2026')][2];
+    out.impots=JSON.stringify(ligne('Impôts'));
+    out.mois=[ligne('MyProtein')[5],ligne('Impôts (DGFIP)')[5],FS.rows[FS.rows.length-1][5]].join('|');
+    out.inserts=FS.appels.filter(a=>a[1]&&a[1].requests&&a[1].requests[0].insertDimension)[0][1].requests.filter(q=>q.insertDimension).map(q=>q.insertDimension.range.startIndex+'+'+(q.insertDimension.range.endIndex-q.insertDimension.range.startIndex)).join();
+    out.modale=document.getElementById('finImpModal').classList.contains('open');
+    out.relu=finDepenses.length;
+    await ANNUL[0].fn(); await att(200);
+    out.annule=JSON.stringify(FS.rows)===FS0;
+    return out;
+  },[SIMULE('fr_FR',false),BLOC]);
+  chk('Finances : un bouton « Placer des lignes » à côté des années',o.bouton===true);
+  chk('L\'aperçu lit le bloc (en-tête, ``` et tableau ignorés), et dit ce qui ne se lit pas : une date impossible, une formule avec une fonction',
+    /^7\|1\|.*date illisible.*montant illisible/.test(o.apercu),o.apercu);
+  chk('...une ligne déjà dans le fichier (même date, même montant) est décochée',o.deja==='Pokemon:false'&&o.go==='Placer 6 lignes',JSON.stringify([o.deja,o.go]));
+  chk('...et dit où va chaque ligne',/MyProtein→après 25\/08 Salaire/.test(o.ou)&&/AV→après 07\/09 AV/.test(o.ou),o.ou);
+  chk('Chaque ligne se place à sa date, dans l\'ordre du fichier (une date mal saisie plus haut ne déroute rien)',
+    o.ordre==='25/08 Salaire ; 26/08 MyProtein ; 28/09 Pokémon ; 31/08 Loto ; 01/09 Pokemon ; 07/09 AV ; 08/09 Pokemon ; 25/09 Salaire ; 25/09 Impôts ; 28/09 Impôts (DGFIP) ; 05/10 AV',o.ordre);
+  chk('...les doutes en gras, et seulement eux (le gras de la ligne du dessus ne déborde pas)',o.gras==='MyProtein,AV,Impôts (DGFIP)',o.gras);
+  chk('...une somme reste une formule, à la virgule du fichier',o.somme==='-120,4/-19,5|=-9-3,5-7',o.somme);
+  chk('...la ligne Impôts sans montant',o.impots==='["25/09/2026","Impôts","","Impôts","Compte Courant","26 9 SEPT"]',o.impots);
+  chk('...la colonne Mois au format du fichier, même pour un mois qu\'il n\'a pas encore',o.mois==='26 8 AOUT|26 9 SEPT|26 10 OCT',o.mois);
+  chk('...insérées du bas vers le haut, en deux paquets',o.inserts==='6+5,2+1',o.inserts);
+  chk('...la fenêtre se ferme et la page se relit',o.modale===false&&o.relu===12,JSON.stringify([o.modale,o.relu]));
+  chk('Annuler retire les lignes posées',o.annule===true);
+  const o2=await p.evaluate(async([sim])=>{ new Function(sim)();
+    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={};
+    finImpOuvrir(); document.getElementById('finImpTxt').value='08/09/2026 | Pokemon | =-9-3,5-7 | Pokémon | Compte Courant |\n12/09/2026 | Pizza | -20 | Sortie | Compte Courant |'; finImpApercu();
+    await finImpPlacer(); await att(300);
+    const i=FS.rows.findIndex(r=>r[0]==='08/09/2026');
+    out.formule=FS.form[i][2];
+    const q=FS.appels.filter(a=>a[1]&&a[1].requests&&a[1].requests.some(x=>x.copyPaste))[0];
+    out.copie=q?q[1].requests.filter(x=>x.copyPaste).length:0;
+    out.mois=FS.form[i][5]+'|'+FS.form[i+1][5];
+    out.plages=FS.appels.filter(a=>/values:batchUpdate/.test(a[0]))[0][1].data.map(d=>d.range).join();
+    // Le fichier a changé avant l'annulation : on ne touche à rien.
+    FS.rows[i][1]='Modifiée'; const avant=FS.rows.length; await ANNUL[0].fn(); await att(100);
+    out.prudent=FS.rows.length===avant;
+    return out;
+  },[SIMULE('en_US',true)]);
+  chk('Un fichier en anglais : la somme prend le point',o2.formule==='=-9-3.5-7',o2.formule);
+  chk('...une colonne Mois en formule : la formule est recopiée sur la nouvelle ligne',o2.copie===2&&o2.mois==='=LIBMOIS(A7)|=LIBMOIS(A8)'&&/A7:E7.*A8:E8/.test(o2.plages),JSON.stringify(o2));
+  chk('...et l\'annulation ne touche à rien si le fichier a changé entre-temps',o2.prudent===true);
+  errs.push(...e); await ctx.close(); }
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

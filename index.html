@@ -1867,6 +1867,20 @@ td.nba-qt-faible{color:var(--danger)}
 .ca-vue:hover{color:var(--text)}
 .ca-vue.on{background:var(--accent);color:#09090e}
 .fin-annees{margin-bottom:0.9rem}
+.fin-tete{display:flex;align-items:flex-start;gap:0.6rem;flex-wrap:wrap}.fin-tete .fin-annees{flex:1 1 auto}
+.fin-imp-btn{flex:none;margin-top:0.25rem}
+.fin-imp-aide{font-size:0.78rem;color:var(--text-mid);margin-bottom:0.6rem}.fin-imp-aide code{font-family:var(--font-mono);font-size:0.72rem}
+.fin-imp-saisie{display:flex;gap:0.5rem;align-items:flex-start}
+.fin-imp-saisie textarea{flex:1;min-width:0;font-family:var(--font-mono);font-size:0.72rem;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:0.5rem;resize:vertical}
+.fin-imp-err{margin:0.6rem 0;color:var(--danger);font-size:0.76rem}
+.fin-imp-tw{overflow-x:auto;margin-top:0.7rem}
+.fin-imp-t{width:100%;border-collapse:collapse;font-size:0.74rem}
+.fin-imp-t th{text-align:left;font-family:var(--font-mono);font-size:0.6rem;color:var(--text-dim);font-weight:400;padding:0.3rem 0.4rem;border-bottom:1px solid var(--border)}
+.fin-imp-t td{padding:0.28rem 0.4rem;border-bottom:1px solid rgba(255,255,255,0.04);white-space:nowrap}
+.fin-imp-t td.num{text-align:right;font-family:var(--font-mono)}.fin-imp-t td.neg{color:var(--danger)}
+.fin-imp-t td.ou{color:var(--text-dim);font-size:0.68rem;white-space:normal;min-width:12rem}
+.fin-imp-t tr.gras td:nth-child(3){font-weight:700}
+.fin-imp-t tr.deja td{opacity:0.55}
 /* Une section hors de l'écran n'est ni mise en page ni peinte : une longue
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -3729,6 +3743,24 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 <!-- CARTES : une case manquante d'un set -->
+<div class="modal-bg" id="finImpModal">
+  <div class="modal modal-flex" style="width:min(900px,96vw)">
+    <div class="modal-hdr">PLACER DES LIGNES DANS FINANCES</div>
+    <button class="modal-close" onclick="finImpFermer()">✕</button>
+    <div class="modal-corps">
+      <div class="fin-imp-aide">Colle le bloc préparé par le skill « maj-finances » : une ligne par dépense,
+        <code>Date | Description | Montant | Type | Compte | gras</code>. Chaque ligne se place à sa date dans l'onglet Finances ; rien ne s'écrit avant « Placer ».</div>
+      <div class="fin-imp-saisie">
+        <textarea id="finImpTxt" rows="6" spellcheck="false" placeholder="08/09/2026 | Pokemon | =-9-3,5-7 | Pokémon | Compte Courant |&#10;25/09/2026 | Salaire | 4011,59 | Salaire | Compte Courant |&#10;25/09/2026 | Impôts |  | Impôts | Compte Courant |" oninput="finImpApercuBientot()"></textarea>
+        <button class="btn-nav out" onclick="finImpColler()" title="Lire le presse-papiers">📋 Coller</button>
+      </div>
+      <div id="finImpApercu"></div>
+    </div>
+    <div class="modal-pied"><span class="ca-aide" id="finImpResume"></span>
+      <button class="btn-nav out" onclick="finImpFermer()">Annuler</button>
+      <button class="btn-nav" id="finImpGo" onclick="finImpPlacer()" disabled>Placer</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="caCoteModal">
   <div class="modal modal-flex" style="width:min(560px,94vw)">
     <div class="modal-hdr">COTES SYNCHRONISÉES</div>
@@ -25022,6 +25054,179 @@ function finAnnees(){
   return [...l].filter(a=>a>=2000&&a<=cur).sort((a,b)=>a-b);
 }
 function finChoisirAnnee(a){ finAnnee=a; renderFinancesPage(); }
+// ── PLACER DES LIGNES ─────────────────────────────────────────────────────
+// La compta du mois se prépare ailleurs : le skill « maj-finances » lit les
+// captures et les relevés, et rend un bloc « Date | Description | Montant |
+// Type | Compte | gras ». Collé ici, chaque ligne se place dans l'onglet
+// Finances À SA DATE — après la dernière ligne du même jour ou d'avant, dans
+// l'ordre du fichier : une date mal saisie plus haut ne déroute rien. La
+// colonne Mois suit le fichier (sa formule s'il en a une, sinon son libellé,
+// « 26 9 SEPT ») ; les doutes sont en gras. Rien ne s'écrit avant l'aperçu,
+// et une ligne qui semble déjà là est décochée.
+const FIN_MOIS_DEF=['JAN','FEV','MARS','AVR','MAI','JUIN','JUILL','AOUT','SEPT','OCT','NOV','DEC'];
+let finImp={lignes:[],erreurs:[]}, finImpT=null;
+// Une somme écrite comme dans le fichier, « =-8-19,6-5 » : des chiffres et
+// + − × ÷ ( ), jamais de fonction ni de cellule. Lue sans eval.
+function finExprValeur(s){
+  const t=String(s==null?'':s).replace(/^=/,'').replace(/\s/g,'').replace(/[−–]/g,'-').replace(/,/g,'.');
+  if(!t||!/^[\d.+\-*/()]+$/.test(t))return null;
+  let i=0;
+  const nombre=()=>{ const m=/^(\d+(\.\d+)?|\.\d+)/.exec(t.slice(i)); if(!m)throw 0; i+=m[0].length; return parseFloat(m[0]); };
+  const facteur=()=>{ if(t[i]==='-'){ i++; return -facteur(); } if(t[i]==='+'){ i++; return facteur(); }
+    if(t[i]==='('){ i++; const v=somme(); if(t[i]!==')')throw 0; i++; return v; } return nombre(); };
+  const produit=()=>{ let v=facteur(); while(t[i]==='*'||t[i]==='/'){ const o=t[i++], w=facteur(); v=o==='*'?v*w:v/w; } return v; };
+  const somme=()=>{ let v=produit(); while(t[i]==='+'||t[i]==='-'){ const o=t[i++], w=produit(); v=o==='+'?v+w:v-w; } return v; };
+  try{ const v=somme(); return i===t.length&&Number.isFinite(v)?Math.round(v*100)/100:null; }catch(e){ return null; }
+}
+function finImpLire(txt){
+  const lignes=[], erreurs=[];
+  String(txt||'').split(/\r?\n/).forEach((brut,n)=>{
+    let l=brut.trim();
+    if(!l||/^(#|```)/.test(l)||/^[-|:\s]+$/.test(l))return;
+    if(l.startsWith('|'))l=l.slice(1); if(l.endsWith('|'))l=l.slice(0,-1);
+    const sep=l.includes('|')?'|':l.includes('\t')?'\t':';';
+    const c=l.split(sep).map(x=>x.trim());
+    if(/^date$/i.test(c[0]))return;
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(c[0]||'');
+    const date=m?`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:'';
+    const d=date&&new Date(date+'T12:00:00');
+    if(!d||isNaN(d)||d.getDate()!==+m[1]){ erreurs.push(`Ligne ${n+1} : date illisible (« ${c[0]||''} »)`); return; }
+    let desc=c[1]||'', gras=/^(gras|doute|\*+|oui|\?)$/i.test(c[5]||'');
+    const b=/^\*\*(.+)\*\*$/.exec(desc); if(b){ desc=b[1].trim(); gras=true; }
+    if(!desc){ erreurs.push(`Ligne ${n+1} : description vide`); return; }
+    let mt=(c[2]||'').replace(/€/g,'').trim(), montant=null, formule='';
+    if(mt){
+      if(mt.startsWith('='))formule=mt;
+      else if(/^[-−]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(mt.replace(/\s/g,'')))mt=mt.replace(/\./g,'');
+      montant=finExprValeur(mt);
+      if(montant==null){ erreurs.push(`Ligne ${n+1} : montant illisible (« ${c[2]} »)`); return; }
+    }
+    lignes.push({n:n+1,date,desc,montant,formule,type:c[3]||'',compte:c[4]||'Compte Courant',gras,ok:true,deja:null});
+  });
+  return {lignes,erreurs};
+}
+// Où va chaque ligne : l'indice (dans les valeurs de l'onglet) de la ligne
+// après laquelle l'insérer — 0, l'en-tête, s'il n'y a rien avant.
+function finImpApres(valeurs,date){ let apres=0; valeurs.forEach((r,i)=>{ if(i){ const d=finParseDate(r[0]); if(d&&d<=date)apres=i; } }); return apres; }
+// Déjà dans le fichier ? Même date et même montant (ou, sans montant, même description).
+function finImpDeja(valeurs,l){
+  for(let i=1;i<valeurs.length;i++){ const r=valeurs[i]; if(finParseDate(r[0])!==l.date)continue;
+    const vide=String(r[2]==null?'':r[2]).trim()==='';
+    if(l.montant!=null?!vide&&Math.abs(finParseNum(r[2])-l.montant)<0.005:vide&&String(r[1]||'').trim().toLowerCase()===l.desc.toLowerCase())return i; }
+  return null;
+}
+function finMoisEtiquette(date,valeurs){
+  const [y,m]=date.split('-').map(Number), vus={};
+  valeurs.slice(1).forEach(r=>{ const x=/^\s*\d{2}\s+(\d{1,2})\s+(\S+)/.exec(String(r[5]||'')); if(x)vus[+x[1]]=x[2]; });
+  return `${String(y).slice(2)} ${m} ${vus[m]||FIN_MOIS_DEF[m-1]}`;
+}
+const finImpLigneTxt=r=>r?`${String(r[0]||'').slice(0,5)} ${String(r[1]||'').trim()}${r[2]!=null&&String(r[2]).trim()!==''?' '+String(r[2]).trim():''}`:'';
+function finImpOuvrir(){
+  document.getElementById('finImpTxt').value=''; finImp={lignes:[],erreurs:[]}; finImpDessiner();
+  modalOuvre('finImpModal'); setTimeout(()=>document.getElementById('finImpTxt').focus(),50);
+}
+function finImpFermer(){ modalFerme('finImpModal'); }
+async function finImpColler(){
+  try{ const t=await navigator.clipboard.readText(); document.getElementById('finImpTxt').value=t; finImpApercu(); }
+  catch(e){ toast('Le presse-papiers ne se lit pas ici : colle le bloc dans le cadre (Ctrl+V).','err'); }
+}
+function finImpApercuBientot(){ clearTimeout(finImpT); finImpT=setTimeout(finImpApercu,250); }
+function finImpApercu(){
+  finImp=finImpLire(document.getElementById('finImpTxt').value);
+  finImp.lignes.forEach(l=>{ l.deja=finImpDeja(finDepenses,l); l.ok=l.deja==null; });
+  finImpDessiner();
+}
+function finImpCocher(i,v){ const l=finImp.lignes[i]; if(l)l.ok=v; finImpResume(); }
+function finImpResume(){
+  const n=finImp.lignes.filter(l=>l.ok).length, g=finImp.lignes.filter(l=>l.ok&&l.gras).length;
+  document.getElementById('finImpResume').textContent=finImp.lignes.length?`${n} ligne${n>1?'s':''} à placer${g?` · ${g} en gras (doute)`:''}`:'';
+  const b=document.getElementById('finImpGo'); b.disabled=!n; b.textContent=n?`Placer ${n} ligne${n>1?'s':''}`:'Placer';
+}
+function finImpDessiner(){
+  const el=document.getElementById('finImpApercu'), L=finImp.lignes;
+  const tri=L.map((l,i)=>({l,i})).sort((a,b)=>a.l.date.localeCompare(b.l.date)||a.i-b.i);
+  const eur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  el.innerHTML=(finImp.erreurs.length?`<div class="fin-imp-err">${finImp.erreurs.map(tdEsc).join('<br>')}</div>`:'')+
+    (L.length?`<div class="fin-imp-tw"><table class="fin-imp-t"><thead><tr><th></th><th>Date</th><th>Description</th><th>Montant</th><th>Type</th><th>Compte</th><th>Mois</th><th>Place</th></tr></thead><tbody>${tri.map(({l,i})=>{
+      const apres=finImpApres(finDepenses,l.date);
+      return `<tr class="${l.deja!=null?'deja':''}${l.gras?' gras':''}"><td><input type="checkbox" ${l.ok?'checked':''} onchange="finImpCocher(${i},this.checked)" aria-label="Placer cette ligne"></td>
+        <td>${l.date.slice(8)}/${l.date.slice(5,7)}/${l.date.slice(0,4)}</td><td>${tdEsc(l.desc)}</td>
+        <td class="num${l.montant!=null&&l.montant<0?' neg':''}"${l.formule?` title="${MD_ATT(l.formule)}"`:''}>${eur(l.montant)}${l.formule?' <small>Σ</small>':''}</td>
+        <td>${tdEsc(l.type)}</td><td>${tdEsc(l.compte)}</td><td>${tdEsc(finMoisEtiquette(l.date,finDepenses))}</td>
+        <td class="ou">${l.deja!=null?`déjà là ? ligne ${l.deja+1} — ${tdEsc(finImpLigneTxt(finDepenses[l.deja]))}`:apres?`après ${tdEsc(finImpLigneTxt(finDepenses[apres]))}`:'en tête'}</td></tr>`; }).join('')}</tbody></table></div>`:'');
+  finImpResume();
+}
+async function finImpLireFichier(){
+  const base=`https://sheets.googleapis.com/v4/spreadsheets/${FIN_SHEET_ID}`;
+  const meta=await authFetch(`${base}?fields=properties.locale,sheets.properties(sheetId,title)`);
+  if(!meta.ok)throw new Error(`fichier inaccessible (HTTP ${meta.status})`);
+  const mj=await meta.json(), titre=finDebugInfo.financeSheet||'Finances';
+  const sh=(mj.sheets||[]).find(x=>x.properties&&x.properties.title===titre);
+  if(!sh)throw new Error(`onglet « ${titre} » introuvable`);
+  const plage=encodeURIComponent(`${titre}!A:F`);
+  const [rv,rf]=await Promise.all([authFetch(`${base}/values/${plage}`),authFetch(`${base}/values/${plage}?valueRenderOption=FORMULA`)]);
+  if(!rv.ok||!rf.ok)throw new Error('lecture de l\'onglet impossible');
+  return {base,titre,sheetId:sh.properties.sheetId,locale:(mj.properties&&mj.properties.locale)||'fr_FR',
+    valeurs:(await rv.json()).values||[],formules:(await rf.json()).values||[]};
+}
+async function finImpPlacer(){
+  const choisies=finImp.lignes.filter(l=>l.ok); if(!choisies.length)return;
+  const go=document.getElementById('finImpGo'); go.disabled=true; go.textContent='Écriture…';
+  try{
+    // Relu juste avant d'écrire : le fichier a pu changer depuis l'aperçu.
+    const f=await finImpLireFichier();
+    const virgule=(()=>{ try{ return new Intl.NumberFormat(f.locale.replace('_','-')).format(1.5).includes(','); }catch(e){ return true; } })();
+    const ordre=choisies.map((l,i)=>({l,i,apres:finImpApres(f.valeurs,l.date)}))
+      .sort((a,b)=>a.apres-b.apres||a.l.date.localeCompare(b.l.date)||a.i-b.i);
+    const groupes=[]; ordre.forEach(o=>{ const g=groupes[groupes.length-1]; if(g&&g.apres===o.apres)g.l.push(o.l); else groupes.push({apres:o.apres,l:[o.l]}); });
+    const req=[], data=[], place=[];
+    // Les insertions, du bas vers le haut : les indices du haut ne bougent pas.
+    groupes.slice().reverse().forEach(g=>req.push({insertDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:g.apres+1,endIndex:g.apres+1+g.l.length},inheritFromBefore:g.apres>0}}));
+    let dec=0;
+    groupes.forEach(g=>{
+      const ref=g.apres||1, fRef=String(((f.formules[ref]||[])[5])||'');
+      const moisFormule=fRef.startsWith('='), refFinal=ref+(g.apres?dec:g.l.length);
+      g.l.forEach((l,t)=>{
+        const r=g.apres+1+dec+t;
+        let mt=l.montant==null?'':l.montant;
+        if(l.formule){ mt='='+l.formule.replace(/^=/,'').replace(/\s/g,'').replace(/[−–]/g,'-').replace(/,/g,'.'); if(virgule)mt=mt.replace(/\./g,','); }
+        const desc=/^[=+\-@]/.test(l.desc)?"'"+l.desc:l.desc;
+        const ligne=[l.date,desc,mt,l.type,l.compte]; if(!moisFormule)ligne.push(finMoisEtiquette(l.date,f.valeurs));
+        data.push({range:`'${f.titre.replace(/'/g,"''")}'!A${r+1}:${moisFormule?'E':'F'}${r+1}`,values:[ligne]});
+        req.push({repeatCell:{range:{sheetId:f.sheetId,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:6},
+          cell:{userEnteredFormat:{textFormat:{bold:!!l.gras}}},fields:'userEnteredFormat.textFormat.bold'}});
+        if(moisFormule)req.push({copyPaste:{source:{sheetId:f.sheetId,startRowIndex:refFinal,endRowIndex:refFinal+1,startColumnIndex:5,endColumnIndex:6},
+          destination:{sheetId:f.sheetId,startRowIndex:r,endRowIndex:r+1,startColumnIndex:5,endColumnIndex:6},pasteType:'PASTE_FORMULA'}});
+        place.push({r,date:l.date,desc:l.desc});
+      });
+      dec+=g.l.length;
+    });
+    const hdr={'Content-Type':'application/json'};
+    const r1=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({requests:req})});
+    if(!r1.ok)throw new Error(`insertion refusée (HTTP ${r1.status})`);
+    const r2=await authFetch(`${f.base}/values:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({valueInputOption:'USER_ENTERED',data})});
+    if(!r2.ok)throw new Error(`écriture refusée (HTTP ${r2.status}) — les lignes vides insérées restent à supprimer`);
+    finImpFermer();
+    toast(`${place.length} ligne${place.length>1?'s':''} placée${place.length>1?'s':''} dans Finances`,'ok');
+    offerUndo(`${place.length} ligne${place.length>1?'s':''} placée${place.length>1?'s':''} dans Finances`,()=>finImpAnnuler(place),30000);
+    await reloadFinancesData();
+  }catch(e){
+    toast(`Finances : ${e.message||e}`,'err'); go.disabled=false; finImpResume();
+  }
+}
+// Annuler : on retire les lignes posées, seulement si elles sont toujours là
+// où on les a mises (rien n'a bougé entre-temps).
+async function finImpAnnuler(place){
+  try{
+    const f=await finImpLireFichier();
+    const bon=place.every(p=>{ const r=f.valeurs[p.r]||[]; return finParseDate(r[0])===p.date&&String(r[1]||'').replace(/^'/,'').trim()===p.desc; });
+    if(!bon){ toast('Le fichier a changé depuis : retire ces lignes à la main.','err'); return; }
+    const req=place.map(p=>p.r).sort((a,b)=>b-a).map(r=>({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:r,endIndex:r+1}}}));
+    const r=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:req})});
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    toast('Lignes retirées de Finances','ok'); await reloadFinancesData();
+  }catch(e){ toast(`Finances : annulation impossible (${e.message||e})`,'err'); }
+}
 
 function parseDepenses() {
   if (!finDepenses.length) return [];
@@ -25063,8 +25268,9 @@ async function renderFinancesPage() {
   const annees=finAnnees();
   if(!annees.includes(finAnnee))finAnnee=finAnneeCourante();
   const enCours=finAnnee===finAnneeCourante();
-  document.getElementById('finAnnees').innerHTML=`<div class="ca-vues fin-annees" role="tablist" aria-label="Année">${annees.map(a=>
-    `<button class="ca-vue${a===finAnnee?' on':''}" role="tab" aria-selected="${a===finAnnee}" onclick="finChoisirAnnee(${a})">${a}</button>`).join('')}</div>`;
+  document.getElementById('finAnnees').innerHTML=`<div class="fin-tete"><div class="ca-vues fin-annees" role="tablist" aria-label="Année">${annees.map(a=>
+    `<button class="ca-vue${a===finAnnee?' on':''}" role="tab" aria-selected="${a===finAnnee}" onclick="finChoisirAnnee(${a})">${a}</button>`).join('')}</div>
+    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 PLACER DES LIGNES</button></div>`;
   const comptes  = parseComptes(finAnnee);
   const depenses = parseDepenses().filter(d=>finAnneeDe(d)===finAnnee);
 
@@ -26446,7 +26652,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.153.0';
+const APP_VERSION='v1.154.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
