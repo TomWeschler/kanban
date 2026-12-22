@@ -747,6 +747,53 @@ chk('Tableau : l\'interrupteur « Grandes cartes », éteint par défaut (petite
 chk('...allumé, les cartes grandissent (environ 3 fois) sans refaire le tableau',g17.grand[0]>=g17.petit[0]*2.5&&g17.grand[1]>=g17.petit[1]*2.5&&g17.meme===true,JSON.stringify(g17));
 chk('...l\'appareil s\'en souvient ; éteint, elles redeviennent petites',g17.memo==='oui'&&g17.garde===true&&g17.retour.join()===g17.petit.join()&&g17.memo2==='non',JSON.stringify(g17));
 
+console.log('=== 18. LA LANGUE DANS LES LIENS CARDMARKET (UNE FOIS) ===');
+const l18=await p.evaluate(async()=>{
+  const out={}, CM='https://www.cardmarket.com/fr/Pokemon/Products/Singles/';
+  const M=(id,langue,url,extra)=>caRow({id,section:'',nom:id,url,prix:1,vente:null,tags:['Test'],image:'',drive_id:'-',ref:'',cote:null,ordre:1,etat:'',raison:'',
+    created_at:'2026-12-01',updated_at:'2026-12-01',langue,case:'',condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:'',...(extra||{})});
+  ONGLETS.cartes.push(
+    M('l1','fr',CM+'Base-Set/Charizard'),
+    M('l2','en',CM+'Base-Set/Blastoise?minCondition=2'),
+    M('l3','jp',CM+'Pokemon-Card-151/Mew-ex?isReverseHolo=Y&language=7'),
+    M('l4','jp',CM+'Pokemon-Card-151/Pikachu'),
+    M('l5','fr',CM+'Jungle/Pikachu?'),
+    M('l6','en',CM+'Fossil/Ditto#offres'),
+    M('l7','de',CM+'Fossil/Gengar'),
+    M('l8','',CM+'Fossil/Lapras'),
+    M('l9','fr','https://limitlesstcg.com/cards/MEW/1'),
+    M('l10','fr',CM+'Team-Rocket/Dark-Charizard',{statut:'vendue',vendue_prix:50,vendue_le:'2026-11-01'}),
+    M('l11','fr','https://www.cardmarket.com/en/Pokemon/Products/Singles/151/Mew-ex?language=2&minCondition=2'));
+  const id0=cfg.spreadsheetId;
+  // Un classeur d'essai : rien ne bouge.
+  cartesLoaded=false; await loadCartes(); out.essai=caParId('l1').url===CM+'Base-Set/Charizard';
+  // Les sections d'avant ont déjà chargé le classeur de l'application : la
+  // correction y est passée (sans ces cartes) ; on repart d'avant elle.
+  caOrdre={...caOrdre,imports:(caOrdre.imports||[]).filter(x=>x!=='langcm')};
+  const rc=ONGLETS.cartes.find(x=>x[0]==='cfg:ordre'); if(rc){ const j=JSON.parse(rc[13]||'{}'); j.imports=(j.imports||[]).filter(x=>x!=='langcm'); rc[13]=JSON.stringify(j); }
+  cfg.spreadsheetId=CA_CLASSEUR_REEL; window.ANNUL=[];
+  cartesLoaded=false; await loadCartes(); await attendre(40);
+  out.urls=['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','l11'].map(id=>caParId(id).url.replace(CM,'…/').replace('https://www.cardmarket.com/en/Pokemon/Products/Singles/','EN…/')).join(' | ');
+  out.ecrit=ONGLETS.cartes.find(x=>x[0]==='l2')[3];
+  out.cfg=(caOrdre.imports||[]).includes('langcm');
+  out.annul=ANNUL.filter(a=>/Langue ajoutée/.test(a.m)).map(a=>a.m).join();
+  // Une seule fois : un lien remis sans langue n'est pas retouché.
+  const l=ONGLETS.cartes.find(x=>x[0]==='l1'); l[3]=CM+'Base-Set/Charizard';
+  cartesLoaded=false; await loadCartes(); out.uneFois=caParId('l1').url===CM+'Base-Set/Charizard';
+  // Annuler remet les liens d'avant.
+  caParId('l1').url=CM+'Base-Set/Charizard?language=2';
+  const an18=ANNUL.filter(a=>/Langue ajoutée/.test(a.m)).pop(); if(an18){ await an18.fn(); await attendre(40); }
+  out.annule=[caParId('l2').url,caParId('l4').url].map(u=>u.replace(CM,'…/')).join(' | ');
+  cfg.spreadsheetId=id0;
+  return out;
+});
+chk('Lien Cardmarket sans langue : la langue de la carte est ajoutée (FR 2, EN 1, JP 7), « ? » s\'il n\'y a pas de filtre, « & » sinon',
+  l18.urls.split(' | ').slice(0,6).join(' | ')==='…/Base-Set/Charizard?language=2 | …/Base-Set/Blastoise?minCondition=2&language=1 | …/Pokemon-Card-151/Mew-ex?isReverseHolo=Y&language=7 | …/Pokemon-Card-151/Pikachu?language=7 | …/Jungle/Pikachu?language=2 | …/Fossil/Ditto?language=1#offres',l18.urls);
+  chk('...rien pour une autre langue, une carte sans langue, un autre site, une carte vendue, un lien qui a déjà sa langue',
+  l18.urls.split(' | ').slice(6).join(' | ')==='…/Fossil/Gengar | …/Fossil/Lapras | https://limitlesstcg.com/cards/MEW/1 | …/Team-Rocket/Dark-Charizard | EN…/151/Mew-ex?language=2&minCondition=2',l18.urls);
+chk('...seulement sur le classeur de l\'application, écrit dans le classeur, une seule fois',l18.essai===true&&l18.ecrit===('https://www.cardmarket.com/fr/Pokemon/Products/Singles/Base-Set/Blastoise?minCondition=2&language=1')&&l18.cfg&&l18.uneFois===true,JSON.stringify(l18));
+chk('...avec un bouton Annuler qui remet les liens d\'avant',l18.annul==='Langue ajoutée à 5 liens Cardmarket'&&l18.annule==='…/Base-Set/Blastoise?minCondition=2 | …/Pokemon-Card-151/Pikachu',JSON.stringify([l18.annul,l18.annule]));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);
