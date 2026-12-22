@@ -1881,6 +1881,7 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-imp-t td.ou{color:var(--text-dim);font-size:0.68rem;white-space:normal;min-width:12rem}
 .fin-imp-t tr.gras td:nth-child(3){font-weight:700}
 .fin-imp-t tr.deja td{opacity:0.55}
+.fin-imp-t tr.remp td.ou{color:var(--accent)}
 /* Une section hors de l'écran n'est ni mise en page ni peinte : une longue
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -3749,7 +3750,8 @@ body,body *{font-family:var(--font-body)}
     <button class="modal-close" onclick="finImpFermer()">✕</button>
     <div class="modal-corps">
       <div class="fin-imp-aide">Colle le bloc préparé par le skill « maj-finances » : une ligne par dépense,
-        <code>Date | Description | Montant | Type | Compte | gras</code>. Chaque ligne se place à sa date dans l'onglet Finances ; rien ne s'écrit avant « Placer ».</div>
+        <code>Date | Description | Montant | Type | Compte | gras</code>. Chaque ligne se place à sa date dans l'onglet Finances ; rien ne s'écrit avant « Placer ».
+        Avec <code>remplace</code> en dernière colonne, la ligne corrige celle du fichier de même date et de même montant au lieu de s'ajouter.</div>
       <div class="fin-imp-saisie">
         <textarea id="finImpTxt" rows="6" spellcheck="false" placeholder="08/09/2026 | Pokemon | =-9-3,5-7 | Pokémon | Compte Courant |&#10;25/09/2026 | Salaire | 4011,59 | Salaire | Compte Courant |&#10;25/09/2026 | Impôts |  | Impôts | Compte Courant |" oninput="finImpApercuBientot()"></textarea>
         <button class="btn-nav out" onclick="finImpColler()" title="Lire le presse-papiers">📋 Coller</button>
@@ -25091,7 +25093,9 @@ function finImpLire(txt){
     const date=m?`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:'';
     const d=date&&new Date(date+'T12:00:00');
     if(!d||isNaN(d)||d.getDate()!==+m[1]){ erreurs.push(`Ligne ${n+1} : date illisible (« ${c[0]||''} »)`); return; }
-    let desc=c[1]||'', gras=/^(gras|doute|\*+|oui|\?)$/i.test(c[5]||'');
+    const mots=String(c[5]||'').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+    let desc=c[1]||'', gras=mots.some(x=>/^(gras|doute|\*+|oui|\?)$/.test(x));
+    const remplace=mots.some(x=>/^(remplace|remplacer|corrige|corriger)$/.test(x));
     const b=/^\*\*(.+)\*\*$/.exec(desc); if(b){ desc=b[1].trim(); gras=true; }
     if(!desc){ erreurs.push(`Ligne ${n+1} : description vide`); return; }
     let mt=(c[2]||'').replace(/€/g,'').trim(), montant=null, formule='';
@@ -25101,7 +25105,8 @@ function finImpLire(txt){
       montant=finExprValeur(mt);
       if(montant==null){ erreurs.push(`Ligne ${n+1} : montant illisible (« ${c[2]} »)`); return; }
     }
-    lignes.push({n:n+1,date,desc,montant,formule,type:c[3]||'',compte:c[4]||'Compte Courant',gras,ok:true,deja:null});
+    if(remplace&&montant==null){ erreurs.push(`Ligne ${n+1} : pour remplacer une ligne, il faut son montant`); return; }
+    lignes.push({n:n+1,date,desc,montant,formule,type:c[3]||'',compte:c[4]||'Compte Courant',gras,remplace,ok:true,deja:null});
   });
   return {lignes,erreurs};
 }
@@ -25109,8 +25114,8 @@ function finImpLire(txt){
 // après laquelle l'insérer — 0, l'en-tête, s'il n'y a rien avant.
 function finImpApres(valeurs,date){ let apres=0; valeurs.forEach((r,i)=>{ if(i){ const d=finParseDate(r[0]); if(d&&d<=date)apres=i; } }); return apres; }
 // Déjà dans le fichier ? Même date et même montant (ou, sans montant, même description).
-function finImpDeja(valeurs,l){
-  for(let i=1;i<valeurs.length;i++){ const r=valeurs[i]; if(finParseDate(r[0])!==l.date)continue;
+function finImpDeja(valeurs,l,pris){
+  for(let i=1;i<valeurs.length;i++){ const r=valeurs[i]; if(pris&&pris.has(i))continue; if(finParseDate(r[0])!==l.date)continue;
     const vide=String(r[2]==null?'':r[2]).trim()==='';
     if(l.montant!=null?!vide&&Math.abs(finParseNum(r[2])-l.montant)<0.005:vide&&String(r[1]||'').trim().toLowerCase()===l.desc.toLowerCase())return i; }
   return null;
@@ -25133,14 +25138,21 @@ async function finImpColler(){
 function finImpApercuBientot(){ clearTimeout(finImpT); finImpT=setTimeout(finImpApercu,250); }
 function finImpApercu(){
   finImp=finImpLire(document.getElementById('finImpTxt').value);
-  finImp.lignes.forEach(l=>{ l.deja=finImpDeja(finDepenses,l); l.ok=l.deja==null; });
+  // Une ligne « remplace » corrige la ligne du fichier de même date et de même
+  // montant (description, type, compte, gras) ; les autres s'ajoutent, sauf
+  // celles qui y sont déjà.
+  const pris=new Set();
+  finImp.lignes.forEach(l=>{ l.deja=finImpDeja(finDepenses,l,l.remplace?pris:null);
+    if(l.remplace){ if(l.deja!=null)pris.add(l.deja); l.ok=l.deja!=null; } else l.ok=l.deja==null; });
   finImpDessiner();
 }
-function finImpCocher(i,v){ const l=finImp.lignes[i]; if(l)l.ok=v; finImpResume(); }
+function finImpCocher(i,v){ const l=finImp.lignes[i]; if(l&&!(l.remplace&&l.deja==null))l.ok=v; finImpResume(); }
 function finImpResume(){
-  const n=finImp.lignes.filter(l=>l.ok).length, g=finImp.lignes.filter(l=>l.ok&&l.gras).length;
-  document.getElementById('finImpResume').textContent=finImp.lignes.length?`${n} ligne${n>1?'s':''} à placer${g?` · ${g} en gras (doute)`:''}`:'';
-  const b=document.getElementById('finImpGo'); b.disabled=!n; b.textContent=n?`Placer ${n} ligne${n>1?'s':''}`:'Placer';
+  const ok=finImp.lignes.filter(l=>l.ok), n=ok.filter(l=>!l.remplace).length, k=ok.filter(l=>l.remplace).length, g=ok.filter(l=>l.gras).length;
+  const pl=x=>x>1?'s':'';
+  document.getElementById('finImpResume').textContent=finImp.lignes.length?[n?`${n} ligne${pl(n)} à placer`:'',k?`${k} à corriger`:'',g?`${g} en gras (doute)`:''].filter(Boolean).join(' · '):'';
+  const b=document.getElementById('finImpGo'); b.disabled=!(n+k);
+  b.textContent=n&&k?`Placer ${n} · corriger ${k}`:k?`Corriger ${k} ligne${pl(k)}`:n?`Placer ${n} ligne${pl(n)}`:'Placer';
 }
 function finImpDessiner(){
   const el=document.getElementById('finImpApercu'), L=finImp.lignes;
@@ -25149,11 +25161,14 @@ function finImpDessiner(){
   el.innerHTML=(finImp.erreurs.length?`<div class="fin-imp-err">${finImp.erreurs.map(tdEsc).join('<br>')}</div>`:'')+
     (L.length?`<div class="fin-imp-tw"><table class="fin-imp-t"><thead><tr><th></th><th>Date</th><th>Description</th><th>Montant</th><th>Type</th><th>Compte</th><th>Mois</th><th>Place</th></tr></thead><tbody>${tri.map(({l,i})=>{
       const apres=finImpApres(finDepenses,l.date);
-      return `<tr class="${l.deja!=null?'deja':''}${l.gras?' gras':''}"><td><input type="checkbox" ${l.ok?'checked':''} onchange="finImpCocher(${i},this.checked)" aria-label="Placer cette ligne"></td>
+      const ancienne=l.deja!=null?finDepenses[l.deja]:null;
+      const ou=l.remplace?(ancienne?`remplace la ligne ${l.deja+1} : « ${tdEsc(String(ancienne[1]||'').trim())} »${ancienne[3]?' · '+tdEsc(ancienne[3]):''}`:`rien à remplacer : aucune ligne le ${l.date.slice(8)}/${l.date.slice(5,7)} à ce montant`)
+        :l.deja!=null?`déjà là ? ligne ${l.deja+1} — ${tdEsc(finImpLigneTxt(ancienne))}`:apres?`après ${tdEsc(finImpLigneTxt(finDepenses[apres]))}`:'en tête';
+      return `<tr class="${l.remplace?(l.deja!=null?'remp':'deja'):l.deja!=null?'deja':''}${l.gras?' gras':''}"><td><input type="checkbox" ${l.ok?'checked':''} ${l.remplace&&l.deja==null?'disabled':''} onchange="finImpCocher(${i},this.checked)" aria-label="Placer cette ligne"></td>
         <td>${l.date.slice(8)}/${l.date.slice(5,7)}/${l.date.slice(0,4)}</td><td>${tdEsc(l.desc)}</td>
         <td class="num${l.montant!=null&&l.montant<0?' neg':''}"${l.formule?` title="${MD_ATT(l.formule)}"`:''}>${eur(l.montant)}${l.formule?' <small>Σ</small>':''}</td>
         <td>${tdEsc(l.type)}</td><td>${tdEsc(l.compte)}</td><td>${tdEsc(finMoisEtiquette(l.date,finDepenses))}</td>
-        <td class="ou">${l.deja!=null?`déjà là ? ligne ${l.deja+1} — ${tdEsc(finImpLigneTxt(finDepenses[l.deja]))}`:apres?`après ${tdEsc(finImpLigneTxt(finDepenses[apres]))}`:'en tête'}</td></tr>`; }).join('')}</tbody></table></div>`:'');
+        <td class="ou">${ou}</td></tr>`; }).join('')}</tbody></table></div>`:'');
   finImpResume();
 }
 async function finImpLireFichier(){
@@ -25170,7 +25185,8 @@ async function finImpLireFichier(){
     valeurs:(await rv.json()).values||[],formules:(await rf.json()).values||[]};
 }
 async function finImpPlacer(){
-  const choisies=finImp.lignes.filter(l=>l.ok); if(!choisies.length)return;
+  const tout=finImp.lignes.filter(l=>l.ok); if(!tout.length)return;
+  const choisies=tout.filter(l=>!l.remplace), corrections=tout.filter(l=>l.remplace);
   const go=document.getElementById('finImpGo'); go.disabled=true; go.textContent='Écriture…';
   try{
     // Relu juste avant d'écrire : le fichier a pu changer depuis l'aperçu.
@@ -25179,7 +25195,7 @@ async function finImpPlacer(){
     const ordre=choisies.map((l,i)=>({l,i,apres:finImpApres(f.valeurs,l.date)}))
       .sort((a,b)=>a.apres-b.apres||a.l.date.localeCompare(b.l.date)||a.i-b.i);
     const groupes=[]; ordre.forEach(o=>{ const g=groupes[groupes.length-1]; if(g&&g.apres===o.apres)g.l.push(o.l); else groupes.push({apres:o.apres,l:[o.l]}); });
-    const req=[], data=[], place=[];
+    const req=[], data=[], place=[], corr=[];
     // Les insertions, du bas vers le haut : les indices du haut ne bougent pas.
     groupes.slice().reverse().forEach(g=>req.push({insertDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:g.apres+1,endIndex:g.apres+1+g.l.length},inheritFromBefore:g.apres>0}}));
     let dec=0;
@@ -25201,30 +25217,67 @@ async function finImpPlacer(){
       });
       dec+=g.l.length;
     });
+    // Les corrections : la ligne de même date et de même montant, retrouvée
+    // dans le fichier relu ; son indice après les insertions faites au-dessus.
+    const pris=new Set(), cibles=[];
+    for(const l of corrections){ const i=finImpDeja(f.valeurs,l,pris);
+      if(i==null)throw new Error(`plus de ligne à remplacer le ${l.date.slice(8)}/${l.date.slice(5,7)} (${String(l.montant).replace('.',',')})`);
+      pris.add(i); cibles.push({l,i}); }
+    if(cibles.length){
+      const gras=await finImpGrasDe(f,cibles.map(c=>c.i));
+      cibles.forEach(({l,i},k)=>{
+        const r=i+groupes.filter(g=>g.apres<i).reduce((t,g)=>t+g.l.length,0), v=f.valeurs[i]||[];
+        const desc=/^[=+\-@]/.test(l.desc)?"'"+l.desc:l.desc, feuille=`'${f.titre.replace(/'/g,"''")}'`;
+        data.push({range:`${feuille}!B${r+1}`,values:[[desc]]},{range:`${feuille}!D${r+1}:E${r+1}`,values:[[l.type,l.compte]]});
+        req.push({repeatCell:{range:{sheetId:f.sheetId,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:6},
+          cell:{userEnteredFormat:{textFormat:{bold:!!l.gras}}},fields:'userEnteredFormat.textFormat.bold'}});
+        corr.push({r,date:l.date,desc:l.desc,ancien:{desc:String(v[1]||''),type:String(v[3]||''),compte:String(v[4]||''),gras:gras[k]}});
+      });
+    }
     const hdr={'Content-Type':'application/json'};
-    const r1=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({requests:req})});
-    if(!r1.ok)throw new Error(`insertion refusée (HTTP ${r1.status})`);
+    if(req.length){ const r1=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({requests:req})});
+      if(!r1.ok)throw new Error(`insertion refusée (HTTP ${r1.status})`); }
     const r2=await authFetch(`${f.base}/values:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({valueInputOption:'USER_ENTERED',data})});
     if(!r2.ok)throw new Error(`écriture refusée (HTTP ${r2.status}) — les lignes vides insérées restent à supprimer`);
     finImpFermer();
-    toast(`${place.length} ligne${place.length>1?'s':''} placée${place.length>1?'s':''} dans Finances`,'ok');
-    offerUndo(`${place.length} ligne${place.length>1?'s':''} placée${place.length>1?'s':''} dans Finances`,()=>finImpAnnuler(place),30000);
+    const pl=x=>x>1?'s':'', msg=[place.length?`${place.length} ligne${pl(place.length)} placée${pl(place.length)}`:'',corr.length?`${corr.length} corrigée${pl(corr.length)}`:''].filter(Boolean).join(', ')+' dans Finances';
+    toast(msg,'ok');
+    offerUndo(msg,()=>finImpAnnuler(place,corr),30000);
     await reloadFinancesData();
   }catch(e){
     toast(`Finances : ${e.message||e}`,'err'); go.disabled=false; finImpResume();
   }
 }
-// Annuler : on retire les lignes posées, seulement si elles sont toujours là
-// où on les a mises (rien n'a bougé entre-temps).
-async function finImpAnnuler(place){
+async function finImpGrasDe(f,lignes){
+  const q=lignes.map(i=>'ranges='+encodeURIComponent(`${f.titre}!B${i+1}`)).join('&');
+  try{ const r=await authFetch(`${f.base}?${q}&fields=sheets(data(rowData(values(userEnteredFormat(textFormat(bold))))))`);
+    if(!r.ok)return lignes.map(()=>false);
+    const d=((((await r.json()).sheets||[])[0]||{}).data)||[];
+    return lignes.map((x,k)=>{ try{ return !!d[k].rowData[0].values[0].userEnteredFormat.textFormat.bold; }catch(e){ return false; } });
+  }catch(e){ return lignes.map(()=>false); }
+}
+// Annuler : on retire les lignes posées et on remet les lignes corrigées
+// comme avant, seulement si tout est encore là où on l'a mis (rien n'a bougé
+// entre-temps).
+async function finImpAnnuler(place,corr){
+  corr=corr||[];
   try{
     const f=await finImpLireFichier();
-    const bon=place.every(p=>{ const r=f.valeurs[p.r]||[]; return finParseDate(r[0])===p.date&&String(r[1]||'').replace(/^'/,'').trim()===p.desc; });
-    if(!bon){ toast('Le fichier a changé depuis : retire ces lignes à la main.','err'); return; }
-    const req=place.map(p=>p.r).sort((a,b)=>b-a).map(r=>({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:r,endIndex:r+1}}}));
-    const r=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:req})});
+    const ici=p=>{ const r=f.valeurs[p.r]||[]; return finParseDate(r[0])===p.date&&String(r[1]||'').replace(/^'/,'').trim()===p.desc; };
+    if(!place.every(ici)||!corr.every(ici)){ toast('Le fichier a changé depuis : défais ces lignes à la main.','err'); return; }
+    const feuille=`'${f.titre.replace(/'/g,"''")}'`, hdr={'Content-Type':'application/json'};
+    if(corr.length){
+      const data=corr.flatMap(c=>[{range:`${feuille}!B${c.r+1}`,values:[[/^[=+\-@]/.test(c.ancien.desc)?"'"+c.ancien.desc:c.ancien.desc]]},{range:`${feuille}!D${c.r+1}:E${c.r+1}`,values:[[c.ancien.type,c.ancien.compte]]}]);
+      const r0=await authFetch(`${f.base}/values:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({valueInputOption:'USER_ENTERED',data})});
+      if(!r0.ok)throw new Error(`HTTP ${r0.status}`);
+    }
+    // Le gras d'avant d'abord (les indices sont encore bons), puis les suppressions, du bas vers le haut.
+    const req=corr.map(c=>({repeatCell:{range:{sheetId:f.sheetId,startRowIndex:c.r,endRowIndex:c.r+1,startColumnIndex:0,endColumnIndex:6},
+      cell:{userEnteredFormat:{textFormat:{bold:!!c.ancien.gras}}},fields:'userEnteredFormat.textFormat.bold'}}))
+      .concat(place.map(p=>p.r).sort((a,b)=>b-a).map(r=>({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:r,endIndex:r+1}}})));
+    const r=await authFetch(`${f.base}:batchUpdate`,{method:'POST',headers:hdr,body:JSON.stringify({requests:req})});
     if(!r.ok)throw new Error(`HTTP ${r.status}`);
-    toast('Lignes retirées de Finances','ok'); await reloadFinancesData();
+    toast('Finances remis comme avant','ok'); await reloadFinancesData();
   }catch(e){ toast(`Finances : annulation impossible (${e.message||e})`,'err'); }
 }
 
@@ -26652,7 +26705,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.154.0';
+const APP_VERSION='v1.155.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

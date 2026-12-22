@@ -135,8 +135,8 @@ const SIMULE=(locale,moisFormule)=>`
     else if(q.copyPaste){ const s=q.copyPaste.source.startRowIndex, d=q.copyPaste.destination.startRowIndex;
       const f=(FS.form[s]||[])[5]||''; (FS.form[d]=FS.form[d]||[])[5]=f.replace(/([A-Z]+)(\\d+)/g,(m,c,n)=>c+(+n+d-s)); FS.rows[d][5]='(formule)'; }
   });
-  const ecrire=(plage,v)=>{ const i=+/!A(\\d+):/.exec(plage)[1]-1; FS.rows[i]=FS.rows[i]||[];
-    v.forEach((x,j)=>{ if(typeof x==='string'&&x.startsWith('=')){ (FS.form[i]=FS.form[i]||[])[j]=x; FS.rows[i][j]=String(finExprValeur(x)).replace('.',','); }
+  const ecrire=(plage,v)=>{ const m=/!([A-F])(\\d+)/.exec(plage), i=+m[2]-1, c0='ABCDEF'.indexOf(m[1]); FS.rows[i]=FS.rows[i]||[];
+    v.forEach((x,j0)=>{ const j=j0+c0; if(typeof x==='string'&&x.startsWith('=')){ (FS.form[i]=FS.form[i]||[])[j]=x; FS.rows[i][j]=String(finExprValeur(x)).replace('.',','); }
       else if(typeof x==='number')FS.rows[i][j]=String(x).replace('.',',');
       else if(/^\\d{4}-\\d\\d-\\d\\d$/.test(x))FS.rows[i][j]=jj(x);
       else FS.rows[i][j]=x; }); };
@@ -145,6 +145,8 @@ const SIMULE=(locale,moisFormule)=>`
     const corps=o&&o.body?JSON.parse(o.body):null; FS.appels.push([u.replace(/^.*spreadsheets\\/[^/?:]+/,''),corps]);
     if(/fields=properties\\.locale/.test(u))return rep({properties:{locale:FS.locale},sheets:[{properties:{sheetId:FS.sheetId,title:FS.titre}},{properties:{sheetId:1,title:'Comptes'}}]});
     if(/fields=sheets\\.properties\\.title/.test(u))return rep({sheets:[{properties:{title:FS.titre}},{properties:{title:'Comptes'}}]});
+    if(/fields=sheets\\(data/.test(u)){ const rs=[...u.matchAll(/ranges=([^&]+)/g)].map(m=>decodeURIComponent(m[1]));
+      return rep({sheets:[{data:rs.map(x=>{ const i=+/!B(\\d+)/.exec(x)[1]-1; return {rowData:[{values:[{userEnteredFormat:{textFormat:{bold:!!FS.gras[i]}}}]}]}; })}]}); }
     if(/values:batchUpdate$/.test(u)){ corps.data.forEach(d=>ecrire(d.range,d.values[0])); return rep({}); }
     if(/:batchUpdate$/.test(u)){ appliquer(corps.requests); return rep({}); }
     if(/\\/values\\/Comptes/.test(u))return rep({values:[['Compte','INIT','2026'],['Compte Courant','0','0']]});
@@ -218,6 +220,44 @@ const BLOC=['```','Date | Description | Montant | Type | Compte | gras',
   chk('Un fichier en anglais : la somme prend le point',o2.formule==='=-9-3.5-7',o2.formule);
   chk('...une colonne Mois en formule : la formule est recopiée sur la nouvelle ligne',o2.copie===2&&o2.mois==='=LIBMOIS(A7)|=LIBMOIS(A8)'&&/A7:E7.*A8:E8/.test(o2.plages),JSON.stringify(o2));
   chk('...et l\'annulation ne touche à rien si le fichier a changé entre-temps',o2.prudent===true);
+  errs.push(...e); await ctx.close(); }
+
+console.log('=== 6. CORRIGER DES LIGNES DÉJÀ DANS LE FICHIER ===');
+{ const {p,errs:e,ctx}=await ouvrir(b,'2026-12-22T10:00:00+01:00',COMPTES26);
+  const o=await p.evaluate(async([sim])=>{ new Function(sim)();
+    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={};
+    FS.rows.push(['03/11/2026','Abonnement PayPal','-8,49','SW/Jeux','Compte Courant','26 11 NOV'],['10/11/2026','Abonnement PayPal','-11,49','SW/Jeux','Compte Courant','26 11 NOV']);
+    FS.form.push([],[]); FS.gras.push(true,true); FS0=JSON.stringify(FS.rows); finDepenses=JSON.parse(FS0);
+    finImpOuvrir(); document.getElementById('finImpTxt').value=['03/11/2026 | Google Health Premium | -8,49 | Sport | Compte Courant | remplace',
+      '10/11/2026 | WoW | -11,49 | SW/Jeux | Compte Courant | remplace','05/11/2026 | Pizza | -20 | Sortie | Compte Courant |',
+      '02/09/2026 | Pokemon | -5 | Pokémon | Compte Courant | gras','04/11/2026 | Rien | -1,23 | Sortie | Compte Courant | remplace',
+      '12/11/2026 | Sans montant |  | Sortie | Compte Courant | remplace'].join('\n');
+    finImpApercu(); await att(30);
+    const tr=[...document.querySelectorAll('#finImpApercu tbody tr')];
+    out.err=document.querySelectorAll('#finImpApercu .fin-imp-err').length+'|'+/il faut son montant/.test(document.getElementById('finImpApercu').textContent);
+    out.ou=tr.map(t=>t.children[2].textContent+'→'+t.children[7].textContent).join(' ; ');
+    const rien=tr.find(t=>t.children[2].textContent==='Rien'); out.rien=rien.classList.contains('deja')+'|'+rien.querySelector('input').disabled+'|'+rien.querySelector('input').checked;
+    out.resume=document.getElementById('finImpResume').textContent+'|'+document.getElementById('finImpGo').textContent;
+    await finImpPlacer(); await att(300);
+    const l=d=>FS.rows.findIndex(r=>r[0]===d&&r[2]!=='-20'&&r[2]!=='-5');
+    const i1=l('03/11/2026'), i2=l('10/11/2026');
+    out.corrige=[FS.rows[i1].join('|'),FS.gras[i1],FS.rows[i2].join('|'),FS.gras[i2]].join(' ; ');
+    out.ordre=FS.rows.slice(1).map(r=>r[0].slice(0,5)+' '+r[1]).join(' ; ');
+    out.lignes=FS.rows.length;
+    await ANNUL[0].fn(); await att(200);
+    out.annule=(JSON.stringify(FS.rows)===FS0)+'|'+FS.gras.slice(-2).join();
+    return out;
+  },[SIMULE('fr_FR',false)]);
+  chk('Correction : « remplace » vise la ligne de même date et de même montant, et le dit dans l\'aperçu',
+    /Google Health Premium→remplace la ligne 7 : « Abonnement PayPal » · SW\/Jeux/.test(o.ou)&&/WoW→remplace la ligne 8/.test(o.ou),o.ou);
+  chk('...rien à remplacer : la ligne est grisée et ne peut pas être cochée ; sans montant, elle ne se lit pas',
+    o.rien==='true|true|false'&&o.err==='1|true',JSON.stringify([o.rien,o.err]));
+  chk('...le résumé et le bouton comptent ajouts et corrections',o.resume==='2 lignes à placer · 2 à corriger · 1 en gras (doute)|Placer 2 · corriger 2',o.resume);
+  chk('...la ligne est renommée (description, type, compte), le montant et la date ne bougent pas, le gras s\'en va',
+    o.corrige==='03/11/2026|Google Health Premium|-8,49|Sport|Compte Courant|26 11 NOV ; false ; 10/11/2026|WoW|-11,49|SW/Jeux|Compte Courant|26 11 NOV ; false',o.corrige);
+  chk('...même quand des lignes s\'insèrent au-dessus dans le même envoi',
+    o.ordre==='25/08 Salaire ; 28/09 Pokémon ; 31/08 Loto ; 01/09 Pokemon ; 02/09 Pokemon ; 07/09 AV ; 03/11 Google Health Premium ; 05/11 Pizza ; 10/11 WoW'&&o.lignes===10,o.ordre);
+  chk('Annuler remet les noms, le gras d\'avant, et retire les lignes ajoutées',o.annule==='true|true,true',o.annule);
   errs.push(...e); await ctx.close(); }
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
