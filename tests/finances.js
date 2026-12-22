@@ -8,9 +8,12 @@ const {chromium}=require('playwright');
 const NAVIGATEUR=process.env.PW_CHROME||['/opt/pw-browsers/chromium','/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(x=>require('fs').existsSync(x));
 const R=[];const chk=(n,ok,d='')=>R.push([n,ok,d]);
 
-const COMPTES26=[['Compte','INIT','2026'],['Compte Courant','-120,4','-250,6'],['PEA','2000','2000'],['PEE ADP','9000','10500'],
-  ['Assurance Vie','0','700'],['','',''],['TOTAL','10879,6','12949,4']];
-const COMPTES27=[['Compte','INIT','2026','2027'],['Compte Courant','-120,4','-250,6','1200'],['PEA','2000','2000','3500'],
+// La valeur d'un compte se déduit de INIT et des mouvements, année par année ;
+// les colonnes d'année de l'onglet Comptes ne servent qu'à vérifier l'année
+// en cours (celles de COMPTES27 sont volontairement fausses).
+const COMPTES26=[['Compte','INIT','2026'],['Compte Courant','-120,4','1960,9'],['PEA','2000','2000'],['PEE ADP','9000','10500'],
+  ['Assurance Vie','0','700'],['','',''],['TOTAL','10879,6','15160,9']];
+const COMPTES27=[['Compte','INIT','2026','2027'],['Compte Courant','-120,4','5260,9','1200'],['PEA','2000','2000','3500'],
   ['PEE ADP','9000','10500','26000'],['Assurance Vie','0','700','1300']];
 const DEP=[['Date','Description','Montant','Type','Compte','Mois'],
   ['04/01/2026','Coiffeur','-30','Coiffeur','Compte Courant','26 1 JAN'],
@@ -19,6 +22,8 @@ const DEP=[['Date','Description','Montant','Type','Compte','Mois'],
   // Une date mal saisie : la colonne « Mois » la range quand même en 2026.
   ['04/09/2029','Pokemon','-40,4','','Compte Courant','26 9 SEPT'],
   ['15/12/2026','Cadeau','-48','Cadeau','Compte Courant','26 12 DEC'],
+  ['02/04/2026','Intéressement','1500','Int/Particip','PEE ADP','26 4 AVR'],
+  ['26/05/2026','AV','700','Salaire','Assurance Vie','26 5 MAI'],
   ['05/01/2027','Loyer','-900','Loyer','Compte Courant','27 1 JAN'],
   ['25/01/2027','Salaire','4200','Salaire','Compte Courant','27 1 JAN']];
 
@@ -58,8 +63,8 @@ console.log('=== 1. DÉCEMBRE 2026 ===');
   const o=await lire(p);
   chk('Un onglet par année, jusqu\'à l\'année en cours, celle-ci par défaut',o.onglets==='2026*',o.onglets);
   chk('...une date mal saisie (2029) ne crée pas d\'année fantôme',!/2029/.test(o.onglets),o.onglets);
-  chk('Le patrimoine de 2026 et son point de départ (INIT)',/^Patrimoine Total = 12 949 € \| Début 2026 : 10 880 €$/.test(o.kpis[0].replace(/[\u202f\u00a0]/g,' ')),o.kpis[0]);
-  chk('...la plus-value de l\'année',/^Plus-value 2026 = \+2 070 €/.test(o.kpis[1].replace(/[\u202f\u00a0]/g,' ')),o.kpis[1]);
+  chk('Le patrimoine de 2026 (INIT + les mouvements de 2026) et son point de départ (INIT)',/^Patrimoine Total = 15 161 € \| Début 2026 : 10 880 €$/.test(o.kpis[0].replace(/[\u202f\u00a0]/g,' ')),o.kpis[0]);
+  chk('...la plus-value de l\'année',/^Plus-value 2026 = \+4 281 €/.test(o.kpis[1].replace(/[\u202f\u00a0]/g,' ')),o.kpis[1]);
   chk('Les transactions de 2026 seulement, celle mal datée comprise',o.titreTable==='TRANSACTIONS 2026'&&!/Loyer/.test(o.transactions)&&/Pokemon:04\/09\/2029/.test(o.transactions),o.transactions);
   chk('Le plan vers le million sur l\'année en cours',o.plan===true);
   errs.push(...e); await ctx.close(); }
@@ -68,25 +73,27 @@ console.log('=== 2. JANVIER 2027, SANS COLONNE 2027 ===');
 { const {p,errs:e,ctx}=await ouvrir(b,'2027-01-28T10:00:00+01:00',COMPTES26);
   const o=await lire(p);
   chk('L\'année en cours apparaît et s\'ouvre par défaut',o.onglets==='2026,2027*',o.onglets);
-  chk('...sans colonne 2027, les comptes partent de 2026 et le bandeau le signale',/Début 2027 : 12 949 €/.test(o.kpis[0].replace(/[\u202f\u00a0]/g,' '))&&/pas encore de colonne 2027/.test(o.kpis[0]),o.kpis[0]);
+  chk('...sans colonne 2027 : 2027 part de la fin 2026, et ses mouvements s\'ajoutent',/^Patrimoine Total = 18 461 € \| Début 2027 : 15 161 €$/.test(o.kpis[0].replace(/[\u202f\u00a0]/g,' '))&&!/colonne/.test(o.kpis[0]),o.kpis[0]);
   chk('...les transactions de 2027 seulement',o.transactions.split(' ; ').map(x=>x.split(':')[0]).sort().join()==='Loyer,Salaire',o.transactions);
   await choisir(p,2026);
   const v=await p.evaluate(()=>({kpis:[...document.querySelectorAll('#finBanner .fin-kpi')].map(k=>k.querySelector('.fin-kpi-lbl').textContent.trim()+' = '+k.querySelector('.fin-kpi-val').textContent.trim()+' | '+k.querySelector('.fin-kpi-sub').textContent.replace(/\s+/g,' ').trim()),
     plan:!!document.querySelector('#finMilestone .fin-milestone'),titre:document.querySelector('#finTable .fin-section-lbl').textContent,
     on:document.querySelector('#finAnnees .ca-vue.on').textContent}));
-  chk('L\'onglet 2026 : le patrimoine de fin 2026, les dépenses de l\'année',v.on==='2026'&&/^Patrimoine fin 2026 = 12 949 €/.test(v.kpis[0].replace(/[\u202f\u00a0]/g,' '))&&/^Dépenses 2026 = 419 €/.test(v.kpis[2].replace(/[\u202f\u00a0]/g,' ')),JSON.stringify(v.kpis));
+  chk('L\'onglet 2026 : le patrimoine de fin 2026 (= le début 2027), les dépenses de l\'année',v.on==='2026'&&/^Patrimoine fin 2026 = 15 161 €/.test(v.kpis[0].replace(/[\u202f\u00a0]/g,' '))&&/^Dépenses 2026 = 419 €/.test(v.kpis[2].replace(/[\u202f\u00a0]/g,' ')),JSON.stringify(v.kpis));
   chk('...pas de plan vers le million sur une année passée',v.plan===false&&v.titre==='TRANSACTIONS 2026',JSON.stringify(v));
   errs.push(...e); await ctx.close(); }
 
-console.log('=== 3. 2027 AVEC SA COLONNE ===');
+console.log('=== 3. 2027 AVEC SA COLONNE (QUI NE DIT PAS LA MÊME CHOSE) ===');
 { const {p,errs:e,ctx}=await ouvrir(b,'2027-03-10T10:00:00+01:00',COMPTES27);
   const o=await lire(p);
   const rev=await p.evaluate(()=>{ const c=parseComptes(); return [c.reduce((s,x)=>s+x.initial,0),c.reduce((s,x)=>s+x.current,0)].map(v=>Math.round(v*100)/100).join('|'); });
-  chk('La colonne 2027 : départ = fin 2026, valeur = 2027',/^Patrimoine Total = 32 000 € \| Début 2027 : 12 949 €$/.test(o.kpis[0].replace(/[\u202f\u00a0]/g,' ')),o.kpis[0]);
-  chk('...la revue de la semaine lit l\'année en cours',rev==='12949.4|32000',rev);
+  const ecart=await p.evaluate(()=>[...document.querySelectorAll('#finAccounts .fin-account-ecart')].map(x=>x.textContent.replace(/[\u202f\u00a0]/g,' ')).join(','));
+  chk('2027 part toujours de la fin 2026, quoi que dise la colonne 2027',/^Patrimoine Total = 18 461 € \| Début 2027 : 15 161 €$/.test(o.kpis[0].replace(/[\u202f\u00a0]/g,' ')),o.kpis[0]);
+  chk('...l\'onglet Comptes qui dit autre chose pour l\'année en cours est signalé, compte par compte',ecart==='⚠ onglet Comptes : 1 200 €,⚠ onglet Comptes : 3 500 €,⚠ onglet Comptes : 26 000 €,⚠ onglet Comptes : 1 300 €',ecart);
+  chk('...la revue de la semaine lit l\'année en cours',rev==='15160.9|18460.9',rev);
   await choisir(p,2026);
   const v=await p.evaluate(()=>document.querySelector('#finBanner .fin-kpi .fin-kpi-val').textContent.trim());
-  chk('...et l\'onglet 2026 garde ses valeurs de 2026',v.replace(/[\u202f\u00a0]/g,' ')==='12 949 €',v);
+  chk('...et l\'onglet 2026 garde sa fin d\'année',v.replace(/[\u202f\u00a0]/g,' ')==='15 161 €',v);
   errs.push(...e); await ctx.close(); }
 
 console.log('=== 4. LE CRYPTOBOT EN JANVIER 2027 ===');
@@ -286,7 +293,7 @@ console.log('=== 7. LE TABLEAU DE BORD : SANS CRYPTO NI WINAMAX, AVEC LES CARTES
   });
   chk('Tableau de bord : plus de compte Crypto ni Winamax ; un compte Pokémon',o.comptes==='Compte Courant,PEA,Pokémon',o.comptes);
   chk('...Pokémon vaut l\'estimation des cartes (mon prix, sinon la cote), sans le cadeau ni la vendue',/^70 € \| \+55 € \(\+366\.7%\)/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/Réf\. : 15 €/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/2 cartes estimées/.test(o.pokemon),o.pokemon);
-  chk('...il entre dans le patrimoine et sa répartition',o.total==='1 370 €'&&/Pokémon/.test(o.repartition),JSON.stringify([o.total,o.repartition]));
+  chk('...il entre dans le patrimoine et sa répartition',o.total==='1 150 €'&&/Pokémon/.test(o.repartition),JSON.stringify([o.total,o.repartition]));
   chk('...les mouvements passés par Crypto ne sont plus dans la page',!/Crypto/.test(o.table)&&/Pizza/.test(o.table),o.table.slice(0,200));
   chk('...un clic sur le compte Pokémon ouvre les Cartes',o.page==='cartes',o.page);
   errs.push(...e); await ctx.close(); }
@@ -312,7 +319,7 @@ console.log('=== 8. LES PLUS-VALUES DE L\'ANNÉE, À CÔTÉ DU GIF ===');
   });
   chk('L\'encart « Plus-value Bourse » est entre les comptes et le gif, à sa gauche',o.place===true);
   chk('...la somme des lignes « Plus-value » de l\'année (moins-values comprises), en vert',/^Plus-value Bourse 2026 \+1 070 € /.test(o.y26)&&o.couleur==='fin-pv-v gain',JSON.stringify([o.y26,o.couleur]));
-  chk('...rapportée à la valeur de ces comptes en début d\'année, avec le nombre de lignes',/\+6,7 % sur ces comptes · 4 lignes « Plus-value »/.test(o.y26),o.y26);
+  chk('...rapportée à la valeur de ces comptes en début d\'année, avec le nombre de lignes',/\+8,1 % sur ces comptes · 4 lignes « Plus-value »/.test(o.y26),o.y26);
   chk('...compte par compte, du plus gros au plus petit',/PEE ADP ?\+800 € ?PEA ?\+300 € ?Assurance Vie ?−50 € ?Livret A ?\+20 €$/.test(o.y26),o.y26);
   chk('...chaque année les siennes',/^Plus-value Bourse 2025 \+150 € /.test(o.y25)&&/\+3,8 % sur ces comptes · 1 ligne « Plus-value » PEA ?\+150 €$/.test(o.y25),o.y25);
   chk('...et sans ligne, il dit quoi saisir',/^Plus-value Bourse 2026 ?— ?Rien pour 2026 : les lignes de Type « Plus-value »/.test(o.vide),o.vide);
@@ -370,6 +377,31 @@ console.log('=== 9. L\'ANALYSE DE L\'ANNÉE ET LES TRANSACTIONS (FILTRES, TRI) =
   chk('...tri par montant (le plus grand d\'abord), puis inversé',o.triMontant==='Salaire|MONTANT ↓'&&o.triInverse==='Retrait Crypto',JSON.stringify([o.triMontant,o.triInverse]));
   chk('...recherche, sens, compte',/^2\|2 transactions/.test(o.recherche)&&o.rentrees==='Mise à jour,Intéressement,Salaire,Salaire'&&o.compte===2,JSON.stringify([o.recherche,o.rentrees,o.compte]));
   chk('...tout afficher, puis effacer les filtres',o.tout===160&&o.efface==='160 transactions',JSON.stringify([o.tout,o.efface]));
+  errs.push(...e); await ctx.close(); }
+
+console.log('=== 10. POKÉMON : 2027 PART DE LA FIN 2026 ===');
+{ const {p,errs:e,ctx}=await ouvrir(b,'2027-02-10T10:00:00+01:00',[['Compte','INIT','2026'],['Compte Courant','100','100']]);
+  const o=await p.evaluate(async()=>{
+    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={};
+    finDepenses=[['Date','Description','Montant','Type','Compte','Mois'],['20/01/2027','Vente carte','300','Pokémon','Compte Courant','27 1 JAN']];
+    const C=(id,o)=>({id,section:'',nom:id,url:'',prix:5,vente:null,tags:['W'],image:'',drive_id:'',ref:'',cote:null,ordre:1,etat:'',raison:'',created_at:'2026-03-01',updated_at:'2026-03-01',langue:'fr',case:'',condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:'',...o});
+    // A : 40 € fin 2026, 50 € aujourd'hui. S : 300 € fin 2026, vendue en janvier 2027.
+    // N : un cadeau. D : achetée en 2027.
+    cartes=[C('A',{vente:50}),C('N',{vente:999,tags:['Noé']}),C('D',{cote:20,created_at:'2027-01-10'})];
+    cartesVendues=[C('S',{vente:300,statut:'vendue',vendue_prix:300,vendue_le:'2027-01-20',created_at:'2026-05-01'})]; cartesLoaded=true;
+    caHistPoser({carte:'A',date:'2026-12-20',vente:40,cote:null,etat:'NM',source:'fiche',nom:'A',updated_at:''});
+    caHistPoser({carte:'S',date:'2026-12-01',vente:300,cote:null,etat:'NM',source:'fiche',nom:'S',updated_at:''});
+    const pk=a=>{ const c=finPokemonCompte(a); return c?`${c.initial}→${c.current} (${c.type})`:'—'; };
+    out.y27=pk(2027); out.y26=pk(2026);
+    const cc=a=>{ const c=parseComptes(a).find(x=>x.name==='Compte Courant'); return `${c.initial}→${c.current}`; };
+    out.cc27=cc(2027);
+    finAnnee=2027; switchPage('finances'); await att(100); await renderFinancesPage(); await att(150);
+    out.pv=document.querySelectorAll('#finBanner .fin-kpi-val')[1].textContent.replace(/[\u202f\u00a0]/g,' ');
+    return out;
+  });
+  chk('Pokémon fin 2026 = le début 2027 (la carte vendue en 2027 y est encore)',o.y26==='0→340 (2 cartes estimées)'&&/^340→70 /.test(o.y27),JSON.stringify(o));
+  chk('...en 2027 : les cartes qu\'on a (pas la vendue, pas le cadeau), au prix du jour',/^340→70 \(2 cartes estimées\)$/.test(o.y27),o.y27);
+  chk('...la vente entre sur le Compte Courant : la plus-value 2027 ne la compte pas deux fois',o.cc27==='100→400'&&o.pv==='+30 €',JSON.stringify([o.cc27,o.pv]));
   errs.push(...e); await ctx.close(); }
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));

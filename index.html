@@ -1893,6 +1893,7 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-imp-t tr.remp td.ou{color:var(--accent)}
 .fin-imp-t td.ou b{color:var(--text-mid);font-weight:600}
 .fin-account-lien{cursor:pointer}.fin-account-lien:hover{border-color:var(--border2)}
+.fin-account-ecart{color:var(--warn)!important}
 .fin-an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.6rem;margin-bottom:0.8rem}
 .fin-an-kpi{background:var(--surface);border:1px solid var(--border);padding:0.6rem 0.75rem;min-width:0}
 .fin-an-kpi-l{font-family:'Space Mono',var(--sys-mono);font-size:0.52rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim)}
@@ -25096,26 +25097,35 @@ function finColonnes(){
   if(!Object.keys(ans).length)return {ans:{2026:2},init:1,type:3,h};
   return {ans,init:init<0?1:init,type,h};
 }
+// LA VALEUR DES COMPTES, ANNÉE PAR ANNÉE. Le départ du suivi est la colonne
+// INIT ; chaque année s'en déduit par les mouvements : le début de l'année Y
+// = INIT + les mouvements d'avant Y, sa fin = INIT + les mouvements jusqu'à Y
+// (une transaction compte pour l'année de sa colonne « Mois »). Le début
+// d'une année est donc exactement la fin de la précédente, quelle que soit la
+// formule des colonnes d'année de l'onglet Comptes — dans le fichier, elles
+// additionnent TOUTE la liste : la colonne 2026 grandirait avec les lignes de
+// 2027. Elles ne servent plus qu'à vérifier l'année en cours (`fichier`).
 function parseComptes(annee=finAnneeCourante()) {
   if (!finComptes.length) return [];
-  const {ans,init,type,h}=finColonnes();
-  const annees=Object.keys(ans).map(Number).sort((a,b)=>a-b);
-  const avant=annees.filter(a=>a<annee), jusqua=annees.filter(a=>a<=annee);
-  const cDeb=ans[annee-1]!=null?ans[annee-1]:avant.length?ans[avant[avant.length-1]]:init;
-  let cFin=ans[annee];
-  // L'année n'a pas encore sa colonne (janvier, avant de l'ajouter) : on
-  // reprend la plus récente, et on le signale.
-  const manque=cFin==null;
-  if(manque)cFin=jusqua.length?ans[jusqua[jusqua.length-1]]:init;
-  finComptesInfo={annee,manque,debut:h[cDeb]||'',fin:h[cFin]||''};
+  const {ans,init,type}=finColonnes();
+  const mv={};
+  parseDepenses().forEach(d=>{ const k=String(d.compte||'').trim().toLowerCase(), a=finAnneeDe(d); if(!k||!a)return;
+    const m=mv[k]=mv[k]||{}; m[a]=(m[a]||0)+d.amount; });
+  const jusqua=(k,f)=>Object.entries(mv[k]||{}).reduce((t,[a,v])=>f(+a)?t+v:t,0);
+  const r2=v=>Math.round(v*100)/100;
+  const colFichier=annee===finAnneeCourante()&&ans[annee]!=null?ans[annee]:null;
+  finComptesInfo={annee,manque:false,debut:`fin ${annee-1}`,fin:String(annee)};
   return finComptes.slice(1)
     .filter(r => r.some(c => c !== ''))
-    .map(r => ({
-      name:    String(r[0] || '').trim(),
-      initial: finParseNum(r[cDeb]),   // la valeur au début de l'année
-      current: finParseNum(r[cFin]),   // la valeur de l'année (ou actuelle)
-      type:    type>=0?String(r[type] || '').trim():'',
-    }))
+    .map(r => { const name=String(r[0]||'').trim(), k=name.toLowerCase(), base=finParseNum(r[init]);
+      const brut=colFichier!=null?String(r[colFichier]==null?'':r[colFichier]).trim():'';
+      return {
+        name,
+        initial: r2(base+jusqua(k,a=>a<annee)),    // la fin de l'année d'avant
+        current: r2(base+jusqua(k,a=>a<=annee)),   // la fin de l'année (ou aujourd'hui)
+        type:    type>=0?String(r[type] || '').trim():'',
+        fichier: brut!==''?finParseNum(brut):null,  // ce que dit l'onglet Comptes, pour l'année en cours
+      }; })
     .filter(c => c.name && !/^total$/i.test(c.name));
 }
 // L'année d'une transaction : celle de sa colonne « Mois », à défaut sa date.
@@ -25503,10 +25513,14 @@ async function renderFinancesPage() {
 // leur historique, à défaut à celui d'aujourd'hui.
 const FIN_EXCLUS=/crypto|winamax/i;
 function finPokemonCompte(annee){
-  const l=(cartes||[]).filter(c=>c.statut!=='vendue'&&!caHorsTotal(c));
-  if(!l.length)return null;
+  // Aujourd'hui : les cartes qu'on a. À une date passée (le 31/12) : celles
+  // qu'on avait alors, y compris celles vendues depuis — la vente est entrée
+  // sur le Compte Courant, la carte sort du compte Pokémon le même jour.
+  const tous=(cartes||[]).concat(cartesVendues||[]).filter(c=>!caHorsTotal(c));
+  const l=tous.filter(c=>c.statut!=='vendue');
+  if(!tous.length)return null;
   const est=(c,d)=>{ const p=d?caHistA(c.id,d):null, v=p?caHistEst(p):null; return v!=null?v:(caEstimee(c)||0); };
-  const la=d=>l.filter(c=>!c.created_at||c.created_at<=d);
+  const la=d=>tous.filter(c=>(!c.created_at||c.created_at<=d)&&(c.statut!=='vendue'||(!!c.vendue_le&&c.vendue_le>d)));
   const somme=(cs,d)=>Math.round(cs.reduce((t,c)=>t+est(c,d),0)*100)/100;
   const debut=`${annee-1}-12-31`, fin=annee<finAnneeCourante()?`${annee}-12-31`:null;
   const n=fin?la(fin).length:l.length;
@@ -25625,7 +25639,8 @@ function renderFinAccounts(comptes, depenses) {
         <div class="fin-account-name">${tdEsc(c.name)}</div>
         <div class="fin-account-val" style="color:${col}">${fmtEur(c.current)}</div>
         <div class="fin-account-delta" style="color:${dCol}">${sign}${fmtEur(delta)}${pct!=null?' ('+sign+pct+'%)':''}</div>
-        ${c.initial ? `<div class="fin-account-meta">Réf. : ${fmtEur(c.initial)}</div>` : ''}
+        ${c.initial ? `<div class="fin-account-meta" title="La fin de ${finComptesInfo.annee-1}">Réf. : ${fmtEur(c.initial)}</div>` : ''}
+        ${c.fichier!=null&&Math.abs(c.fichier-c.current)>=1 ? `<div class="fin-account-meta fin-account-ecart" title="L'onglet Comptes dit ${fmtEur(c.fichier)} pour ${finComptesInfo.annee} ; le calcul (INIT + mouvements) donne ${fmtEur(c.current)}. Une ligne mal rangée, ou une valeur tapée à la main ?">⚠ onglet Comptes : ${fmtEur(c.fichier)}</div>` : ''}
         ${c.type    ? `<div class="fin-account-meta" style="margin-top:0.15rem">${tdEsc(c.type)}</div>` : ''}
       </div>`;
   }).join('');
@@ -26837,7 +26852,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.159.0';
+const APP_VERSION='v1.160.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
