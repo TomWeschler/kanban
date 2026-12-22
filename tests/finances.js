@@ -291,6 +291,33 @@ console.log('=== 7. LE TABLEAU DE BORD : SANS CRYPTO NI WINAMAX, AVEC LES CARTES
   chk('...un clic sur le compte Pokémon ouvre les Cartes',o.page==='cartes',o.page);
   errs.push(...e); await ctx.close(); }
 
+console.log('=== 8. LES PLUS-VALUES DE L\'ANNÉE, À CÔTÉ DU GIF ===');
+{ const PLA=[['Compte','INIT','2025','2026'],['Compte Courant','100','150','200'],['PEA','4000','5000','5300'],['PEE ADP','9000','10000','10800'],['Livret A','10','10','30'],['Assurance Vie','0','1000','950'],['','','',''],['TOTAL','','','']];
+  const {p,errs:e,ctx}=await ouvrir(b,'2026-12-22T10:00:00+01:00',PLA);
+  const o=await p.evaluate(async()=>{
+    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={}, lire=()=>{ const x=document.querySelector('#finAccounts .fin-pv'); return x?x.textContent.replace(/\s+/g,' ').replace(/[\u202f\u00a0]/g,' ').trim():''; };
+    finDepenses=[['Date','Description','Montant','Type','Compte','Mois'],
+      ['31/12/2025','Mise à jour','150','Plus-value','PEA','25 12 DEC'],
+      ['12/03/2026','Pizza','-20','Sortie','Compte Courant','26 3 MARS'],
+      ['31/12/2026','Mise à jour PEA','300','Plus-value','PEA','26 12 DEC'],
+      ['31/12/2026','Mise à jour PEE','800','Plus-value','PEE ADP','26 12 DEC'],
+      ['31/12/2026','Intérêts','20','plus value','Livret A','26 12 DEC'],
+      ['31/12/2026','Mise à jour AV','-50','Moins-value','Assurance Vie','26 12 DEC']];
+    cartes=[]; cartesLoaded=true; finAnnee=2026; await renderFinancesPage(); await att(150);
+    out.y26=lire(); out.place=!!document.querySelector('#finAccounts .fin-accounts-side .fin-pv + .fin-accounts-gif');
+    out.couleur=document.querySelector('#finAccounts .fin-pv-v').className;
+    finChoisirAnnee(2025); await att(150); out.y25=lire();
+    finDepenses=finDepenses.filter(r=>!/value/i.test(r[3])); finChoisirAnnee(2026); await att(150); out.vide=lire();
+    return out;
+  });
+  chk('L\'encart des plus-values est à côté du gif, au-dessus de lui',o.place===true);
+  chk('...la somme des lignes « Plus-value » de l\'année (moins-values comprises), en vert',/^Plus-values 2026 \+1 070 € /.test(o.y26)&&o.couleur==='fin-pv-v gain',JSON.stringify([o.y26,o.couleur]));
+  chk('...rapportée à la valeur de ces comptes en début d\'année, avec le nombre de lignes',/\+6,7 % sur ces comptes · 4 lignes « Plus-value »/.test(o.y26),o.y26);
+  chk('...compte par compte, du plus gros au plus petit',/PEE ADP ?\+800 € ?PEA ?\+300 € ?Assurance Vie ?−50 € ?Livret A ?\+20 €$/.test(o.y26),o.y26);
+  chk('...chaque année les siennes',/^Plus-values 2025 \+150 € /.test(o.y25)&&/\+3,8 % sur ces comptes · 1 ligne « Plus-value » PEA ?\+150 €$/.test(o.y25),o.y25);
+  chk('...et sans ligne, il dit quoi saisir',/^Plus-values 2026 ?— ?Rien pour 2026 : les lignes de Type « Plus-value »/.test(o.vide),o.vide);
+  errs.push(...e); await ctx.close(); }
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

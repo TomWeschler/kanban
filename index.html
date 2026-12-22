@@ -901,10 +901,19 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 /* accounts */
 .fin-accounts-wrap{display:flex;gap:0.7rem;align-items:stretch}
 .fin-accounts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:0.45rem;flex:1;min-width:0}
-.fin-accounts-gif{flex-shrink:0;width:260px;border-radius:6px;overflow:hidden;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.35);align-self:stretch;display:flex}
+.fin-accounts-side{flex-shrink:0;width:260px;display:flex;flex-direction:column;gap:0.45rem}
+.fin-accounts-gif{border-radius:6px;overflow:hidden;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.35);flex:1 1 auto;min-height:90px;display:flex}
+.fin-pv{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--green);padding:0.55rem 0.65rem}
+.fin-pv-t{font-family:'Space Mono',var(--sys-mono);font-size:0.54rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-mid);margin-bottom:0.3rem}
+.fin-pv-v{font-family:'Space Mono',var(--sys-mono);font-size:1.05rem;font-weight:700;line-height:1.1}
+.fin-pv-v.gain,.fin-pv-l b.gain{color:var(--green)}.fin-pv-v.perte,.fin-pv-l b.perte{color:var(--danger)}
+.fin-pv-sub{font-size:0.58rem;color:var(--text-dim);margin-top:0.2rem;line-height:1.35}
+.fin-pv-l{margin-top:0.4rem;display:flex;flex-direction:column;gap:0.15rem}
+.fin-pv-l div{display:flex;justify-content:space-between;gap:0.5rem;font-size:0.62rem;color:var(--text-mid)}
+.fin-pv-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fin-pv-l b{font-family:'Space Mono',var(--sys-mono);font-weight:700;white-space:nowrap}
 .fin-accounts-gif img{width:100%;height:100%;object-fit:cover;display:block;opacity:0.92;transition:opacity 0.2s}
 .fin-accounts-gif:hover img{opacity:1}
-@media (max-width:1100px){.fin-accounts-gif{display:none}}
+@media (max-width:1100px){.fin-accounts-gif{display:none}.fin-accounts-wrap{flex-wrap:wrap}.fin-accounts-side{width:100%}}
 .fin-account{background:var(--surface);border:1px solid var(--border);padding:0.55rem 0.65rem;position:relative;overflow:hidden;transition:border-color 0.15s}
 .fin-account:hover{border-color:var(--border2)}
 .fin-account-name{font-family:'Space Mono',var(--sys-mono);font-size:0.48rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-mid);margin-bottom:0.32rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -25440,7 +25449,7 @@ async function renderFinancesPage() {
   const depenses = parseDepenses().filter(d=>finAnneeDe(d)===finAnnee&&!FIN_EXCLUS.test(d.compte||''));
 
   renderFinBanner(comptes, depenses);
-  renderFinAccounts(comptes);
+  renderFinAccounts(comptes, depenses);
   renderFinCharts(comptes, depenses);
   // Le plan vers le million regarde devant : il n'a de sens que sur l'année en cours.
   if(enCours)renderFinMilestone(comptes, depenses); else document.getElementById('finMilestone').innerHTML='';
@@ -25536,7 +25545,28 @@ function renderFinBanner(comptes, depenses) {
 // ════════════════════════════════════════════════════
 const FIN_PALETTE = ['#7c6aff','#4ade80','#fbbf24','#22d3ee','#a855f7','#f87171','#38bdf8','#fb923c','#e879f9','#a3e635'];
 
-function renderFinAccounts(comptes) {
+// LES PLUS-VALUES DE L'ANNÉE : la mise à jour des placements (PEA, PEE,
+// PERCO, assurance vie, livret), saisie en fin d'année en lignes de Type
+// « Plus-value » — une par compte, en plus ou en moins. L'encart en fait la
+// somme, compte par compte, et la rapporte à la valeur de ces comptes en
+// début d'année.
+const finEstPlusValue=cat=>/^(plus|moins)values?$/.test(tabSansAccent(String(cat||'')).toLowerCase().replace(/[\s-]/g,''));
+function finPlusValuesHtml(comptes,depenses){
+  const annee=finComptesInfo.annee, l=(depenses||[]).filter(d=>finEstPlusValue(d.cat));
+  const eur=v=>`${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR',{maximumFractionDigits:0})} €`;
+  const cls=v=>v>0?'gain':v<0?'perte':'';
+  if(!l.length)return `<div class="fin-pv"><div class="fin-pv-t">Plus-values ${annee}</div><div class="fin-pv-v">—</div>
+    <div class="fin-pv-sub">Rien pour ${annee} : les lignes de Type « Plus-value » (la mise à jour des placements, en fin d'année) s'additionnent ici.</div></div>`;
+  const par={}; l.forEach(d=>{ const k=d.compte||'—'; par[k]=par[k]||{v:0,n:0}; par[k].v+=d.amount; par[k].n++; });
+  const total=l.reduce((t,d)=>t+d.amount,0);
+  const base=Object.keys(par).reduce((t,k)=>{ const c=comptes.find(x=>x.name.toLowerCase()===k.toLowerCase()); return t+(c&&c.initial>0?c.initial:0); },0);
+  const lignes=Object.entries(par).sort((a,b)=>Math.abs(b[1].v)-Math.abs(a[1].v));
+  return `<div class="fin-pv"><div class="fin-pv-t">Plus-values ${annee}</div>
+    <div class="fin-pv-v ${cls(total)}">${eur(total)}</div>
+    <div class="fin-pv-sub">${base>0?`${total>=0?'+':'−'}${Math.abs(total/base*100).toLocaleString('fr-FR',{maximumFractionDigits:1})} % sur ces comptes · `:''}${l.length} ligne${l.length>1?'s':''} « Plus-value »</div>
+    <div class="fin-pv-l">${lignes.map(([k,x])=>`<div title="${MD_ATT(`${k} : ${x.n} ligne${x.n>1?'s':''}`)}"><span>${tdEsc(k)}</span><b class="${cls(x.v)}">${eur(x.v)}</b></div>`).join('')}</div></div>`;
+}
+function renderFinAccounts(comptes, depenses) {
   const PALETTE = FIN_PALETTE;
   if (!comptes.length) {
     document.getElementById('finAccounts').innerHTML = `<div class="fin-section-lbl">COMPTES</div><div class="fin-empty">Aucun compte détecté dans l'onglet "Comptes"</div>`;
@@ -25563,7 +25593,8 @@ function renderFinAccounts(comptes) {
     <div class="fin-section-lbl">COMPTES & ÉPARGNE</div>
     <div class="fin-accounts-wrap">
       <div class="fin-accounts">${cards}</div>
-      <div class="fin-accounts-gif"><img src="gifs/zen3.gif" alt="" loading="lazy"></div>
+      <div class="fin-accounts-side">${finPlusValuesHtml(comptes,depenses)}
+        <div class="fin-accounts-gif"><img src="gifs/zen3.gif" alt="" loading="lazy"></div></div>
     </div>`;
 }
 
@@ -26825,7 +26856,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.157.0';
+const APP_VERSION='v1.158.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
