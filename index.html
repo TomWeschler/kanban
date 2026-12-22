@@ -22396,10 +22396,16 @@ function caKpisHtml(vues){
   const vente=comptees.filter(c=>c.vente!=null);
   // Rien d'écrit : on sait ce qu'on a exclu. Un ⚙ discret suffit pour régler.
   const hors=` <button class="ca-hors" onclick="caHorsRegler()" title="Étiquettes exclues des totaux${caHors.length?' : '+MD_ATT(caHors.join(', ')):''}">⚙</button>`;
-  const kpi=(l,v)=>`<div class="jp-kpi"><div class="jp-kpi-l">${l}</div><div class="jp-kpi-v">${v}</div></div>`;
+  const kpi=(l,v,t)=>`<div class="jp-kpi"${t?` title="${MD_ATT(t)}"`:''}><div class="jp-kpi-l">${l}</div><div class="jp-kpi-v">${v}</div></div>`;
+  // La valeur estimée est le compte « Pokémon » de la page Finances : mon prix
+  // de vente, à défaut la cote, sans les cartes vendues ni les cadeaux. Ici,
+  // sur les cartes affichées (recherche, filtres, vue par set).
+  const partiel=caRecherche.trim()||caOu||caEtatFiltre||caGroupe==='set';
+  const est=comptees.reduce((s,c)=>s+(caEstimee(c)||0),0);
   return `<div class="jp-kpis">
       ${kpi(caRecherche.trim()||caOu||caEtatFiltre?'Cartes affichées':'Cartes',vues.length)}
-      ${kpi('Valeur'+hors,caEur(caSomme(comptees)))}
+      ${kpi('Achat'+hors,caEur(caSomme(comptees)),'La somme des prix d\'achat')}
+      ${kpi('Valeur estimée',caEur(est),`Mon prix de vente, à défaut la cote : le même calcul que le compte Pokémon de la page Finances${partiel?' — ici sur les cartes affichées seulement':''}`)}
       ${vente.length?kpi('Prix de vente',caEur(vente.reduce((s,c)=>s+c.vente,0))):''}
       ${caPvTotale(comptees)}
     </div>`;
@@ -25615,7 +25621,7 @@ function renderFinAccounts(comptes, depenses) {
     const sign  = delta >= 0 ? '+' : '';
     const pct   = c.initial > 0 ? (delta/c.initial*100).toFixed(1) : null;
     return `
-      <div class="fin-account${c.page?' fin-account-lien':''}"${c.page?` onclick="switchPage('${c.page}')" title="Ouvrir la page Cartes"`:''}>
+      <div class="fin-account${c.page?' fin-account-lien':''}"${c.page?` onclick="switchPage('${c.page}')" title="La valeur estimée des cartes (mon prix de vente, à défaut la cote), sans les vendues ni les cadeaux — la « Valeur estimée » de la page Cartes. Clic : ouvrir la page Cartes"`:''}>
         <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${col}"></div>
         <div class="fin-account-name">${tdEsc(c.name)}</div>
         <div class="fin-account-val" style="color:${col}">${fmtEur(c.current)}</div>
@@ -26833,7 +26839,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.163.0';
+const APP_VERSION='v1.164.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

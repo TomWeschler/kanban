@@ -835,7 +835,7 @@ const cg=await p.evaluate(async()=>{
   caGroupe='etiquette'; renderCartes(); await new Promise(r=>setTimeout(r,250));
   const k=()=>Object.fromEntries([...document.querySelectorAll('.ca-tete .jp-kpi')].map(e=>[
     e.querySelector('.jp-kpi-l').textContent.replace(/\s+/g,' ').trim(),e.querySelector('.jp-kpi-v').textContent.trim()]));
-  out.kpi=k();
+  out.kpi=k(); out.pk=(finPokemonCompte(finAnneeCourante())||{}).current;
   out.groupes=[...document.querySelectorAll('.ca-sec-t')].map(x=>x.textContent);
   out.totalNoe=([...document.querySelectorAll('.ca-sec')].find(x=>x.querySelector('.ca-sec-t').textContent==='Noé')||{querySelector:()=>({textContent:''})})
     .querySelector('.ca-sec-n').textContent;
@@ -855,13 +855,14 @@ const cg=await p.evaluate(async()=>{
 chk('Par défaut, les cartes sont regroupées par première étiquette',cg.defaut==='etiquette',cg.defaut);
 chk('...plus de « Tableau 2 », « Tableau 3 »',!cg.groupes.some(g=>/^Tableau/.test(g)),cg.groupes.join('|'));
 chk('...les cartes sans étiquette dans « Sans étiquette », à la fin',cg.groupes[cg.groupes.length-1]==='Sans étiquette',cg.groupes.join('|'));
-chk('Les cadeaux (Noé) ne comptent pas dans la valeur',cg.kpi['Valeur ⚙']==='20 €',JSON.stringify(cg.kpi));
+chk('Les cadeaux (Noé) ne comptent pas dans les totaux : l\'achat…',cg.kpi['Achat ⚙']==='20 €',JSON.stringify(cg.kpi));
+chk('...ni dans la valeur estimée (mon prix, sinon la cote), la même que le compte Pokémon des Finances',cg.kpi['Valeur estimée']==='12 €'&&cg.pk===12,JSON.stringify([cg.kpi,cg.pk]));
 chk('...même en deuxième étiquette, et quelle que soit la casse',cg.kpi['Prix de vente']==='12 €',JSON.stringify(cg.kpi));
 chk('...mais restent affichés, et leur section garde son total',cg.cadeauxVisibles===2&&/20\s€/.test(cg.totalNoe),JSON.stringify(cg));
 chk('« hors Noé » n\'est plus écrit',cg.motHors===false);
 chk('Le total de Noé s\'écrit à côté du nom de son groupe',/^20\s€$/.test(cg.aCote||''),String(cg.aCote));
 chk('...et seulement pour un groupe de cadeaux',cg.aCoteAutres===0,String(cg.aCoteAutres));
-chk('L\'exclusion se règle',cg.kpiSans['Valeur ⚙']==='45 €'&&cg.memo==='Noé',JSON.stringify([cg.kpiSans,cg.memo]));
+chk('L\'exclusion se règle',cg.kpiSans['Achat ⚙']==='45 €'&&cg.memo==='Noé',JSON.stringify([cg.kpiSans,cg.memo]));
 
 console.log('=== 9 septies. PAR SET ===');
 const ps=await p.evaluate(async()=>{
@@ -1610,7 +1611,7 @@ const sr=await p.evaluate(async()=>{
   const q=document.getElementById('caQ');
   out.avant=[kpi('Cartes'),chere()];
   q.focus(); q.value='abra'; q.dispatchEvent(new Event('input')); await new Promise(r=>setTimeout(r,80));
-  out.apres=[kpi('Cartes affichées'),kpi('Valeur'),chere()];
+  out.apres=[kpi('Cartes affichées'),kpi('Achat'),chere()];
   out.focus=document.activeElement===q;
   out.horsTete=!document.getElementById('caInd').closest('.ca-tete');
   caGroupe='set'; caSetFiltrer(''); await new Promise(r=>setTimeout(r,200));
