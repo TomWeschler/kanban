@@ -260,6 +260,37 @@ console.log('=== 6. CORRIGER DES LIGNES DÉJÀ DANS LE FICHIER ===');
   chk('Annuler remet les noms, le gras d\'avant, et retire les lignes ajoutées',o.annule==='true|true,true',o.annule);
   errs.push(...e); await ctx.close(); }
 
+console.log('=== 7. LE TABLEAU DE BORD : SANS CRYPTO NI WINAMAX, AVEC LES CARTES ===');
+{ const AVEC=[['Compte','INIT','2026'],['Compte Courant','100','200'],['Crypto','2000','0'],['PEA','1000','1100'],['Winamax','0','50'],['','',''],['TOTAL','3100','1350']];
+  const {p,errs:e,ctx}=await ouvrir(b,'2026-12-22T10:00:00+01:00',AVEC);
+  const o=await p.evaluate(async()=>{
+    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={};
+    finDepenses=[['Date','Description','Montant','Type','Compte','Mois'],['10/03/2026','Salaire -> Crypto','1800','Salaire','Crypto','26 3 MARS'],
+      ['12/03/2026','Pizza','-20','Sortie','Compte Courant','26 3 MARS'],['13/08/2026','Retrait Crypto','-3700','Interne','Crypto','26 8 AOUT']];
+    // Quatre cartes : une saisie en 2026, une saisie en 2025 (et notée 15 € fin 2025),
+    // un cadeau (« Noé ») et une vendue — ces deux-là ne comptent pas.
+    const C=(id,o)=>({id,section:'',nom:id,url:'',prix:5,vente:null,tags:['Wizard'],image:'',drive_id:'',ref:'',cote:null,ordre:1,etat:'',raison:'',created_at:'2026-03-01',updated_at:'2026-03-01',langue:'fr',case:'',condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:'',...o});
+    cartes=[C('A',{vente:50}),C('B',{cote:20,created_at:'2025-06-01'}),C('N',{vente:100,tags:['Noé']})];
+    cartesVendues=[C('V',{vente:300,statut:'vendue',vendue_prix:300,vendue_le:'2026-10-01'})]; cartesLoaded=true;
+    caHistPoser({carte:'B',date:'2025-12-20',vente:15,cote:null,etat:'NM',source:'fiche',nom:'B',updated_at:''});
+    finAnnee=2026; await renderFinancesPage(); await att(150);
+    const cartesC=[...document.querySelectorAll('#finAccounts .fin-account')];
+    out.comptes=cartesC.map(x=>x.querySelector('.fin-account-name').textContent).join(',');
+    const pk=cartesC.find(x=>x.querySelector('.fin-account-name').textContent==='Pokémon');
+    out.pokemon=pk?[pk.querySelector('.fin-account-val').textContent,pk.querySelector('.fin-account-delta').textContent,pk.textContent.replace(/\s+/g,' ')].join(' | '):'';
+    out.repartition=[...document.querySelectorAll('#finCharts span[title]')].map(x=>x.textContent).join(',');
+    out.total=document.querySelector('#finBanner .fin-kpi-val').textContent.replace(/[\u202f\u00a0]/g,' ');
+    out.table=document.getElementById('finTable').textContent;
+    pk.click(); await att(150); out.page=curPage;
+    return out;
+  });
+  chk('Tableau de bord : plus de compte Crypto ni Winamax ; un compte Pokémon',o.comptes==='Compte Courant,PEA,Pokémon',o.comptes);
+  chk('...Pokémon vaut l\'estimation des cartes (mon prix, sinon la cote), sans le cadeau ni la vendue',/^70 € \| \+55 € \(\+366\.7%\)/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/Réf\. : 15 €/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/2 cartes estimées/.test(o.pokemon),o.pokemon);
+  chk('...il entre dans le patrimoine et sa répartition',o.total==='1 370 €'&&/Pokémon/.test(o.repartition),JSON.stringify([o.total,o.repartition]));
+  chk('...les mouvements passés par Crypto ne sont plus dans la page',!/Crypto/.test(o.table)&&/Pizza/.test(o.table),o.table.slice(0,200));
+  chk('...un clic sur le compte Pokémon ouvre les Cartes',o.page==='cartes',o.page);
+  errs.push(...e); await ctx.close(); }
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

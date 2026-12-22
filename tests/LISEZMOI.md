@@ -32,7 +32,7 @@ node tests/financesformat.js
 | `nba.js` | Le défi NBA : saisons, paris et leur règlement, statistiques d'équipes et de joueurs lues chez ESPN (simulé). |
 | `systeme.js` | Le Système : niveau, rang (G à S), stats, quête quotidienne, annonces. |
 | `finances.js` | Les finances, un onglet par année : colonnes de l'onglet Comptes, transactions rangées par leur mois. |
-| `financesformat.js` | Le nouveau format du fichier (un onglet par année) : passage unique, Comptes et Bilan, placement dans l'onglet de l'année, création d'un onglet manquant, annulation. |
+| `financesformat.js` | Un fichier rangé par année (« 2026 », « 2027 »…) : placement dans l'onglet de l'année, création d'un onglet manquant et de sa colonne dans Comptes, annulation. |
 | `maj.js` | La mise à jour de l'application : les trois paliers, et le refus de boucler en silence. |
 
 Le navigateur est cherché dans `/opt/pw-browsers/chromium` (le lien vers la version installée), à défaut `/opt/pw-browsers/chromium-1194/…` ; sur une

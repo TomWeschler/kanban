@@ -1883,8 +1883,8 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-imp-t tr.deja td{opacity:0.55}
 .fin-imp-t tr.remp td.ou{color:var(--accent)}
 .fin-imp-t td.ou b{color:var(--text-mid);font-weight:600}
-.fin-fmt-l{margin:0.4rem 0 0.8rem 1.1rem;font-size:0.82rem;line-height:1.5}.fin-fmt-l li{margin-bottom:0.35rem}
-.fin-fmt-ok{margin:0.6rem 0;color:var(--green);font-size:0.82rem}
+.fin-account-lien{cursor:pointer}.fin-account-lien:hover{border-color:var(--border2)}
+
 /* Une section hors de l'écran n'est ni mise en page ni peinte : une longue
    collection se filtre aussi vite qu'une courte. */
 #caSections>.ca-sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -3764,15 +3764,6 @@ body,body *{font-family:var(--font-body)}
     <div class="modal-pied"><span class="ca-aide" id="finImpResume"></span>
       <button class="btn-nav out" onclick="finImpFermer()">Annuler</button>
       <button class="btn-nav" id="finImpGo" onclick="finImpPlacer()" disabled>Placer</button></div>
-  </div>
-</div>
-<div class="modal-bg" id="finFmtModal">
-  <div class="modal modal-flex" style="width:min(640px,96vw)">
-    <div class="modal-hdr">NOUVEAU FORMAT DU FICHIER FINANCES</div>
-    <button class="modal-close" onclick="modalFerme('finFmtModal')">✕</button>
-    <div class="modal-corps" id="finFmtCorps"></div>
-    <div class="modal-pied"><button class="btn-nav out" onclick="modalFerme('finFmtModal')">Fermer</button>
-      <button class="btn-nav" id="finFmtGo" onclick="finFmtLancer()">Transformer le fichier</button></div>
   </div>
 </div>
 <div class="modal-bg" id="caCoteModal">
@@ -24242,7 +24233,6 @@ const FIN_MILESTONES = [
 const finMoisEcoules=annee=>{ const now=new Date(), deb=new Date(annee,0,1), fin=annee<now.getFullYear()?new Date(annee+1,0,1):now;
   return Math.max(1,(fin-deb)/(1000*60*60*24*30.44)); };
 let finComptes = [], finDepenses = [], finLoaded = false;
-let usdToEur = 0.92; // fallback rate, updated at load time
 
 // ════════════════════════════════════════════════════
 // CRYPTOBOT — DATA LOADING
@@ -25012,7 +25002,6 @@ async function loadFinancesData() {
 
 async function reloadFinancesData() {
   finLoaded = false; finComptes = []; finDepenses = [];
-  cryptoLoaded = false; cryptoTrades = []; cryptoTradesAll = []; // also reload crypto for fresh portfolio value
   await renderFinancesPage();
 }
 
@@ -25399,137 +25388,11 @@ async function finComptesAnnee(y,f){
   await finValeurs(f.base,data);
   return {sheetId:c.sheetId,titre:c.title,col};
 }
-// LE BILAN : l'année choisie en B1 ; les dépenses et rentrées par type
-// (la liste de l'onglet Catégorie) et par mois, lues dans l'onglet de l'année.
-const FIN_MOIS_COURTS=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+// Un onglet « Bilan » qui propose l'année en B1 (liste) apprend la nouvelle.
 async function finBilanAnnees(f){
   const bi=f.sheets.find(x=>x.title==='Bilan'); if(!bi)return;
   const ans=f.sheets.filter(x=>finEstAnnee(x.title)&&!x.hidden).map(x=>x.title).sort();
   await finBatch(f.base,[{setDataValidation:{range:finGr(bi.sheetId,0,1,1,2),rule:{condition:{type:'ONE_OF_LIST',values:ans.map(t=>({userEnteredValue:t}))},showCustomUi:true,strict:true}}}]);
-}
-async function finBilanCreer(f,annee){
-  if(f.sheets.some(x=>x.title==='Bilan'))return null;
-  const id=finNouvelId(f.sheets), sep=finSepArg(f.locale), N=40, cat=f.sheets.find(x=>/^cat[ée]gorie/i.test(String(x.title)));
-  const plage=c=>`INDIRECT("'"&$B$1&"'!${c}:${c}")`;
-  const somme=(m,critere)=>`SUMIFS(${plage('C')}${critere?`${sep}${plage('D')}${sep}${critere}`:''}${sep}${plage('A')}${sep}">="&DATE($B$1${sep}${m}${sep}1)${sep}${plage('A')}${sep}"<"&DATE($B$1${sep}${m+1}${sep}1))`;
-  const lignes=[];
-  for(let k=0;k<N;k++){ const n=4+k, t=cat?`${finQ(cat.title)}!A${k+2}`:'""';
-    lignes.push([cat?`=IF(${t}=""${sep}""${sep}${t})`:'',...FIN_MOIS_COURTS.map((x,m)=>`=IF($A${n}=""${sep}""${sep}${somme(m+1,`$A${n}`)})`),`=IF($A${n}=""${sep}""${sep}SUM(B${n}:M${n}))`]); }
-  const tot=4+N+1;
-  await finBatch(f.base,[{addSheet:{properties:{sheetId:id,title:'Bilan',index:0,gridProperties:{rowCount:tot+2,columnCount:14,frozenRowCount:3,frozenColumnCount:1}}}},
-    {repeatCell:{range:finGr(id,0,1,0,1),cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}},
-    {repeatCell:{range:finGr(id,2,3,0,14),cell:{userEnteredFormat:{textFormat:{bold:true},horizontalAlignment:'CENTER'}},fields:'userEnteredFormat(textFormat.bold,horizontalAlignment)'}},
-    {repeatCell:{range:finGr(id,tot-1,tot,0,14),cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}},
-    {repeatCell:{range:finGr(id,3,tot,1,14),cell:{userEnteredFormat:{numberFormat:{type:'CURRENCY',pattern:'#,##0.00 €;[Red]-#,##0.00 €;"–"'}}},fields:'userEnteredFormat.numberFormat'}},
-    {updateDimensionProperties:{range:{sheetId:id,dimension:'COLUMNS',startIndex:0,endIndex:1},properties:{pixelSize:150},fields:'pixelSize'}}]);
-  f.sheets.push({sheetId:id,title:'Bilan',index:0,hidden:false});
-  await finValeurs(f.base,[{range:'Bilan!A1:B1',values:[['Année',String(annee)]]},
-    {range:'Bilan!A3:N3',values:[['Type',...FIN_MOIS_COURTS,'Total']]},
-    {range:`Bilan!A4:N${3+N}`,values:lignes},
-    {range:`Bilan!A${tot}:N${tot}`,values:[['Total du mois',...FIN_MOIS_COURTS.map((x,m)=>`=${somme(m+1,'')}`),`=SUM(B${tot}:M${tot})`]]}]);
-  await finBilanAnnees(f);
-  return id;
-}
-// ── LE PASSAGE AU NOUVEAU FORMAT (une fois) ──
-// « Finances » devient l'onglet de son année (2026) — renommé, donc les
-// formules qui le lisent suivent ; les lignes d'une autre année vont dans
-// leur onglet. Les deux années suivantes sont créées, Comptes reçoit leurs
-// colonnes, un onglet Bilan résume. Avant tout, une copie cachée de
-// « Finances » et de « Comptes ». Annulable tant que rien n'a bougé.
-let finFmtAnnul=null;
-function finFmtPlan(){
-  const ans={}, cur=finAnneeCourante();
-  parseDepenses().forEach(d=>{ const a=finAnneeDe(d); if(a)ans[a]=(ans[a]||0)+1; });
-  const ys=Object.keys(ans).map(Number).sort((a,b)=>a-b), base=ys.length?ys[0]:cur;
-  const crees=[...new Set(ys.filter(y=>y!==base).concat([cur+1,cur+2]).filter(y=>y>base))].sort((a,b)=>a-b);
-  return {base,crees,ans,deplace:ys.filter(y=>y!==base).reduce((t,y)=>t+ans[y],0)};
-}
-function finFmtOuvrir(){
-  const p=finFmtPlan(), n=p.ans[p.base]||0;
-  document.getElementById('finFmtCorps').innerHTML=`
-    <p>Un onglet par année, pour une compta facile à lire et à tenir année après année. Ce que fera le bouton, une seule fois :</p>
-    <ul class="fin-fmt-l">
-      <li><b>« ${tdEsc(finDebugInfo.financeSheet||'Finances')} » devient l'onglet « ${p.base} »</b> (${n} ligne${n>1?'s':''}) : rien n'est retapé, tes formules suivent.${p.deplace?` ${p.deplace} ligne${p.deplace>1?'s':''} d'une autre année rejoignent l'onglet de leur année.`:''}</li>
-      <li><b>${p.crees.map(y=>`« ${y} »`).join(', ')}</b> : prêts, mêmes colonnes et formats — Date | Description | Montant | Type | Compte. Plus de colonne Mois : le mois vient de la date. Les années suivantes se créent seules, à la première ligne placée.</li>
-      <li><b>Comptes</b> : une colonne par année, calculée (l'année d'avant + les mouvements de l'année).</li>
-      <li><b>Bilan</b> : un nouvel onglet ; tu choisis l'année, il donne chaque type, mois par mois, et le total du mois.</li>
-      <li><b>Sauvegarde</b> : une copie cachée de « Finances » et de « Comptes », avant tout changement.</li>
-    </ul>
-    <p class="ca-aide">L'appli et le skill « maj-finances » suivent le nouveau format : les lignes collées vont dans l'onglet de leur année. Annulable une minute après.</p>
-    <div id="finFmtEtat"></div>`;
-  document.getElementById('finFmtGo').disabled=false;
-  modalOuvre('finFmtModal');
-}
-async function finFmtLancer(){
-  const go=document.getElementById('finFmtGo'), etat=document.getElementById('finFmtEtat');
-  go.disabled=true; etat.textContent='Transformation du fichier…';
-  const fait={crees:[],comptes:[],bilan:null,sauvegardes:[],base:null,ancien:null,deplace:0};
-  try{
-    let f=await finImpLireFichier(null);
-    if(f.sheets.some(x=>finEstAnnee(x.title)&&!x.hidden))throw new Error('le fichier a déjà des onglets d\'année');
-    if(f.sheetId==null)throw new Error(`onglet « ${f.titre} » introuvable`);
-    const p=finFmtPlan(); fait.base=String(p.base); fait.ancien=f.titre;
-    if(f.sheets.some(x=>x.title===fait.base))throw new Error(`un onglet « ${fait.base} » existe déjà`);
-    // 1. Les copies de sauvegarde, puis le renommage.
-    const comptes=f.sheets.find(x=>/^comptes?$/i.test(String(x.title).trim())), req=[];
-    [[f.sheetId,`${f.titre} (sauvegarde)`],...(comptes?[[comptes.sheetId,`${comptes.title} (sauvegarde)`]]:[])].forEach(([src,nom])=>{
-      if(f.sheets.some(x=>x.title===nom))return;
-      const id=finNouvelId(f.sheets.concat(fait.sauvegardes.map(s=>({sheetId:s})))), pos=f.sheets.length+fait.sauvegardes.length; fait.sauvegardes.push(id);
-      req.push({duplicateSheet:{sourceSheetId:src,newSheetId:id,newSheetName:nom,insertSheetIndex:pos}},
-        {updateSheetProperties:{properties:{sheetId:id,hidden:true},fields:'hidden'}}); });
-    req.push({updateSheetProperties:{properties:{sheetId:f.sheetId,title:fait.base},fields:'title'}});
-    await finBatch(f.base,req);
-    // 2. Les années suivantes.
-    f=await finImpLireFichier(fait.base);
-    for(const y of p.crees){ await finCreerAnnee(y,f); fait.crees.push(String(y)); fait.comptes.push(String(y)); }
-    // 3. Les lignes d'une autre année rejoignent leur onglet (formules et formats compris).
-    const autres=[]; f.valeurs.forEach((r,i)=>{ if(!i||!r.some(c=>c!==''))return; const a=finAnneeDe({mois:String(r[5]||''),date:finParseDate(r[0])}); if(a&&String(a)!==fait.base)autres.push({i,a}); });
-    if(autres.length){
-      const m=await finMeta(), q=[], pos={};
-      autres.forEach(({i,a})=>{ const t=m.sheets.find(x=>x.title===String(a)); if(!t)return; pos[a]=(pos[a]||0)+1;
-        q.push({copyPaste:{source:finGr(f.sheetId,i,i+1,0,5),destination:finGr(t.sheetId,pos[a],pos[a]+1,0,5),pasteType:'PASTE_NORMAL'}}); });
-      autres.map(x=>x.i).sort((x,y)=>y-x).forEach(i=>q.push({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:i,endIndex:i+1}}}));
-      await finBatch(f.base,q); fait.deplace=autres.length;
-    }
-    // 4. Le Bilan.
-    f=await finImpLireFichier(fait.base);
-    fait.bilan=await finBilanCreer(f,finAnneeCourante());
-    // 5. Vérifier ce que les formules donnent.
-    const erreurs=await finFmtVerifier(f);
-    finFmtAnnul=fait.deplace?null:fait;
-    etat.innerHTML=`<div class="fin-fmt-ok">Fichier transformé : onglets ${[fait.base,...fait.crees].join(', ')}, Comptes, Bilan.${erreurs.length?`<br><span class="fin-imp-err">Formules à vérifier : ${erreurs.map(tdEsc).join(' · ')}</span>`:''}</div>
-      ${finFmtAnnul?'<button class="ca-lienbtn" onclick="finFmtAnnuler()">Annuler la transformation</button>':'<span class="ca-aide">Des lignes ont changé d\'onglet : pour revenir en arrière, les copies « (sauvegarde) » sont dans le fichier.</span>'}`;
-    go.hidden=true;
-    toast('Finances : nouveau format en place','ok');
-    if(finFmtAnnul)setTimeout(()=>{ if(finFmtAnnul===fait)finFmtAnnul=null; },60000);
-    await reloadFinancesData();
-  }catch(e){
-    etat.innerHTML=`<span class="fin-imp-err">Arrêt : ${tdEsc(e.message||String(e))}. ${fait.sauvegardes.length?'Les copies « (sauvegarde) » sont dans le fichier.':''}</span>`;
-    go.disabled=false;
-  }
-}
-async function finFmtVerifier(f){
-  const err=[], lire=async(rg)=>{ try{ const r=await authFetch(`${f.base}/values/${encodeURIComponent(rg)}`); return r.ok?((await r.json()).values||[]):[]; }catch(e){ return []; } };
-  const c=f.sheets.find(x=>/^comptes?$/i.test(String(x.title).trim()));
-  const v=c?await lire(`${c.title}!A1:Z30`):[];
-  v.forEach((row,i)=>row.forEach((x,j)=>{ if(/^#/.test(String(x)))err.push(`Comptes ${finCol(j)}${i+1} (${x})`); }));
-  (await lire('Bilan!A1:N50')).forEach((row,i)=>row.forEach((x,j)=>{ if(/^#/.test(String(x))&&err.length<8)err.push(`Bilan ${finCol(j)}${i+1} (${x})`); }));
-  return err;
-}
-async function finFmtAnnuler(){
-  const fait=finFmtAnnul; if(!fait)return; finFmtAnnul=null;
-  try{
-    const m=await finMeta(), req=[];
-    const comptes=m.sheets.find(x=>/^comptes?$/i.test(String(x.title).trim()));
-    if(comptes&&fait.comptes.length){
-      const h=((await finLireOnglet(m.base,comptes.title,false))[0]||[]).map(x=>String(x==null?'':x).trim());
-      fait.comptes.map(y=>h.indexOf(y)).filter(i=>i>=0).sort((a,b)=>b-a).forEach(i=>req.push({deleteDimension:{range:{sheetId:comptes.sheetId,dimension:'COLUMNS',startIndex:i,endIndex:i+1}}}));
-    }
-    m.sheets.filter(x=>fait.crees.includes(x.title)||x.title==='Bilan'&&fait.bilan!=null||fait.sauvegardes.includes(x.sheetId)).forEach(x=>req.push({deleteSheet:{sheetId:x.sheetId}}));
-    const b=m.sheets.find(x=>x.title===fait.base); if(b)req.push({updateSheetProperties:{properties:{sheetId:b.sheetId,title:fait.ancien},fields:'title'}});
-    await finBatch(m.base,req);
-    modalFerme('finFmtModal'); toast('Finances : ancien format remis','ok'); await reloadFinancesData();
-  }catch(e){ toast(`Finances : annulation impossible (${e.message||e})`,'err'); }
 }
 
 function parseDepenses() {
@@ -25557,15 +25420,10 @@ function parseDepenses() {
 async function renderFinancesPage() {
   if (!finLoaded) {
     showLoad(true);
-    // Load Finances sheet + crypto data (needed for portfolio value) in parallel
+    // Le classeur Finances, et les cartes (leur valeur estimée est un compte).
     await Promise.all([
       loadFinancesData(),
-      cryptoLoaded ? Promise.resolve() : loadCryptoData(),
-      // Fetch live USD→EUR rate
-      fetch('https://open.er-api.com/v6/latest/USD')
-        .then(r => r.ok ? r.json() : null)
-        .then(d => { if (d?.rates?.EUR) usdToEur = d.rates.EUR; })
-        .catch(() => {}), // keep fallback 0.92 on error
+      cartesLoaded ? Promise.resolve() : loadCartes().catch(()=>{}),
     ]);
     showLoad(false);
   }
@@ -25574,20 +25432,12 @@ async function renderFinancesPage() {
   const enCours=finAnnee===finAnneeCourante();
   document.getElementById('finAnnees').innerHTML=`<div class="fin-tete"><div class="ca-vues fin-annees" role="tablist" aria-label="Année">${annees.map(a=>
     `<button class="ca-vue${a===finAnnee?' on':''}" role="tab" aria-selected="${a===finAnnee}" onclick="finChoisirAnnee(${a})">${a}</button>`).join('')}</div>
-    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 PLACER DES LIGNES</button>
-    ${!finFormatAnnees()&&finDebugInfo.financeSheet?`<button class="crp-btn fin-imp-btn fin-fmt-btn" onclick="finFmtOuvrir()" title="Passer le fichier à un onglet par année (2027, 2028…), avec un Bilan — une seule fois">🗂 NOUVEAU FORMAT</button>`:''}</div>`;
-  const comptes  = parseComptes(finAnnee);
-  const depenses = parseDepenses().filter(d=>finAnneeDe(d)===finAnnee);
-
-  // Override the crypto account's current value with CryptoBot portfolio (USD → EUR)
-  // — la valeur du jour : seulement pour l'année en cours.
-  const cryptoPortfolioEur = enCours ? calcPortfolioValue() * usdToEur : 0;
-  if (cryptoPortfolioEur > 0) {
-    const cryptoCompte = comptes.find(c =>
-      /crypto/i.test(c.name) || /bot/i.test(c.name)
-    );
-    if (cryptoCompte) cryptoCompte.current = parseFloat(cryptoPortfolioEur.toFixed(2));
-  }
+    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 PLACER DES LIGNES</button></div>`;
+  // Ni Crypto ni Winamax au tableau de bord : leurs comptes, ni les
+  // mouvements passés par eux. Les cartes Pokémon, elles, sont un actif.
+  const comptes  = parseComptes(finAnnee).filter(c=>!FIN_EXCLUS.test(c.name));
+  const pk = finPokemonCompte(finAnnee); if(pk)comptes.push(pk);
+  const depenses = parseDepenses().filter(d=>finAnneeDe(d)===finAnnee&&!FIN_EXCLUS.test(d.compte||''));
 
   renderFinBanner(comptes, depenses);
   renderFinAccounts(comptes);
@@ -25595,6 +25445,24 @@ async function renderFinancesPage() {
   // Le plan vers le million regarde devant : il n'a de sens que sur l'année en cours.
   if(enCours)renderFinMilestone(comptes, depenses); else document.getElementById('finMilestone').innerHTML='';
   renderFinTable(depenses);
+}
+
+// LES CARTES POKÉMON, UN ACTIF : leur valeur estimée, comme sur la page
+// Cartes (mon prix de vente, à défaut la cote), sans les cartes vendues ni
+// celles exclues des totaux (« Noé »). En début d'année (et en fin d'année
+// passée) : les cartes déjà saisies à cette date, au prix noté alors dans
+// leur historique, à défaut à celui d'aujourd'hui.
+const FIN_EXCLUS=/crypto|winamax/i;
+function finPokemonCompte(annee){
+  const l=(cartes||[]).filter(c=>c.statut!=='vendue'&&!caHorsTotal(c));
+  if(!l.length)return null;
+  const est=(c,d)=>{ const p=d?caHistA(c.id,d):null, v=p?caHistEst(p):null; return v!=null?v:(caEstimee(c)||0); };
+  const la=d=>l.filter(c=>!c.created_at||c.created_at<=d);
+  const somme=(cs,d)=>Math.round(cs.reduce((t,c)=>t+est(c,d),0)*100)/100;
+  const debut=`${annee-1}-12-31`, fin=annee<finAnneeCourante()?`${annee}-12-31`:null;
+  const n=fin?la(fin).length:l.length;
+  return {name:'Pokémon',initial:somme(la(debut),debut),current:fin?somme(la(fin),fin):somme(l,null),
+    type:`${n} carte${n>1?'s':''} estimée${n>1?'s':''}`,page:'cartes'};
 }
 
 // ════════════════════════════════════════════════════
@@ -25682,7 +25550,7 @@ function renderFinAccounts(comptes) {
     const sign  = delta >= 0 ? '+' : '';
     const pct   = c.initial > 0 ? (delta/c.initial*100).toFixed(1) : null;
     return `
-      <div class="fin-account">
+      <div class="fin-account${c.page?' fin-account-lien':''}"${c.page?` onclick="switchPage('${c.page}')" title="Ouvrir la page Cartes"`:''}>
         <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${col}"></div>
         <div class="fin-account-name">${tdEsc(c.name)}</div>
         <div class="fin-account-val" style="color:${col}">${fmtEur(c.current)}</div>
@@ -26957,7 +26825,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.156.0';
+const APP_VERSION='v1.157.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

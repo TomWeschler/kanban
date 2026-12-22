@@ -1,7 +1,7 @@
-// ── Finances : le nouveau format (un onglet par année) ────────────────────
-// Le passage unique « Finances » → « 2026 », « 2027 », « 2028 », Comptes et
-// Bilan ; puis le placement des lignes dans l'onglet de leur année (et la
-// création d'un onglet qui manque). Le classeur est SIMULÉ, onglets compris :
+// ── Finances : un onglet par année ────────────────────────────────────────
+// Un fichier rangé par année (« 2026 », « 2027 »…) : le placement des lignes
+// dans l'onglet de leur année, et la création d'un onglet qui manque (avec
+// sa colonne dans Comptes). Le classeur est SIMULÉ, onglets compris :
 // création, copie, renommage (les formules suivent), suppression, lignes et
 // colonnes, copier-coller, gras, listes. Données fictives.
 // Lancer : python3 -m http.server 8899 --bind 127.0.0.1, puis node tests/financesformat.js
@@ -94,75 +94,23 @@ const ouvrir=async()=>{
   await p.waitForFunction(()=>typeof renderFinancesPage==='function');
   await p.evaluate(`(${SIMULATEUR})()`);
   await p.evaluate(async()=>{ document.getElementById('authScreen').style.display='none'; document.getElementById('loadOverlay').style.display='none';
-    cryptoLoaded=true; cryptoTrades=[]; finLoaded=false; switchPage('finances'); await new Promise(r=>setTimeout(r,400)); });
+    cryptoLoaded=true; cryptoTrades=[]; cartesLoaded=true; finLoaded=false; switchPage('finances'); await new Promise(r=>setTimeout(r,400)); });
   return {p,ctx};
 };
 
-console.log('=== 1. LE PASSAGE AU NOUVEAU FORMAT ===');
+console.log('=== 1. PLACER DES LIGNES DANS LES ONGLETS D\'ANNÉE ===');
 { const {p,ctx}=await ouvrir();
   const o=await p.evaluate(async()=>{
     const att=ms=>new Promise(r=>setTimeout(r,ms)), out={}, S=SS;
-    out.avant=etat(); out.bouton=!!document.querySelector('.fin-fmt-btn'); out.transactions=parseDepenses().length;
-    finFmtOuvrir(); out.plan=document.getElementById('finFmtCorps').textContent.replace(/\s+/g,' ');
-    await finFmtLancer(); await att(300);
-    out.apres=etat();
-    out.memeOnglet=S.par('2026').sheetId===2;
-    out.entete2027=JSON.stringify(S.par('2027').rows)+'|'+S.par('2027').gras[0];
-    out.larg=JSON.stringify(S.larg[S.par('2027').sheetId]);
-    const C=S.par('Comptes'); out.comptesEntete=C.rows[0].join(',');
-    out.comptes2026=C.form[1][2]; out.comptes2027=C.form[1][3]+' | '+C.form[4][3]; out.comptes2028=C.form[2][4];
-    const Bi=S.par('Bilan'); out.bilanAnnee=Bi.rows[0].join(',')+'|'+S.valid.Bilan.join(',');
-    out.bilanEntete=Bi.rows[2].slice(0,3).join(',')+'…'+Bi.rows[2][13];
-    out.bilanType=Bi.form[3][0]; out.bilanJanv=Bi.form[3][1]; out.bilanDec=Bi.form[3][12]; out.bilanTotal=Bi.form[3][13];
-    out.bilanMois=Bi.rows[44][0]+'|'+Bi.form[44][1];
-    out.etat=document.getElementById('finFmtEtat').textContent.replace(/\s+/g,' ');
-    out.relu=(finDebugInfo.anneesOnglets||[]).join(',')+'|'+parseDepenses().length+'|'+!document.querySelector('.fin-fmt-btn');
-    out.mois=parseDepenses().map(d=>d.mois).join(',');
-    await finFmtAnnuler(); await att(300);
-    out.annule=etat()+'|'+C.rows[0].join(',')+'|'+S.par('Comptes').form[1][2];
-    return out;
-  });
-  chk('Ancien format : le bouton « Nouveau format » est là',o.bouton===true&&o.avant==='Dashboard,Finances,Catégorie,Comptes',JSON.stringify([o.bouton,o.avant]));
-  chk('...la fenêtre dit ce qui va changer (2026, 2027, 2028, Comptes, Bilan, sauvegarde)',/devient l'onglet « 2026 » \(4 lignes\)/.test(o.plan)&&/« 2027 », « 2028 »/.test(o.plan)&&/Comptes/.test(o.plan)&&/Bilan/.test(o.plan)&&/copie cachée/.test(o.plan),o.plan);
-  chk('Les onglets : Bilan en tête, « Finances » renommé « 2026 » (le même onglet), 2027 et 2028 à sa suite, les sauvegardes cachées',
-    o.apres==='Bilan,Dashboard,2026,2027,2028,Catégorie,Comptes,Finances (sauvegarde)(caché),Comptes (sauvegarde)(caché)'&&o.memeOnglet,o.apres);
-  chk('...2027 a l\'en-tête de 2026 sans la colonne Mois, ses largeurs de colonnes',o.entete2027==='[["Date","Description","Montant","Type","Compte"]]|false'&&o.larg==='{"0":90,"1":280,"2":110,"3":120,"4":150}',JSON.stringify([o.entete2027,o.larg]));
-  chk('Comptes : une colonne 2027 et 2028 ; la formule de 2026 suit le renommage',o.comptesEntete==='Compte,INIT,2026,2027,2028'&&o.comptes2026==="=B2+SUMIF('2026'!E:E;A2;'2026'!C:C)",JSON.stringify([o.comptesEntete,o.comptes2026]));
-  chk('...2027 = 2026 + les mouvements de 2027, compte par compte ; TOTAL en somme',
-    o.comptes2027==="=C2+SUMIF('2027'!$E:$E;$A2;'2027'!$C:$C) | =SUM(D2:D4)"&&o.comptes2028==="=D3+SUMIF('2028'!$E:$E;$A3;'2028'!$C:$C)",JSON.stringify([o.comptes2027,o.comptes2028]));
-  chk('Bilan : l\'année choisie (liste des onglets d\'année), les mois en colonnes',o.bilanAnnee==='Année,2026|2026,2027,2028'&&o.bilanEntete==='Type,Janv.,Févr.…Total',JSON.stringify([o.bilanAnnee,o.bilanEntete]));
-  chk('...les types de l\'onglet Catégorie, et chaque case lit l\'onglet de l\'année choisie, mois par mois',
-    o.bilanType==="=IF('Catégorie'!A2=\"\";\"\";'Catégorie'!A2)"&&o.bilanJanv===`=IF($A4="";"";SUMIFS(INDIRECT("'"&$B$1&"'!C:C");INDIRECT("'"&$B$1&"'!D:D");$A4;INDIRECT("'"&$B$1&"'!A:A");">="&DATE($B$1;1;1);INDIRECT("'"&$B$1&"'!A:A");"<"&DATE($B$1;2;1)))`
-    &&/DATE\(\$B\$1;12;1\).*DATE\(\$B\$1;13;1\)/.test(o.bilanDec)&&o.bilanTotal==='=IF($A4="";"";SUM(B4:M4))',JSON.stringify([o.bilanType,o.bilanJanv]));
-  chk('...et une ligne « Total du mois » (toutes lignes, même sans type)',/^Total du mois\|=SUMIFS\(INDIRECT\("'"&\$B\$1&"'!C:C"\);INDIRECT\("'"&\$B\$1&"'!A:A"\);">="/.test(o.bilanMois),o.bilanMois);
-  chk('...le bilan de l\'opération, sans formule en erreur, et l\'annulation proposée',/Fichier transformé : onglets 2026, 2027, 2028/.test(o.etat)&&!/vérifier/.test(o.etat)&&/Annuler la transformation/.test(o.etat),o.etat);
-  chk('La page relit le nouveau format : mêmes transactions, le bouton a disparu',o.relu==='2026,2027,2028|4|true',o.relu);
-  chk('...la colonne Mois de 2026 est gardée telle quelle',o.mois==='26 1 JAN,26 1 JAN,26 9 SEPT,26 11 NOV',o.mois);
-  chk('Annuler remet l\'ancien format (onglets, colonnes, formules)',o.annule==="Dashboard,Finances,Catégorie,Comptes|Compte,INIT,2026|=B2+SUMIF(Finances!E:E;A2;Finances!C:C)",o.annule);
-  await ctx.close(); }
-
-console.log('=== 2. DES LIGNES D\'UNE AUTRE ANNÉE DANS L\'ANCIEN ONGLET ===');
-{ const {p,ctx}=await ouvrir();
-  const o=await p.evaluate(async()=>{
-    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={}, S=SS, F=S.par('Finances');
-    F.rows.push(['04/01/2027','Pizza','=-12-8','Sortie','Compte Courant','27 1 JAN']); F.form.push([,,'=-12-8']); F.gras.push(true);
-    finLoaded=false; await renderFinancesPage(); await att(100);
-    finFmtOuvrir(); out.plan=document.getElementById('finFmtCorps').textContent.replace(/\s+/g,' ');
-    await finFmtLancer(); await att(300);
-    out.y26=S.par('2026').rows.length; out.y27=JSON.stringify(S.par('2027').rows[1])+'|'+S.par('2027').form[1][2]+'|'+S.par('2027').gras[1];
-    out.etat=document.getElementById('finFmtEtat').textContent.replace(/\s+/g,' ');
-    return out;
-  });
-  chk('Une ligne de 2027 saisie dans l\'ancien onglet rejoint 2027 (formule et gras compris)',
-    /1 ligne d'une autre année rejoignent/.test(o.plan)&&o.y26===5&&o.y27==='["04/01/2027","Pizza","-20","Sortie","Compte Courant"]|=-12-8|true',JSON.stringify(o));
-  chk('...dans ce cas, pas d\'annulation automatique : les sauvegardes sont signalées',/copies « \(sauvegarde\) »/.test(o.etat)&&!/Annuler la transformation/.test(o.etat),o.etat);
-  await ctx.close(); }
-
-console.log('=== 3. PLACER DES LIGNES AU NOUVEAU FORMAT ===');
-{ const {p,ctx}=await ouvrir();
-  const o=await p.evaluate(async()=>{
-    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={}, S=SS;
-    finFmtOuvrir(); await finFmtLancer(); await att(200); modalFerme('finFmtModal');
+    // Le fichier au format « un onglet par année » : 2026 (avec sa colonne
+    // Mois), 2027 et 2028, Comptes avec leurs colonnes, un Bilan.
+    const F=S.par('Finances'); F.title='2026';
+    const C=S.par('Comptes'); C.form.forEach(r=>r&&r.forEach((f,j)=>{ if(f)r[j]=f.split('Finances!').join("'2026'!"); }));
+    C.rows[0].push('2027','2028'); [1,2].forEach(i=>{ C.rows[i].push('0','0'); C.form[i][3]=`=C${i+1}+SUMIF('2027'!$E:$E;$A${i+1};'2027'!$C:$C)`; C.form[i][4]=`=D${i+1}+SUMIF('2028'!$E:$E;$A${i+1};'2028'!$C:$C)`; });
+    const ent=()=>({rows:[['Date','Description','Montant','Type','Compte']],form:[[]],gras:[true],hidden:false});
+    S.sheets.splice(2,0,{sheetId:20,title:'2027',...ent()},{sheetId:21,title:'2028',...ent()});
+    S.sheets.unshift({sheetId:30,title:'Bilan',hidden:false,rows:[['Année','2026']],form:[[]],gras:[false]});
+    finLoaded=false; await renderFinancesPage(); await att(200);
     finImpOuvrir(); document.getElementById('finImpTxt').value=['10/12/2026 | WoW | -11,49 | SW/Jeux | Compte Courant |',
       '05/01/2027 | Pokemon | =-3-4,5 | Pokémon | Compte Courant | gras','15/03/2029 | Sport | -35,25 | Sport | Compte Courant |',
       '03/11/2026 | Google Health Premium (résilié) | -8,49 | Sport | Compte Courant | remplace'].join('\n');
