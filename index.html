@@ -21641,8 +21641,7 @@ function caDeLigne(x){
     etat:g(12),raison:g(13),created_at:g(14),updated_at:g(15),
     langue:CA_LANGUES.some(l=>l[0]===lg)?lg:'',case:g(17),
     condition:caEtatLu(g(18)),commentaire:g(19),
-    statut:CA_STATUTS.includes(g(20))?g(20):'',vendue_prix:n(21),vendue_le:g(22),
-    ...(g(18).toUpperCase()==='PL'?{pl:true}:{})};
+    statut:CA_STATUTS.includes(g(20))?g(20):'',vendue_prix:n(21),vendue_le:g(22)};
 }
 // Les deux onglets : « cartes » (la collection) et « cartes_prix »
 // (l'historique de mes prix). Ceux qui manquent sont créés d'un coup.
@@ -21686,8 +21685,6 @@ async function loadCartes(){
   const toutes=Object.values(m);
   cartes=toutes.filter(c=>c.statut!=='vendue'); cartesVendues=toutes.filter(c=>c.statut==='vendue');
   if(hist){ caHistLire(hist.slice(1)); caHistLuA=Date.now(); }
-  const exPl=toutes.filter(c=>c.pl); exPl.forEach(c=>{ delete c.pl; });
-  if(exPl.length)caSauver(exPl);
   cartesLoaded=true; cartesLoadedAt=Date.now();
   caMigrerSections();
   // Les ordres hérités (un compteur global) deviennent des positions par
@@ -21696,66 +21693,7 @@ async function loadCartes(){
   // L'historique rattrape ce qui a changé sans lui (autre appareil d'avant,
   // classeur modifié à la main) ; la première fois, il note le point de départ.
   if(hist||(!lireHist&&caHistPret))caHistSynchroniser();
-  caImport30(); caCoteAuto(); caLangueCm();
   cacheSet('cartes',caTout());
-}
-// ── IMPORT UNIQUE : LES 30 ANS (décembre 2026) ── à retirer une fois passé.
-// Achetés en lots : les 30 Pikachu (n° 023 à 052) pour 22 €, et 14 ex pour
-// 8 € — les 12 du set, plus les promos Amphinobi-ex (MEP 099) et Nymphali-ex
-// (MEP 100). Le prix du lot est divisé, les centimes répartis pour que chaque
-// lot tombe juste : 10 × 0,74 + 20 × 0,73 = 22 € ; 2 × 0,58 + 12 × 0,57 = 8 €.
-// En français, Near Mint, étiquette « 30 ans ». Les adresses sont celles des
-// fiches Cardmarket (offres en français, Near Mint) ; la cote, la tendance
-// Cardmarket relevée par TCGdex le 21 décembre 2026.
-// Format : [case, nom, chemin Cardmarket, cote, prix, référence].
-const CA_IMPORT_30=[["me55/23","Pikachu","30th-Celebration/Pikachu-30C023",0.37,0.74,"30C 023"],["me55/24","Pikachu","30th-Celebration/Pikachu-30C024",0.35,0.74,"30C 024"],["me55/25","Pikachu","30th-Celebration/Pikachu-30C025",0.37,0.74,"30C 025"],["me55/26","Pikachu","30th-Celebration/Pikachu-30C026",0.62,0.74,"30C 026"],["me55/27","Pikachu","30th-Celebration/Pikachu-30C027",0.34,0.74,"30C 027"],["me55/28","Pikachu","30th-Celebration/Pikachu-30C028",0.4,0.74,"30C 028"],["me55/29","Pikachu","30th-Celebration/Pikachu-30C029",0.62,0.74,"30C 029"],["me55/30","Pikachu","30th-Celebration/Pikachu-30C030",0.33,0.74,"30C 030"],["me55/31","Pikachu","30th-Celebration/Pikachu-30C031",0.64,0.74,"30C 031"],["me55/32","Pikachu","30th-Celebration/Pikachu-30C032",0.9,0.74,"30C 032"],["me55/33","Pikachu","30th-Celebration/Pikachu-30C033",0.33,0.73,"30C 033"],["me55/34","Pikachu","30th-Celebration/Pikachu-30C034",0.37,0.73,"30C 034"],["me55/35","Pikachu","30th-Celebration/Pikachu-30C035",0.63,0.73,"30C 035"],["me55/36","Pikachu","30th-Celebration/Pikachu-30C036",0.41,0.73,"30C 036"],["me55/37","Pikachu","30th-Celebration/Pikachu-30C037",0.35,0.73,"30C 037"],["me55/38","Pikachu","30th-Celebration/Pikachu-30C038",0.31,0.73,"30C 038"],["me55/39","Pikachu","30th-Celebration/Pikachu-30C039",0.35,0.73,"30C 039"],["me55/40","Pikachu","30th-Celebration/Pikachu-30C040",1.04,0.73,"30C 040"],["me55/41","Pikachu","30th-Celebration/Pikachu-30C041",0.35,0.73,"30C 041"],["me55/42","Pikachu","30th-Celebration/Pikachu-30C042",0.57,0.73,"30C 042"],["me55/43","Pikachu","30th-Celebration/Pikachu-30C043",0.39,0.73,"30C 043"],["me55/44","Pikachu","30th-Celebration/Pikachu-30C044",0.37,0.73,"30C 044"],["me55/45","Pikachu","30th-Celebration/Pikachu-30C045",0.36,0.73,"30C 045"],["me55/46","Pikachu","30th-Celebration/Pikachu-30C046",0.57,0.73,"30C 046"],["me55/47","Pikachu","30th-Celebration/Pikachu-30C047",0.56,0.73,"30C 047"],["me55/48","Pikachu","30th-Celebration/Pikachu-30C048",0.56,0.73,"30C 048"],["me55/49","Pikachu","30th-Celebration/Pikachu-30C049",0.3,0.73,"30C 049"],["me55/50","Pikachu","30th-Celebration/Pikachu-30C050",0.66,0.73,"30C 050"],["me55/51","Pikachu","30th-Celebration/Pikachu-30C051",0.34,0.73,"30C 051"],["me55/52","Pikachu","30th-Celebration/Pikachu-30C052",0.34,0.73,"30C 052"],["me55/15","Chochodile-ex","30th-Celebration/Fuecoco-ex-V1-30C015",0.32,0.58,"30C 015"],["me55/21","Amphinobi-ex","30th-Celebration/Greninja-ex-V1-30C021",0.34,0.58,"30C 021"],["me55/53","Pikachu-ex","30th-Celebration/Pikachu-ex-V1-30C053",0.79,0.57,"30C 053"],["me55/54","Pikachu-ex","30th-Celebration/Pikachu-ex-V1-30C054",0.9,0.57,"30C 054"],["me55/64","Mewtwo-ex","30th-Celebration/Mewtwo-ex-V1-30C064",0.67,0.57,"30C 064"],["me55/66","Mew-ex","30th-Celebration/Mew-ex-V1-30C066",0.88,0.57,"30C 066"],["me55/70","Mentali-ex","30th-Celebration/Espeon-ex-30C070",0.38,0.57,"30C 070"],["me55/71","Nymphali-ex","30th-Celebration/Sylveon-ex-V1-30C071",0.41,0.57,"30C 071"],["me55/90","Ectoplasma-ex","30th-Celebration/Gengar-ex-30C090",0.8,0.57,"30C 090"],["me55/92","Noctali-ex","30th-Celebration/Umbreon-ex-30C092",0.51,0.57,"30C 092"],["me55/102","Jirachi-ex","30th-Celebration/Jirachi-ex-V1-30C102",0.35,0.57,"30C 102"],["me55/109","Drattak-ex","30th-Celebration/Salamence-ex-V1-30C109",0.42,0.57,"30C 109"],["mep/99","Amphinobi-ex","MEP-Black-Star-Promos/Greninja-ex-MEP099",0.38,0.57,"MEP 099"],["mep/100","Nymphali-ex","MEP-Black-Star-Promos/Sylveon-ex-V1-MEP100",0.43,0.57,"MEP 100"]];
-// Le classeur de l'application : l'import ne touche que lui (pas un classeur d'essai).
-const CA_CLASSEUR_REEL='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
-// ── CORRECTION UNIQUE : LA LANGUE DANS LES LIENS CARDMARKET (décembre 2026) ── à retirer une fois passée.
-// Un lien Cardmarket sans « language » montre les offres de toutes les
-// langues : on y ajoute celle de la carte (FR 2, EN 1, JP 7), avec « ? » s'il
-// n'a pas encore de filtre, « & » sinon (avant un éventuel « # »). Les cartes
-// sans langue, d'une autre langue, ou vendues ne bougent pas.
-const CA_CM_LANGUE={fr:2,en:1,jp:7};
-function caCmAvecLangue(url,langue){
-  const n=CA_CM_LANGUE[langue], u=String(url||'');
-  if(!n||!/^https?:\/\/([a-z0-9-]+\.)*cardmarket\.com\//i.test(u))return null;
-  const i=u.indexOf('#'), avant=i<0?u:u.slice(0,i), apres=i<0?'':u.slice(i), q=avant.indexOf('?');
-  if(q>=0&&/(^|&)language=/i.test(avant.slice(q+1)))return null;
-  return avant+(q<0?'?':/[?&]$/.test(avant)?'':'&')+'language='+n+apres;
-}
-function caLangueCm(){
-  if(!accessToken||cfg.spreadsheetId!==CA_CLASSEUR_REEL)return;
-  if((caOrdre.imports||[]).includes('langcm'))return;
-  const avant=[], l=[];
-  cartes.forEach(c=>{ const u=caCmAvecLangue(c.url,c.langue); if(u){ avant.push({id:c.id,url:c.url}); c.url=u; l.push(c); } });
-  caOrdre={...caOrdre,imports:[...(caOrdre.imports||[]),'langcm']}; caCfgSauver();
-  if(!l.length)return;
-  caSauver(l);
-  toast(`Cardmarket : la langue ajoutée à ${l.length} lien${l.length>1?'s':''}`,'ok');
-  offerUndo(`Langue ajoutée à ${l.length} lien${l.length>1?'s':''} Cardmarket`,async()=>{
-    const r=avant.map(a=>{ const c=caParId(a.id); if(c)c.url=a.url; return c; }).filter(Boolean);
-    await caSauver(r); renderCartes();
-  },20000);
-}
-function caImport30(){
-  if(!accessToken||cfg.spreadsheetId!==CA_CLASSEUR_REEL)return;
-  if((caOrdre.imports||[]).includes('30ans')||cartes.some(c=>caTags(c.tags).includes('30 ans')))return;
-  const aujd=td();
-  const l=CA_IMPORT_30.map(([k,nom,chemin,cote,prix,ref],i)=>({id:caId(),section:'',nom,
-    url:`https://www.cardmarket.com/fr/Pokemon/Products/Singles/${chemin}?language=2&minCondition=2`,
-    prix,vente:null,tags:['30 ans'],image:k.startsWith('me55/')?caCaseImage(k,'hd'):'',drive_id:'',ref,
-    cote:cote==null?null:cote,ordre:i+1,etat:'',raison:'',created_at:aujd,updated_at:aujd,langue:'fr',case:k,
-    condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:''}));
-  caOrdre={...caOrdre,imports:[...(caOrdre.imports||[]),'30ans']};
-  caSauver(l); caCfgSauver();
-  toast(`30 ans : ${l.length} cartes ajoutées (30 Pikachu, 14 ex — FR, NM)`,'ok');
-  offerUndo(`30 ans : ${l.length} cartes ajoutées`,async()=>{
-    const ids=new Set(l.map(c=>c.id));
-    cartes=cartes.filter(c=>!ids.has(c.id)); cacheSet('cartes',caTout());
-    if(accessToken)await sheetBatchUpsert(CA_SHEET,[...ids].map(caTombe));
-    caCompacter(); renderCartes();
-  },20000);
 }
 // Une carte vendue n'est plus dans « cartes » : elle vit dans « cartesVendues »,
 // d'où l'onglet Ventes la tire. Toutes les vues, tous les totaux, ne voient
@@ -23380,14 +23318,6 @@ function caCoteBilanOuvrir(){
     ${b.introuvables.length?`<details class="ca-cote-sans"><summary>${b.introuvables.length} carte${b.introuvables.length>1?'s':''} sans cote</summary>
       ${b.introuvables.map(x=>`<div>${tdEsc(x.c.nom)} <span class="ca-aide">${tdEsc(caSetDe(x.c)||x.c.ref||'')} — ${x.pourquoi}</span></div>`).join('')}</details>`:''}`;
   modalOuvre('caCoteModal');
-}
-// Une fois : la première synchro se lance seule, sur le classeur de
-// l'application (demandée en décembre 2026) ; ensuite, c'est le bouton.
-function caCoteAuto(){
-  if(!accessToken||cfg.spreadsheetId!==CA_CLASSEUR_REEL)return;
-  if((caOrdre.imports||[]).includes('cotes'))return;
-  caOrdre={...caOrdre,imports:[...(caOrdre.imports||[]),'cotes']}; caCfgSauver();
-  setTimeout(()=>caCoteSynchro(true),1500);
 }
 // ── Le chargeur ───────────────────────────────────────────────────────────
 // D'abord tout ce qui est DÉJÀ sur l'appareil, en parallèle : c'est instantané.
@@ -26903,7 +26833,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v1.162.0';
+const APP_VERSION='v1.163.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

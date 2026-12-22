@@ -1926,10 +1926,10 @@ const etc=await p.evaluate(async()=>{
   const s3=document.getElementById('caEtatF'); s3.value='MT'; s3.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,150));
   out.setMT=!document.querySelector('#caSections .ca-tuile[data-k="cs1"],#caSections .ca-tuile[data-k="cs2"]');
   caEtatFiltre=''; caSetFiltre=''; caGrouper('etiquette'); renderCartes();
-  // Une carte notée PL (état retiré) se relit PO, et la ligne est réécrite.
+  // Une carte notée PL (état retiré) se relit PO.
   const lpl=FEUILLE.find(x=>x[0]==='cs2'); lpl[18]='PL';
   cartesLoaded=false; await loadCartes(); await new Promise(r=>setTimeout(r,80));
-  out.pl=cartes.find(x=>x.id==='cs2').condition+'|'+FEUILLE.find(x=>x[0]==='cs2')[18]+'|'+('pl' in cartes.find(x=>x.id==='cs2'));
+  out.pl=cartes.find(x=>x.id==='cs2').condition;
   return out;
 });
 chk('La fiche propose l\'état, dans l\'ordre MT, NM, EX, GD, LP, PO',etc.boutons==='—,MT,NM,EX,GD,LP,PO',etc.boutons);
@@ -1937,7 +1937,7 @@ chk('...l\'état et le commentaire s\'écrivent dans leurs colonnes (S et T), av
 chk('...un état inconnu n\'est pas retenu, la casse ne compte pas ; PL se lit PO',etc.inconnu==='|NM|PO',etc.inconnu);
 chk('La vignette porte l\'état, le commentaire en infobulle',etc.pastille===true);
 chk('...en haut à droite, juste avant le drapeau de la langue',etc.coin==='etat+drapeau|true|true',etc.coin);
-chk('Une carte notée PL se relit PO, et le classeur est corrigé',etc.pl==='PO|PO|false',etc.pl);
+chk('Une carte notée PL se relit PO',etc.pl==='PO',etc.pl);
 chk('La fiche rouverte les retrouve ; un second clic retire l\'état',etc.rouvert==='EX|Coin haut gauche blanchi'&&etc.retire==='—',JSON.stringify([etc.rouvert,etc.retire]));
 chk('En vue par set aussi : les cases dont un exemplaire a cet état (lui seul), les manquantes s\'effacent',etc.menuSet&&etc.setLP==='true|0|true|true'&&etc.setMT,JSON.stringify([etc.menuSet,etc.setLP,etc.setMT]));
 chk('Le filtre par état : tous, MT → PO, sans état',etc.options===',MT,NM,EX,GD,LP,PO,'+'⌀sans-état'&&etc.filtre==='Dracaufeu état'&&etc.sansEtat,JSON.stringify([etc.options,etc.filtre,etc.sansEtat]));

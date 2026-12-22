@@ -609,29 +609,15 @@ chk('...le rappel s\'efface seul, et la fenêtre des raccourcis le présente',g1
 chk('La fiche des raccourcis : touche ?, bouton ⌨ de l\'en-tête, palette',g14.touche&&g14.bouton&&g14.clic&&g14.palette==='true|true',JSON.stringify(g14));
 chk('...elle liste les 11 pages (G + lettre) et les touches de la revue des cartes',g14.lettres==='11|true|true'&&g14.renvoi,JSON.stringify(g14));
 
-console.log('=== 15. LES 30 ANS : LE SET, ET LES 44 CARTES IMPORTÉES UNE FOIS ===');
+console.log('=== 15. LE SET DES 30 ANS ===');
 const t15=await p.evaluate(async()=>{
   const out={};
-  // Sur un classeur d'essai, rien n'est importé.
-  const n0=cartes.length; cartesLoaded=false; await loadCartes(); out.essai=cartes.length===n0;
-  const id0=cfg.spreadsheetId; cfg.spreadsheetId=CA_CLASSEUR_REEL;
-  cartesLoaded=false; await loadCartes(); await attendre(50);
-  const l=cartes.filter(c=>caTags(c.tags).includes('30 ans'));
-  out.nb=l.length;
-  const somme=f=>Math.round(l.filter(f).reduce((t,c)=>t+c.prix,0)*100)/100;
-  out.pikachu=l.filter(c=>c.nom==='Pikachu').length+'|'+somme(c=>c.nom==='Pikachu');
-  out.ex=l.filter(c=>/-ex$/.test(c.nom)).length+'|'+somme(c=>/-ex$/.test(c.nom));
-  out.fr=l.every(c=>c.langue==='fr'&&c.condition==='NM');
-  const par=k=>l.find(c=>c.case===k);
-  const p23=par('me55/23'), u=par('me55/92'), g=par('mep/99');
-  out.p23=[p23.url,p23.image,p23.ref,p23.cote,caCaseDe(p23)].join('|');
-  out.umbreon=[u.nom,u.url,u.prix].join('|');
-  out.promo=[g.nom,g.url,g.ref,caCaseDe(g)].join('|');
-  await caVider(); await attendre(30);
-  out.ecrites=ONGLETS.cartes.filter(x=>/30 ans/.test(x[6]||'')).length;
-  out.cfg=JSON.parse((ONGLETS.cartes.find(x=>x[0]==='cfg:ordre')||[])[13]||'{}').imports;
-  cartesLoaded=false; await loadCartes(); out.uneFois=cartes.filter(c=>caTags(c.tags).includes('30 ans')).length;
-  // La vue par set : 44 sur 208, la Collection Classique et les promos y sont.
+  // Trois cartes des 30 ans : un Pikachu, un ex du set, une promo MEP.
+  const M=(id,nom,k)=>caRow({id,section:'',nom,url:'',prix:1,vente:null,tags:['30 ans'],image:'',drive_id:'-',ref:'',cote:null,ordre:1,etat:'',raison:'',
+    created_at:'2026-12-01',updated_at:'2026-12-01',langue:'fr',case:k,condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:''});
+  ONGLETS.cartes.push(M('t1','Pikachu','me55/23'),M('t2','Noctali-ex','me55/92'),M('t3','Amphinobi-ex','mep/99'));
+  cartesLoaded=false; await loadCartes();
+  // La vue par set : 3 sur 208, la Collection Classique et les promos y sont.
   caGroupe='set'; caSetFiltre=''; caManquantes=false; renderCartes(); await attendre(250);
   const sec=[...document.querySelectorAll('.ca-sec')].find(x=>x.dataset.t==='30 ans');
   out.set=sec?sec.querySelector('.ca-sec-n').textContent.replace(/\s+/g,' ').trim():'';
@@ -644,31 +630,18 @@ const t15=await p.evaluate(async()=>{
   out.puceEtiquette=[...document.querySelectorAll('.ca-lieux .sb-tag')].some(x=>x.textContent==='30 ans');
   // Une image TCGdex d'une carte saisie à la main la range dans sa case.
   out.cle=caCleDe({image:'https://assets.tcgdex.net/fr/me/30th/149/high.webp'})+'|'+caCleDe({image:'https://assets.tcgdex.net/fr/me/30th-c/014/high.webp'});
-  // Annuler retire les 44 cartes.
-  const an=ANNUL.filter(a=>/30 ans/.test(a.m)).pop(); await an.fn(); await attendre(30);
-  out.annule=cartes.filter(c=>caTags(c.tags).includes('30 ans')).length;
-  cfg.spreadsheetId=id0;
+  ONGLETS.cartes=ONGLETS.cartes.filter(x=>!/^t[123]$/.test(x[0])); cartesLoaded=false; await loadCartes();
   return out;
 });
-chk('30 ans : rien n\'est importé sur un classeur d\'essai',t15.essai===true);
-chk('30 ans : 44 cartes, en français, NM',t15.nb===44&&t15.fr,JSON.stringify(t15));
-chk('...les 30 Pikachu pour 22 € tout rond, les 14 ex pour 8 €',t15.pikachu==='30|22'&&t15.ex==='14|8',JSON.stringify([t15.pikachu,t15.ex]));
-chk('...le lien Cardmarket de la fiche (offres en français, NM), l\'image TCGdex française, la cote',
-  t15.p23==='https://www.cardmarket.com/fr/Pokemon/Products/Singles/30th-Celebration/Pikachu-30C023?language=2&minCondition=2|https://assets.tcgdex.net/fr/me/30th/023/high.webp|30C 023|0.37|me55/23',t15.p23);
-chk('...un ex du set et une promo MEP, chacun dans sa case',
-  t15.umbreon==='Noctali-ex|https://www.cardmarket.com/fr/Pokemon/Products/Singles/30th-Celebration/Umbreon-ex-30C092?language=2&minCondition=2|0.57'
-  &&t15.promo==='Amphinobi-ex|https://www.cardmarket.com/fr/Pokemon/Products/Singles/MEP-Black-Star-Promos/Greninja-ex-MEP099?language=2&minCondition=2|MEP 099|mep/99',JSON.stringify([t15.umbreon,t15.promo]));
-chk('...écrites dans le classeur, une seule fois, retenu dans la configuration',t15.ecrites===44&&t15.uneFois===44&&JSON.stringify(t15.cfg).includes('"30ans"'),JSON.stringify([t15.ecrites,t15.uneFois,t15.cfg]));
-chk('Vue par set : 30 ans, 44 / 208, du n° 1 aux promos, Collection Classique comprise',/^44 \/ 208/.test(t15.set)&&t15.ordre==='1,2|true|MEP 110'&&t15.sens==='n° ↑',JSON.stringify([t15.set,t15.ordre,t15.sens]));
+chk('Vue par set : 30 ans, 3 / 208, du n° 1 aux promos, Collection Classique comprise',/^3 \/ 208/.test(t15.set)&&t15.ordre==='1,2|true|MEP 110'&&t15.sens==='n° ↑',JSON.stringify([t15.set,t15.ordre,t15.sens]));
 chk('...les cases manquantes ont l\'image française de TCGdex',/^https:\/\/assets\.tcgdex\.net\/fr\/me\/30th\/\d{3}\/low\.webp$/.test(t15.image),t15.image);
 chk('...un filtre de set et une étiquette « 30 ans »',t15.puceSet&&t15.puceEtiquette,JSON.stringify(t15));
 chk('Une image TCGdex des 30 ans range la carte dans sa case',t15.cle==='me55/149|me55c/14',t15.cle);
-chk('Annuler l\'import retire les 44 cartes',t15.annule===0,String(t15.annule));
 
 console.log('=== 16. LA COTE SYNCHRONISÉE, LES PLUS GRANDS ÉCARTS ===');
 const s16=await p.evaluate(async()=>{
   const out={};
-  await attendre(1700); for(let i=0;i<80&&caCoteEnCours;i++)await attendre(100);
+  for(let i=0;i<80&&caCoteEnCours;i++)await attendre(100);
   modalFerme('caCoteModal');
   // TCGdex simulé : le set 151, Bulbizarre (normale 0,18 €, reverse 0,37 €),
   // Herbizarre (le réseau échoue), Mew-ex (6,96 €).
@@ -704,14 +677,7 @@ const s16=await p.evaluate(async()=>{
   const an=ANNUL.filter(a=>/cotes? synchronisée/.test(a.m)).pop(); out.annuls=ANNUL.slice(-3).map(a=>a.m).join(' / ');
   if(an){ await an.fn(); await attendre(30); }
   out.annule=[c('p1').cote,c('p151').cote].join('|');
-  // La première fois, la synchro se lance seule sur le classeur de l'application ; une seule fois.
-  const id0=cfg.spreadsheetId; cfg.spreadsheetId=CA_CLASSEUR_REEL;
-  caOrdre={...caOrdre,imports:(caOrdre.imports||[]).filter(x=>x!=='cotes')};
-  const n0=appels.length; caCoteAuto(); await attendre(1800); for(let i=0;i<50&&caCoteEnCours;i++)await attendre(100);
-  out.auto=(appels.length>n0)+'|'+c('p1').cote+'|'+(caOrdre.imports||[]).includes('cotes')+'|'+m.classList.contains('open');
-  modalFerme('caCoteModal');
-  const n1=appels.length; caCoteAuto(); await attendre(1800); out.uneFois=appels.length===n1;
-  cfg.spreadsheetId=id0; window.fetch=f0; caChiffres=false;
+  window.fetch=f0; caChiffres=false;
   return out;
 });
 chk('Le bouton « Cotes » est dans l\'en-tête des cartes',s16.bouton===true);
@@ -723,7 +689,6 @@ chk('...et un bilan : mises à jour, mouvements, réseau, sans cote',s16.fenetre
 chk('...rappelé sous l\'en-tête',/Cotes synchronisées le .* 3 mises à jour/.test(s16.etat),s16.etat);
 chk('Indicateurs : les plus grands écarts entre mon prix et la cote',/Bulbizarre.*\+1,82.*\(\+1011 %\)/.test(s16.dessus)&&/Mew-ex.*−3,96.*\([-−]57 %\)/.test(s16.sous),JSON.stringify([s16.dessus,s16.sous]));
 chk('Annuler remet les cotes d\'avant',s16.annule==='|',JSON.stringify(s16));
-chk('La première synchro se lance seule sur le classeur de l\'application, une seule fois',s16.auto==='true|0.18|true|true'&&s16.uneFois===true,JSON.stringify([s16.auto,s16.uneFois]));
 
 console.log('=== 17. LE TABLEAU EN GRANDES CARTES ===');
 const g17=await p.evaluate(async()=>{
@@ -746,53 +711,6 @@ const g17=await p.evaluate(async()=>{
 chk('Tableau : l\'interrupteur « Grandes cartes », éteint par défaut (petites cartes)',g17.defaut===true&&g17.petit[0]<40,JSON.stringify(g17));
 chk('...allumé, les cartes grandissent (environ 3 fois) sans refaire le tableau',g17.grand[0]>=g17.petit[0]*2.5&&g17.grand[1]>=g17.petit[1]*2.5&&g17.meme===true,JSON.stringify(g17));
 chk('...l\'appareil s\'en souvient ; éteint, elles redeviennent petites',g17.memo==='oui'&&g17.garde===true&&g17.retour.join()===g17.petit.join()&&g17.memo2==='non',JSON.stringify(g17));
-
-console.log('=== 18. LA LANGUE DANS LES LIENS CARDMARKET (UNE FOIS) ===');
-const l18=await p.evaluate(async()=>{
-  const out={}, CM='https://www.cardmarket.com/fr/Pokemon/Products/Singles/';
-  const M=(id,langue,url,extra)=>caRow({id,section:'',nom:id,url,prix:1,vente:null,tags:['Test'],image:'',drive_id:'-',ref:'',cote:null,ordre:1,etat:'',raison:'',
-    created_at:'2026-12-01',updated_at:'2026-12-01',langue,case:'',condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:'',...(extra||{})});
-  ONGLETS.cartes.push(
-    M('l1','fr',CM+'Base-Set/Charizard'),
-    M('l2','en',CM+'Base-Set/Blastoise?minCondition=2'),
-    M('l3','jp',CM+'Pokemon-Card-151/Mew-ex?isReverseHolo=Y&language=7'),
-    M('l4','jp',CM+'Pokemon-Card-151/Pikachu'),
-    M('l5','fr',CM+'Jungle/Pikachu?'),
-    M('l6','en',CM+'Fossil/Ditto#offres'),
-    M('l7','de',CM+'Fossil/Gengar'),
-    M('l8','',CM+'Fossil/Lapras'),
-    M('l9','fr','https://limitlesstcg.com/cards/MEW/1'),
-    M('l10','fr',CM+'Team-Rocket/Dark-Charizard',{statut:'vendue',vendue_prix:50,vendue_le:'2026-11-01'}),
-    M('l11','fr','https://www.cardmarket.com/en/Pokemon/Products/Singles/151/Mew-ex?language=2&minCondition=2'));
-  const id0=cfg.spreadsheetId;
-  // Un classeur d'essai : rien ne bouge.
-  cartesLoaded=false; await loadCartes(); out.essai=caParId('l1').url===CM+'Base-Set/Charizard';
-  // Les sections d'avant ont déjà chargé le classeur de l'application : la
-  // correction y est passée (sans ces cartes) ; on repart d'avant elle.
-  caOrdre={...caOrdre,imports:(caOrdre.imports||[]).filter(x=>x!=='langcm')};
-  const rc=ONGLETS.cartes.find(x=>x[0]==='cfg:ordre'); if(rc){ const j=JSON.parse(rc[13]||'{}'); j.imports=(j.imports||[]).filter(x=>x!=='langcm'); rc[13]=JSON.stringify(j); }
-  cfg.spreadsheetId=CA_CLASSEUR_REEL; window.ANNUL=[];
-  cartesLoaded=false; await loadCartes(); await attendre(40);
-  out.urls=['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','l11'].map(id=>caParId(id).url.replace(CM,'…/').replace('https://www.cardmarket.com/en/Pokemon/Products/Singles/','EN…/')).join(' | ');
-  out.ecrit=ONGLETS.cartes.find(x=>x[0]==='l2')[3];
-  out.cfg=(caOrdre.imports||[]).includes('langcm');
-  out.annul=ANNUL.filter(a=>/Langue ajoutée/.test(a.m)).map(a=>a.m).join();
-  // Une seule fois : un lien remis sans langue n'est pas retouché.
-  const l=ONGLETS.cartes.find(x=>x[0]==='l1'); l[3]=CM+'Base-Set/Charizard';
-  cartesLoaded=false; await loadCartes(); out.uneFois=caParId('l1').url===CM+'Base-Set/Charizard';
-  // Annuler remet les liens d'avant.
-  caParId('l1').url=CM+'Base-Set/Charizard?language=2';
-  const an18=ANNUL.filter(a=>/Langue ajoutée/.test(a.m)).pop(); if(an18){ await an18.fn(); await attendre(40); }
-  out.annule=[caParId('l2').url,caParId('l4').url].map(u=>u.replace(CM,'…/')).join(' | ');
-  cfg.spreadsheetId=id0;
-  return out;
-});
-chk('Lien Cardmarket sans langue : la langue de la carte est ajoutée (FR 2, EN 1, JP 7), « ? » s\'il n\'y a pas de filtre, « & » sinon',
-  l18.urls.split(' | ').slice(0,6).join(' | ')==='…/Base-Set/Charizard?language=2 | …/Base-Set/Blastoise?minCondition=2&language=1 | …/Pokemon-Card-151/Mew-ex?isReverseHolo=Y&language=7 | …/Pokemon-Card-151/Pikachu?language=7 | …/Jungle/Pikachu?language=2 | …/Fossil/Ditto?language=1#offres',l18.urls);
-  chk('...rien pour une autre langue, une carte sans langue, un autre site, une carte vendue, un lien qui a déjà sa langue',
-  l18.urls.split(' | ').slice(6).join(' | ')==='…/Fossil/Gengar | …/Fossil/Lapras | https://limitlesstcg.com/cards/MEW/1 | …/Team-Rocket/Dark-Charizard | EN…/151/Mew-ex?language=2&minCondition=2',l18.urls);
-chk('...seulement sur le classeur de l\'application, écrit dans le classeur, une seule fois',l18.essai===true&&l18.ecrit===('https://www.cardmarket.com/fr/Pokemon/Products/Singles/Base-Set/Blastoise?minCondition=2&language=1')&&l18.cfg&&l18.uneFois===true,JSON.stringify(l18));
-chk('...avec un bouton Annuler qui remet les liens d\'avant',l18.annul==='Langue ajoutée à 5 liens Cardmarket'&&l18.annule==='…/Base-Set/Blastoise?minCondition=2 | …/Pokemon-Card-151/Pikachu',JSON.stringify([l18.annul,l18.annule]));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
