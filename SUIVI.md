@@ -89,6 +89,5 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 **Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Jamais lancée : elle attend le jeton et le serveur (étape 2, points 3 et 4 de `serveur/LISEZMOI.md`). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
 
 **Grande passe de non-régression, sur la v2.5.0**
-- Au vert : coeur 44, quotidien 37, jarvis 37, assistant 23, serveur 70, maj 23, lignesvides 20, curseur 20, lienweb 29, financesformat 8, finances 65, confort 56, systeme 232.
-- En cours : nba, japonais, cartes, cartesgestion.
+- Au vert : coeur 44, quotidien 37, jarvis 37, assistant 23, serveur 70, maj 23, lignesvides 20, curseur 20, lienweb 29, financesformat 8, finances 65, confort 56, systeme 232, nba 213, japonais 52, cartes 379, cartesgestion 119. Les dix-sept suites passent.
 - `systeme.js` ne dépend plus du jour : le monstre de la semaine ne peut plus tomber pendant l'épreuve de la quête. `finances.js`, qui s'était coupée sur la v2.1.0, va au bout.

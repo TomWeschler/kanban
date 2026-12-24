@@ -594,7 +594,9 @@ const g14=await p.evaluate(async()=>{
   // toutes les lettres, et les touches de la revue des cartes.
   touche('?'); await attendre(50); const sc=document.getElementById('scModal');
   out.touche=sc.classList.contains('open');
-  out.lettres=document.querySelectorAll('#scList .sc-g kbd').length+'|'+/Revue rapide/i.test(document.getElementById('scList').textContent)+'|'+/MT, NM, EX, GD, LP, PO/.test(document.getElementById('scList').textContent);
+  // Une lettre par page du menu, aucune en double.
+  const menuPages=ESPACES.flatMap(e=>e[2].map(x=>x[0])).filter(x=>!PAGES_MASQUEES.includes(x)), gs=NAV_G.map(x=>x[0]);
+  out.lettres=(menuPages.every(x=>NAV_G.some(y=>y[1]===x))&&new Set(gs).size===gs.length&&document.querySelectorAll('#scList .sc-g kbd').length===gs.length)+'|'+/Revue rapide/i.test(document.getElementById('scList').textContent)+'|'+/MT, NM, EX, GD, LP, PO/.test(document.getElementById('scList').textContent);
   closeShortcuts(); await attendre(30);
   const bt=document.querySelector('.header-right .sc-btn'); out.bouton=!!bt&&getComputedStyle(bt).display!=='none';
   bt.click(); await attendre(30); out.clic=sc.classList.contains('open'); closeShortcuts();
@@ -607,7 +609,7 @@ chk('G affiche les lettres ; G puis C ouvre les Cartes',g14.aide&&g14.cartes==='
 chk('...G puis F les Finances ; une autre lettre ne fait rien',g14.finances==='finances'&&g14.autre==='finances|true'&&g14.sansG==='finances',JSON.stringify(g14));
 chk('...le rappel s\'efface seul, et la fenêtre des raccourcis le présente',g14.efface&&g14.fenetre,JSON.stringify(g14));
 chk('La fiche des raccourcis : touche ?, bouton ⌨ de l\'en-tête, palette',g14.touche&&g14.bouton&&g14.clic&&g14.palette==='true|true',JSON.stringify(g14));
-chk('...elle liste les 11 pages (G + lettre) et les touches de la revue des cartes',g14.lettres==='11|true|true'&&g14.renvoi,JSON.stringify(g14));
+chk('...elle liste toutes les pages du menu (G + lettre) et les touches de la revue des cartes',g14.lettres==='true|true|true'&&g14.renvoi,JSON.stringify(g14));
 
 console.log('=== 15. LE SET DES 30 ANS ===');
 const t15=await p.evaluate(async()=>{
