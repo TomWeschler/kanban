@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -104,14 +104,27 @@ function jvProchain(auj,jour,inclus){ const e=(jour-jvJourSem(auj)+7)%7; return 
 function jvJourDuMois(auj,j){ if(!(j>=1&&j<=31))return null; let a=+auj.slice(0,4), m=+auj.slice(5,7);
   for(let k=0;k<24;k++){ if(jvValide(a,m,j)&&jvIso(a,m,j)>=auj)return jvIso(a,m,j); m++; if(m>12){ m=1; a++; } } return null; }
 
+// ── Les jours sans travail : samedi, dimanche et jours fériés de France ──
+function jvPaques(a){ const g=a%19, c=Math.floor(a/100), h=(c-Math.floor(c/4)-Math.floor((8*c+13)/25)+19*g+15)%30, i=h-Math.floor(h/28)*(1-Math.floor(29/(h+1))*Math.floor((21-g)/11)),
+  j=(a+Math.floor(a/4)+i+2-c+Math.floor(c/4))%7, l=i-j, m=3+Math.floor((l+40)/44); return jvIso(a,m,l+28-31*Math.floor(m/4)); }
+function jvFerie(j){ const p=jvPaques(+j.slice(0,4)); return ['01-01','05-01','05-08','07-14','08-15','11-01','11-11','12-25'].indexOf(j.slice(5))>=0||[1,39,50].some(n=>jvPlus(p,n)===j); }
+const jvChome=j=>jvJourSem(j)===0||jvJourSem(j)===6||jvFerie(j);
+const jvRepos=(j,c)=>!!c.repos&&jvChome(j);
+function jvReprise(j){ do j=jvPlus(j,1); while(jvChome(j)); return j; }
+const jvAuTravail=(t,c)=>(c.pro||[]).indexOf(t.project)>=0;
+// Ce qui attend la reprise : les tâches du travail dues au plus tard ce jour-là, sauf celles choisies.
+function jvAttendent(taches,j,c,choix){ if(!jvRepos(j,c))return []; const ids=choix&&choix.date===j&&Array.isArray(choix.ids)?choix.ids.map(String):[];
+  return taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&t.due_date&&t.due_date<=j&&jvAuTravail(t,c)&&ids.indexOf(String(t.id))<0); }
+
 // ── Les trois priorités du jour ──
 // Choisies la veille ou le matin ; sinon proposées. L'échéance dépassée pèse,
 // l'importance pèse plus, et ce qu'on repousse sans cesse remonte un peu.
 function jvScore(t,auj){ const imp=Number(t.importance)||3; let s=imp*10;
   if(t.due_date){ const e=jvEcart(auj,t.due_date); if(e<0)s+=12+Math.min(8,-e/2); else if(e===0)s+=10; else if(e<=2)s+=4; else s-=Math.min(20,e); } else s-=12;
   s+=Math.min(4,Number(t.snoozes)||0); if(t.quand)s+=2; return s; }
-function jvPriorites(taches,auj,choix){
-  const ouvertes=taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim());
+// Un jour sans travail, les tâches des projets professionnels ne sont pas proposées ; choisies à la main, elles restent.
+function jvPriorites(taches,auj,choix,c){
+  const repos=!!c&&jvRepos(auj,c), ouvertes=taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&!(repos&&jvAuTravail(t,c)));
   const ids=choix&&choix.date===auj&&Array.isArray(choix.ids)?choix.ids.map(String):[];
   const choisies=ids.map(i=>taches.find(t=>String(t.id)===i)).filter(Boolean);
   if(choisies.length)return {choisies:true,liste:choisies.slice(0,3)};
