@@ -19,10 +19,10 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 - [x] 5. Capture en une phrase
 - [x] 6. Brief du matin
 - [x] 25. Une seule file d'alertes, 3 envois par jour
-- [ ] 7. Questions sur les données
-- [ ] 8. Actions sur demande (proposer, valider, annuler)
-- [ ] 9. Revue de semaine pré-rédigée
-- [ ] 10. Fiche « ce que Jarvis sait de moi »
+- [x] 7. Questions sur les données
+- [x] 8. Actions sur demande (proposer, valider, annuler)
+- [x] 9. Revue de semaine pré-rédigée
+- [x] 10. Fiche « ce que Jarvis sait de moi »
 
 ## C. Décider et tenir
 - [x] 11. 3 priorités du jour, le reste replié
@@ -69,7 +69,11 @@ Vérifié avec un Google et un Telegram imités ; l'essai en vrai attend l'insta
 
 **Publié en v2.2.0** : trois priorités du jour (11), clôture du soir (13), objectifs qui avancent seuls (14), décisions (17), papiers (18), proches (19). `tests/quotidien.js` : 37 sur 37.
 
-**En cours : 7, 8, 9, 10** — l'assistant, sur l'abonnement
+**Publié en v2.3.0** : l'assistant (7, 8, 9, 10), page Jarvis. `tests/assistant.js` : 23 sur 23, `tests/serveur.js` : 66 sur 66.
+Les consignes par type de demande vivent dans `SV_CONSIGNES` (`serveur/Code.gs`) ; la tâche planifiée ne contient que `serveur/assistant.md`.
+Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `serveur/LISEZMOI.md`.
+
+**En cours : 27, 28, 29, 30, 33, 37, 38** — le japonais
 
 **Pour la grande passe de non-régression, à la fin**
 - `systeme.js` : 231 sur 232. « La quête accomplie » attend 305 XP et en trouve 405, à cause des 100 XP du monstre de la semaine vaincu. Même résultat sur la v2.0.0 : l'épreuve dépend du jour, à corriger.

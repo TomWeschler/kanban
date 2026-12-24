@@ -12,6 +12,7 @@ node tests/coeur.js
 node tests/serveur.js
 node tests/jarvis.js
 node tests/quotidien.js
+node tests/assistant.js
 node tests/lienweb.js
 node tests/curseur.js
 node tests/lignesvides.js
@@ -30,6 +31,7 @@ node tests/financesformat.js
 |---|---|
 | `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
 | `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant. |
+| `assistant.js` | Page Jarvis : questions, propositions à valider, annulation, fiche, revue de semaine rangée dans sa note. |
 | `quotidien.js` | Trois priorités du jour, clôture du soir, papiers, proches, décisions, objectifs qui suivent une donnée. |
 | `jarvis.js` | Côté appli : opérations notées par le serveur, capture en une phrase, quand et où, réglages. |
 | `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |

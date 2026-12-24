@@ -295,6 +295,12 @@ const SV_ACTIONS={
 const SV_ACTION_TXT={tache:(d,auj)=>`➕ ${d.titre} · ${jvDateFr(d.due,auj)}`,fait:(d,auj,t)=>`✓ ${nomTache(d.id,t)}`,reporter:(d,auj,t)=>`→ ${nomTache(d.id,t)} · ${jvDateFr(d.due,auj)}`,
   note:d=>`📝 ${d.texte.slice(0,80)}`,priorites:(d,auj,t)=>`🎯 ${jvDateFr(d.date,auj)} : ${d.ids.map(i=>nomTache(i,t)).join(', ')}`,fiche:d=>`👤 À retenir : ${d.texte}`,cartes:d=>`🗂 ${pluriel(d.cartes.length,'carte')} pour Anki`,erreurs:d=>`📕 ${pluriel(d.erreurs.length,'erreur')} au carnet`};
 const nomTache=(id,l)=>(l.filter(t=>String(t.id)===String(id))[0]||{title:'?'}).title;
+// Ce qu'on attend de lui, selon la demande. Le texte part avec chaque question :
+// mettre à jour ce fichier suffit, la tâche planifiée de Claude ne change jamais.
+const SV_CONSIGNES={
+  question:'Réponds à « demande » à partir de « donnees ». Cinq phrases au plus, ou une courte liste. Commence par la réponse. Si la demande veut un changement, propose-le dans « actions » et dis en une phrase ce que tu proposes. Si les données ne permettent pas de répondre, dis lesquelles manquent.',
+  revue:'Prépare le brouillon de sa revue de semaine, qu\'il relira. Markdown, quatre titres de niveau 3 : « Ce qui a avancé » (à partir de terminees, habitudes, sport, mesures), « Ce qui coince » (retards, reports répétés, objectifs immobiles : une hypothèse par point, formulée comme une hypothèse), « Trois priorités pour la semaine » (des tâches existantes, avec le moment où les faire), « À laisser tomber » (une ou deux choses, avec la raison). 350 mots au plus. Dans « resume », les trois points essentiels en trois lignes. Dans « actions », au plus six propositions : les priorités du lundi et les reports utiles.'};
+const octets=t=>Utilities.newBlob(t).getBytes().length;
 function contexte(d,auj,type){
   const il30=jvPlus(auj,-30), t=x=>({id:x.id,titre:x.title,echeance:x.due_date,quand:x.quand||'',importance:+x.importance||3,reports:+x.snoozes||0,projet:x.project||'',repete:x.recurrence||''});
   const base={aujourdhui:auj,jour:JV_JOURS[jvJourSem(auj)],fiche:d.cfg.fiche||''};
@@ -315,7 +321,8 @@ function demander(type,texte,source,ligne){
   const k=jsonDe(prop('demandes'),{}), n=k.jour===auj?k.n:0; if(n>=(+c.demandesJour||15))return refuser(`Limite de ${c.demandesJour} demandes par jour atteinte : elle protège ton abonnement. Elle se règle dans l'appli.`);
   const id=ligne?ligne.id:nouvelId(), cle=Utilities.getUuid(), d=donnees();
   if(!ligne)ajouter('jarvis_demandes',[[id,auj,source,type,texte,'partie','','',auj]]); else majLigne('jarvis_demandes',ligne,{etat:'partie'});
-  let ctx=JSON.stringify({type,demande:texte,id,cle,retour,donnees:contexte(d,auj,type)}); if(ctx.length>60000){ const x=contexte(d,auj,type); delete x.terminees; x.taches=(x.taches||[]).slice(0,60); ctx=JSON.stringify({type,demande:texte,id,cle,retour,donnees:x}); }
+  const x=contexte(d,auj,type), corps=()=>JSON.stringify({type,demande:texte,consigne:SV_CONSIGNES[type]||SV_CONSIGNES.question,id,cle,retour,donnees:x});
+  let ctx=corps(); if(octets(ctx)>60000){ delete x.terminees; if(x.taches)x.taches=x.taches.slice(0,60); if(x.japonais)Object.keys(x.japonais).forEach(k=>{ x.japonais[k]=x.japonais[k].slice(-12); }); ctx=corps(); }
   const r=UrlFetchApp.fetch(url,{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+jeton,'anthropic-beta':'experimental-cc-routine-2026-04-01','anthropic-version':'2023-06-01'},payload:JSON.stringify({text:ctx}),muteHttpExceptions:true});
   if(r.getResponseCode()>=300){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(l)majLigne('jarvis_demandes',l,{etat:'echec',reponse:'Claude a refusé la demande ('+r.getResponseCode()+')'}); if(!muet)dire('Claude a refusé la demande ('+r.getResponseCode()+').'); return false; }
   poser('demandes',JSON.stringify({jour:auj,n:n+1}));
@@ -325,12 +332,14 @@ function demander(type,texte,source,ligne){
 // actions, et que les tâches visées sont bien de celles qu'on lui avait montrées.
 function recevoir(b){
   const att=jsonDe(prop('attentes'),{}), a=att[b.id]; if(!a||!b.cle||a.cle!==b.cle)return {ok:false,erreur:'demande inconnue ou déjà servie'};
+  const rep=b.contenu&&typeof b.contenu==='object'?JSON.stringify(b.contenu):String(b.reponse||'');
+  if(!rep.trim())return {ok:false,erreur:'réponse vide'}; if(rep.length>45000)return {ok:false,erreur:'réponse trop longue : 45 000 caractères au plus'};
   delete att[b.id]; poser('attentes',JSON.stringify(att));
   const l=lire('jarvis_demandes').filter(o=>o.id===String(b.id))[0]; if(!l)return {ok:false,erreur:'demande introuvable'};
   const auj=aujourdhui(), d=donnees(), ids=d.taches.filter(t=>!t.completed_at).map(t=>String(t.id));
   const ac=(Array.isArray(b.actions)?b.actions:[]).slice(0,12).map(x=>{ const f=x&&SV_ACTIONS.hasOwnProperty(x.type)&&SV_ACTIONS[x.type], v=f?f(x,ids):false; return v?{type:x.type,d:v}:null; }).filter(Boolean);
-  const rep=String(b.reponse||'').slice(0,45000);
-  majLigne('jarvis_demandes',l,{etat:ac.length?'a_valider':'repondue',reponse:rep,actions:ac.length?JSON.stringify(ac).slice(0,45000):''});
+  while(JSON.stringify(ac).length>45000)ac.pop();
+  majLigne('jarvis_demandes',l,{etat:ac.length?'a_valider':'repondue',reponse:rep,actions:ac.length?JSON.stringify(ac):''});
   if(a.source!=='app'&&prop('TELEGRAM_CHAT')){ const long=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen)/.test(l.type);
     dire(long?String(b.resume||'C\'est prêt, à lire dans l\'appli.').slice(0,900):rep||'(réponse vide)',null,true);
     if(ac.length)dire('<b>Je propose :</b>\n'+ac.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d.taches))).join('\n'),[[{text:'✓ Valider',callback_data:'v:'+l.id},{text:'Non merci',callback_data:'n:'+l.id}]]); }
@@ -409,7 +418,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,cloture:'',preparer:{revue:false,lecon:false,bilan:false}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,cloture:'',preparer:{revue:true,lecon:false,bilan:false}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};

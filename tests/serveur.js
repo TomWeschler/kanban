@@ -26,7 +26,7 @@ function monde(o={}){
   class D extends Date{ constructor(...a){ if(a.length)super(...a); else super(M.maintenant+':00Z'); } static now(){ return new Date(M.maintenant+':00Z').getTime()+(M.derive=(M.derive||0)+1); } }
   const ctx={console:{log(){},error(){}},Date:D,JSON,Math,Object,Array,String,Number,RegExp,Error,parseInt,parseFloat,isNaN,Set,
     PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in M.props?M.props[k]:null,setProperty:(k,v)=>{ if(String(v).length>9216)throw new Error('propriété trop longue'); M.props[k]=v; },deleteProperty:k=>{ delete M.props[k]; }})},
-    Utilities:{formatDate:(d,tz,f)=>{ const s=d.toISOString(); return f==='HH:mm'?s.slice(11,16):s.slice(0,10); },getUuid:()=>'uuid-'+(++uuid)},
+    Utilities:{formatDate:(d,tz,f)=>{ const s=d.toISOString(); return f==='HH:mm'?s.slice(11,16):s.slice(0,10); },getUuid:()=>'uuid-'+(++uuid),newBlob:t=>({getBytes:()=>Buffer.from(String(t))})},
     SpreadsheetApp:{openById:ouvrir},
     DriveApp:{getFoldersByName:()=>iter(cree?[dossier]:[]),createFolder:()=>{ cree=true; return dossier; },getFileById:id=>({makeCopy:nom=>{ if(M.casse.copie)throw new Error('quota Drive dépassé, jeton 123:SECRETBOT'); const n='copie '+nom; L[n]=JSON.parse(JSON.stringify(L[id])); if(M.casse.partielle)Object.values(L[n])[0].pop(); M.fichiers[nom]=n; return fichier(nom); }})},
     LockService:{getScriptLock:()=>({tryLock:()=>!M.casse.verrou,waitLock(){},releaseLock(){}})},
@@ -140,6 +140,10 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
   ok('la même clé ne sert pas deux fois',!poste({type:'reponse',id:q.id,cle:q.cle,reponse:'encore'}).ok);
   M.clic('v:'+q.id); ok('valider crée les opérations',M.ops().map(o=>o.type).join()==='reporter,tache'&&M.ops()[1].d.proj==='Perso',M.ops());
   ok('valider deux fois n\'ajoute rien',M.clic('v:'+q.id)==='Déjà traité'&&M.ops().length===2);
+  { M.appels.length=0; M.envois.length=0; const id=M.S.demander('revue','Prépare la revue','auto')&&JSON.parse(M.appels.find(x=>/anthropic/.test(x.u)).c.text);
+    ok('la consigne suit le type de demande',/brouillon de sa revue/.test(id.consigne)&&/Commence par la réponse/.test(q.consigne),id);
+    ok('une réponse vide ou trop longue est refusée, et la clé reste bonne',!poste({type:'reponse',id:id.id,cle:id.cle,reponse:' '}).ok&&!poste({type:'reponse',id:id.id,cle:id.cle,reponse:'x'.repeat(45001)}).ok);
+    ok('un contenu structuré est gardé tel quel, Telegram n\'en reçoit que le résumé',poste({type:'reponse',id:id.id,cle:id.cle,contenu:{a:'é'},resume:'Trois lignes'}).ok&&M.t('jarvis_demandes').find(l=>l[0]===id.id)[6]==='{"a":"é"}'&&M.envois[0].text==='Trois lignes',M.envois); }
   M.t('jarvis_demandes').push(['d9','2026-12-24','app','question','depuis l\'appli ?','nouvelle','','','']); M.appels.length=0; M.envois.length=0;
   M.S.doPost({postData:{contents:JSON.stringify({type:'sonnette',k:'faux'})}}); ok('la sonnette demande le secret',!M.appels.some(x=>/anthropic/.test(x.u)));
   M.S.doPost({postData:{contents:JSON.stringify({type:'sonnette',k:'k'})}}); ok('la sonnette fait partir la demande de l\'appli',M.appels.some(x=>/anthropic/.test(x.u))&&M.envois.length===0);

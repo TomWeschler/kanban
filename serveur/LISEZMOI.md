@@ -59,6 +59,36 @@ foulée d'un premier message. Pour du presque immédiat :
 « Tout le monde » veut dire que l'adresse est joignable, pas que tes données sont
 lisibles : sans le mot de passe que le serveur a tiré au sort, elle ne fait rien.
 
+## Étape 2 — Brancher l'assistant (sur ton abonnement Claude)
+
+Pas de clé à payer : chaque question ouvre une **tâche planifiée** de ton compte
+Claude, qui répond puis s'arrête. Ça compte dans les limites de ton abonnement,
+d'où un plafond de 15 demandes par jour, réglable dans l'appli.
+
+Il faut avoir fait l'étape 1, et les points 1 et 2 de l'étape 1 bis (Claude répond
+sur l'adresse de l'application web).
+
+1. **La tâche.** Sur <https://claude.ai/code/routines>, crée une tâche « Jarvis »
+   sans horaire, sans dépôt et sans connecteur. Comme instructions, colle le
+   contenu de [`assistant.md`](https://raw.githubusercontent.com/TomWeschler/kanban/main/serveur/assistant.md).
+2. **Son environnement.** Réseau limité à deux adresses : `script.google.com` et
+   `script.googleusercontent.com`. L'assistant ne peut alors écrire nulle part ailleurs.
+3. **Le déclencheur.** Dans la tâche, ajoute un déclencheur **API** et génère un
+   jeton. Il ne s'affiche qu'une fois.
+4. **Relier.** Propriétés du script : `CLAUDE_URL` (l'adresse donnée avec le jeton,
+   qui finit par `/fire`) et `CLAUDE_JETON`. Relance **installer**.
+
+Pour vérifier : écris au bot « par quoi je commence ? ». Il dit qu'il regarde, puis
+la réponse arrive. Dans l'appli, c'est la page **Jarvis** (G puis J).
+
+**Ce qu'il reçoit** : tes tâches des projets cochés, habitudes, objectifs, mesures
+(90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière
+nouvelle), ta fiche, et ton japonais pour les demandes de japonais. **Jamais** :
+l'ADP, les notes, les finances, les décisions.
+
+**Ce qu'il peut faire** : proposer. Une tâche, un report, une note ne s'appliquent
+qu'après ton « Valider », dans l'appli ou sur Telegram.
+
 ## Mettre à jour
 
 Recolle `Code.gs` et enregistre. Si tu as déployé l'application web :
