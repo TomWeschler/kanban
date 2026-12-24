@@ -14,7 +14,7 @@
 // De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
 // budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
 // restreint à certains projets.
-const SV_VERSION='5';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends
+const SV_VERSION='6';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -31,7 +31,7 @@ const SV_COLONNES={
   habits_log:['id','habit_id','date'],
   goals:['id','parent_id','horizon','category','title','description','progress','reward','status','target_date','icon','checkpoints','level','reward_eur','source'],
   sport_plan:['date','type','duration_min','title','content','bonus'],sport_log:['date','status','exercises','feeling','weight_kg','comment','bonus_done'],sport_program:['date','description'],
-  repas:['id','date','moment','texte','kcal','prot','statut','updated_at'],
+  repas:['id','date','moment','texte','kcal','prot','statut','updated_at'],jarvis_carnets:['id','date','role','texte','fin','source','statut','updated_at'],
   metric_defs:['key','label','unit','color','target','direction','cadence','icon','active'],metrics:['id','date','key','value','note','updated_at']};
 
 // ── Petits outils ──
@@ -227,11 +227,12 @@ const SV_AIDE=`Écris-moi une phrase, je la range :
 • <i>poids 82,4</i> → une mesure
 • <i>mangé 3 œufs et du riz</i> → ton assiette du jour
 • <i>fait : cantine</i> → je coche
+• <i>j'ai mal au genou</i>, <i>retiens que…</i> → le carnet du coach, du comptable ou de Jarvis, relu à chaque réponse
 • une question finie par « ? » → l'assistant, qui se souvient de vos derniers échanges
 
 Une tâche du jour avec une heure te vaut un rappel à l'heure dite.
 
-/jour le brief · /taches · /habitudes · /seance · /repas · /etat · /sauvegarde`;
+/jour le brief · /taches · /habitudes · /seance · /repas · /carnet · /etat · /sauvegarde`;
 function traiterMaj(u){
   const m=u.message, cb=u.callback_query, de=String(((m||(cb&&cb.message)||{}).chat||{}).id||''), chat=prop('TELEGRAM_CHAT');
   if(!de)return;
@@ -270,23 +271,27 @@ function traiterTexte(t,auj){
   if(cmd==='seance'||cmd==='sport')return direSeance(donnees(),auj);
   if(cmd==='repas')return dire(assiette(donnees(),auj));
   if(cmd==='sauvegarde'){ const s=sauvegarder(); return dire(s.ok?`Sauvegarde faite et relue : ${html(s.detail)}`:`Échec : ${html(s.erreur)}${s.garde?`\nLa copie de ${html(heureFr(s.garde))} est toujours là.`:''}`); }
+  if(cmd==='carnet'||cmd==='carnets')return direCarnets(auj);
   if(cmd==='etat')return dire(etatTexte());
   if(cmd)return dire('Commande inconnue.\n\n'+SV_AIDE);
   if(/^(ok|merci|parfait|super|top|d'accord|c'est bon|\s|[!.,])+$/.test(jvPlat(t)))return dire('👍');      // une politesse n'est pas une tâche
+  if(/^oublie[sz]?\s+(?:que\b|qu'|ca\b|cela\b|ce que\b|le carnet\b)/.test(jvPlat(t)))return direCarnets(auj,'Quelle ligne ?');
   const c=reglages(), mesures=derniers(lire('metric_defs'),'key'), projets=c.projets.concat(derniers(lire('tasks'),'id').map(x=>x.project)).filter((x,i,a)=>x&&a.indexOf(x)===i);
   const lues=grouper(t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(l=>jvPhrase(l,{auj,projets,mesures}))), reste=[]; let panne=null;
   lues.slice(0,30).forEach(r=>{ svEcrit=false; try{ ranger(r,auj,c); }catch(e){ if(svEcrit)noterErreur('message',e); else{ panne=e; reste.push(r.texte); } } });
   if(lues.length>30)dire(`Je m'arrête à 30 lignes par message. Il en manque ${lues.length-30}, à partir de « ${html(lues[30].texte.slice(0,60))} ».`);
   if(panne){ panne.reste=reste.join('\n'); throw panne; } }
 // Une question posée sur plusieurs lignes part entière : la couper rangeait son début en tâche.
-function grouper(lues){ const lie=x=>x.type==='question'||x.type==='tache'; if(lues.length<2||!prop('CLAUDE_URL')||!lues.some(x=>x.type==='question'))return lues;
-  const bloc=lues.filter(lie).map(x=>x.texte).join('\n'); return lues.filter(x=>!lie(x)).concat({type:'question',titre:bloc,texte:bloc}); }
+// « J'ai mal au genou », sur la ligne d'avant, se note et part aussi avec elle.
+function grouper(lues){ const lie=x=>x.type==='question'||x.type==='tache', cite=x=>lie(x)||x.type==='carnet'; if(lues.length<2||!prop('CLAUDE_URL')||!lues.some(x=>x.type==='question'))return lues;
+  const bloc=lues.filter(cite).map(x=>x.texte).join('\n'); return lues.filter(x=>!lie(x)).concat({type:'question',titre:bloc,texte:bloc}); }
 const opHabitude=(ops,id,j)=>ops.some(o=>o.type==='habitude'&&o.etat===''&&o.date===j&&String((jsonDe(o.donnees,{})||{}).id)===String(id));
 function ranger(r,auj,c){
   if(r.type==='note'){ const id=noterOp('note',{texte:r.titre}); return dire(`📝 Noté dans le journal du jour.`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='mesure'){ const id=noterOp('mesure',{cle:r.cle,valeur:r.valeur,date:auj}); return dire(`📈 ${html(r.titre)} : ${String(r.valeur).replace('.',',')}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='repas')return noterRepas(r,auj);
-  if(r.type==='question')return demander(coParle(r.titre)?'coach_question':fcParle(r.titre)&&c.finances!=='rien'?'fin_question':suiteDe(r.titre),r.titre,'telegram');
+  if(r.type==='carnet')return direNote(noterOp('carnet',{role:r.role,texte:r.titre.slice(0,300),fin:r.fin}),r,auj,c);
+  if(r.type==='question')return demander(coDemande(r.titre)?'coach_question':fcParle(r.titre)&&c.finances!=='rien'?'fin_question':suiteDe(r.titre),r.titre,'telegram');
   if(r.type==='fait'){ const mots=jvPlat(r.titre).split(/[^a-z0-9]+/).filter(x=>x.length>2);
     const l=donnees().taches.filter(t=>!t.completed_at&&mots.length&&mots.every(w=>jvPlat(t.title).indexOf(w)>=0));
     if(l.length===1){ const id=noterOp('fait',{id:l[0].id}); return dire(`✓ ${html(l[0].title)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
@@ -295,6 +300,29 @@ function ranger(r,auj,c){
   const id=noterOp('tache',{titre:r.titre,due,imp:r.imp,proj,rec:r.rec,quand:r.quand,ou:r.ou});
   dire(`➕ <b>${html(r.titre)}</b>\n${html(jvDateFr(due,auj))}${r.due===null?' (par défaut)':''}${r.quand?' · '+html(heureFr(r.quand)):''}${r.ou?' · '+html(r.ou):''} · ${html(proj)}${r.imp>=4?' · importance '+r.imp:''}${r.rec?' · se répète':''}`,
     [[{text:'Demain',callback_data:'r:'+id+':d1'},{text:'Semaine proch.',callback_data:'r:'+id+':d7'},{text:'Annuler',callback_data:'x:'+id}]]); }
+// ── Les carnets : ce que chaque rôle retient ──
+// L'onglet appartient à l'appli. Ce qui l'attend encore dans jarvis_ops compte déjà.
+const roleDe=type=>/^coach/.test(type)?'coach':type==='fin_question'?'finances':/^jp/.test(type)?'tous':'jarvis';
+function carnets(ops,auj){ const l=derniers(lire('jarvis_carnets'),'id'), la={}, ote={}; l.forEach(x=>{ la[x.id]=1; }); opsDe(ops,'oubli').forEach(o=>{ ote[o.id]=1; });
+  return l.concat(opsDe(ops,'carnet').filter(o=>!la['j'+o._id]).map(o=>({id:'j'+o._id,date:o._le,role:o.role,texte:String(o.texte||''),fin:o.fin||''})))
+    .filter(x=>!ote[x.id]&&crActif(x,auj)).map(x=>CR_ROLES[x.role]?x:Object.assign({},x,{role:'jarvis'})).sort((a,b)=>String(a.date).localeCompare(String(b.date))); }
+// Chacun lit le sien et le commun, rien d'autre : l'argent ne sort pas du carnet du comptable.
+function carnetPour(ops,auj,type){ const r=roleDe(type), net=r==='finances'?fcSansAdp:x=>x;
+  return carnets(ops,auj).filter(x=>x.role==='tous'||x.role===r).slice(-40).map(x=>Object.assign({le:x.date,texte:net(x.texte.slice(0,300))},x.fin?{jusquau:x.fin}:{})); }
+// Ce que Claude retient de lui-même : deux lignes au plus, dans le carnet de son rôle, jamais deux fois la même.
+function carnetDe(actions,type,auj,ops){ const la=carnets(ops,auj).map(x=>jvPlat(x.texte)), r=roleDe(type);
+  return (Array.isArray(actions)?actions:[]).filter(a=>a&&(a.type==='carnet'||a.type==='fiche')&&String(a.texte||'').trim()).map(a=>{ const texte=String(a.texte).replace(/\s+/g,' ').trim().slice(0,300);
+    return {role:a.tous===true&&r!=='finances'?'tous':r,texte,fin:jourOk(a.fin)&&a.fin>=auj?a.fin:a.fin===''||a.type==='fiche'?'':crFin(texte,null,auj)}; })
+    .filter(x=>{ const p=jvPlat(x.texte); if(la.indexOf(p)>=0)return false; la.push(p); return true; }).slice(0,2); }
+const SV_AUPRES={coach:['du coach','coach_question'],finances:['du comptable','fin_question'],jarvis:['de Jarvis','question'],tous:['de Jarvis','question']};
+function direNote(id,r,auj,c){ const ferme=r.role==='finances'&&c.finances==='rien';
+  dire(`📒 <b>${CR_ROLES[r.role]}</b>\n${html(r.titre)}\n<i>Retenu ${r.fin?html(crJusqua(r.fin,auj)):'jusqu\'à ce que tu l\'effaces'}.${ferme?' Il ne le lira que si tu lui ouvres tes finances, dans les réglages.':''}</i>`,
+    (prop('CLAUDE_URL')&&!ferme?[[{text:`💬 L'avis ${SV_AUPRES[r.role][0]}`,callback_data:'q:'+id}]]:[]).concat([[{text:'C\'est une tâche',callback_data:'t:'+id},{text:'Annuler',callback_data:'x:'+id}]])); }
+function direCarnets(auj,mot){ const l=carnets(lire('jarvis_ops'),auj), L=[], B=[]; if(!l.length)return dire('Les carnets sont vides. Écris « retiens que… », ou dis simplement ce qui t\'arrive : « j\'ai mal au genou », « pas dispo mardi ».');
+  let n=0; Object.keys(CR_ROLES).forEach(r=>{ const x=l.filter(o=>o.role===r); if(x.length)L.push('',`<b>${CR_ROLES[r]}</b>`); x.forEach(o=>{ n++; L.push(`${n}. ${html(o.texte)}${o.fin?` <i>(${html(crJusqua(o.fin,auj))})</i>`:''}`); if(n<=40){ if((n-1)%5===0)B.push([]); B[B.length-1].push({text:'🗑 '+n,callback_data:'o:'+o.id}); } }); });
+  dire((mot?`<b>${mot}</b>`:'📒 <b>Ce qui est retenu</b>')+'\n'+L.join('\n')+'\n\nUn bouton efface la ligne. Pour en corriger une, passe par l\'appli.',B); }
+function annulerOp(id){ const o=lire('jarvis_ops').filter(x=>x.id===id)[0]; if(!o)return 'Rien à annuler'; if(o.etat===''){ majLigne('jarvis_ops',o,{etat:'annule'}); return 'Annulé'; }
+  if(o.etat==='fait'&&!lire('jarvis_ops').some(x=>x.type==='annuler'&&(jsonDe(x.donnees,{})||{}).ref===id)){ noterOp('annuler',{ref:id}); return 'Annulé à la prochaine ouverture'; } return 'Déjà annulé'; }
 function traiterBouton(cb){
   const p=String(cb.data||'').split(':'), auj=aujourdhui(); let rep='';
   try{
@@ -304,7 +332,11 @@ function traiterBouton(cb){
     else if(p[0]==='d'){ const m=Math.min(1435,minutesDe(heureQuil())+60), r=rappelsDuJour(auj); r.plus[p[1]]=m; poser('rappels',JSON.stringify(r)); rep='⏰ Je te le redis vers '+heureTxt(m); }
     else if(p[0]==='h'){ if(!opHabitude(lire('jarvis_ops'),p[1],auj))noterOp('habitude',{id:p[1],date:auj}); rep='✓ cochée'; }
     else if(p[0]==='p'){ noterOp('priorites',{date:p[1],ids:p[2].split(',')}); rep='🎯 Gardées pour demain'; }
-    else if(p[0]==='x'){ const o=lire('jarvis_ops').filter(x=>x.id===p[1])[0]; if(!o)rep='Rien à annuler'; else if(o.etat===''){ majLigne('jarvis_ops',o,{etat:'annule'}); rep='Annulé'; } else if(o.etat==='fait'){ noterOp('annuler',{ref:o.id}); rep='Annulé à la prochaine ouverture'; } else rep='Déjà annulé'; }
+    else if(p[0]==='x')rep=annulerOp(p[1]);
+    else if(p[0]==='o'){ if(!carnets(lire('jarvis_ops'),auj).some(x=>x.id===p[1]))rep='Déjà effacé'; else{ noterOp('oubli',{id:p[1]}); rep='Effacé'; } }
+    else if(p[0]==='q'||p[0]==='t'){ const o=lire('jarvis_ops').filter(x=>x.id===p[1]&&x.type==='carnet')[0], n=o&&jsonDe(o.donnees,null), c=reglages();
+      if(!n)rep='Cette ligne n\'est plus là'; else if(p[0]==='q')rep=demander((SV_AUPRES[n.role]||SV_AUPRES.jarvis)[1],n.texte,'telegram')?'C\'est parti':'Pas envoyé';
+      else{ rep=annulerOp(p[1]); if(/^Annulé/.test(rep)){ ranger(jvPhrase('tâche : '+n.texte,{auj,projets:c.projets}),auj,c); rep='Devenu une tâche'; } } }
     else if(p[0]==='s'){ const d=donnees(), s=d.seances.filter(x=>x.date===p[2])[0]; if(!s){ const n=coachSeance(d,p[2],{},true); if(n)noterOp('seances',{seances:[n]}); }
       noterOp('seance',{date:p[2],statut:p[1]}); rep=p[1]==='done'?'✅ Notée. Bravo.':p[1]==='partial'?'◐ Notée':'Notée, on ajuste la suite'; }
     else if(p[0]==='a'){ const d=donnees(), n=coachSeance(d,auj,p[1]==='maison'?{lieu:'maison'}:{minutes:+p[1]||15},true); if(n){ noterOp('seances',{seances:[n]}); direSeance(donnees(),auj); rep='Séance adaptée'; } }
@@ -421,12 +453,11 @@ const SV_ACTIONS={
   reporter:(a,ids)=>ids.indexOf(String(a.id))>=0&&/^\d{4}-\d{2}-\d{2}$/.test(a.due||'')&&{id:String(a.id),due:a.due},
   note:a=>!!a.texte&&{texte:String(a.texte).slice(0,2000)},
   priorites:(a,ids)=>/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')&&Array.isArray(a.ids)&&a.ids.length>0&&a.ids.every(i=>ids.indexOf(String(i))>=0)&&{date:a.date,ids:a.ids.slice(0,3).map(String)},
-  fiche:a=>!!a.texte&&{texte:String(a.texte).slice(0,500)},
   cartes:a=>Array.isArray(a.cartes)&&a.cartes.length>0&&{cartes:a.cartes.slice(0,30).map(x=>({recto:String(x.recto||'').slice(0,300),verso:String(x.verso||'').slice(0,600),note:String(x.note||'').slice(0,300)})).filter(x=>x.recto&&x.verso)},
   seances:a=>{ const s=SV_SEANCES(a.seances); return s.length>0&&{seances:s}; },
   erreurs:a=>Array.isArray(a.erreurs)&&a.erreurs.length>0&&{erreurs:a.erreurs.slice(0,20).map(x=>({point:String(x.point||'').slice(0,120),faux:String(x.faux||'').slice(0,300),juste:String(x.juste||'').slice(0,300),pourquoi:String(x.pourquoi||'').slice(0,500)})).filter(x=>x.point&&x.juste)}};
 const SV_ACTION_TXT={tache:(d,auj)=>`➕ ${d.titre} · ${jvDateFr(d.due,auj)}`,fait:(d,auj,t)=>`✓ ${nomTache(d.id,t)}`,reporter:(d,auj,t)=>`→ ${nomTache(d.id,t)} · ${jvDateFr(d.due,auj)}`,
-  note:d=>`📝 ${d.texte.slice(0,80)}`,priorites:(d,auj,t)=>`🎯 ${jvDateFr(d.date,auj)} : ${d.ids.map(i=>nomTache(i,t)).join(', ')}`,fiche:d=>`👤 À retenir : ${d.texte}`,cartes:d=>`🗂 ${pluriel(d.cartes.length,'carte')} pour Anki`,erreurs:d=>`📕 ${pluriel(d.erreurs.length,'erreur')} au carnet`,
+  note:d=>`📝 ${d.texte.slice(0,80)}`,priorites:(d,auj,t)=>`🎯 ${jvDateFr(d.date,auj)} : ${d.ids.map(i=>nomTache(i,t)).join(', ')}`,cartes:d=>`🗂 ${pluriel(d.cartes.length,'carte')} pour Anki`,erreurs:d=>`📕 ${pluriel(d.erreurs.length,'erreur')} au carnet`,
   seances:(d,auj)=>d.seances.filter(s=>s.type!=='Repos').map(s=>`🏃 ${jvDateFr(s.date,auj)} : ${s.title||s.type}${s.duration?` (${s.duration} min)`:''}`).join('\n')||'🛋 Une semaine de repos',menu:(d,auj)=>`🍽 ${pluriel(d.repas.length,'repas').replace('repass','repas')}, du ${jvDateFr(d.repas[0].date,auj)} au ${jvDateFr(d.repas[d.repas.length-1].date,auj)}`,courses:d=>`🛒 Une tâche « Courses » avec ${pluriel(d.articles.length,'article')}`,ligne:()=>'🧭 Une nouvelle ligne directrice'};
 const nomTache=(id,l)=>(l.filter(t=>String(t.id)===String(id))[0]||{title:'?'}).title;
 // Ce qu'on attend de lui, selon la demande. Le texte part avec chaque question :
@@ -466,12 +497,17 @@ function suiteDe(t){ const p=jvPlat(t); if(!/^(et|mais|alors|donc|du coup|sinon|
   const d=lire('jarvis_demandes').filter(o=>o.source==='telegram'&&/question$/.test(o.type)&&ageDe(o)<900000).pop(); return d?d.type:'question'; }
 const SV_SUITE=' « echanges » (dans donnees) rappelle vos derniers échanges, du plus ancien au plus récent : sers-t\'en si la demande s\'y rapporte, sans les répéter.';
 const SV_REPOS=' Aujourd\'hui est un jour sans travail (donnees.repos) : ne propose rien sur les projets_du_travail, sauf si la demande en parle.';
+// Il lit son carnet à chaque demande, la préparation du dimanche comprise, et peut y ajouter une ligne.
+const SV_LIT=' « carnet » (dans donnees) est ce que tu sais déjà de lui, daté : tiens-en compte sans le réciter ; la ligne la plus récente l\'emporte.';
+const SV_NOTE=' Si « demande » ou « echanges » t\'apprend une chose qui comptera encore dans les prochaines semaines et que « carnet » ne dit pas (douleur, contrainte, préférence, décision), ajoute dans « actions », à côté de « contenu » s\'il y en a un, {"type":"carnet","texte":"une phrase courte, qui se comprend seule","fin":"AAAA-MM-JJ si cela passera, sinon vide"}, avec "tous":true si cela touche aussi le reste de sa vie. Deux lignes au plus, souvent aucune ; jamais une supposition, jamais ce que les données disent déjà. C\'est la seule action qui s\'écrit sans son accord : il en est prévenu, n\'en parle pas. Elle remplace « fiche ».';
+const SV_SUIVI=' Tu peux aussi y noter ce que tu viens de décider et pourquoi, si cela doit te servir la prochaine fois.';
+const noteAussi=type=>!/^jp|^coach_repas/.test(type);
 // Trop lourd pour Claude : on garde le plus récent, en serrant jusqu'à ce que ça passe.
-function alleger(x,n){ const c=(o,k)=>{ if(o&&Array.isArray(o[k]))o[k]=o[k].slice(-n); }; delete x.terminees; if(x.taches)x.taches=x.taches.slice(0,Math.max(20,n)); if(x.echanges)x.echanges=x.echanges.slice(-2);
+function alleger(x,n){ const c=(o,k)=>{ if(o&&Array.isArray(o[k]))o[k]=o[k].slice(-n); }; delete x.terminees; if(x.taches)x.taches=x.taches.slice(0,Math.max(20,n)); if(x.echanges)x.echanges=x.echanges.slice(-2); c(x,'carnet');
   if(x.finances)c(x.finances.detail,'lignes'); ['fait','repas'].forEach(k=>c(x.coach,k)); if(x.japonais)Object.keys(x.japonais).forEach(k=>c(x.japonais,k)); }
 function contexte(d,auj,type){
   const il30=jvPlus(auj,-30), t=x=>({id:x.id,titre:x.title,echeance:x.due_date,quand:x.quand||'',importance:+x.importance||3,reports:+x.snoozes||0,projet:x.project||'',repete:x.recurrence||''});
-  const base={aujourdhui:auj,jour:JV_JOURS[jvJourSem(auj)],fiche:d.cfg.fiche||''};
+  const base={aujourdhui:auj,jour:JV_JOURS[jvJourSem(auj)],fiche:d.cfg.fiche||''}, car=carnetPour(d.ops,auj,type); if(car.length)base.carnet=car;
   if(/^jp/.test(type))return Object.assign(base,{japonais:japonais(auj)});
   if(/^coach/.test(type))return Object.assign(base,{coach:coach(d,auj,type)});
   if(type==='fin_question')return Object.assign(base,{finances:finances(),taches:d.taches.filter(x=>!x.completed_at).slice(0,60).map(t)});
@@ -494,7 +530,7 @@ function demander(type,texte,source,ligne){
   const k=jsonDe(prop('demandes'),{}), n=k.jour===auj?k.n:0; if(n>=(+c.demandesJour||15))return refuser(`Limite de ${c.demandesJour} demandes par jour atteinte : elle protège ton abonnement. Elle se règle dans l'appli.`);
   const id=ligne?ligne.id:nouvelId(), cle=Utilities.getUuid(), x=contexte(donnees(),auj,type), qst=/question$/.test(type);
   if(qst){ const e=echanges(id); if(e.length)x.echanges=e; if(type==='question'&&jvRepos(auj,c))x.repos={reprise:jvReprise(auj),projets_du_travail:c.pro}; }
-  const corps=()=>JSON.stringify({type,demande:texte,consigne:(SV_CONSIGNES[type]||SV_CONSIGNES.question)+(x.echanges?SV_SUITE:'')+(x.repos?SV_REPOS:''),id,cle,retour,donnees:x});
+  const corps=()=>JSON.stringify({type,demande:texte,consigne:(SV_CONSIGNES[type]||SV_CONSIGNES.question)+(x.echanges?SV_SUITE:'')+(x.repos?SV_REPOS:'')+(x.carnet?SV_LIT:'')+(noteAussi(type)?SV_NOTE+(qst?'':SV_SUIVI):''),id,cle,retour,donnees:x});
   let ctx=corps(); [60,12,4].forEach(n=>{ if(octets(ctx)>60000){ alleger(x,n); ctx=corps(); } });
   // Tout est prêt : on l'écrit, puis on l'envoie. Un refus ou une panne de réseau referme la ligne.
   if(!ligne){ ajouter('jarvis_demandes',[[id,auj,source,type,texte,'partie','','',auj]]); svEcrit=true; } else majLigne('jarvis_demandes',ligne,{etat:'partie',reponse:'',actions:''});
@@ -519,11 +555,14 @@ function recevoir(b){
   if(lu&&lu.repas){ const q=jsonDe(l.texte,{}), r={date:jourOk(q.date)?q.date:auj,moment:SV_MOMENTS[q.moment]?q.moment:'midi',texte:String(q.texte||'Repas').slice(0,200),kcal:lu.repas.kcal,prot:lu.repas.prot}; majLigne('jarvis_demandes',l,{etat:'validee',reponse:`${r.kcal} kcal, ${r.prot} g de protéines. ${lu.texte}`}); if(a.source==='telegram')poserRepas(r,[],auj); else noterOp('repas',r,'assistant'); return {ok:true,actions:0}; }
   const ac=lu?lu.actions:(Array.isArray(b.actions)?b.actions:[]).slice(0,12).map(x=>{ const f=x&&SV_ACTIONS.hasOwnProperty(x.type)&&SV_ACTIONS[x.type], v=f?f(x,ids):false; return v?{type:x.type,d:v}:null; }).filter(Boolean);
   while(JSON.stringify(ac).length>45000)ac.pop();
+  const notes=carnetDe(b.actions,l.type,auj,d.ops), dites=[];
   majLigne('jarvis_demandes',l,{etat:ac.length?'a_valider':'repondue',reponse:rep,actions:ac.length?JSON.stringify(ac):''});
+  try{ notes.forEach(n=>dites.push(Object.assign({op:noterOp('carnet',n,'assistant')},n))); }catch(e){ noterErreur('carnet',e); }      // une note perdue ne doit pas emporter la réponse
   // La leçon se prépare à cinq heures : elle s'annonce dans le brief, pas en pleine nuit.
   if(a.source!=='app'&&!(l.type==='jp_lecon'&&a.source==='auto')&&prop('TELEGRAM_CHAT')){ const long=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen|coach_bilan)/.test(l.type);
     dire(long?String(b.resume||'C\'est prêt, à lire dans l\'appli.').slice(0,900):rep||'(réponse vide)',null,true);
-    if(ac.length)dire('<b>Je propose :</b>\n'+ac.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d.taches))).join('\n'),[[{text:'✓ Valider',callback_data:'v:'+l.id},{text:'Non merci',callback_data:'n:'+l.id}]]); }
+    if(ac.length)dire('<b>Je propose :</b>\n'+ac.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d.taches))).join('\n'),[[{text:'✓ Valider',callback_data:'v:'+l.id},{text:'Non merci',callback_data:'n:'+l.id}]]);
+    dites.forEach(n=>dire(`📒 <b>${CR_ROLES[n.role]}</b> : ${html(n.texte)}${n.fin?` <i>(${html(crJusqua(n.fin,auj))})</i>`:''}`,[[{text:'Effacer',callback_data:'x:'+n.op}]])); }
   return {ok:true,actions:ac.length}; }
 function trancher(id,oui){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(!l||l.etat!=='a_valider')return 'Déjà traité';
   if(oui)jsonDe(l.actions,[]).forEach(x=>noterOp(x.type,x.type==='tache'?Object.assign({},x.d,{proj:reglages().projets[0]||''}):x.d,'assistant'));
@@ -654,22 +693,64 @@ function jvDateFr(j,auj){ if(!j)return 'sans date'; const e=auj?jvEcart(auj,j):n
   const d=jvD(j), M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], q=d.getUTCDate();
   return `${JV_JOURS[d.getUTCDay()]} ${q===1?'1er':q} ${M[d.getUTCMonth()]}${auj&&auj.slice(0,4)!==j.slice(0,4)?' '+j.slice(0,4):''}`; }
 
-// ── Une phrase → une tâche, une note, une mesure, une coche ou une question ──
+// ── Les carnets : ce que chaque rôle retient de toi ──
+// Un par rôle, plus un commun. « Retiens que… » y va toujours ; une phrase sur toi
+// (« j'ai mal au genou ») aussi, au lieu de devenir une tâche.
+const CR_ROLES={tous:'Carnet commun',jarvis:'Carnet de Jarvis',coach:'Carnet du coach',finances:'Carnet du comptable'};
+const CR_JOURS=28;                                     // ce qui passe s'oublie après quatre semaines
+const CR_RETIENS=/^(?:(?:retiens?|retenez|garde en tete|sache|a retenir)(?: bien)?(?:\s+qu(?:e\s+|')|\s*[:,]\s*|\s+)|(?:souviens|rappelle)[- ]toi(?: bien)?\s+qu(?:e\s+|'))(.+)$/;
+const CR_DEBUTS=[
+  /^(?:j'ai|on a)\s+(?:(?:encore|toujours|un peu|tres|trop|vraiment|super|hyper)\s+)*(?:mal\b|sommeil\b|la (?:grippe|creve|migraine|gastro)\b|un (?:rhume|torticolis|lumbago)\b|une (?:douleur|gene|tendinite|entorse|blessure|angine|contracture|elongation|migraine)\b|de la fievre|des (?:douleurs|courbatures|vertiges)\b|(?:peu |mal |bien |pas |plus )?dormi\b|(?:pris|perdu) \d|(?:arrete|decide|change|repris|commence|demenage)\b|horreur\b|du mal\b)/,
+  /^je (?:ne |n')/,
+  /^je (?:suis|serai|dors|travaille|travaillerai|prefere|deteste|adore|supporte|pars|partirai|pese|bois|gagne|touche|fume|reprends|rentre|rentrerai|galere|manque de|vais (?:mieux|bien|mal)|(?:peux|pourrai|veux) (?:pas|plus)|me (?:suis|sens|couche|leve|reveille))\b/,
+  /^(?:j'aime|j'adore|j'evite|j'habite|j'arrete|j'arrive pas|j'en ai marre)\b/,
+  /^(?:mal (?:a|au|aux|partout|dormi)\b|pas (?:dispo\w*|la|en forme|dormi)\b|indispo\w*|absente?\b|malade\b|fatiguee?\b|crevee?\b|blessee?\b|courbature\w*|en (?:conges?|vacances|deplacement|teletravail)\b)/,
+  /^(?:mon|ma|mes) [a-z' -]{2,30}? (?:me|va|vont|est|sont|fait|font|passe|passent|tire|lache|augmente|baisse)\b/];
+const crConfie=p=>CR_DEBUTS.some(x=>x.test(p))&&!/^je ne dois|\boubli|(?:\b(?:est|sont) a|:) [a-z]+(?:er|ir|re)\b/.test(p);
+const CR_AMORCE=/^(?:(?:et|mais|bon|non|oui|ah|en fait|au fait|d'ailleurs|sinon|desolee?|salut|bonjour|coucou)[\s,:]+)+/;   // « mais j'ai mal au genou »
+const CR_CORPS=/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|douloureu\w*|gene|blesse\w*|blessures?|genoux?|dos|epaules?|chevilles?|poignets?|coudes?|hanches?|nuque|mollets?|cuisses?|tendin\w*|entorse|migraine|fatigue\w*|creve\w*|dormi|dors|sommeil|insomnie\w*|allergi\w*|intoleran\w*|vegeta\w*|courir|rameur|squats?|kettlebells?|entrainer|poids|pese|kilos?|kg)\b/;
+// À qui la note s'adresse. L'argent d'abord : il ne doit pas sortir du carnet du comptable.
+function crRole(t){ const p=jvPlat(t), moi=/\b(?:je|me|moi|mon|ma|mes)\b|\b[jm]'|^(?:mal|pas|plus|fatigue|creve|blesse|courbature)/.test(p);
+  if(/€|\b(?:euros?|loyer|salaire|primes?|credit|decouvert|epargn\w*|virements?|impots?)\b/.test(p))return 'finances';
+  if(/\b(?:malade|fievre|grippe|gastro)\b/.test(p))return 'tous';
+  if(moi&&(CR_CORPS.test(p)||coParle(p)))return 'coach'; if(fcParle(p))return 'finances';
+  return /\b(?:dispo\w*|indispo\w*|absente?|conges?|vacances|deplacement|voyage|teletravail|pars|partirai|rentre|rentrerai|pas la|pourrai (?:pas|plus)|peux (?:pas|plus)|horaires?|travaill\w*|habite|demenag\w*)\b/.test(p)?'tous':'jarvis'; }
+// Une question pour le coach : elle parle de sport, ou de ton corps (« mal au dos, je fais quoi demain ? »).
+const coDemande=t=>coParle(t)||(crRole(t)==='coach'&&!/\b(?:taches?|objectifs?|habitudes?|journee|priorites?|papiers?|commence\w*)\b/.test(jvPlat(t)));
+// Jusqu'à quand : la date dite (« pas dispo mardi »), quatre semaines pour ce qui passe, toujours pour une préférence.
+function crFin(t,due,auj,garde){ const p=jvPlat(t); let dit='';
+  if(due&&due>=auj&&!/\bdepuis\b/.test(p))dit=/\bsemaine prochaine\b/.test(p)?jvPlus(due,6):/\bmois prochain\b/.test(p)?jvPlus(jvPlusMois(due,1),-1):/\bweek-?end\b/.test(p)?jvPlus(due,1):due;
+  else if(/\bcette semaine\b/.test(p))dit=jvPlus(auj,(7-jvJourSem(auj))%7);
+  if(garde)return /\bjusqu'(?:a|au|en)\b/.test(p)?dit:'';
+  if(/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|gene|malade|fievre|grippe|gastro|rhume|fatigue\w*|creve\w*|courbature\w*|dormi)\b/.test(p))return dit||jvPlus(auj,CR_JOURS);
+  if(/\b(?:prefere|deteste|adore|aime|supporte|evite|toujours|jamais|chaque|tous les|toutes les|allergi\w*|intoleran\w*|vegeta\w*|d'habitude|en general|habite|demenage|arrete|decide|change|loyer|salaire|horreur)\b/.test(p)||new RegExp('\\ble (?:'+JV_JOURS.join('|')+')\\b(?!\\s+\\d)').test(p))return '';
+  return dit||jvPlus(auj,CR_JOURS); }
+const crJusqua=(fin,auj)=>{ const d=jvDateFr(fin,auj); return /^(?:auj|dem)/.test(d)?"jusqu'à "+d:"jusqu'au "+d; };
+// Le nom de l'employeur ne part pas avec les finances.
+const fcSansAdp=t=>String(t).replace(/(groupe\s+)?\ba\.?d\.?p\b\.?|(groupe\s+)?a[ée]roports? de paris|paris a[ée]roport/gi,'').replace(/\s{2,}/g,' ').trim();
+const crActif=(x,auj)=>!!x.texte&&x.statut!=='supprime'&&(!x.fin||x.fin>=auj);
+
+// ── Une phrase → une tâche, une note, une mesure, une coche, une question ou un carnet ──
 // « payer la cantine vendredi 18h !!! #perso » → titre, échéance, heure,
 // importance, projet. Ce qui n'est pas compris reste dans le titre : on ne perd rien.
 function jvPhrase(texte,o){
   o=o||{}; const auj=o.auj, projets=o.projets||[], mesures=o.mesures||[];
   let brut=String(texte||'').normalize('NFC').replace(/\s+/g,' ').trim(), plat=jvPlat(brut);
   const r={type:'tache',titre:'',due:null,quand:'',ou:'',imp:3,proj:'',rec:'',texte:brut};
-  let m;
-  if((m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
-  if((m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
+  let m, force=false, garde=false;
+  // « tâche : … » force une tâche ; « retiens que… » force le carnet.
+  if((m=/^(?:tache|todo|a faire)\s*:\s*(.+)$/.exec(plat))){ force=true; brut=brut.slice(brut.length-m[1].length); plat=jvPlat(brut); }
+  else if(!/\?\s*$/.test(plat)&&(m=CR_RETIENS.exec(plat))){ garde=true; brut=brut.slice(brut.length-m[1].length); plat=jvPlat(brut); }
+  const dit=brut, libre=!force&&!garde;
+  if(libre&&(m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if(libre&&(m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
   // « mangé 3 œufs » ou « midi : poulet riz » ; sans les deux-points, « déjeuner avec Paul » reste une tâche.
-  if((m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
-  if((m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
+  if(libre&&(m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if(libre&&(m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
     const d=mesures.find(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1]);
     if(d&&(!m[3]||jvPlat(d.unit||'')===m[3])){ r.type='mesure'; r.cle=d.key; r.valeur=parseFloat(m[2].replace(',','.')); r.titre=d.label; return r; } }
-  if(/\?\s*$/.test(plat)||/^(combien|quand|pourquoi|comment|quel|quelle|quels|quelles|qu'est-ce|est-ce|ou en|que dois|qui)\b/.test(plat)){ r.type='question'; r.titre=brut; return r; }
+  if(libre&&(/\?\s*$/.test(plat)||/^(combien|quand|pourquoi|comment|quel|quelle|quels|quelles|qu'est-ce|est-ce|ou en|que dois|qui)\b/.test(plat))){ r.type='question'; r.titre=brut; return r; }
+  const confie=libre&&!/[#@]|!{2,}/.test(brut)&&crConfie(plat.replace(CR_AMORCE,''));
   // Retire du texte ce que l'expression reconnaît, et rend la correspondance.
   const prendre=(src,suite)=>{ const x=new RegExp('(^|[^a-z0-9#])(?:'+src+')'+(suite||'(?![a-z0-9])')).exec(plat); if(!x)return null;
     const a=x.index+x[1].length, b=x.index+x[0].length; brut=brut.slice(0,a)+' '+brut.slice(b); plat=plat.slice(0,a)+' '+plat.slice(b); return x.slice(2); };
@@ -722,6 +803,7 @@ function jvPhrase(texte,o){
   if(r.quand==='apres-midi')r.quand='après-midi';
   // Le lieu : « @bureau ».
   if((m=/(^|\s)@([^\s@]+)/.exec(brut))){ r.ou=m[2].replace(/_/g,' '); brut=brut.replace(m[0],' '); }
+  if(garde||confie){ const x=garde?dit:dit.slice((CR_AMORCE.exec(jvPlat(dit))||[''])[0].length); r.type='carnet'; r.titre=x[0].toUpperCase()+x.slice(1); r.role=crRole(x); r.fin=crFin(x,r.due,auj,garde); return r; }
   // Le titre : ce qui reste, sans les formules d'amorce ni les mots orphelins.
   let t=brut.replace(/\s+/g,' ').trim(), p0;
   do{ p0=t; t=t.replace(/^(ajoute[rz]?|nouvelle t[âa]che|rappelle[- ]moi( de| d['’])?|il faut( que je| penser à)?|n['’]oublie pas( de| d['’])?|je dois|penser à)\s*[:,]?\s*/i,'').replace(/^[\s,;:.-]+/,''); }while(t!==p0);

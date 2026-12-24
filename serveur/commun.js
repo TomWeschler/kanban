@@ -24,22 +24,64 @@ function jvDateFr(j,auj){ if(!j)return 'sans date'; const e=auj?jvEcart(auj,j):n
   const d=jvD(j), M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], q=d.getUTCDate();
   return `${JV_JOURS[d.getUTCDay()]} ${q===1?'1er':q} ${M[d.getUTCMonth()]}${auj&&auj.slice(0,4)!==j.slice(0,4)?' '+j.slice(0,4):''}`; }
 
-// ── Une phrase → une tâche, une note, une mesure, une coche ou une question ──
+// ── Les carnets : ce que chaque rôle retient de toi ──
+// Un par rôle, plus un commun. « Retiens que… » y va toujours ; une phrase sur toi
+// (« j'ai mal au genou ») aussi, au lieu de devenir une tâche.
+const CR_ROLES={tous:'Carnet commun',jarvis:'Carnet de Jarvis',coach:'Carnet du coach',finances:'Carnet du comptable'};
+const CR_JOURS=28;                                     // ce qui passe s'oublie après quatre semaines
+const CR_RETIENS=/^(?:(?:retiens?|retenez|garde en tete|sache|a retenir)(?: bien)?(?:\s+qu(?:e\s+|')|\s*[:,]\s*|\s+)|(?:souviens|rappelle)[- ]toi(?: bien)?\s+qu(?:e\s+|'))(.+)$/;
+const CR_DEBUTS=[
+  /^(?:j'ai|on a)\s+(?:(?:encore|toujours|un peu|tres|trop|vraiment|super|hyper)\s+)*(?:mal\b|sommeil\b|la (?:grippe|creve|migraine|gastro)\b|un (?:rhume|torticolis|lumbago)\b|une (?:douleur|gene|tendinite|entorse|blessure|angine|contracture|elongation|migraine)\b|de la fievre|des (?:douleurs|courbatures|vertiges)\b|(?:peu |mal |bien |pas |plus )?dormi\b|(?:pris|perdu) \d|(?:arrete|decide|change|repris|commence|demenage)\b|horreur\b|du mal\b)/,
+  /^je (?:ne |n')/,
+  /^je (?:suis|serai|dors|travaille|travaillerai|prefere|deteste|adore|supporte|pars|partirai|pese|bois|gagne|touche|fume|reprends|rentre|rentrerai|galere|manque de|vais (?:mieux|bien|mal)|(?:peux|pourrai|veux) (?:pas|plus)|me (?:suis|sens|couche|leve|reveille))\b/,
+  /^(?:j'aime|j'adore|j'evite|j'habite|j'arrete|j'arrive pas|j'en ai marre)\b/,
+  /^(?:mal (?:a|au|aux|partout|dormi)\b|pas (?:dispo\w*|la|en forme|dormi)\b|indispo\w*|absente?\b|malade\b|fatiguee?\b|crevee?\b|blessee?\b|courbature\w*|en (?:conges?|vacances|deplacement|teletravail)\b)/,
+  /^(?:mon|ma|mes) [a-z' -]{2,30}? (?:me|va|vont|est|sont|fait|font|passe|passent|tire|lache|augmente|baisse)\b/];
+const crConfie=p=>CR_DEBUTS.some(x=>x.test(p))&&!/^je ne dois|\boubli|(?:\b(?:est|sont) a|:) [a-z]+(?:er|ir|re)\b/.test(p);
+const CR_AMORCE=/^(?:(?:et|mais|bon|non|oui|ah|en fait|au fait|d'ailleurs|sinon|desolee?|salut|bonjour|coucou)[\s,:]+)+/;   // « mais j'ai mal au genou »
+const CR_CORPS=/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|douloureu\w*|gene|blesse\w*|blessures?|genoux?|dos|epaules?|chevilles?|poignets?|coudes?|hanches?|nuque|mollets?|cuisses?|tendin\w*|entorse|migraine|fatigue\w*|creve\w*|dormi|dors|sommeil|insomnie\w*|allergi\w*|intoleran\w*|vegeta\w*|courir|rameur|squats?|kettlebells?|entrainer|poids|pese|kilos?|kg)\b/;
+// À qui la note s'adresse. L'argent d'abord : il ne doit pas sortir du carnet du comptable.
+function crRole(t){ const p=jvPlat(t), moi=/\b(?:je|me|moi|mon|ma|mes)\b|\b[jm]'|^(?:mal|pas|plus|fatigue|creve|blesse|courbature)/.test(p);
+  if(/€|\b(?:euros?|loyer|salaire|primes?|credit|decouvert|epargn\w*|virements?|impots?)\b/.test(p))return 'finances';
+  if(/\b(?:malade|fievre|grippe|gastro)\b/.test(p))return 'tous';
+  if(moi&&(CR_CORPS.test(p)||coParle(p)))return 'coach'; if(fcParle(p))return 'finances';
+  return /\b(?:dispo\w*|indispo\w*|absente?|conges?|vacances|deplacement|voyage|teletravail|pars|partirai|rentre|rentrerai|pas la|pourrai (?:pas|plus)|peux (?:pas|plus)|horaires?|travaill\w*|habite|demenag\w*)\b/.test(p)?'tous':'jarvis'; }
+// Une question pour le coach : elle parle de sport, ou de ton corps (« mal au dos, je fais quoi demain ? »).
+const coDemande=t=>coParle(t)||(crRole(t)==='coach'&&!/\b(?:taches?|objectifs?|habitudes?|journee|priorites?|papiers?|commence\w*)\b/.test(jvPlat(t)));
+// Jusqu'à quand : la date dite (« pas dispo mardi »), quatre semaines pour ce qui passe, toujours pour une préférence.
+function crFin(t,due,auj,garde){ const p=jvPlat(t); let dit='';
+  if(due&&due>=auj&&!/\bdepuis\b/.test(p))dit=/\bsemaine prochaine\b/.test(p)?jvPlus(due,6):/\bmois prochain\b/.test(p)?jvPlus(jvPlusMois(due,1),-1):/\bweek-?end\b/.test(p)?jvPlus(due,1):due;
+  else if(/\bcette semaine\b/.test(p))dit=jvPlus(auj,(7-jvJourSem(auj))%7);
+  if(garde)return /\bjusqu'(?:a|au|en)\b/.test(p)?dit:'';
+  if(/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|gene|malade|fievre|grippe|gastro|rhume|fatigue\w*|creve\w*|courbature\w*|dormi)\b/.test(p))return dit||jvPlus(auj,CR_JOURS);
+  if(/\b(?:prefere|deteste|adore|aime|supporte|evite|toujours|jamais|chaque|tous les|toutes les|allergi\w*|intoleran\w*|vegeta\w*|d'habitude|en general|habite|demenage|arrete|decide|change|loyer|salaire|horreur)\b/.test(p)||new RegExp('\\ble (?:'+JV_JOURS.join('|')+')\\b(?!\\s+\\d)').test(p))return '';
+  return dit||jvPlus(auj,CR_JOURS); }
+const crJusqua=(fin,auj)=>{ const d=jvDateFr(fin,auj); return /^(?:auj|dem)/.test(d)?"jusqu'à "+d:"jusqu'au "+d; };
+// Le nom de l'employeur ne part pas avec les finances.
+const fcSansAdp=t=>String(t).replace(/(groupe\s+)?\ba\.?d\.?p\b\.?|(groupe\s+)?a[ée]roports? de paris|paris a[ée]roport/gi,'').replace(/\s{2,}/g,' ').trim();
+const crActif=(x,auj)=>!!x.texte&&x.statut!=='supprime'&&(!x.fin||x.fin>=auj);
+
+// ── Une phrase → une tâche, une note, une mesure, une coche, une question ou un carnet ──
 // « payer la cantine vendredi 18h !!! #perso » → titre, échéance, heure,
 // importance, projet. Ce qui n'est pas compris reste dans le titre : on ne perd rien.
 function jvPhrase(texte,o){
   o=o||{}; const auj=o.auj, projets=o.projets||[], mesures=o.mesures||[];
   let brut=String(texte||'').normalize('NFC').replace(/\s+/g,' ').trim(), plat=jvPlat(brut);
   const r={type:'tache',titre:'',due:null,quand:'',ou:'',imp:3,proj:'',rec:'',texte:brut};
-  let m;
-  if((m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
-  if((m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
+  let m, force=false, garde=false;
+  // « tâche : … » force une tâche ; « retiens que… » force le carnet.
+  if((m=/^(?:tache|todo|a faire)\s*:\s*(.+)$/.exec(plat))){ force=true; brut=brut.slice(brut.length-m[1].length); plat=jvPlat(brut); }
+  else if(!/\?\s*$/.test(plat)&&(m=CR_RETIENS.exec(plat))){ garde=true; brut=brut.slice(brut.length-m[1].length); plat=jvPlat(brut); }
+  const dit=brut, libre=!force&&!garde;
+  if(libre&&(m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if(libre&&(m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
   // « mangé 3 œufs » ou « midi : poulet riz » ; sans les deux-points, « déjeuner avec Paul » reste une tâche.
-  if((m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
-  if((m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
+  if(libre&&(m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if(libre&&(m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
     const d=mesures.find(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1]);
     if(d&&(!m[3]||jvPlat(d.unit||'')===m[3])){ r.type='mesure'; r.cle=d.key; r.valeur=parseFloat(m[2].replace(',','.')); r.titre=d.label; return r; } }
-  if(/\?\s*$/.test(plat)||/^(combien|quand|pourquoi|comment|quel|quelle|quels|quelles|qu'est-ce|est-ce|ou en|que dois|qui)\b/.test(plat)){ r.type='question'; r.titre=brut; return r; }
+  if(libre&&(/\?\s*$/.test(plat)||/^(combien|quand|pourquoi|comment|quel|quelle|quels|quelles|qu'est-ce|est-ce|ou en|que dois|qui)\b/.test(plat))){ r.type='question'; r.titre=brut; return r; }
+  const confie=libre&&!/[#@]|!{2,}/.test(brut)&&crConfie(plat.replace(CR_AMORCE,''));
   // Retire du texte ce que l'expression reconnaît, et rend la correspondance.
   const prendre=(src,suite)=>{ const x=new RegExp('(^|[^a-z0-9#])(?:'+src+')'+(suite||'(?![a-z0-9])')).exec(plat); if(!x)return null;
     const a=x.index+x[1].length, b=x.index+x[0].length; brut=brut.slice(0,a)+' '+brut.slice(b); plat=plat.slice(0,a)+' '+plat.slice(b); return x.slice(2); };
@@ -92,6 +134,7 @@ function jvPhrase(texte,o){
   if(r.quand==='apres-midi')r.quand='après-midi';
   // Le lieu : « @bureau ».
   if((m=/(^|\s)@([^\s@]+)/.exec(brut))){ r.ou=m[2].replace(/_/g,' '); brut=brut.replace(m[0],' '); }
+  if(garde||confie){ const x=garde?dit:dit.slice((CR_AMORCE.exec(jvPlat(dit))||[''])[0].length); r.type='carnet'; r.titre=x[0].toUpperCase()+x.slice(1); r.role=crRole(x); r.fin=crFin(x,r.due,auj,garde); return r; }
   // Le titre : ce qui reste, sans les formules d'amorce ni les mots orphelins.
   let t=brut.replace(/\s+/g,' ').trim(), p0;
   do{ p0=t; t=t.replace(/^(ajoute[rz]?|nouvelle t[âa]che|rappelle[- ]moi( de| d['’])?|il faut( que je| penser à)?|n['’]oublie pas( de| d['’])?|je dois|penser à)\s*[:,]?\s*/i,'').replace(/^[\s,;:.-]+/,''); }while(t!==p0);

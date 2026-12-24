@@ -2830,6 +2830,7 @@ textarea.clo-in{line-height:1.5;resize:vertical;margin-top:0.4rem}
 .clo-p{font-size:0.8rem;color:var(--text-mid);line-height:1.5;padding:0.2rem 0}
 .clo-h{display:flex;flex-wrap:wrap;gap:0.35rem;padding-top:0.4rem}
 .clo-l{display:flex;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem;flex-wrap:wrap;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.82rem;color:var(--text)}
+.cr-t{font-size:0.72rem;color:var(--text-mid);padding:0.8rem 0 0.1rem}.cr-t em{font-style:normal;color:var(--text-dim)}.cr-v{padding-top:0.5rem}.cr-v summary{min-height:1.6rem}
 .clo-l em,.clo-c em{font-style:normal;font-size:0.68rem;color:var(--text-dim)}.clo-g{display:flex;gap:0.3rem}
 .jv-c.clo-c{display:flex;padding:0.4rem 0}.jv-c.clo-c.on{color:var(--text)}
 .clo-in{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.5rem 0.65rem;font:inherit;font-size:0.82rem}
@@ -5139,22 +5140,64 @@ function jvDateFr(j,auj){ if(!j)return 'sans date'; const e=auj?jvEcart(auj,j):n
   const d=jvD(j), M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], q=d.getUTCDate();
   return `${JV_JOURS[d.getUTCDay()]} ${q===1?'1er':q} ${M[d.getUTCMonth()]}${auj&&auj.slice(0,4)!==j.slice(0,4)?' '+j.slice(0,4):''}`; }
 
-// ── Une phrase → une tâche, une note, une mesure, une coche ou une question ──
+// ── Les carnets : ce que chaque rôle retient de toi ──
+// Un par rôle, plus un commun. « Retiens que… » y va toujours ; une phrase sur toi
+// (« j'ai mal au genou ») aussi, au lieu de devenir une tâche.
+const CR_ROLES={tous:'Carnet commun',jarvis:'Carnet de Jarvis',coach:'Carnet du coach',finances:'Carnet du comptable'};
+const CR_JOURS=28;                                     // ce qui passe s'oublie après quatre semaines
+const CR_RETIENS=/^(?:(?:retiens?|retenez|garde en tete|sache|a retenir)(?: bien)?(?:\s+qu(?:e\s+|')|\s*[:,]\s*|\s+)|(?:souviens|rappelle)[- ]toi(?: bien)?\s+qu(?:e\s+|'))(.+)$/;
+const CR_DEBUTS=[
+  /^(?:j'ai|on a)\s+(?:(?:encore|toujours|un peu|tres|trop|vraiment|super|hyper)\s+)*(?:mal\b|sommeil\b|la (?:grippe|creve|migraine|gastro)\b|un (?:rhume|torticolis|lumbago)\b|une (?:douleur|gene|tendinite|entorse|blessure|angine|contracture|elongation|migraine)\b|de la fievre|des (?:douleurs|courbatures|vertiges)\b|(?:peu |mal |bien |pas |plus )?dormi\b|(?:pris|perdu) \d|(?:arrete|decide|change|repris|commence|demenage)\b|horreur\b|du mal\b)/,
+  /^je (?:ne |n')/,
+  /^je (?:suis|serai|dors|travaille|travaillerai|prefere|deteste|adore|supporte|pars|partirai|pese|bois|gagne|touche|fume|reprends|rentre|rentrerai|galere|manque de|vais (?:mieux|bien|mal)|(?:peux|pourrai|veux) (?:pas|plus)|me (?:suis|sens|couche|leve|reveille))\b/,
+  /^(?:j'aime|j'adore|j'evite|j'habite|j'arrete|j'arrive pas|j'en ai marre)\b/,
+  /^(?:mal (?:a|au|aux|partout|dormi)\b|pas (?:dispo\w*|la|en forme|dormi)\b|indispo\w*|absente?\b|malade\b|fatiguee?\b|crevee?\b|blessee?\b|courbature\w*|en (?:conges?|vacances|deplacement|teletravail)\b)/,
+  /^(?:mon|ma|mes) [a-z' -]{2,30}? (?:me|va|vont|est|sont|fait|font|passe|passent|tire|lache|augmente|baisse)\b/];
+const crConfie=p=>CR_DEBUTS.some(x=>x.test(p))&&!/^je ne dois|\boubli|(?:\b(?:est|sont) a|:) [a-z]+(?:er|ir|re)\b/.test(p);
+const CR_AMORCE=/^(?:(?:et|mais|bon|non|oui|ah|en fait|au fait|d'ailleurs|sinon|desolee?|salut|bonjour|coucou)[\s,:]+)+/;   // « mais j'ai mal au genou »
+const CR_CORPS=/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|douloureu\w*|gene|blesse\w*|blessures?|genoux?|dos|epaules?|chevilles?|poignets?|coudes?|hanches?|nuque|mollets?|cuisses?|tendin\w*|entorse|migraine|fatigue\w*|creve\w*|dormi|dors|sommeil|insomnie\w*|allergi\w*|intoleran\w*|vegeta\w*|courir|rameur|squats?|kettlebells?|entrainer|poids|pese|kilos?|kg)\b/;
+// À qui la note s'adresse. L'argent d'abord : il ne doit pas sortir du carnet du comptable.
+function crRole(t){ const p=jvPlat(t), moi=/\b(?:je|me|moi|mon|ma|mes)\b|\b[jm]'|^(?:mal|pas|plus|fatigue|creve|blesse|courbature)/.test(p);
+  if(/€|\b(?:euros?|loyer|salaire|primes?|credit|decouvert|epargn\w*|virements?|impots?)\b/.test(p))return 'finances';
+  if(/\b(?:malade|fievre|grippe|gastro)\b/.test(p))return 'tous';
+  if(moi&&(CR_CORPS.test(p)||coParle(p)))return 'coach'; if(fcParle(p))return 'finances';
+  return /\b(?:dispo\w*|indispo\w*|absente?|conges?|vacances|deplacement|voyage|teletravail|pars|partirai|rentre|rentrerai|pas la|pourrai (?:pas|plus)|peux (?:pas|plus)|horaires?|travaill\w*|habite|demenag\w*)\b/.test(p)?'tous':'jarvis'; }
+// Une question pour le coach : elle parle de sport, ou de ton corps (« mal au dos, je fais quoi demain ? »).
+const coDemande=t=>coParle(t)||(crRole(t)==='coach'&&!/\b(?:taches?|objectifs?|habitudes?|journee|priorites?|papiers?|commence\w*)\b/.test(jvPlat(t)));
+// Jusqu'à quand : la date dite (« pas dispo mardi »), quatre semaines pour ce qui passe, toujours pour une préférence.
+function crFin(t,due,auj,garde){ const p=jvPlat(t); let dit='';
+  if(due&&due>=auj&&!/\bdepuis\b/.test(p))dit=/\bsemaine prochaine\b/.test(p)?jvPlus(due,6):/\bmois prochain\b/.test(p)?jvPlus(jvPlusMois(due,1),-1):/\bweek-?end\b/.test(p)?jvPlus(due,1):due;
+  else if(/\bcette semaine\b/.test(p))dit=jvPlus(auj,(7-jvJourSem(auj))%7);
+  if(garde)return /\bjusqu'(?:a|au|en)\b/.test(p)?dit:'';
+  if(/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|gene|malade|fievre|grippe|gastro|rhume|fatigue\w*|creve\w*|courbature\w*|dormi)\b/.test(p))return dit||jvPlus(auj,CR_JOURS);
+  if(/\b(?:prefere|deteste|adore|aime|supporte|evite|toujours|jamais|chaque|tous les|toutes les|allergi\w*|intoleran\w*|vegeta\w*|d'habitude|en general|habite|demenage|arrete|decide|change|loyer|salaire|horreur)\b/.test(p)||new RegExp('\\ble (?:'+JV_JOURS.join('|')+')\\b(?!\\s+\\d)').test(p))return '';
+  return dit||jvPlus(auj,CR_JOURS); }
+const crJusqua=(fin,auj)=>{ const d=jvDateFr(fin,auj); return /^(?:auj|dem)/.test(d)?"jusqu'à "+d:"jusqu'au "+d; };
+// Le nom de l'employeur ne part pas avec les finances.
+const fcSansAdp=t=>String(t).replace(/(groupe\s+)?\ba\.?d\.?p\b\.?|(groupe\s+)?a[ée]roports? de paris|paris a[ée]roport/gi,'').replace(/\s{2,}/g,' ').trim();
+const crActif=(x,auj)=>!!x.texte&&x.statut!=='supprime'&&(!x.fin||x.fin>=auj);
+
+// ── Une phrase → une tâche, une note, une mesure, une coche, une question ou un carnet ──
 // « payer la cantine vendredi 18h !!! #perso » → titre, échéance, heure,
 // importance, projet. Ce qui n'est pas compris reste dans le titre : on ne perd rien.
 function jvPhrase(texte,o){
   o=o||{}; const auj=o.auj, projets=o.projets||[], mesures=o.mesures||[];
   let brut=String(texte||'').normalize('NFC').replace(/\s+/g,' ').trim(), plat=jvPlat(brut);
   const r={type:'tache',titre:'',due:null,quand:'',ou:'',imp:3,proj:'',rec:'',texte:brut};
-  let m;
-  if((m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
-  if((m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
+  let m, force=false, garde=false;
+  // « tâche : … » force une tâche ; « retiens que… » force le carnet.
+  if((m=/^(?:tache|todo|a faire)\s*:\s*(.+)$/.exec(plat))){ force=true; brut=brut.slice(brut.length-m[1].length); plat=jvPlat(brut); }
+  else if(!/\?\s*$/.test(plat)&&(m=CR_RETIENS.exec(plat))){ garde=true; brut=brut.slice(brut.length-m[1].length); plat=jvPlat(brut); }
+  const dit=brut, libre=!force&&!garde;
+  if(libre&&(m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if(libre&&(m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
   // « mangé 3 œufs » ou « midi : poulet riz » ; sans les deux-points, « déjeuner avec Paul » reste une tâche.
-  if((m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
-  if((m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
+  if(libre&&(m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if(libre&&(m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
     const d=mesures.find(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1]);
     if(d&&(!m[3]||jvPlat(d.unit||'')===m[3])){ r.type='mesure'; r.cle=d.key; r.valeur=parseFloat(m[2].replace(',','.')); r.titre=d.label; return r; } }
-  if(/\?\s*$/.test(plat)||/^(combien|quand|pourquoi|comment|quel|quelle|quels|quelles|qu'est-ce|est-ce|ou en|que dois|qui)\b/.test(plat)){ r.type='question'; r.titre=brut; return r; }
+  if(libre&&(/\?\s*$/.test(plat)||/^(combien|quand|pourquoi|comment|quel|quelle|quels|quelles|qu'est-ce|est-ce|ou en|que dois|qui)\b/.test(plat))){ r.type='question'; r.titre=brut; return r; }
+  const confie=libre&&!/[#@]|!{2,}/.test(brut)&&crConfie(plat.replace(CR_AMORCE,''));
   // Retire du texte ce que l'expression reconnaît, et rend la correspondance.
   const prendre=(src,suite)=>{ const x=new RegExp('(^|[^a-z0-9#])(?:'+src+')'+(suite||'(?![a-z0-9])')).exec(plat); if(!x)return null;
     const a=x.index+x[1].length, b=x.index+x[0].length; brut=brut.slice(0,a)+' '+brut.slice(b); plat=plat.slice(0,a)+' '+plat.slice(b); return x.slice(2); };
@@ -5207,6 +5250,7 @@ function jvPhrase(texte,o){
   if(r.quand==='apres-midi')r.quand='après-midi';
   // Le lieu : « @bureau ».
   if((m=/(^|\s)@([^\s@]+)/.exec(brut))){ r.ou=m[2].replace(/_/g,' '); brut=brut.replace(m[0],' '); }
+  if(garde||confie){ const x=garde?dit:dit.slice((CR_AMORCE.exec(jvPlat(dit))||[''])[0].length); r.type='carnet'; r.titre=x[0].toUpperCase()+x.slice(1); r.role=crRole(x); r.fin=crFin(x,r.due,auj,garde); return r; }
   // Le titre : ce qui reste, sans les formules d'amorce ni les mots orphelins.
   let t=brut.replace(/\s+/g,' ').trim(), p0;
   do{ p0=t; t=t.replace(/^(ajoute[rz]?|nouvelle t[âa]che|rappelle[- ]moi( de| d['’])?|il faut( que je| penser à)?|n['’]oublie pas( de| d['’])?|je dois|penser à)\s*[:,]?\s*/i,'').replace(/^[\s,;:.-]+/,''); }while(t!==p0);
@@ -5706,7 +5750,7 @@ function initTokenClient() {
       // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
       loadAdp().then(()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
                .catch(()=>{});
-      tableauxCharger([...Object.keys(FICHES),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); fcRedessiner(); fcPartager(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
+      tableauxCharger([...Object.keys(FICHES).filter(k=>k!=='jarvis_carnets'),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); fcRedessiner(); fcPartager(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
       loadMetrics().then(async()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='metrics')renderMetricsPage(); if(!goalsLoaded)await loadGoals(); await goalSourcesMaj(); santeAuto(); })
                    .catch(()=>{});
     }
@@ -11846,7 +11890,7 @@ function cmdSearch(q){
     out.push({kind:'Mesure',label:d.label,meta:l?mesFmt(l.value,d)+' · '+l.date:'aucun point',
               go:()=>{switchPage('metrics');openMetric(d.key);}});});
   Object.entries(FICHES).forEach(([k,F])=>F.T.lignes.filter(x=>hit(Object.values(x).join(' '))).slice(0,8).forEach(x=>
-    out.push({kind:F.un[0].toUpperCase()+F.un.slice(1),label:F.ligne(x).titre,meta:F.ligne(x).sous,go:()=>{switchPage(k);openFiche(k,x.id);}})));
+    out.push({kind:F.un[0].toUpperCase()+F.un.slice(1),label:F.ligne(x).titre,meta:F.ligne(x).sous,go:()=>{switchPage(F.page||k);openFiche(k,x.id);}})));
   adpTemplates.filter(t=>hit(t.title)||hit(t.category)||hit(t.body)).slice(0,10).forEach(t=>
     out.push({kind:t.kind==='mail'?'Modèle':'Procédure',label:t.title,meta:t.category||'',
               go:()=>{switchPage('adp');setAdpView(t.kind==='mail'?'modeles':'procedures');openAdpTpl(t.id);}}));
@@ -12121,6 +12165,10 @@ const colLettre=n=>String.fromCharCode(64+n);          // 26 colonnes au plus : 
 // dans jarvis_ops, et c'est ICI qu'on l'applique, avec les mêmes règles que si
 // tu l'avais fait à la main (récurrences, or des habitudes…).
 const JV_CONFIG=tableau('jarvis_config','Jarvis, réglages',['cle','valeur','updated_at']);
+// Les carnets. Relus avec le reste de Jarvis, sauf si une ligne est en train de partir : la lecture serait déjà vieille.
+const JV_CARNET=tableau('jarvis_carnets','Jarvis, carnets',['id','date','role','texte','fin','source','statut','updated_at']);
+let crEcrit=0, crCours=0;
+['mettre','retirer'].forEach(k=>{ const f=JV_CARNET[k]; JV_CARNET[k]=async(...a)=>{ crEcrit++; crCours++; try{ return await f(...a); }finally{ crCours--; } }; });
 const JV_ETAT_ENT=['cle','valeur','updated_at'], JV_OPS_ENT=['id','date','source','type','donnees','etat','updated_at'];
 let jvEtat=cacheGet('jarvis_etat',{}), jvEnCours=false, jvDerniere=0;
 const jvJson=(s,def)=>{ try{ const v=JSON.parse(s); return v==null?def:v; }catch(e){ return def; } };
@@ -12152,10 +12200,13 @@ const JV_OPS={
     await mesSaveVal({id:'j'+o.id,date:d.date||o.date,key:d.cle,value:Number(d.valeur),note:''}); return 'mesure ajoutée'; },
   async priorites(o,d){ await JV_CONFIG.mettre({cle:'priorites',valeur:JSON.stringify({date:d.date,ids:d.ids})}); return 'priorités choisies'; },
   async fiche(o,d){ const f=String(jvCfg().fiche||''); if(f.includes(d.texte))return ''; await JV_CONFIG.mettre({cle:'fiche',valeur:JSON.stringify((f?f.replace(/\s*$/,'')+'\n':'')+'- '+d.texte)}); return 'info retenue'; },
+  async carnet(o,d){ if(!d.texte||JV_CARNET.trouver('j'+o.id))return ''; await JV_CARNET.mettre({id:'j'+o.id,date:o.date,role:CR_ROLES[d.role]?d.role:'jarvis',texte:String(d.texte),fin:d.fin||'',source:o.source,statut:'actif'}); return 'note retenue'; },
+  async oubli(o,d){ return await JV_CARNET.retirer(d.id)?'note effacée':''; },
   async annuler(o,d,toutes){ const v=toutes.find(x=>x.id===String(d.ref)); if(!v)return ''; const w=jvJson(v.donnees,{});
     if(v.type==='tache'){ const i=allTasks.findIndex(t=>String(t.id)===v.id&&!t.completed_at); if(i<0)return ''; allTasks.splice(i,1); return 'tâche annulée'; }
     if(v.type==='fait'){ const t=jvTache(w.id); if(!t||!t.completed_at)return ''; const s=t.recurrence?allTasks.findIndex(x=>x!==t&&!x.completed_at&&x.title===t.title&&x.created_at===t.completed_at):-1;
       t.completed_at=''; if(s>=0)allTasks.splice(s,1); return 'coche retirée'; }
+    if(v.type==='carnet')return JV_CARNET.trouver('j'+v.id)&&await JV_CARNET.retirer('j'+v.id)?'note effacée':'';
     if(v.type==='repas')return REPAS.trouver('j'+v.id)&&await REPAS.retirer('j'+v.id)?'repas retiré':'';
     if(v.type==='mesure'){ if(!mesLoaded)await loadMetrics(); if(!mesVals.some(x=>x.id==='j'+v.id))return ''; await mesDeleteVal('j'+v.id); return 'mesure retirée'; }
     if(v.type==='note'){ const n=await jvNoteDu(v.date), av=n.content||'', ap=av.split('\n').filter(l=>!(l.startsWith('- ')&&l.endsWith(`${jvHeure(v.id)} · ${w.texte}`))).join('\n'); if(ap===av)return ''; n.content=ap; await noteUpsert(n); return 'note retirée'; }
@@ -12190,7 +12241,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=5;                                    // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=6;                                    // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -12202,10 +12253,11 @@ async function jvSync(premier){
   if(!accessToken||!navigator.onLine||jvEnCours)return false;
   jvEnCours=true;
   try{
-    const t=await sheetTitres(), la=['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes'].filter(n=>t.includes(n));
+    const t=await sheetTitres(), la=['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes','jarvis_carnets'].filter(n=>t.includes(n)), ecr=crCours||writeQueue.length?-1:crEcrit;
     jvDerniere=Date.now(); if(!la.length)return false;
-    const r=await sheetBatchGet(la.map(n=>n+(n==='jarvis_demandes'?'!A:I':'!A:G'))), de=n=>r[la.indexOf(n)]||[];
+    const r=await sheetBatchGet(la.map(n=>n+(n==='jarvis_demandes'?'!A:I':n==='jarvis_carnets'?'!A:H':'!A:G'))), de=n=>r[la.indexOf(n)]||[];
     if(la.includes('jarvis_config'))JV_CONFIG.lire(de('jarvis_config'));
+    if(la.includes('jarvis_carnets')&&ecr===crEcrit){ const av=JSON.stringify(JV_CARNET.lignes); JV_CARNET.lire(de('jarvis_carnets')); if(av!==JSON.stringify(JV_CARNET.lignes))crRedessiner(); }
     jvEtat={}; de('jarvis_etat').slice(1).forEach(x=>{ jvEtat[String(x[0])]=jvJson(x[1],null); }); cacheSet('jarvis_etat',jvEtat);
     if(la.includes('jarvis_demandes')){ const avant=new Set(JV_DEM.lignes.filter(x=>x.etat==='nouvelle'||x.etat==='partie').map(x=>x.id));
       JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); if(avant.size){ coRedessiner(); if(curPage==='finances')fcRedessiner(); } jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); }
@@ -12224,9 +12276,10 @@ setInterval(jvPasse,180000);
 // ── Une phrase, rangée au bon endroit ──
 const capLire=txt=>jvPhrase(txt,{auj:td(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
 function capResume(r){
-  if(r.type==='question'&&jvBranche())return `💬 Demander ${coIA()&&coParle(r.texte)?'au coach':jvType(r.texte)==='fin_question'?'au conseiller':'à Jarvis'} : ${r.texte}`;
+  if(r.type==='question'&&jvBranche())return `💬 Demander ${coIA()&&coDemande(r.texte)?'au coach':jvType(r.texte)==='fin_question'?'au conseiller':'à Jarvis'} : ${r.texte}`;
   if(r.type==='repas'){ const x=coAliments(r.titre); return `🍽 ${r.titre}${x.items.length?` : ≈ ${x.kcal} kcal, ${x.prot} g de protéines`:' : aliment inconnu'}${x.inconnus.length&&x.items.length?` (pas compté : ${x.inconnus.join(', ')})`:''}`; }
   if(r.type==='note')return `📝 Journal du jour : ${r.titre}`;
+  if(r.type==='carnet')return `📒 ${CR_ROLES[r.role]}${r.fin?', '+crJusqua(r.fin,td()):''} : ${r.titre}`;
   if(r.type==='mesure')return `📈 ${r.titre} : ${mesFmt(r.valeur,mesDefs.find(d=>d.key===r.cle))}`;
   if(r.type==='fait'){ const l=capFaites(r); return l.length===1?`✓ Terminer « ${l[0].title} »`:l.length?`✓ ${l.length} tâches correspondent : précise`:'Aucune tâche ouverte ne correspond'; }
   return `➕ ${r.titre} · ${jvDateFr(r.due===null?plusDays(7):r.due,td())}${quandTxt(r)}${r.proj?' · '+r.proj:''}${r.imp!==3?' · importance '+r.imp:''}${r.rec?' · '+(RECURRENCES.find(x=>x[0]===r.rec)||['',''])[1].toLowerCase():''}`;
@@ -12234,8 +12287,9 @@ function capResume(r){
 const capFaites=r=>{ const mots=voNorm(r.titre).split(/[^a-z0-9]+/).filter(x=>x.length>2); return mots.length?tasks.filter(t=>mots.every(w=>voNorm(t.title).includes(w))):[]; };
 // « o » : ce qu'un lien a fixé lui-même (projet, importance, date) l'emporte sur la phrase.
 async function capturer(txt,o={}){
-  const r=capLire(txt);
-  if(r.type==='question'&&jvBranche()){ const co=coIA()&&coParle(r.texte), x=await jvDemander(co?'coach_question':jvType(r.texte),r.texte); if(x&&co)coVue='semaine'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
+  const r=capLire(txt); if(r.type==='carnet'&&(o.proj||o.imp||o.due!=null))r.type='tache';
+  if(r.type==='carnet'){ crRetenir(r,txt); return {type:'carnet'}; }
+  if(r.type==='question'&&jvBranche()){ const co=coIA()&&coDemande(r.texte), x=await jvDemander(co?'coach_question':jvType(r.texte),r.texte); if(x&&co)coVue='semaine'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
   if(r.type==='repas'){ const moment=r.moment||coMomentNow(), x=coAliments(r.titre); if(x.inconnus.length&&coIA())return await jvDemander('coach_repas',JSON.stringify({date:td(),moment,texte:r.titre}))&&{type:'repas'};
     if(!await coNoter(r.titre,{moment})){ toast('Aliment inconnu : note-le sur la page Coach','info'); return null; } toast(capResume(r),'ok'); return {type:'repas'}; }
   if(r.type==='note'){ await captureToDaily(r.titre); toast('Ajouté au journal','ok'); return {type:'note',texte:r.titre}; }
@@ -12263,7 +12317,7 @@ function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
   if(!b)return [['','Serveur','pas encore installé']];
   const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000, v=Number(b.version)||1;
-  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${v<2?'le coach, ':''}${v<3?'le conseiller financier et ':''}les rappels à l'heure : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
+  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${v<2?'le coach, ':''}${v<3?'le conseiller financier, ':''}${v<5?'les rappels à l\'heure et ':''}les carnets : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
   if(jvWebVieux())L.push(['ko','Une étape manque','le nouveau code est collé, mais l\'application web sert encore l\'ancien. Dans Apps Script : Déployer → Gérer les déploiements → crayon → Nouvelle version']);
   L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
   L.push([b.assistant?'ok':'','Assistant',b.assistant?'branché sur ton abonnement Claude':'pas encore branché (étape 2 du guide)']);
@@ -12332,7 +12386,8 @@ async function jvDemander(type,texte){
   jvSonner(); jvGuetter(); if(curPage==='jarvis')renderJarvis(); else toast('Question envoyée à Jarvis','ok'); return x;
 }
 async function jvPoser(e){ if(e)e.preventDefault(); const i=document.getElementById('jvQ'), v=i.value.trim(); if(!v)return; i.value='';
-  if(!await jvDemander(jvType(v),v)){ const j=document.getElementById('jvQ'); if(j&&!j.value)j.value=v; } }
+  if(CR_RETIENS.test(jvPlat(v)))return void await capturer(v);
+  if(!await jvDemander(coIA()&&coDemande(v)?'coach_question':jvType(v),v)){ const j=document.getElementById('jvQ'); if(j&&!j.value)j.value=v; } }
 
 // ── Ses propositions ──
 const jvActions=x=>{ const a=jvJson(x.actions,[]); return Array.isArray(a)?a.filter(y=>y&&y.d&&JV_OPS[y.type]):[]; };
@@ -12380,6 +12435,27 @@ function jvEchange(x,detail){ const ac=jvActions(x);
       ${x.reponse?`<div class="jv-xr md">${mdRender(x.reponse.replace(/!\[/g,'['))}</div>`:''}
       ${ac.length?`<div class="jv-xa">${ac.map((a,i)=>x.etat==='a_valider'?`<label class="jv-c"><input type="checkbox"${jvEcartees.has(x.id+':'+i)?'':' checked'} onchange="jvCocher('${tdEsc(x.id)}:${i}',this.checked)"> ${tdEsc(JV_DIRE[a.type](a.d))}</label>`:`<div class="clo-p">${tdEsc(JV_DIRE[a.type](a.d))}</div>`).join('')}${x.etat==='a_valider'&&detail||''}
         ${x.etat==='a_valider'?`<div class="clo-g"><button class="btn-nav" onclick="jvTrancher('${tdEsc(x.id)}',true)">Valider</button><button class="clo-b" onclick="jvTrancher('${tdEsc(x.id)}',false)">Non merci</button></div>`:''}</div>`:''}</article>`; }
+// ── Les carnets : lus et corrigés ici, dans le coach et dans les finances ──
+const crDe=roles=>JV_CARNET.lignes.map(x=>CR_ROLES[x.role]?x:{...x,role:'jarvis'}).filter(x=>roles.includes(x.role)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+let crDefaut='tous'; const crOuv={};
+const crLigne=x=>`<div class="fi-r"><button class="fi-m" onclick="openFiche('jarvis_carnets','${tdEsc(x.id)}')" title="Corriger"><b>${tdEsc(x.texte)}</b><span>${jvDateFr(x.date,td())}${x.source==='assistant'?' · retenu par Jarvis':''}${x.fin?' · '+(x.fin<td()?'passé depuis le '+jvDateFr(x.fin,td()):crJusqua(x.fin,td())):''}</span></button><button class="clo-b" onclick="crEffacer('${tdEsc(x.id)}')" aria-label="Effacer cette ligne" title="Effacer">✕</button></div>`;
+function crAjouter(role){ crDefaut=role; openFiche('jarvis_carnets'); }
+async function crEffacer(id){ const av=JV_CARNET.trouver(id); if(!av)return; const p=JV_CARNET.retirer(id); crRedessiner(); offerUndo('Effacé du carnet',async()=>{ await JV_CARNET.mettre(av); crRedessiner(); }); await p; }
+function crRedessiner(){ if(curPage==='jarvis')renderJarvis(); coRedessiner(); if(curPage==='finances')fcRedessiner(); }
+function crRetenir(r,txt){
+  const id='c'+uid(), x=JV_CARNET.lignes.find(y=>crActif(y,td())&&y.role===r.role&&jvPlat(y.texte)===jvPlat(r.titre)); if(x){ toast('C\'est déjà dans le carnet','info'); return; }
+  JV_CARNET.mettre({id,date:td(),role:r.role,texte:r.titre,fin:r.fin,source:'app',statut:'actif'}); renderCurrentPage();
+  offerUndo(capResume(r),async()=>{ await JV_CARNET.retirer(id); crRedessiner(); },9000,[['C\'est une tâche',async()=>{ clearUndo(); await JV_CARNET.retirer(id); await capturer('tâche : '+txt); renderCurrentPage(); }]]);
+}
+// Un carnet replié, dans la page de celui qui le tient. Le commun s'y lit aussi, puisqu'il le lit.
+function crVolet(role,note=''){ const l=crDe([role,'tous']).filter(x=>crActif(x,td()));
+  return `<details class="fc-d cr-v"${crOuv[role]?' open':''} ontoggle="crOuv['${role}']=this.open"><summary>📒 ${CR_ROLES[role]}${l.length?` (${l.length})`:''}</summary>${note?`<div class="clo-p">${note}</div>`:''}${l.length?l.map(crLigne).join(''):'<div class="clo-p">Rien pour l\'instant. Une phrase sur toi, ici ou sur Telegram, et il s\'en souvient.</div>'}<div class="clo-h"><button class="clo-b" type="button" onclick="crAjouter('${role}')">＋ Une ligne</button></div></details>`; }
+function crPage(){ const tous=crDe(Object.keys(CR_ROLES)), l=tous.filter(x=>crActif(x,td())), vieux=tous.filter(x=>x.fin&&x.fin<td()&&x.fin>=plusDays(-60));
+  return `<div class="mh-sec">Les carnets</div>
+    <div class="clo-p">Ce que tu dis de toi, « j'ai mal au genou », « retiens que… », et ce que chacun retient de vos échanges. Ils relisent leur carnet à chaque réponse ; le commun est lu par tous, celui du comptable par lui seul.${jvBranche()&&jvVersion()<6?' Il faut d\'abord mettre le serveur à jour.':''}</div>
+    ${Object.keys(CR_ROLES).map(r=>{ const x=l.filter(y=>y.role===r); return x.length?`<div class="cr-t">${CR_ROLES[r]}${r==='finances'&&jvCfg().finances==='rien'?' <em>fermé : l\'accès aux finances est coupé</em>':''}</div>${x.map(crLigne).join('')}`:''; }).join('')}
+    ${vieux.length?`<details class="fc-d cr-v"${crOuv.vieux?' open':''} ontoggle="crOuv.vieux=this.open"><summary>Passé, plus personne ne le lit (${vieux.length})</summary>${vieux.map(crLigne).join('')}</details>`:''}
+    <div class="clo-h"><button class="clo-b" onclick="crAjouter('tous')">＋ Une ligne</button></div>`; }
 const JV_ETATS={nouvelle:'envoi…',partie:'il réfléchit…',echec:'sans réponse',a_valider:'à valider',validee:'validé',refusee:'laissé de côté'};
 function renderJarvis(){
   const el=document.getElementById('jvPage'); if(!el)return;
@@ -12390,8 +12466,9 @@ function renderJarvis(){
     ${jvBranche()?`<div class="clo-h jv-id">${JV_IDEES.map((t,i)=>`<button class="clo-b" type="button" onclick="jvDemander('question',JV_IDEES[${i}])">${t}</button>`).join('')}</div>`
       :`<div class="fi-t">L'assistant n'est pas encore branché. Il tourne sur ton abonnement Claude, sans clé à payer : c'est l'étape 2 du <a href="${JV_GUIDE}" target="_blank" rel="noopener">guide du serveur</a>.</div>`}
     ${l.map(x=>jvEchange(x,jvActions(x).map(coDetail).join(''))).join('')}
-    <div class="mh-sec">Ce que Jarvis sait de toi</div>
-    <div class="clo-p">Quelques lignes jointes à chaque question : tes contraintes, tes habitudes, ce qui compte. Il peut proposer d'en ajouter ; rien ne s'y écrit sans toi.</div>
+    ${crPage()}
+    <div class="mh-sec">Ta fiche</div>
+    <div class="clo-p">Ce qui ne change pas : tes contraintes, tes habitudes, ce qui compte. Lue par tous, écrite par toi seul.</div>
     <textarea id="jvFiche" class="clo-in" rows="7" placeholder="- Je travaille du lundi au vendredi, 9 h – 18 h&#10;- Le mercredi soir est pris&#10;- Je préfère une grosse tâche par jour à cinq petites" oninput="this.dataset.sale=1">${tdEsc(saisie==null?jvCfg().fiche:saisie)}</textarea>
     <div class="clo-h"><button class="clo-b" onclick="jvFicheGarder()">Enregistrer la fiche</button></div>`;
   if(saisie!=null)document.getElementById('jvFiche').dataset.sale=1;
@@ -12674,6 +12751,9 @@ const FICHES={
       return {titre:x.nom,sous:[x.lien,d==null?'':d===0?'vu aujourd\'hui':`dernière fois il y a ${d} j`,idees?`${idees} idée${idees>1?'s':''} de cadeau`:''].filter(Boolean).join(' · '),
         badge:n&&n.dans<=30?[n.dans<=7?'ko':'att',`🎂 ${n.dans===0?'aujourd\'hui':n.dans===1?'demain':'dans '+n.dans+' j'}${n.age?` · ${n.age} ans`:''}`]:tard?['att','à appeler']:n?['','🎂 '+jvDateFr(n.le,td())]:null,
         gestes:[['✓ Nouvelles prises','vu']]}; }},
+  jarvis_carnets:{titre:'Carnets',un:'ligne',genre:'e',vide:'',page:'jarvis',manque:'Écris ce qu\'il faut retenir',T:JV_CARNET,
+    champs:[['texte','À retenir','long','Je préfère m\'entraîner le matin'],['role','Qui le lit','choix',[['tous','Tous'],['jarvis','Jarvis, pour les tâches'],['coach','Le coach'],['finances','Le comptable']],()=>crDefaut],['fin','Jusqu\'au (vide : toujours)','date']],
+    ligne:x=>({titre:x.texte,sous:CR_ROLES[x.role]||CR_ROLES.jarvis})},
   decisions:{titre:'Décisions',un:'décision',genre:'e',vide:'Noter ce qu\'on décide, pourquoi, et ce qu\'on en attend — puis relire plus tard. C\'est la relecture qui apprend quelque chose. Rien d\'ici ne part vers Telegram ni vers l\'assistant.',
     T:tableau('decisions','Décisions',['id','date','titre','contexte','options','choix','attendu','confiance','relire','resultat','lecon','statut','updated_at']),
     champs:[['titre','La décision','texte','Changer de voiture maintenant…'],['contexte','Le contexte','long','Ce qui pousse à décider'],['options','Les autres possibilités','long'],['choix','Ce que je choisis, et pourquoi','long'],['attendu','Ce que j\'attends, concrètement','long','Vérifiable le jour de la relecture'],
@@ -12695,6 +12775,7 @@ const procheRang=x=>{ const n=anniversaireProchain(x.anniversaire), d=x.dernier&
 let ficheFiltre={};
 const estFiche=n=>Object.prototype.hasOwnProperty.call(FICHES,n);
 function renderFiches(k){
+  if(k==='jarvis_carnets')return crRedessiner();
   const F=FICHES[k], el=document.getElementById('fi_'+k); if(!el)return; const q=voNorm(ficheFiltre[k]||'');
   const l=F.T.lignes.filter(x=>!q||voNorm(Object.values(x).join(' ')).includes(q)).sort(F.tri), tete=F.tete?F.tete(F.T.lignes):'';
   if(!el.firstChild)el.innerHTML=`<div class="fi-h"><h2>${F.titre}</h2><input type="search" class="fi-q" placeholder="Chercher" aria-label="Chercher" oninput="ficheFiltre['${k}']=this.value;renderFiches('${k}')"><button class="btn-nav" onclick="openFiche('${k}')">＋ ${F.un[0].toUpperCase()+F.un.slice(1)}</button></div><div class="fi-l"></div>`;
@@ -12724,7 +12805,7 @@ function openFiche(k,id){
       :t==='date'?`<input type="date" ${i} value="${tdEsc(v)}">`
       :`<input type="text" ${i}${t==='nombre'?' inputmode="decimal"':''} placeholder="${tdEsc(a||'')}" autocomplete="off" value="${tdEsc(t==='anniv'?annivEcrire(v):v)}">`}</div>`; }).join('');
   document.getElementById('fiDel').style.display=id?'':'none';
-  modalOuvre('fiModal'); if(!id)setTimeout(()=>{ const e=document.querySelector('#fiCorps input'); if(e)e.focus(); },70);
+  modalOuvre('fiModal'); if(!id)setTimeout(()=>{ const e=document.querySelector('#fiCorps input,#fiCorps textarea'); if(e)e.focus(); },70);
 }
 function closeFiche(){ modalFerme('fiModal'); ficheCur=null; }
 async function saveFiche(){
@@ -12733,7 +12814,7 @@ async function saveFiche(){
     if(t==='anniv'){ v=annivLire(v); if(v===null){ faute=[e,'Anniversaire : écris 14/03 ou 14/03/1985']; v=''; } }
     if(t==='nombre'&&v){ v=nbFr(v,NaN); if(isNaN(v)){ faute=[e,l+' : un nombre est attendu']; v=''; } v=String(v); }
     x[c]=v; });
-  const [c0]=champs[0]; if(!x[c0])faute=[document.getElementById('fi_c_'+c0),'Il manque le nom'];
+  const [c0]=champs[0]; if(!x[c0])faute=[document.getElementById('fi_c_'+c0),F.manque||'Il manque le nom'];
   if(faute){ toast(faute[1],'err'); faute[0].focus(); return; }
   F.T.entete.forEach(h=>{ if(x[h]==null)x[h]=''; });
   if(!x.id){ x.id=String(uid()); if('date' in x)x.date=td(); }
@@ -26046,10 +26127,10 @@ function clearUndo(){
   clearTimeout(undoTimer);undoFn=null;
   if(undoEl){undoEl.remove();undoEl=null;}
 }
-function offerUndo(msg,fn,ms=7000){
+function offerUndo(msg,fn,ms=7000,plus=[]){
   clearUndo();
   undoFn=fn;
-  undoEl=offerChoice(msg,[['↩ Annuler',runUndo]],ms,'ok');
+  undoEl=offerChoice(msg,[['↩ Annuler',runUndo],...plus],ms,'ok');
   const t=undoEl;
   undoTimer=setTimeout(()=>{ if(undoEl===t)clearUndo(); },ms);
 }
@@ -28345,10 +28426,9 @@ function fcImpotsHtml(){
 // répondre. « Les totaux » ne nomment ni compte, ni marchand, ni projet. Revenir à
 // « rien » vide l'onglet. Le nom de l'employeur est retiré partout.
 const FC_PART='fin_resume', FC_ACCES=[['rien','Rien','Jarvis ne sait rien de ton argent.'],['totaux','Les totaux','Argent disponible, placé, risqué ; dépenses et épargne par mois. Ni compte, ni marchand, ni ligne.'],['tout','Tout','En plus : tes comptes, tes abonnements, tes projets, et tes lignes des 90 derniers jours.']];
-const fcSansAdp=t=>String(t).replace(/(groupe\s+)?\ba\.?d\.?p\b\.?|(groupe\s+)?a[ée]roports? de paris|paris a[ée]roport/gi,'').replace(/\s{2,}/g,' ').trim();
 const fcPropre=x=>JSON.parse(JSON.stringify(x),(k,v)=>typeof v==='string'?fcSansAdp(v):v);
 const fcIA=()=>jvBranche()&&jvVersion()>=3&&jvCfg().finances!=='rien';
-const jvType=t=>fcIA()&&!coParle(t)&&fcParle(t)?'fin_question':'question';
+const jvType=t=>fcIA()&&!coDemande(t)&&fcParle(t)?'fin_question':'question';
 function fcResume(niveau){
   const j=td(), m0=j.slice(0,7), tx=fcTx(), rd=v=>v==null?null:Math.round(v), rep=fcRepartition(), si=fcEtSi(), pl=fcPlanLu(), ac=fcActifs(fcAbos()), R=fcReg(), D=fcImpots(fcImpDef()), p=k=>rep.parts.find(x=>x.k===k), c=fcCourant(), dm=finMoisMoins(m0,1), z=c?fcSousZero(c,dm):null, fin=a=>{ const x=si.P.pts.find(q=>q.m===a+'-12'); return x?rd(x.sans):null; }, an=+m0.slice(0,4);
   const totaux={a_jour:j,lignes_jusquau:tx.reduce((x,d)=>d.date<=j&&d.date>x?d.date:x,''),argent:{disponible:rd(p('dispo').v),place:rd(p('place').v),risque:rd(p('risque').v),dont_bloque:rd(rep.bloque)},cible_en_pour_cent:rep.cib,
@@ -28386,8 +28466,8 @@ async function fcAcces(n){
 function fcQuestionHtml(){
   if(!jvBranche())return ''; const boite=x=>`<div class="fin-box" id="fcQ"><div class="fin-box-hdr"><span class="fin-box-ttl">Demander au conseiller</span></div>${x}</div>`;
   if(jvVersion()<3)return boite(`<div class="clo-p">Pour que Jarvis réponde ici, mets d'abord le serveur à jour. <a href="${JV_GUIDE}#mettre-à-jour" target="_blank" rel="noopener">Comment faire</a></div>`);
-  if(jvCfg().finances==='rien')return boite('<div class="clo-p">Jarvis ne voit rien de tes finances. C\'est toi qui choisis ce qu\'il peut lire.</div><button class="clo-b" onclick="openJarvis()">Choisir</button>');
-  return boite(`<form class="cap" onsubmit="fcPoser(event)"><input type="text" id="fcQi" placeholder="Je peux me permettre 800 € de voyage en mars ?" autocomplete="off" aria-label="Question au conseiller"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>${coEnAttente('fin_question')?'<div class="clo-p">Il réfléchit, compte une à trois minutes.</div>':''}${coPropositions(['fin_question'],2)}`);
+  if(jvCfg().finances==='rien')return boite('<div class="clo-p">Jarvis ne voit rien de tes finances. C\'est toi qui choisis ce qu\'il peut lire.</div><button class="clo-b" onclick="openJarvis()">Choisir</button>'+(crDe(['finances']).length?crVolet('finances','Personne ne lit ce carnet tant que l\'accès est fermé.'):''));
+  return boite(`<form class="cap" onsubmit="fcPoser(event)"><input type="text" id="fcQi" placeholder="Je peux me permettre 800 € de voyage en mars ?" autocomplete="off" aria-label="Question au conseiller"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>${coEnAttente('fin_question')?'<div class="clo-p">Il réfléchit, compte une à trois minutes.</div>':''}${coPropositions(['fin_question'],2)}${crVolet('finances')}`);
 }
 async function fcPoser(e){ e.preventDefault(); const i=document.getElementById('fcQi'), v=i.value.trim(); if(!v)return; i.value=''; await fcPartager(); const ok=await jvDemander('fin_question',v); fcRedessiner(); if(!ok){ const q=document.getElementById('fcQi'); if(q)q.value=v; } }
 
@@ -29490,7 +29570,7 @@ async function coLigneGarder(){ const e=document.getElementById('coLigneIn'), v=
 
 // ── Poser une question ──
 function coQuestion(){ const el=document.getElementById('coQuestion'); if(!el)return; const i=document.getElementById('coQ'), v=i?i.value:''; if(!coIA()){ el.innerHTML=jvBranche()?`<div class="clo-p">Pour que Jarvis réponde ici, prépare ta semaine et ton menu, mets d'abord le serveur à jour. <a href="${JV_GUIDE}#mettre-à-jour" target="_blank" rel="noopener">Comment faire</a></div>`:''; return; }
-  el.innerHTML=`<div class="fit-section-lbl">Demander au coach</div><form class="cap" onsubmit="coPoserQuestion(event)"><input type="text" id="coQ" placeholder="J'ai mal au genou, je remplace la presse par quoi ?" autocomplete="off" aria-label="Question au coach" value="${tdEsc(v)}"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>${coEnAttente('coach_question')?'<div class="clo-p">Il réfléchit, compte une à trois minutes.</div>':''}${coPropositions(['coach_question'],2)}`; }
+  el.innerHTML=`<div class="fit-section-lbl">Demander au coach</div><form class="cap" onsubmit="coPoserQuestion(event)"><input type="text" id="coQ" placeholder="J'ai mal au genou, je remplace la presse par quoi ?" autocomplete="off" aria-label="Question au coach" value="${tdEsc(v)}"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>${coEnAttente('coach_question')?'<div class="clo-p">Il réfléchit, compte une à trois minutes.</div>':''}${coPropositions(['coach_question'],2)}${crVolet('coach')}`; }
 async function coPoserQuestion(e){ e.preventDefault(); const i=document.getElementById('coQ'), v=i.value.trim(); if(!v)return; i.value=''; i.blur(); if(!await coDemander('coach_question',v)){ const q=document.getElementById('coQ'); if(q)q.value=v; } }
 
 // ── Ce que Telegram et l'assistant font faire à l'appli ──
