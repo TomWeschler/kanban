@@ -105,6 +105,7 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - Sport s'ouvre toujours sur **Séance** (`#pageseance`), puis **Coach** (`#pagesport` : Semaine, Assiette, Progrès, Profil).
 - Séance : une séance proposée se remplit telle quelle, le premier geste la programme. Le brouillon se garde à chaque geste (`kanban_seance_brouillon`) jusqu'à l'enregistrement.
 - ADP et Décisions sont masqués, pas supprimés : ni menu, ni carte, ni signal, ni pastille ; Ctrl+K y mène si on les cherche. Pour les remettre : les retirer de `PAGES_MASQUEES`. Les automatismes tournent toujours.
+- Passe complète avant publication : les dix-huit suites au vert.
 
 **Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Reliée au serveur et lancée une première fois le même jour. Consigne mise à jour pour le coach (v2.6.0). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
 
