@@ -2725,7 +2725,8 @@ input.bud-y-e:focus{color:var(--text)}
 .jv-c{display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--text-mid);cursor:pointer;padding:0.25rem 0;flex-wrap:wrap;text-transform:none;letter-spacing:0}
 .jv-c em{font-style:normal;font-size:0.68rem;color:var(--text-dim)}
 .jv-e{display:flex;align-items:center;justify-content:space-between;gap:0.7rem}
-.jv-e input[type=time]{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.3rem 0.4rem;font:inherit;font-size:0.8rem}
+.jv-lien a{color:var(--accent);font-size:0.72rem}
+.jv-e input[type=time]{width:6.6rem;color-scheme:dark;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.3rem 0.4rem;font:inherit;font-size:0.8rem}
 .sig-f{display:flex;align-items:center;gap:0.7rem;margin-bottom:0.45rem}
 .sig-f label{flex:1;text-transform:none;letter-spacing:0;font-size:0.78rem;color:var(--text-mid);margin:0}
 .sig-in{display:flex;align-items:center;gap:0.35rem;flex-shrink:0}
@@ -11719,7 +11720,7 @@ function jvEtatLignes(){
 }
 function jvRendreEtat(){ const el=document.getElementById('jvEtat'); if(!el)return;
   el.innerHTML=jvEtatLignes().map(([c,l,v])=>`<div class="jv-l"><i class="jv-p ${c}"></i><b>${l}</b><span>${tdEsc(v)}</span></div>`).join('')
-    +`<div class="fld-hint"><a href="${JV_GUIDE}" target="_blank" rel="noopener">${jvEtat.battement?'Le guide du serveur':'Comment l\'installer (dix minutes, une fois)'}</a></div>`; }
+    +`<div class="jv-lien"><a href="${JV_GUIDE}" target="_blank" rel="noopener">${jvEtat.battement?'Le guide du serveur':'Comment l\'installer, pas à pas'}</a></div>`; }
 function openJarvis(){
   const c=jvCfg(), tags=[...new Set([...projTags(),...c.projets])];
   document.getElementById('jvBody').innerHTML=`<div id="jvEtat"></div>
@@ -27211,7 +27212,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.0.0';
+const APP_VERSION='v2.1.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

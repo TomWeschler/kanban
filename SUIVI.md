@@ -11,14 +11,14 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 
 ## A. Moteur
 - [x] 4. Épreuves du cœur (tâches, ADP, objectifs, automatismes, signaux, sauvegarde)
-- [ ] 1. Serveur Google Apps Script
-- [ ] 2. Telegram dans les deux sens
-- [ ] 3. Sauvegarde chaque nuit, Finances comprises
+- [x] 1. Serveur Google Apps Script
+- [x] 2. Telegram dans les deux sens
+- [x] 3. Sauvegarde chaque nuit, Finances comprises
 
 ## B. Assistant
-- [ ] 5. Capture en une phrase
-- [ ] 6. Brief du matin
-- [ ] 25. Une seule file d'alertes, 3 envois par jour
+- [x] 5. Capture en une phrase
+- [x] 6. Brief du matin
+- [x] 25. Une seule file d'alertes, 3 envois par jour
 - [ ] 7. Questions sur les données
 - [ ] 8. Actions sur demande (proposer, valider, annuler)
 - [ ] 9. Revue de semaine pré-rédigée
@@ -26,7 +26,7 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 
 ## C. Décider et tenir
 - [ ] 11. 3 priorités du jour, le reste replié
-- [ ] 12. « Quand et où » sur les tâches importantes
+- [x] 12. « Quand et où » sur les tâches importantes
 - [ ] 13. Clôture du soir en 2 minutes
 - [ ] 14. Objectifs alimentés par mesures, habitudes, épargne
 - [ ] 15. Obstacle prévu et parade par objectif
@@ -64,10 +64,12 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 ## Reprise
 Les étapes en cours sont poussées sur la branche au fur et à mesure ; `main` (le site) ne reçoit que les étapes finies.
 
-**En cours : 1, 2, 3 — le serveur**
-- [x] Compréhension d'une phrase (`serveur/commun.js`)
-- [x] Serveur Apps Script : Telegram, sauvegarde de nuit, trois envois, assistant (`serveur/Code.gs`)
-- [x] Épreuves du serveur (`tests/serveur.js`) : 62 sur 62
-- [x] Guide d'installation (`serveur/LISEZMOI.md`)
-- [x] Côté appli : réglages « Jarvis », lecture de ce que le serveur a noté, capture en une phrase, quand et où (`tests/jarvis.js` : 37 sur 37)
-- [ ] Installation par Tom, puis essai en vrai (Telegram et retour de l'assistant)
+**Publié en v2.1.0** : serveur (1, 2, 3), capture en une phrase (5), brief (6), quand et où (12), file d'alertes (25).
+Vérifié avec un Google et un Telegram imités ; l'essai en vrai attend l'installation par Tom (`serveur/LISEZMOI.md`).
+
+**En cours : 11, 13, 14, 18, et dans la foulée 17 et 19** (même moteur de fiches)
+
+**Pour la grande passe de non-régression, à la fin**
+- `systeme.js` : 231 sur 232. « La quête accomplie » attend 305 XP et en trouve 405, à cause des 100 XP du monstre de la semaine vaincu. Même résultat sur la v2.0.0 : l'épreuve dépend du jour, à corriger.
+- `finances.js` : le navigateur s'est fermé en route sur la v2.1.0, sans résultat. À rejouer.
+- `cartes.js` et `cartesgestion.js` : pas rejouées sur la v2.1.0.

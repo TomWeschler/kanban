@@ -9,6 +9,8 @@ vérifie ce que le code **doit** faire, pas ce qu'il fait.
 python3 -m http.server 8899 --bind 127.0.0.1 &   # depuis la racine du dépôt
 npm install playwright --no-audit --no-fund       # une fois
 node tests/coeur.js
+node tests/serveur.js
+node tests/jarvis.js
 node tests/lienweb.js
 node tests/curseur.js
 node tests/lignesvides.js
@@ -26,6 +28,8 @@ node tests/financesformat.js
 | Fichier | Sujet |
 |---|---|
 | `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
+| `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant. |
+| `jarvis.js` | Côté appli : opérations notées par le serveur, capture en une phrase, quand et où, réglages. |
 | `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |
 | `lienweb.js` | Poser et rendre un lien vers une page web. |
 | `curseur.js` | La position du curseur dans l'éditeur de notes, à travers les reconstructions de l'interface. |
