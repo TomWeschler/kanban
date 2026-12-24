@@ -25,6 +25,7 @@ node tests/cartesgestion.js
 node tests/nba.js
 node tests/systeme.js
 node tests/finances.js
+node tests/conseil.js
 node tests/financesformat.js
 ```
 
@@ -49,6 +50,7 @@ node tests/financesformat.js
 | `nba.js` | Le défi NBA : saisons, paris et leur règlement, statistiques d'équipes et de joueurs lues chez ESPN (simulé). |
 | `systeme.js` | Le Système : niveau, rang (G à S), stats, quête quotidienne, annonces. |
 | `finances.js` | Les finances, un onglet par année : colonnes de l'onglet Comptes, transactions rangées par leur mois. |
+| `conseil.js` | Le comptable et le conseiller : ce qui revient, clôture, plan de la paie, bilan, simulations, répartition, impôts. Données inventées, horloge fixée au 24 décembre 2026. |
 | `financesformat.js` | Un fichier rangé par année (« 2026 », « 2027 »…) : placement dans l'onglet de l'année, création d'un onglet manquant et de sa colonne dans Comptes, annulation. |
 | `maj.js` | La mise à jour de l'application : les trois paliers, et le refus de boucler en silence. |
 

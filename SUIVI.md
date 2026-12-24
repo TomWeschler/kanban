@@ -67,6 +67,16 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 - [x] Assistant et Telegram : semaine, menu, point, questions, repas inconnus, `/seance`, `/repas`
 - [x] Épreuves (`tests/coach.js`), guide, version 2 du serveur
 
+## H. Comptable et conseiller financier (demandé le 24/12/2026)
+- [x] Clôture du mois : vrais soldes, écart, ligne oubliée ou en double
+- [x] Abonnements : liste, coût par an, garder ou résilier, hausses de prix
+- [x] Dossier Impôts : crypto, cartes, jeux, placements, documents, règles datées et sourcées
+- [x] Plan de la paie : charges, matelas, précaution, projets, placements
+- [x] Et si ? : effet d'un achat, d'un voyage ou d'un revenu qui baisse, jusqu'à fin 2028
+- [x] Répartition : disponible, placé, risqué, écart avec la cible choisie
+- [x] Bilan du mois : trois constats, une action
+- [x] Jarvis : accès aux finances au choix (rien, totaux, tout), « rien » au départ ; version 3 du serveur
+
 ## Reprise
 Les étapes en cours sont poussées sur la branche au fur et à mesure ; `main` (le site) ne reçoit que les étapes finies.
 
@@ -106,6 +116,14 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - Séance : une séance proposée se remplit telle quelle, le premier geste la programme. Le brouillon se garde à chaque geste (`kanban_seance_brouillon`) jusqu'à l'enregistrement.
 - ADP et Décisions sont masqués, pas supprimés : ni menu, ni carte, ni signal, ni pastille ; Ctrl+K y mène si on les cherche. Pour les remettre : les retirer de `PAGES_MASQUEES`. Les automatismes tournent toujours.
 - Passe complète avant publication : les dix-huit suites au vert.
+
+**Publié en v2.8.0** : le comptable et le conseiller (H). Quatre vues de plus sur la page Finances : Ce mois, Abonnements, Et si ?, Impôts. `tests/conseil.js` : 108 sur 108, `tests/assistant.js` : 35 sur 35, `tests/serveur.js` : 108 sur 108. Passe complète avant publication : les dix-neuf suites au vert.
+- Tout se calcule dans l'appli, sans IA, section « FINANCES — LE COMPTABLE ET LE CONSEILLER » de `index.html`. Le classeur Finances n'est jamais modifié par ces vues : une ligne trouvée passe par « Placer des lignes » et son aperçu.
+- Tes choix vivent dans les onglets `fin_clotures`, `fin_abos`, `fin_bilans`, `fin_scenarios`, `fin_impots`, `fin_reglages`, compris dans la sauvegarde.
+- Impôts : seuils et taux dans `FC_FISC`, vérifiés le 24 décembre 2026 pour les revenus de 2026. **À revérifier chaque année** ; l'appli l'affiche pour toute autre année.
+- Jarvis : le résumé passe par l'onglet `fin_resume`, écrit par l'appli seulement si l'accès est ouvert. Le serveur (version 3) relit le réglage à chaque question d'argent.
+- L'appli ne conseille jamais un titre : règle à garder.
+- Pas encore essayé en vrai : une question au conseiller, qui demande de recoller `Code.gs`.
 
 **Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Reliée au serveur et lancée une première fois le même jour. Consigne mise à jour pour le coach (v2.6.0). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
 

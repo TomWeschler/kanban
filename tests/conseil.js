@@ -196,6 +196,12 @@ chk('Les cartes vendues dans l\'année, et la revente avec gain',x.a.join()==='2
 x=await p.evaluate(()=>{ fcImpAller(-1); const t=document.getElementById('fcImp').textContent; fcImpAller(1); return t; }); chk('Une autre année : les règles sont à revérifier, c\'est écrit',/Règles à revérifier pour 2025/.test(x),x.slice(0,120));
 { const a=await ouvrir(b,{quand:'2027-04-20T10:00:00'}); errs.push(a.errs); x=await a.p.evaluate(async()=>{ const l=()=>{ const s=[]; fcSignaux((i,c,m)=>{ if(/^fcimp/.test(i))s.push(m); }); return s; }, av=l(), d=fcImpDef(); await fcImpDoc(2026,'fait',true); return {av,d,ap:l().length}; }); chk('En avril : le dossier de l\'année d\'avant, et un rappel jusqu\'à l\'envoi',x.av.join()==='Déclaration des revenus de 2026'&&x.d===2026&&x.ap===0,JSON.stringify(x)); await a.ctx.close(); }
 
+// ── Sans données, ou presque ──
+{ const a=await ouvrir(b,{}); errs.push(a.errs); x=await a.p.evaluate(async()=>{ const V=['mois','abos','projets','impots'], out={}, C=finComptes, D=finDepenses; finDepenses=[]; finComptes=[]; finLoaded=false;
+    for(const v of V){ fcAller(v); await new Promise(r=>setTimeout(r,30)); out[v]=/pas encore lu/.test(document.getElementById('fcPage').textContent)&&document.getElementById('finBanner').hidden; }
+    finLoaded=true; finComptes=C.slice(0,2); finDepenses=D.slice(0,3); for(const v of V){ fcAller(v); out[v+'1']=document.getElementById('fcPage').textContent.length>40; } return out; });
+  chk('Pas connecté, ou deux lignes en tout : chaque vue le dit sans planter',Object.values(x).every(Boolean),JSON.stringify(x)); await a.ctx.close(); }
+
 chk('Aucune erreur dans la page',errs.every(e=>!e.length),errs.flat().join(' | '));
 if(process.env.CAPTURE){ for(const v of ['mois','abos','projets','impots']){ await vue(p,v); await p.setViewportSize({width:1300,height:v==='abos'?1000:1700}); await p.waitForTimeout(80); await p.screenshot({path:`${process.env.CAPTURE}fc_${v}_pc.png`}); }
   const t=await ouvrir(b,{vue:{width:390,height:844},tel:true}); await t.p.evaluate(()=>FC_SCE.mettre({id:'v',nom:'Voyage au Japon',type:'achat',montant:4200,debut:'2027-05-01',fin:'',actif:'oui'},{id:'w',nom:'Temps partiel',type:'baisse',montant:300,debut:'2027-09-01',fin:'2028-03-31',actif:'oui'}));
