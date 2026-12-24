@@ -56,10 +56,11 @@ chk('chaque opération est rayée, l\'inconnue attend',etats==='fait,fait,fait,f
 chk('un seul message résume',(await p.evaluate(()=>TO.filter(x=>/^Jarvis/.test(x)))).length===1,await p.evaluate(()=>TO));
 { const n=F('tasks').length; F('jarvis_ops').slice(1,8).forEach(l=>{ l[5]=''; }); await p.evaluate(()=>jvSync()); await attendre(300);
   chk('rejouées, elles ne doublent rien',F('tasks').length===n&&F('habits_log').length===2&&F('metrics').length===2&&(F('notes').map(l=>l[2]).join().match(/Idée de cadeau/g)||[]).length===1&&L('tasks',1)[11]==='1',[n,F('tasks').length,F('habits_log').length,F('metrics').length]); }
-{ F('jarvis_ops').push(op(J,'annuler',{ref:String(J-9000)}),op(J+1,'annuler',{ref:String(J-8000)}),op(J+2,'annuler',{ref:String(J-5000)}),op(J+3,'annuler',{ref:String(J-4000)}));
+{ F('jarvis_ops').push(op(J,'annuler',{ref:String(J-9000)}),op(J+1,'annuler',{ref:String(J-8000)}),op(J+2,'annuler',{ref:String(J-5000)}),op(J+3,'annuler',{ref:String(J-4000)}),op(J+4,'annuler',{ref:String(J-6000)}));
   await p.evaluate(()=>jvSync()); await attendre(300);
   chk('annuler retire la tâche créée',!L('tasks',J-9000).length);
   chk('annuler décoche, sans laisser la récurrence en double',L('tasks',2)[6]===''&&F('tasks').filter(l=>l[1]==='Arroser').length===1,F('tasks'));
+  chk('annuler décoche l\'habitude',!F('habits_log').some(l=>l[1]==='12'&&l[2]===jour(-1)),F('habits_log'));
   chk('annuler retire la note et la mesure',!F('notes').some(l=>/Idée de cadeau/.test(l[2]))&&!(await p.evaluate(()=>mesVals.length))); }
 // Modifier et supprimer depuis Telegram, puis changer d'avis : chaque opération garde ce qu'elle remplace.
 { await p.evaluate(async([a,b])=>{ allTasks.push({id:501,title:'Réunion',column:'x',importance:3,due_date:a,created_at:a,completed_at:'',notes:'ordre du jour',project:'GLD',recurrence:'',checklist:'',snoozes:0,blocked_by:'',quand:'',ou:''},{id:502,title:'À jeter',column:'x',importance:4,due_date:b,created_at:a,completed_at:'',notes:'garde-moi',project:'Perso',recurrence:'',checklist:'',snoozes:2,blocked_by:'',quand:'',ou:''}); await saveToSheets(); },[jour(1),jour(2)]);

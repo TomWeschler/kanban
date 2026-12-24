@@ -61,7 +61,7 @@ function onglet(nom,creer){ const c=classeurOuvert(); let f=c.getSheetByName(nom
 const celluleDate=s=>{ const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); return m?jvIso(+m[3],+m[2],+m[1]):s; };
 // Le temps d'un message, un onglet de l'appli ne se relit pas : il ne change pas d'ici, et chaque lecture coûte.
 let svLus=null;
-function lire(nom){ const memo=svLus&&SV_COLONNES[nom]; if(memo&&svLus[nom])return svLus[nom].slice(); const l=lireOnglet(nom); if(memo)svLus[nom]=l; return l.slice(); }
+function lire(nom){ const memo=svLus&&(SV_COLONNES[nom]||/^(?:papiers|proches|jp_\w+)$/.test(nom)); if(memo&&svLus[nom])return svLus[nom].slice(); const l=lireOnglet(nom); if(memo)svLus[nom]=l; return l.slice(); }
 function lireOnglet(nom){ const f=onglet(nom); if(!f)return []; const v=f.getDataRange().getDisplayValues(); if(v.length<2)return [];
   const h=SV_COLONNES[nom]||v[0].map(x=>String(x).trim());
   return v.slice(1).map((l,i)=>{ const o={_l:i+2}; h.forEach((k,j)=>{ if(k)o[k]=celluleDate(String(l[j]==null?'':l[j]).trim()); }); return o; }).filter(o=>o[h[0]]); }
@@ -70,7 +70,7 @@ const derniers=(l,cle)=>{ const m={}; l.forEach(o=>{ m[o[cle]]=o; }); return Obj
 function ajouter(nom,lignes){ const f=onglet(nom,true); if(!lignes.length)return;
   // En texte : sans cela, Sheets lirait un identifiant comme un nombre et une date comme une date.
   f.getRange(f.getLastRow()+1,1,lignes.length,lignes[0].length).setNumberFormat('@').setValues(lignes.map(l=>l.map(x=>x==null?'':String(x)))); }
-function majLigne(nom,o,champs){ const f=onglet(nom,true), h=SV_ENTETES[nom];
+function majLigne(nom,o,champs){ svEcrit=svEcrit||nom!=='jarvis_etat'; const f=onglet(nom,true), h=SV_ENTETES[nom];
   Object.keys(champs).forEach(k=>{ o[k]=champs[k]; }); o.updated_at=aujourdhui();
   f.getRange(o._l,1,1,h.length).setNumberFormat('@').setValues([h.map(k=>o[k]==null?'':String(o[k]))]); }
 function etat(cle,valeur){ const l=lire('jarvis_etat').filter(o=>o.cle===cle)[0], v=JSON.stringify(valeur);
@@ -176,7 +176,7 @@ function brief(tout,auj,vus){
   const lec=lire('jarvis_demandes').filter(o=>o.type==='jp_lecon'&&o.date===auj&&o.reponse&&o.etat!=='echec').pop(); if(lec)L.push(`🎌 Leçon prête : ${html((jsonDe(lec.reponse,{})||{}).titre||'japonais')}`);
   if(al.length){ L.push('','⚠️ <b>À surveiller</b>'); al.slice(0,5).forEach(a=>L.push('• '+html(a.texte))); if(al.length>5)L.push(`• et ${al.length-5} de plus dans l'appli`); }
   return {texte:L.join('\n'),boutons:boutonsTaches(p.liste).concat(lec?[[{text:'🎌 Lire la leçon',callback_data:'w:'+lec.id}]]:[]),alertes:al.slice(0,5),sur:sq&&sq.id}; }
-function direBrief(auj,avant){ const b=brief(donnees(),auj,{}); dire((avant||'')+b.texte,b.boutons); if(b.sur)voir(b.sur); }
+function direBrief(auj,avant){ const b=brief(donnees(),auj,{}); dire((avant||'')+b.texte,b.boutons); if(b.sur)voir(b.sur,{long:true}); }
 // Midi : seulement s'il y a du neuf ou une heure à tenir. Sinon, silence.
 function pointMidi(tout,auj,vus,h){
   const {d}=auRepos(tout,auj), al=alertesNeuves(alertes(d,auj).filter(a=>a.niveau<=2&&a.id!=='retard'),auj,vus);
@@ -192,25 +192,28 @@ function cloture(tout,auj){
   const hab=d.habitudes.filter(h=>seulementLe(h.frequency,auj)), hf=hab.filter(h=>d.coches.some(c=>c.habit_id===h.id&&c.date===auj)), demain=jvPlus(auj,1), p=jvPriorites(tout.taches,demain,null,d.cfg).liste;
   const L=['🌙 <b>Clôture, deux minutes</b>','',`✅ ${fait.length?pluriel(fait.length,'tâche')+' faite'+(fait.length>1?'s':'')+' : '+fait.slice(0,4).map(t=>html(t.title)).join(', '):'Pas de tâche cochée aujourd\'hui'}`];
   if(hab.length)L.push(`🔁 ${hf.length}/${hab.length} habitudes${hf.length<hab.length?' — /habitudes pour cocher':''}`);
-  if(reste.length)L.push('',`📌 Reste : ${reste.slice(0,4).map(t=>html(t.title)).join(', ')}${reste.length>4?'…':''}`);
+  if(reste.length)L.push('','📌 <b>Reste</b>\n'+reste.slice(0,3).map((t,i)=>`${i+1}. ${html(t.title)}`).join('\n')+(reste.length>3?`\n… et ${reste.length-3} de plus`:''));
   if(enAttente)L.push('',ligneRepos(enAttente,auj));
-  if(p.length){ L.push('','🎯 <b>Demain, je propose</b>'); p.forEach((t,i)=>L.push(`${i+1}. ${html(t.title)}`)); }
+  if(p.length){ L.push('','🎯 <b>Demain, je propose</b>'); p.forEach(t=>L.push(`• ${html(t.title)}`)); }
   const sj=d.seances.filter(s=>s.date===auj&&!/repos/i.test(s.type))[0], sd=d.seances.filter(s=>s.date===demain)[0]||coachSeance(d,demain), oubli=sj&&!d.faites.some(f=>f.date===auj&&f.status);
   const bes=coachBesoins(d,auj), mg=coJours(d.repas)[auj]; if(bes&&mg)L.push('',`🍽 ${Math.round(mg.prot)} g de protéines sur ${bes.prot}, ${Math.round(mg.kcal/10)*10} kcal sur ${bes.kcal}`);
   if(sd&&!/repos/i.test(sd.type))L.push('',`🏃 Demain : ${html(sd.title||sd.type)}. Le sac est prêt ?`); if(oubli)L.push('','La séance du jour, faite ?');
   L.push('','Une chose à retenir de la journée ? Écris-la, je la garde au journal.');
   const b=boutonsTaches(reste.slice(0,3)); if(oubli)b.push(boutonsSeance(auj)); if(p.length)b.push([{text:'🎯 Garder ces trois',callback_data:'p:'+demain+':'+p.map(t=>t.id).join(',')}].filter(x=>x.callback_data.length<=64));
-  return {texte:L.join('\n'),boutons:b.filter(x=>x.length),alertes:[]}; }
+  return {texte:L.join('\n'),boutons:b.filter(x=>x.length),alertes:[],oubli:!!oubli}; }
+function direCloture(auj){ const b=cloture(donnees(),auj); dire(b.texte,b.boutons); apresCloture(b,auj); }
+function apresCloture(b,auj){ poser('journal',Date.now()); attendre(b.oubli?{data:'s:done:'+auj,non:'s:skipped:'+auj}:null); }
 function envoyer(moment){
   const auj=aujourdhui(), d=donnees(), vus=jsonDe(prop('vus'),{});
   const m=moment==='matin'?brief(d,auj,vus):moment==='midi'?pointMidi(d,auj,vus,heureQuil()):cloture(d,auj);
-  if(m){ dire(m.texte,m.boutons); marquerVues(m.alertes,auj); if(m.sur)voir(m.sur); if(moment==='soir')poser('journal',Date.now()); }
+  if(m){ dire(m.texte,m.boutons); marquerVues(m.alertes,auj); if(m.sur)voir(m.sur,{long:true}); if(moment==='soir')apresCloture(m,auj); }
   return !!m; }
 
 // ── Telegram ──
 function tg(methode,charge){
   const j=prop('TELEGRAM_JETON'); if(!j)throw new Error('Propriété TELEGRAM_JETON absente');
-  const r=UrlFetchApp.fetch(`https://api.telegram.org/bot${j}/${methode}`,{method:'post',contentType:'application/json',payload:JSON.stringify(charge||{}),muteHttpExceptions:true});
+  const envoi=()=>UrlFetchApp.fetch(`https://api.telegram.org/bot${j}/${methode}`,{method:'post',contentType:'application/json',payload:JSON.stringify(charge||{}),muteHttpExceptions:true});
+  let r=null; try{ r=envoi(); }catch(e){ if(methode==='getUpdates')throw e; } if(!r||methode!=='getUpdates'&&(r.getResponseCode()>=500||r.getResponseCode()===429)){ Utilities.sleep(1500); r=envoi(); }      // un hoquet : une seconde chance
   const rep=jsonDe(r.getContentText(),{}); if(!rep.ok)throw new Error(`Telegram ${methode} : ${rep.description||r.getResponseCode()}`); return rep.result; }
 // Claude écrit en Markdown, Telegram lit du HTML. Ligne par ligne : une balise n'en déborde jamais.
 function mdHtml(t){ return String(t).split('\n').map(l=>{ let x=html(l);
@@ -265,7 +268,7 @@ function traiterMaj(u){
     else if(x){ const n=(+prop('essais')||0)+1; poser('essais',n); if(n>=5)poser('CODE',null); }
     return; }
   if(de!==chat)return;
-  if(cb)return traiterBouton(cb);
+  if(cb){ svLus={}; try{ return traiterBouton(cb); }finally{ svLus=null; } }
   const t=m&&String(m.text||m.caption||'').trim(); if(!t)return dire(m&&(m.voice||m.audio)?'Je ne sais pas écouter. Le micro de ton clavier, lui, écrit ce que tu dictes : je lirai le texte.':'Je ne lis que le texte.');
   const c=m.reply_to_message||{}; svCite=String(c.text||c.caption||'').slice(0,800); svLus={}; try{ traiterMessage(t,aujourdhui()); }finally{ svCite=''; svLus=null; } }
 // Une panne de Google ne doit rien perdre : ce qui n'a pas été écrit attend ici et
@@ -283,10 +286,12 @@ function refaire(){ const l=jsonDe(prop('aRefaire'),[]);
   l.forEach(x=>{ traiterMessage(x.t,x.j,x.le); const r=jsonDe(prop('aRefaire'),[]).slice(1); poser('aRefaire',r.length?JSON.stringify(r):null); }); }
 function noterOp(type,d,source){ const id=nouvelId(); ajouter('jarvis_ops',[[id,aujourdhui(),source||'telegram',type,JSON.stringify(d),'',aujourdhui()]]); svEcrit=true; return id; }
 function traiterTexte(t,auj){
+  // Tout autre message qu'un oui ou un non change de sujet : ma question d'avant ne se valide plus sans être remontrée.
+  const net=jvPlat(t).replace(/[\s.!?…]+$/,'').trim(), q=jsonDe(prop('propose'),null); if(q&&!q.autre&&!SV_OUI.test(net)&&!SV_NON.test(net))poser('propose',JSON.stringify(Object.assign(q,{autre:1})));
   const cmd=(/^\/(\w+)/.exec(t)||[])[1];
   if(cmd==='start'||cmd==='aide'||cmd==='help')return dire(SV_AIDE);
   if(cmd==='jour')return direBrief(auj);
-  if(cmd==='soir'){ const b=cloture(donnees(),auj); poser('journal',Date.now()); return dire(b.texte,b.boutons); }
+  if(cmd==='soir')return direCloture(auj);
   if(cmd==='taches')return direListe(bornes('',auj),auj);
   if(cmd==='semaine')return direListe(bornes('cette semaine',auj),auj);
   if(cmd==='objectifs')return direObjectifs(auj);
@@ -299,7 +304,7 @@ function traiterTexte(t,auj){
   if(cmd)return dire('Commande inconnue.\n\n'+SV_AIDE);
   if(/^oublie[sz]?\s+(?:que\b|qu'|ca\b|cela\b|ce que\b|le carnet\b)/.test(jvPlat(t)))return direCarnets(auj,'Quelle ligne ?');
   if(jpEcrit(t))return demander('jp_correction',t,'telegram');                 // une phrase en japonais se corrige, d'un bloc
-  const seul=!/\n/.test(t); if(seul&&entendre(t,auj))return;
+  const seul=!/\n/.test(t); if(seul){ svEcrit=false; try{ if(entendre(t,auj))return; }catch(e){ if(!svEcrit)throw e; noterErreur('message',e); return; } }      // c'est écrit : seule la réponse a manqué, on ne rejoue pas
   const c=reglages(), mesures=derniers(lire('metric_defs'),'key'), projets=c.projets.concat(derniers(lire('tasks'),'id').map(x=>x.project)).filter((x,i,a)=>x&&a.indexOf(x)===i);
   const lues=grouper(t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(l=>jvPhrase(l,{auj,projets,mesures,min:minutesDe(heureQuil())})).map(x=>seul?enSuite(x):x)), reste=[]; let panne=null;
   lues.slice(0,30).forEach(r=>{ svEcrit=false; try{ ranger(r,auj,c); }catch(e){ if(svEcrit)noterErreur('message',e); else{ panne=e; reste.push(r.texte); } } });
@@ -319,10 +324,11 @@ function ranger(r,auj,c){
   if(r.type==='fait'){ if(SV_SEANCE.test(jvPlat(r.titre)))return noterSeance('done',auj,true);
     const d=donnees(), l=jvTrouver(r.titre,d.taches.filter(t=>!t.completed_at)); if(l.length===1)return cocher(l[0]);
     const h=l.length?[]:jvTrouver(r.titre,d.habitudes); if(h.length===1){ if(d.coches.some(x=>x.habit_id===h[0].id&&x.date===auj))return dire(`« ${html(h[0].title)} » était déjà cochée.`); const id=noterOp('habitude',{id:h[0].id,date:auj}); return dire(`🔁 ${html(h[0].title)}, cochée`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
-    return l.length?dire('Laquelle ?',l.slice(0,6).map(t=>[{text:nommer(t,l,auj),callback_data:'f:'+t.id}])):dire(`Je ne trouve pas de tâche ouverte avec « ${html(r.titre)} ».`); }
+    if(l.length){ dire('Laquelle ?',l.slice(0,6).map(t=>[{text:nommer(t,l,auj),callback_data:'f:'+t.id}])); return attendre({choix:1}); }
+    return dire(`Je ne trouve pas de tâche ouverte avec « ${html(r.titre)} ».`); }
   // « J'ai payé la cantine » : la tâche existe, elle est faite. Sinon c'est un souvenir, pas une chose à faire.
   const passe=r.type==='tache'&&r.due===null&&SV_PASSE.exec(r.texte.replace(/’/g,"'")); if(passe){ const o=donnees().taches.filter(t=>!t.completed_at), l=jvTrouver(passe[1].replace(/ée?s?$/i,'')+' '+passe[2],o), k=l.length?l:jvTrouver(passe[2],o);
-    if(l.length===1)return cocher(l[0]); if(k.length&&k.length<7)return dire('C\'est fait ?',k.map(t=>[{text:'✓ '+t.title.slice(0,40),callback_data:'f:'+t.id}]));
+    if(l.length===1)return cocher(l[0]); if(k.length===1)return confirmer('C\'est fait ?','✓ '+k[0].title.slice(0,40),'f:'+k[0].id); if(k.length&&k.length<7){ dire('C\'est fait ? Laquelle ?',k.map(t=>[{text:'✓ '+nommer(t,k,auj),callback_data:'f:'+t.id}])); return attendre({choix:1}); }
     const id=noterOp('note',{texte:r.texte}); return dire('📝 Noté dans le journal du jour.',[[{text:'C\'est une tâche',callback_data:'t:'+id},{text:'Annuler',callback_data:'x:'+id}]]); }
   const due=r.due===null?jvPlus(auj,7):r.due, proj=r.proj||c.projets[0]||'';
   // Un rappel demandé sonne toujours : « ce soir » prend une heure, et le délai exact l'emporte sur le réglage.
@@ -330,7 +336,7 @@ function ranger(r,auj,c){
   const id=noterOp('tache',{titre:r.titre,due,imp:r.imp,proj,rec:r.rec,quand,ou:r.ou,dit:r.texte}); voir(id);
   if(r.rappel||r.dans){ if(h!==null)promettre(id,due,auj); voir(id,{rappel:true,defaut:r.due===null}); } else if(r.due===null)voir(id,{defaut:true});
   dire(`➕ <b>${html(r.titre)}</b>\n${html(jvDateFr(due,auj))}${r.due===null?' (par défaut)':''}${quand?((r.rappel||r.dans)&&h!==null?' · ⏰ je te le redis à ':' · ')+html(heureFr(quand)):''}${r.ou?' · '+html(r.ou):''} · ${html(proj)}${r.imp>=4?' · importance '+r.imp:''}${r.rec?' · se répète':''}${r.rappel&&h===null?'\n<i>Sans heure, pas de rappel. Écris-moi juste l\'heure, « 18h », et je te le redirai.</i>':''}`,
-    [[{text:'Demain',callback_data:'r:'+id+':d1'},{text:'Semaine proch.',callback_data:'r:'+id+':d7'},{text:'Annuler',callback_data:'x:'+id}]].concat(r.due===null&&!r.rappel&&prop('CLAUDE_URL')?[[{text:'💬 C\'était une question',callback_data:'c:'+id}]]:[])); }
+    [[{text:'Demain',callback_data:'r:'+id+':d1'},{text:'Semaine proch.',callback_data:'r:'+id+':d7'},{text:'Annuler',callback_data:'x:'+id}]].concat((r.due===null||fil().attend)&&!r.rappel&&prop('CLAUDE_URL')?[[{text:'💬 C\'était une question',callback_data:'c:'+id}]]:[])); }
 
 // ── Comprendre sans commande ──
 // Ce qui est dans le classeur se répond tout de suite, sans Claude ; ce qui change une tâche se dit en une
@@ -340,7 +346,7 @@ const SV_SEANCE=/^(?:(?:ma|la|mon|le) )?(?:seance|sport|muscu\w*|entrainement)(?
 const SV_PASSE=/^j'ai\s+(?:(?:bien|enfin|déjà|juste)\s+)?([a-zà-ÿ]+é(?:e|s|es)?|pris|vu|eu|reçu|rendu|mis|écrit|lu|répondu|vendu|ouvert|dit|couru|perdu|appris)\s+(.+)$/i;
 const SV_OUI=/^(?:oui|ouais|ok|okay|d'accord|vas[- ]y|go|valide|je valide|c'est bon|parfait|fais[- ]le|allez|ca marche)(?: (?:merci|vas[- ]y|stp|jarvis|parfait))?$/, SV_NON=/^(?:non|nan|non merci|laisse(?: tomber)?|pas la peine|pas maintenant)$/;
 const SV_POLI=/^(?:merci|parfait|super|top|nickel|genial|cool|bravo|beaucoup|bien|jarvis|a toi|\s|[!.,])+$/;
-const vueDe=()=>{ const v=jsonDe(prop('vue'),null); return v&&Date.now()-v.le<900000?v:{}; }, vue=()=>vueDe().id||'';           // la tâche dont on vient de parler
+const vueDe=()=>{ const v=jsonDe(prop('vue'),null); return v&&Date.now()-v.le<(v.sur||v.long?7200000:900000)?v:{}; }, vue=()=>vueDe().id||'';           // la tâche dont on vient de parler
 const voir=(id,o)=>poser('vue',JSON.stringify(Object.assign({id:String(id),le:Date.now()},o)));
 const ouverte=id=>id?donnees().taches.filter(t=>String(t.id)===String(id)&&!t.completed_at)[0]:null;
 // Les numéros de la dernière liste montrée : « la première est faite », « 1 et 3 faits », « décale la 2 à lundi ».
@@ -348,35 +354,46 @@ const SV_RANG="(?:(?:la|le|les) )?(?:premiere?|deuxieme|seconde?|troisieme|quatr
 const SV_RANG_FAIT=new RegExp(`^(?:(?:c'est )?(?:fait|fini|termine)(?: pour)? (${SV_RANG}(?:(?:,| et|, et) ${SV_RANG})*)|(${SV_RANG}(?:(?:,| et|, et) ${SV_RANG})*)(?: (?:c'est|est|sont))? (?:faite?s?|finie?s?|terminee?s?|ok))$`);
 const SV_RANG_CHANGE=new RegExp(`^(decale|reporte|repousse|deplace|avance|mets|passe|supprime|efface|enleve) ((?:la|le) ${SV_RANG.replace(/^\(\?:\(\?:la\|le\|les\) \)\?/,'')})( .+)?$`);
 function rangs(x){ const v=jsonDe(prop('liste'),{}); if(!v.ids||Date.now()-v.le>3600000)return []; const n=x.split(/,| et /).map(y=>y.trim().replace(/^(?:la|le|les) /,'')).filter(Boolean).map(y=>SV_RANGS[y]||parseInt(y,10)), o=n.map(k=>v.ids[k-1]&&ouverte(v.ids[k-1])); return o.every(Boolean)?o:[]; }
-function parRang(q,auj){ let m=SV_RANG_FAIT.exec(q), l; if(m&&(l=rangs(m[1]||m[2])).length){ l.forEach(cocher); return true; }
-  if(!(m=SV_RANG_CHANGE.exec(q))||!(l=rangs(m[2])).length)return false; voir(l[0].id); if(/^(?:sup|eff|enl)/.test(m[1])){ dire('Supprimer cette tâche ?',[[{text:'🗑 '+l[0].title.slice(0,40),callback_data:'k:'+l[0].id}],[{text:'Garder',callback_data:'z:Gardée'}]]); return true; }
+function parRang(q,auj){ let m=SV_RANG_FAIT.exec(q), l; if(m&&(l=rangs(m[1]||m[2])).length){ lot(l.map(cocher)); return true; }
+  if(!(m=SV_RANG_CHANGE.exec(q))||!(l=rangs(m[2])).length)return false; voir(l[0].id); if(/^(?:sup|eff|enl)/.test(m[1])){ confirmer('Supprimer cette tâche ?','🗑 '+l[0].title.slice(0,40),'k:'+l[0].id,[[{text:'Garder',callback_data:'z:Gardée'}]]); return true; }
   const s='decale'+(m[3]||''); return changer(s,s,auj); }
-function cocher(t){ const id=noterOp('fait',{id:t.id}); return dire(`✓ ${html(t.title)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
+function cocher(t){ const id=noterOp('fait',{id:t.id}); dire(`✓ ${html(t.title)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); return id; }
+// Ce qu'un seul geste a fait se défait d'un seul « annule ».
+const lot=ids=>{ if(ids.length>1)poser('lot',JSON.stringify(ids)); };
+// Ce que j'attends : un oui ou un non. `data` et `non` sont des boutons ; `id`, une proposition de Claude. La dernière question compte seule.
+const attendre=o=>poser('propose',o?JSON.stringify(Object.assign({le:Date.now()},o)):null);
+const confirmer=(texte,oui,data,boutons,non)=>{ dire(texte,[[{text:oui,callback_data:data}]].concat(boutons||[])); attendre({data,non:non||''}); };
 function entendre(t,auj){
   const p=jvPlat(t).replace(/^(?:(?:dis|ok|hey|hello)\s+)?jarvis\s*[,:]?\s+/,'').replace(/[,\s]+(?:s'il te plait|stp|svp|jarvis)(?=[\s?.!]*$)/,'').replace(/[\s.!…]+$/,'').trim(), q=p.replace(/\s*\?+$/,'');
   if(svCite){ const l=donnees().taches.filter(x=>!x.completed_at&&svCite.indexOf(x.title)>=0); if(l.length===1)voir(l[0].id,{sur:true}); }
   const f=fil(), oui=SV_OUI.test(q), non=SV_NON.test(q);
   // Oui, non : d'abord ce que je viens de proposer, puis ma dernière question.
-  if(oui||non){ const id=(jsonDe(prop('propose'),null)||{}), l=id.id&&Date.now()-id.le<3600000&&lire('jarvis_demandes').filter(o=>o.id===id.id&&o.etat==='a_valider')[0];
-    if(l){ const n=jsonDe(l.actions,[]).filter(Boolean), d=donnees().taches, rep=trancher(l.id,oui); dire(oui?`✓ ${rep} :\n${n.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d))).join('\n')}`:rep+'.'); return true; }
-    if(f.attend)return false; dire('👍'); return true; }
-  if(SV_POLI.test(p)){ dire('👍'); return true; }
+  const att=jsonDe(prop('propose'),null)||{}, frais=att.le&&Date.now()-att.le<(att.id?3600000:1800000);
+  if((oui||non)&&frais){
+    if(att.data&&!att.autre){ attendre(null); const d=oui?att.data:att.non; dire(html(d?agir(d,auj):'D\'accord, je laisse.')); return true; }
+    if(att.choix&&!att.autre){ if(non)attendre(null); dire(non?'D\'accord, je laisse.':'Appuie sur celle que tu veux, juste au-dessus.'); return true; }
+    const l=att.id&&lire('jarvis_demandes').filter(o=>o.id===att.id&&o.etat==='a_valider')[0], d=l&&donnees().taches;
+    // On a parlé d'autre chose depuis : je remontre avant d'appliquer.
+    if(l&&oui&&att.autre){ proposer(l,jsonDe(l.actions,[]),auj,d); return true; }
+    if(l&&!att.autre){ const n=jsonDe(l.actions,[]).filter(Boolean), rep=trancher(l.id,oui); attendre(null); dire(oui?`✓ ${rep} :\n${n.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d))).join('\n')}`:rep+'.'); return true; } }
+  if(oui||non){if(f.attend)return false; dire('👍'); return true; }
+  if(SV_POLI.test(p)&&(!f.attend||/\bmerci\b/.test(p))){ dire('👍'); return true; }
   // « ? … » : une question, même tournée comme une tâche.
   let m=/^\s*\?+\s*(\S[\s\S]*)$/.exec(t); if(m){ const v=vers(m[1]); demander(v.type,m[1],'telegram',null,{avec:v.avec}); return true; }
   // Une valeur sans mesure à ce nom : le dire, plutôt que d'en faire une tâche.
   m=/^(poids|sommeil|pas|tour de taille|masse grasse|tension|pouls)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:kg|cm|h|%|pas)?$/.exec(q); if(m&&!derniers(lire('metric_defs'),'key').some(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1])){ dire(`Tu n'as pas de mesure « ${html(m[1])} ». Crée-la dans l'appli, page Mesures, puis renvoie-moi la valeur.`); return true; }
   if(/^(?:bonjour|salut|coucou|hello|hey|re|jarvis)$/.test(q)){ direBrief(auj,'👋 Bonjour.\n\n'); return true; }
-  if(/^(?:bonsoir|bonne nuit)$/.test(q)){ const b=cloture(donnees(),auj); dire(b.texte,b.boutons); poser('journal',Date.now()); return true; }
+  if(/^(?:bonsoir|bonne nuit)$/.test(q)){ direCloture(auj); return true; }
   if(/^(?:aide|help|aide[- ]moi|tu (?:sais|peux) faire quoi|que (?:sais|peux)[- ]tu faire|qu'est[- ]ce que tu (?:sais|peux) faire|comment (?:ca marche|tu marches))$/.test(q)){ dire(SV_AIDE); return true; }
   if(/^(?:qu'est[- ]ce que|que) tu (?:sais|as retenu|retiens|as note)(?: (?:de|sur) moi)?$|^(?:que|tu) (?:sais|retiens)[- ]?(?:tu )?(?:quoi )?(?:de|sur) moi$|^qu'as[- ]tu retenu(?: (?:de|sur) moi)?$|^(?:mes|les|ton|tes) carnets?$/.test(q)){ direCarnets(auj); return true; }
-  if(/^(?:non[, ]+)?(?:annule[rz]?|oups|undo)(?: (?:ca|cela|tout ca|la derniere|le dernier))?$|^(?:efface|supprime|retire|enleve) (?:ca|cela|la derniere|le dernier)$/.test(q)){ dire(annulerDernier()); return true; }
+  if(/^(?:non[, ]+)?(?:annule[rz]?|oups|undo)(?: (?:ca|cela|tout ca|la derniere|le dernier))?$|^(?:efface|supprime|retire|enleve) (?:ca|cela|la derniere|le dernier)$/.test(q)){ annulerDernier(); return true; }
   if(!f.attend&&parRang(q,auj))return true;
-  if(/^(?:(?:voila|ca y est)[, ]+)?(?:c'est )?(?:fait|fini|termine)$/.test(q)){ const x=ouverte(vue()); if(x)cocher(x); else direListe(bornes('',auj),auj,'Laquelle ?'); return true; }
+  if(/^(?:(?:voila|ca y est)[, ]+)?(?:c'est )?(?:fait|fini|termine)$/.test(q)){ const v=vueDe(), x=(!v.long||Date.now()-v.le<900000)&&ouverte(vue()); if(x)cocher(x); else direListe(bornes('',auj),auj,'Laquelle ?'); return true; }
   if(/^(?:ma |la )?(?:seance|sport|muscu)(?: du jour)? (?:faite?|finie?|terminee?)$/.test(q)){ noterSeance('done',auj,true); return true; }
   if(/^j'ai (?:saute|loupe|rate|zappe) (?:ma |la |le )?(?:seance|sport|muscu)$/.test(q)){ noterSeance('skipped',auj,true); return true; }
   // « demain » : la date de la tâche que je viens de rappeler ou de noter sans date ; sinon, la liste de demain.
   const v=vueDe(); if((v.sur||v.defaut)&&preciser(p,auj))return true;
-  const der=jsonDe(prop('montre'),{}), suit=/^et\s/.test(p)&&!f.le&&Date.now()-(der.le||0)<900000, s=!(f.le&&/^et\b/.test(p))&&sujetDe(suit?p.replace(/^et\s+(?:pour\s+)?/,''):p,auj); if(s&&!f.attend)return repondre(suit&&s.nu?Object.assign(s,{quoi:der.quoi,pluriel:der.pluriel}):s,auj);
+  const der=jsonDe(prop('montre'),{}), suit=/^et\s/.test(p)&&!f.le&&Date.now()-(der.le||0)<900000, s=!(f.le&&/^et\b/.test(p))&&sujetDe(suit?p.replace(/^et\s+(?:pour\s+)?/,''):p,auj); if(s&&(!f.attend||!s.nu||s.demande))return repondre(suit&&s.nu?Object.assign(s,{quoi:der.quoi,pluriel:der.pluriel}):s,auj);
   if(/^(?:je (?:veux|voudrais)|j'aimerais) (?:un|une|des|ton|mon|ma)\b/.test(p)&&!preparer(p,t)){ const v=vers(t); if(v.type!=='question'||v.avec.length){ demander(v.type,t,'telegram',null,{avec:v.avec}); return true; } }
   if(changer(p,t,auj))return true;
   if(!f.attend&&/^(?:a |vers )?\d{1,2}\s*(?:h|:)\s*(?:\d{2})?$/.test(q)){ dire(`« ${html(t)} » : pour quelle tâche ?`); return true; }
@@ -391,9 +408,11 @@ function sujetDe(p,auj){ if(/[:#@]|!!/.test(p)||/^(?:faire|voir|un|une|des|du)\b
   const demande=/\?/.test(p)||/\b(?:quoi|quelle?s?|donne|montre|affiche)\b|^qu'/.test(p);
   if(!quoi){ if(!(quand&&(demande||!mots.length))&&!(demande&&/\b(?:quoi|qu)\b/.test(p)&&/\b(?:faire|fais|reste)\b/.test(p)))return null; quoi='taches'; nu=true; }
   if(quand&&!demande&&mots.length&&!/^(?:mes|ma|mon|la|les|le|en|taches?|programme|planning|agenda|liste)\b/.test(p))return null;      // « sport demain » est une tâche
-  return {quoi,quand,nu,b:bornes(quand,auj),pluriel:/\bseances\b|\bprogramme\b/.test(p)}; }
+  if(quoi==='taches'&&!quand&&/\btoutes\b|\bsans date\b/.test(p))quand='toutes';
+  return {quoi,quand,nu,demande,b:bornes(quand,auj),pluriel:/\bseances\b|\bprogramme\b/.test(p)}; }
 function bornes(q,auj){ const s=jvJourSem(auj), dim=jvPlus(auj,(7-s)%7), un=(j,nom)=>({de:j,a:j,nom});
   if(!q||/^aujourd/.test(q))return {de:auj,a:auj,nom:'Aujourd\'hui',retard:true};
+  if(q==='toutes')return {de:'',a:'9999-12-31',nom:'Toutes tes tâches',retard:true,tout:true};
   if(/retard/.test(q))return {de:'',a:jvPlus(auj,-1),nom:'En retard',retard:true};
   if(/^apres/.test(q))return un(jvPlus(auj,2),'Après-demain'); if(q==='demain')return un(jvPlus(auj,1),'Demain');
   if(/semaine prochaine/.test(q))return {de:jvPlus(dim,1),a:jvPlus(dim,7),nom:'La semaine prochaine'}; if(/semaine/.test(q))return {de:auj,a:dim,nom:'D\'ici dimanche',retard:true};
@@ -404,8 +423,8 @@ function repondre(s,auj){ const b=s.b; poser('montre',JSON.stringify({quoi:s.quo
   else if(s.quoi==='sport'){ if(s.pluriel||b.de!==b.a)direSport(auj,b); else direSeance(donnees(),b.de,auj); }
   else if(s.quoi==='journee'&&b.de===auj)direBrief(auj);
   else direListe(b,auj); return true; }
-function direListe(b,auj,titre){ const d=donnees(), un=b.de===b.a, l=d.taches.filter(t=>!t.completed_at&&t.due_date&&t.due_date<=b.a&&(b.retard||t.due_date>=b.de)).sort((x,y)=>un?jvScore(y,auj)-jvScore(x,auj):x.due_date.localeCompare(y.due_date)||jvScore(y,auj)-jvScore(x,auj)), L=[`<b>${html(titre||b.nom)}</b>`], n=un?10:30; let j='';
-  l.slice(0,n).forEach((t,i)=>{ const tard=t.due_date<auj; if(!un){ const k=tard?'En retard':jvDateFr(t.due_date,auj); if(k!==j){ L.push('',`<b>${html(k[0].toUpperCase()+k.slice(1))}</b>`); j=k; } }
+function direListe(b,auj,titre){ const d=donnees(), un=b.de===b.a, l=d.taches.filter(t=>!t.completed_at&&(t.due_date?t.due_date<=b.a&&(b.retard||t.due_date>=b.de):b.tout)).sort((x,y)=>un?jvScore(y,auj)-jvScore(x,auj):(x.due_date||'9').localeCompare(y.due_date||'9')||jvScore(y,auj)-jvScore(x,auj)), L=[`<b>${html(titre||b.nom)}</b>`], n=un?10:b.tout?60:30; let j='';
+  l.slice(0,n).forEach((t,i)=>{ const tard=!!t.due_date&&t.due_date<auj; if(!un){ const k=tard?'En retard':jvDateFr(t.due_date,auj); if(k!==j){ L.push('',`<b>${html(k[0].toUpperCase()+k.slice(1))}</b>`); j=k; } }
     L.push(`${un?i+1+'.':'•'} ${html(t.title)}${html(quandTxt(t))}${un&&tard?' <i>(en retard)</i>':''}`); });
   if(l.length>n)L.push(`… et ${l.length-n} de plus`); if(!l.length)L.push(un&&b.de===auj?'Rien pour aujourd\'hui.':'Aucune tâche.');
   if(un&&!titre){ const s=d.seances.filter(x=>x.date===b.de)[0]||coachSeance(d,b.de), a=d.proches.filter(x=>{ const k=x.anniversaire&&anniversaire(x.anniversaire,b.de); return k&&k.le===b.de; }), pa=d.papiers.filter(x=>x.echeance===b.de);
@@ -432,7 +451,7 @@ function changer(p,t,auj){ const lu=x=>luTache(x,auj); let m;
   if((m=SV_DEPLACE.exec(p))){ const mou=/^(?:re)?mets|^passe|^avance/.test(m[1]); let suite=m[2], n=0;
     const rel=/\bd(?:'|e )(\d{1,2}|une?|deux|trois|quatre|cinq|dix|quinze) (jour|semaine)s?\b/.exec(suite); if(rel){ n=(JV_NOMBRES[rel[1]]||+rel[1])*(rel[2]==='jour'?1:7); suite=suite.replace(rel[0],' '); }
     const r=lu(suite.trim()||'x'), mots=r.vide||!suite.trim()?[]:jvMots(r.titre), ou=donnees().taches.filter(x=>!x.completed_at);
-    if(/\btout(?:es)?\b/.test(p)&&!mots.length&&(r.due||n)){ const due=n?jvPlus(auj,n):r.due, l=ou.filter(x=>x.due_date&&x.due_date<=auj); if(!l.length){ dire('Rien à reporter.'); return true; } dire(`Reporter ${pluriel(l.length,'tâche')} à ${html(jvDateFr(due,auj))} ?\n`+l.slice(0,15).map(x=>'• '+html(x.title)).join('\n'),[[{text:'→ Tout reporter',callback_data:'R:'+due},{text:'Non',callback_data:'z:Laissé'}]]); return true; }
+    if(/\btout(?:es)?\b/.test(p)&&!mots.length&&(r.due||n)){ const due=n?jvPlus(auj,n):r.due, l=ou.filter(x=>x.due_date&&x.due_date<=auj); if(!l.length){ dire('Rien à reporter.'); return true; } confirmer(`Reporter ${pluriel(l.length,'tâche')} à ${html(jvDateFr(due,auj))} ?\n`+l.slice(0,15).map(x=>'• '+html(x.title)).join('\n')+(l.length>15?`\n… et ${l.length-15} de plus`:''),'→ Tout reporter','R:'+due,[[{text:'Non',callback_data:'z:Laissé'}]]); return true; }
     const l=mots.length?jvTrouver(r.titre,ou):[ouverte(vue())].filter(Boolean);
     if(!l.length){ if(mou)return false; dire(mots.length?`Je ne trouve pas de tâche ouverte avec « ${html(r.titre)} ».`:'Quelle tâche ? Écris « décale le dentiste à jeudi ».'); return true; }
     if(!r.due&&!n){ if(mou)return false; const x=l[0]; if(l.length===1){ voir(x.id); dire(`« ${html(x.title)} » : à quand ?`,[[{text:'Demain',callback_data:'r:'+x.id+':d1'},{text:'Dans 3 jours',callback_data:'r:'+x.id+':d3'},{text:'Semaine proch.',callback_data:'r:'+x.id+':d7'}]]); return true; } }
@@ -440,18 +459,23 @@ function changer(p,t,auj){ const lu=x=>luTache(x,auj); let m;
     if(n)r.due=jvPlus(l[0].due_date>auj?l[0].due_date:auj,n),r.seule=false; dater(l[0],r,auj); return true; }
   if((m=/^(?:tu peux )?(supprimer?|effacer?|enleve|retirer?|annuler?)\s+(.+)$/.exec(p))){ const x=lu(m[2]), l=jvTrouver(x.vide?m[2]:x.titre,donnees().taches.filter(y=>!y.completed_at));
     if(!l.length){ if(/^annul|^retir|^enlev/.test(m[1]))return false; dire(`Je ne trouve pas de tâche ouverte avec « ${html(m[2])} ».`); return true; }
-    dire(l.length>1?'Laquelle supprimer ?':'Supprimer cette tâche ?',l.slice(0,6).map(y=>[{text:'🗑 '+nommer(y,l,auj),callback_data:'k:'+y.id}]).concat([[{text:'Garder',callback_data:'z:Gardée'}]])); return true; }
+    const garder=[[{text:'Garder',callback_data:'z:Gardée'}]]; if(l.length===1)confirmer('Supprimer cette tâche ?','🗑 '+l[0].title.slice(0,40),'k:'+l[0].id,garder);
+    else{ dire('Laquelle supprimer ?',l.slice(0,6).map(y=>[{text:'🗑 '+nommer(y,l,auj),callback_data:'k:'+y.id}]).concat(garder)); attendre({choix:1}); } return true; }
   return false; }
 // Une heure seule vise le jour de la tâche ; si ce jour n'était qu'une valeur par défaut, la prochaine fois que cette heure sonne.
 function dater(t,r,auj){ const v=vueDe(), la=v.id===String(t.id)?v:{}, h=r.quand, m=heureDe(h), due=r.seule?(la.defaut&&m!==null?jvPlus(auj,m>minutesDe(heureQuil())?0:1):t.due_date>=auj?t.due_date:auj):r.due||t.due_date||auj, promis=la.rappel||!!jsonDe(prop('promis'),{})[t.id], id=noterChange(h?'modifier':'reporter',Object.assign({id:t.id,due},h?{quand:h}:{})), fin=heureDe(h||t.quand)!==null; if(promis&&fin)promettre(t.id,due,auj); voir(t.id,promis&&!fin?{rappel:true}:{});
   dire(`→ <b>${html(t.title)}</b>\n${html(jvDateFr(due,auj))}${promis&&fin?' · ⏰ je te le redis à '+html(heureFr(h||t.quand)):h?' · '+html(heureFr(h)):html(quandTxt(t))}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
 // Un changement garde ce qu'il remplace : l'appli peut le défaire, même après l'avoir appliqué.
-function noterChange(type,d,source){ const t=type==='reporter'||type==='modifier'||type==='supprimer'?donnees().taches.filter(x=>String(x.id)===String(d.id))[0]:null; if(!t)return noterOp(type,d,source);
+function noterChange(type,d,source){ if(d.due&&jsonDe(prop('promis'),{})[d.id])promettre(d.id,d.due,aujourdhui()); const t=type==='reporter'||type==='modifier'||type==='supprimer'?donnees().taches.filter(x=>String(x.id)===String(d.id))[0]:null; if(!t)return noterOp(type,d,source);
   const av={}; if(type==='supprimer')SV_COLONNES.tasks.forEach(k=>{ av[k]=t[k]||''; }); else Object.keys(SV_CHAMPS).forEach(k=>{ if(d[k]!==undefined)av[k]=t[SV_CHAMPS[k]]||''; }); return noterOp(type,Object.assign({},d,{av}),source); }
-const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','carnet','repas','mesure','note'];     // ce que l'appli sait défaire après coup
+const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','habitude','carnet','repas','mesure','note'];     // ce que l'appli sait défaire après coup
 function annulerDernier(){ const ops=lire('jarvis_ops'), an={}; ops.forEach(o=>{ if(o.type==='annuler')an[(jsonDe(o.donnees,{})||{}).ref]=1; });
-  const o=ops.filter(x=>x.type!=='annuler'&&x.etat!=='annule'&&!an[x.id]&&ageDe(x)<3600000).pop(); if(!o)return 'Rien à annuler depuis une heure.'; if(o.etat==='fait'&&SV_ANNULABLES.indexOf(o.type)<0)return 'C\'est déjà rangé dans l\'appli : c\'est là qu\'il faut le corriger.';
-  const d=jsonDe(o.donnees,{})||{}, n=d.titre||d.texte||(d.av&&d.av.title)||(d.id&&nomTache(d.id,lire('tasks')))||'', rep=annulerOp(o.id); return `↩️ ${rep}${n&&n!=='?'?' : '+html(String(n).slice(0,80)):''}`; }
+  const libres=ops.filter(x=>x.type!=='annuler'&&x.etat!=='annule'&&!an[x.id]&&ageDe(x)<3600000), o=libres[libres.length-1]; if(!o)return dire('Rien à annuler depuis une heure.');
+  const nom=x=>{ const d=jsonDe(x.donnees,{})||{}, n=d.titre||d.texte||(d.av&&(d.av.title||d.av.titre))||(d.id&&nomTache(d.id,x.type==='habitude'?lire('habits'):lire('tasks')))||''; return n&&n!=='?'?html(String(n).slice(0,80)):''; };
+  // Une question est partie depuis : ce n'est peut-être pas cela que tu veux défaire.
+  const f=fil(); if(f.le>Number(o.id)&&nom(o))return confirmer(`Une question partie ne s'annule pas. Défaire plutôt « ${nom(o)} » ?`,'↩️ Défaire','x:'+o.id,[[{text:'Non',callback_data:'z:Laissé'}]]);
+  const g=jsonDe(prop('lot'),[]), l=g.indexOf(o.id)>=0?libres.filter(x=>g.indexOf(x.id)>=0):[o], rep=l.map(x=>annulerOp(x.id)); if(l.length>1)poser('lot',null); if(/^Déjà/.test(rep[0]))return dire(html((nom(o)?`${nom(o)} : `:'')+rep[0]));
+  dire(l.length>1?`↩️ ${rep[0]}, ${l.length} changements :\n${l.map(x=>'• '+(nom(x)||'un geste')).join('\n')}`:`↩️ ${rep[0]}${nom(o)?' : '+nom(o):''}`); }
 // Ce qui se prépare d'habitude tout seul, demandé quand tu veux.
 const SV_FAIRE=/^(?:(?:(?:est-ce que )?tu (?:peux|pourrais)|(?:peux|pourrais)[- ]tu) (?:me )?(?:preparer|faire|refaire|planifier|proposer|donner|ecrire) |(?:prepare|refais|fais|planifie|organise|propose|donne|lance|ecris|resume(?=-moi))(?:[- ]moi)? |(?:je (?:veux|voudrais)|j'aimerais) )/;
 function preparer(p,t){ const v=SV_FAIRE.test(p); if(!v&&!(p.split(/\s+/).length<8&&/^(?:(?:le|mon|ma|un|une|la)\s+)?(?:bilan|revue|recap\w*|lecon)\b/.test(p)))return null;
@@ -467,7 +491,8 @@ function fil(){ const f=jsonDe(prop('fil'),{}); return f.le&&Date.now()-f.le<900
 function enSuite(r){ if(r.type==='tache'&&r.due===null&&r.imp===3&&!r.proj&&!r.rec&&!r.rappel&&Date.now()-(+prop('journal')||0)<7200000&&!/^\s*(?:t[âa]che|todo)\s*:/i.test(r.texte)&&!/^(?:(?:ne pas|il faut|je dois|penser a|me|se|s'|l')\s*)?[a-z]+(?:er|ir|re)\b/.test(jvPlat(r.texte))&&!fil().attend){ poser('journal',null); return Object.assign({},r,{type:'note',titre:r.texte,devine:true}); }
   const f=fil(), libre=!/[#@]|!{2,}|^\s*(?:t[âa]che|note)\s*:/i.test(r.texte)&&!r.rappel&&!r.rec; if(!prop('CLAUDE_URL')||!libre||(r.type!=='tache'&&r.type!=='carnet'))return r;
   const court=r.texte.split(/\s+/).length<7, cite=svCite&&!/^[⏰➕✓→📒🎯📋☀️🌙]/u.test(svCite), suit=f.le&&/^(?:oui|non|ok)\b/.test(jvPlat(r.texte));
-  return ((f.attend||suit||cite)&&(r.due===null||court))?Object.assign({},r,{type:'question',titre:r.texte}):r; }
+  const agit=r.due!==null&&/^[a-z]+(?:er|ir|re)\b.*\s\S/.test(jvPlat(r.titre));           // « payer la cantine vendredi » reste une tâche, même en pleine conversation
+  return ((f.attend||suit||cite)&&(r.due===null||court&&!agit))?Object.assign({},r,{type:'question',titre:r.texte}):r; }
 // À qui va la question. Toi, tu n'en sais rien : c'est la même voix qui répond.
 function vers(t){ const a=aiguiller(t,reglages(true).finances!=='rien'); return a.type==='question'&&!a.avec.length&&suiteDe(t)||a; }
 // ── Les carnets : ce que chaque rôle retient ──
@@ -499,15 +524,21 @@ function direCarnets(auj,mot){ const l=carnets(lire('jarvis_ops'),auj), L=[], B=
   let n=0; Object.keys(CR_ROLES).forEach(r=>{ const x=l.filter(o=>o.role===r); if(x.length)L.push('',`<b>${CR_ROLES[r]}</b>`); x.forEach(o=>{ n++; L.push(`${n}. ${html(o.texte)}${o.fin?` <i>(${html(crJusqua(o.fin,auj))})</i>`:''}`); if(n<=40){ if((n-1)%5===0)B.push([]); B[B.length-1].push({text:'🗑 '+n,callback_data:'o:'+o.id}); } }); });
   dire((mot?`<b>${mot}</b>`:'📒 <b>Ce qui est retenu</b>')+'\n'+L.join('\n')+'\n\nUn bouton efface la ligne. Pour en corriger une, passe par l\'appli.',B); }
 function annulerOp(id){ const o=lire('jarvis_ops').filter(x=>x.id===id)[0]; if(!o)return 'Rien à annuler'; if(o.etat===''){ majLigne('jarvis_ops',o,{etat:'annule'}); return 'Annulé'; }
+  if(o.etat==='fait'&&SV_ANNULABLES.indexOf(o.type)<0)return 'Déjà rangé dans l\'appli : c\'est là qu\'il faut le corriger';
   if(o.etat==='fait'&&!lire('jarvis_ops').some(x=>x.type==='annuler'&&(jsonDe(x.donnees,{})||{}).ref===id)){ noterOp('annuler',{ref:id}); return 'Annulé à la prochaine ouverture'; } return 'Déjà annulé'; }
 function traiterBouton(cb){
-  const p=String(cb.data||'').split(':'), auj=aujourdhui(); let rep='';
+  const d=String(cb.data||''), rep=agir(d,aujourdhui()), q=jsonDe(prop('propose'),{}); if(/^[nvR]/.test(d)||q.data===d||q.non===d||/^z:./.test(d))attendre(null); let vu=true, trace=false;
+  try{ tg('answerCallbackQuery',{callback_query_id:cb.id,text:String(rep).slice(0,190)}); }catch(e){ vu=false; }        // pressé il y a trop longtemps : la bulle ne s'affiche plus
+  try{ trace=marquer(cb,rep); }catch(e){}                                                                             // message trop vieux pour changer : ce qui est fait reste fait
+  if(!vu&&!trace&&rep)dire(html(rep)); }
+// Un geste de bouton, qu'il vienne d'un doigt ou d'un « oui ». Rend la phrase à montrer.
+function agir(data,auj){ const p=data.split(':'); let rep='';
   try{
     if(p[0]==='f'){ const t=donnees().taches.filter(x=>String(x.id)===p[1])[0]; if(!t)rep='Tâche introuvable'; else if(t.completed_at)rep='Déjà faite'; else{ noterOp('fait',{id:p[1]}); rep='✓ '+t.title; } }
     else if(p[0]==='r'){ const n=+String(p[2]).replace('d','')||1, t=donnees().taches.filter(x=>String(x.id)===p[1])[0];
       if(!t)rep='Tâche introuvable'; else{ const due=jvPlus(p[2][0]!=='d'&&t.due_date>auj?t.due_date:auj,n); const j=/^j(\d{4}-\d\d-\d\d)$/.exec(p[2]), le=j?j[1]:due, h=p[3]?p[3].replace(/^(\d\d)-(\d\d)$/,'$1:$2'):''; noterChange(h?'modifier':'reporter',Object.assign({id:p[1],due:le},h?{quand:h}:{})); voir(p[1]); rep='→ '+jvDateFr(le,auj)+(h?' · '+heureFr(h):''); } }
     else if(p[0]==='k'){ const t=ouverte(p[1]); if(!t)rep='Déjà partie'; else{ noterChange('supprimer',{id:p[1]}); rep='🗑 Supprimée'; } }
-    else if(p[0]==='R'){ const l=donnees().taches.filter(x=>!x.completed_at&&x.due_date&&x.due_date<=auj); l.forEach(x=>noterChange('reporter',{id:x.id,due:p[1]})); rep=`→ ${pluriel(l.length,'tâche')} : ${jvDateFr(p[1],auj)}`; }
+    else if(p[0]==='R'){ const l=donnees().taches.filter(x=>!x.completed_at&&x.due_date&&x.due_date<=auj); lot(l.map(x=>noterChange('reporter',{id:x.id,due:p[1]}))); rep=`→ ${pluriel(l.length,'tâche')} : ${jvDateFr(p[1],auj)}`; }
     else if(p[0]==='z')rep=p[1]||'';
     else if(p[0]==='c'){ const o=lire('jarvis_ops').filter(x=>x.id===p[1]&&x.type==='tache')[0], d=o&&jsonDe(o.donnees,null); if(!d)rep='Cette tâche n\'est plus là'; else{ rep=annulerOp(p[1]); if(/^Annulé/.test(rep)){ const v=vers(d.dit||d.titre); rep=demander(v.type,d.dit||d.titre,'telegram',null,{avec:v.avec})?'💬 Question posée':'Pas envoyée'; } } }
     else if(p[0]==='u')rep=trancherUn(p[1],+p[2]);
@@ -525,13 +556,12 @@ function traiterBouton(cb){
     else if(p[0]==='a'){ const d=donnees(), n=coachSeance(d,auj,p[1]==='maison'?{lieu:'maison'}:{minutes:+p[1]||15},true); if(n){ noterOp('seances',{seances:[n]}); direSeance(donnees(),auj); rep='Séance adaptée'; } }
     else if(p[0]==='v'||p[0]==='n')rep=trancher(p[1],p[0]==='v');
   }catch(e){ rep='Échec : '+sansSecret(e); }
-  tg('answerCallbackQuery',{callback_query_id:cb.id,text:String(rep).slice(0,190)});
-  try{ marquer(cb,rep); }catch(e){} }                    // le message est trop vieux pour changer : ce qui est fait reste fait
+  return rep; }
 // Un bouton utilisé laisse sa trace : ce qui a été fait prend sa place, le reste reste utilisable.
-function marquer(cb,rep){ const m=cb.message||{}, k=(m.reply_markup||{}).inline_keyboard, d=String(cb.data), t=d.split(':')[0]; if(!k||!m.message_id||!rep||t==='w'||t==='a'||/^(?:Échec|Pas envoy)/.test(rep))return;
+function marquer(cb,rep){ const m=cb.message||{}, k=(m.reply_markup||{}).inline_keyboard, d=String(cb.data), t=d.split(':')[0]; if(!k||!m.message_id||!rep||t==='w'||t==='a'||/^(?:Échec|Pas envoy)/.test(rep))return false;
   const fin=[{text:String(rep).slice(0,60),callback_data:'z:'}], la=l=>l.some(b=>b.callback_data===d), annule=l=>l.filter(b=>/^x:/.test(b.callback_data));
   const n=/^[ou]$/.test(t)?k.map(l=>l.map(b=>b.callback_data===d?{text:'✓',callback_data:'z:'}:b)):/^[fhspdrq]$/.test(t)?k.reduce((r,l)=>r.concat(la(l)?[fin].concat(annule(l).length?[annule(l)]:[]):/^c:/.test(l[0].callback_data)?[]:[l]),[]):[fin];
-  tg('editMessageReplyMarkup',{chat_id:m.chat.id,message_id:m.message_id,reply_markup:{inline_keyboard:n}}); }
+  tg('editMessageReplyMarkup',{chat_id:m.chat.id,message_id:m.message_id,reply_markup:{inline_keyboard:n}}); return true; }
 
 // ── Le coach ──
 // Les calculs viennent du bloc commun, les mêmes que dans l'appli.
@@ -758,7 +788,7 @@ function demander(type,texte,source,ligne,o){
   // Une réponse nourrie par l'argent ne resservira pas si l'accès se ferme entre-temps.
   if(argent)poser('avecArgent',JSON.stringify(jsonDe(prop('avecArgent'),[]).concat(String(id)).slice(-60)));
   const att=jsonDe(prop('attentes'),{}); att[id]=Object.assign({cle,le:Date.now(),source},o.passe?{passe:true}:{},type==='question'?{chef:true}:{}); poser('attentes',JSON.stringify(att));
-  if(source==='telegram'&&qst)poser('fil',JSON.stringify({id:String(id),avec,le:Date.now()}));
+  if(source==='telegram'&&qst)poser('fil',JSON.stringify(Object.assign({id:String(id),avec,le:Date.now()},svCite?{cite:svCite}:{})));
   if(!muet&&!o.passe)dire(SV_PREPARE[type]?`🤔 Je prépare ${SV_PREPARE[type]}. Compte une à cinq minutes.`:'🤔 Je regarde. La réponse arrive ici, compte une à trois minutes.'); return true; }
 // La réponse de Claude. Tout est vérifié : le mot de passe unique, le type des
 // actions, et que les tâches visées sont bien de celles qu'on lui avait montrées.
@@ -768,7 +798,7 @@ function recevoir(b){
   if(lu&&!lu.actions.length&&!lu.repas&&l.type!=='coach_bilan')return {ok:false,erreur:'« contenu » ne donne rien d\'utilisable : vérifie les dates, les noms de champs et le format demandé'};
   // Il lui manque un sujet : la même demande repart avec, une seule fois, sans que tu aies à la reposer.
   const vers2=l&&/question$/.test(l.type)&&!a.passe&&Array.isArray(b.actions)?b.actions.filter(x=>x&&x.type==='passer').reduce((r,x)=>r.concat(x.vers||x.role||[]),[]).filter(k=>SV_DOMAINES.hasOwnProperty(k)):[];
-  if(vers2.length&&!String(b.reponse||'').trim()){ delete att[b.id]; poser('attentes',JSON.stringify(att)); const f=fil(), la=(f.id===l.id&&f.avec||[]).concat(Object.keys(JV_TYPES).filter(k=>JV_TYPES[k]===l.type)); demander('question',l.texte,a.source,l,{avec:la.concat(vers2),passe:true}); return {ok:true,actions:0}; }
+  if(vers2.length&&!String(b.reponse||'').trim()){ delete att[b.id]; poser('attentes',JSON.stringify(att)); const f=fil(), la=(f.id===l.id&&f.avec||[]).concat(Object.keys(JV_TYPES).filter(k=>JV_TYPES[k]===l.type)); svCite=f.id===l.id&&f.cite||''; demander('question',l.texte,a.source,l,{avec:la.concat(vers2),passe:true}); return {ok:true,actions:0}; }
   const rep=lu?(lu.texte||'C\'est noté.'):b.contenu&&typeof b.contenu==='object'?JSON.stringify(b.contenu):String(b.reponse||'');
   if(!rep.trim())return {ok:false,erreur:'réponse vide'}; if(rep.length>45000)return {ok:false,erreur:'réponse trop longue : 45 000 caractères au plus'};
   delete att[b.id]; poser('attentes',JSON.stringify(att));
@@ -791,11 +821,11 @@ function recevoir(b){
   return {ok:true,actions:ac.length}; }
 // Ce qu'il propose : tout d'un coup, une ligne à la fois, ou rien. « oui » et « non » marchent aussi.
 const SV_LONGUES=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen|coach_bilan)/;
-function proposer(l,ac,auj,taches){ const n=ac.length, det=ac.some(x=>/^(?:seances|menu|ligne|courses)$/.test(x.type)), un=n>1&&n<9?ac.map((x,i)=>({text:'✓ '+(i+1),callback_data:`u:${l.id}:${i}`})):[], B=[]; while(un.length)B.push(un.splice(0,4));
-  dire('<b>Je propose</b>\n'+ac.map((x,i)=>(n>1?`${i+1}. `:'')+html(SV_ACTION_TXT[x.type](x.d,auj,taches))).join('\n'),(det?[[{text:'📖 Voir le détail',callback_data:'w:'+l.id}]]:[]).concat(B,[[{text:n>1?'✓ Tout valider':'✓ Valider',callback_data:'v:'+l.id},{text:'Non merci',callback_data:'n:'+l.id}]])); poser('propose',JSON.stringify({id:l.id,le:Date.now()})); }
+function proposer(l,toutes,auj,taches){ const ac=toutes.filter(Boolean), n=ac.length, det=ac.some(x=>/^(?:seances|menu|ligne|courses)$/.test(x.type)), un=n>1&&n<9?ac.map((x,i)=>({text:'✓ '+(i+1),callback_data:`u:${l.id}:${toutes.indexOf(x)}`})):[], B=[]; while(un.length)B.push(un.splice(0,4));
+  dire('<b>Je propose</b>\n'+ac.map((x,i)=>(n>1?`${i+1}. `:'')+html(SV_ACTION_TXT[x.type](x.d,auj,taches))).join('\n'),(det?[[{text:'📖 Voir le détail',callback_data:'w:'+l.id}]]:[]).concat(B,[[{text:n>1?'✓ Tout valider':'✓ Valider',callback_data:'v:'+l.id},{text:'Non merci',callback_data:'n:'+l.id}]])); attendre({id:l.id}); }
 const appliquer=x=>noterChange(x.type,x.type==='tache'?Object.assign({},x.d,{proj:reglages().projets[0]||''}):x.d,'assistant');
 function trancher(id,oui){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(!l||l.etat!=='a_valider')return 'Déjà traité';
-  if(oui)jsonDe(l.actions,[]).filter(Boolean).forEach(appliquer);
+  if(oui)lot(jsonDe(l.actions,[]).filter(Boolean).map(appliquer));
   majLigne('jarvis_demandes',l,{etat:oui?'validee':'refusee'}); return oui?'C\'est noté':'Laissé de côté'; }
 // Une ligne validée quitte la proposition : l'appli ne la reproposera pas.
 function trancherUn(id,i){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0], ac=l&&jsonDe(l.actions,[]); if(!l||l.etat!=='a_valider'||!ac[i])return 'Déjà traité'; appliquer(ac[i]); ac[i]=null;

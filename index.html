@@ -12238,6 +12238,8 @@ const JV_OPS={
       if(a.imp)t.importance=Number(a.imp); if(a.quand!==undefined)t.quand=a.quand; if(a.ou!==undefined)t.ou=a.ou; return 'changement défait'; }
     if(v.type==='supprimer'&&w.av){ if(jvTache(w.id))return ''; const a=w.av; allTasks.push({...a,id:Number(a.id),importance:Number(a.importance)||3,snoozes:Number(a.snoozes)||0,column:taskColumnFromDate(a.due_date||'')}); return 'tâche remise'; }
     if(v.type==='carnet')return JV_CARNET.trouver('j'+v.id)&&await JV_CARNET.retirer('j'+v.id)?'note effacée':'';
+    // La coche porte l'identifiant de l'opération : une habitude cochée à la main ce jour-là n'est jamais touchée.
+    if(v.type==='habitude'){ const i=habitsLog.findIndex(l=>String(l.id)===v.id); if(i<0)return ''; const [l]=habitsLog.splice(i,1); if(!await rewriteHabitsLog()){ habitsLog.splice(i,0,l); throw new Error('habitudes non enregistrées'); } cacheSet('habitsLog',habitsLog); return 'habitude décochée'; }
     if(v.type==='repas')return REPAS.trouver('j'+v.id)&&await REPAS.retirer('j'+v.id)?'repas retiré':'';
     if(v.type==='mesure'){ if(!mesLoaded)await loadMetrics(); if(!mesVals.some(x=>x.id==='j'+v.id))return ''; await mesDeleteVal('j'+v.id); return 'mesure retirée'; }
     if(v.type==='note'){ const n=await jvNoteDu(v.date), av=n.content||'', ap=av.split('\n').filter(l=>!(l.startsWith('- ')&&l.endsWith(`${jvHeure(v.id)} · ${w.texte}`))).join('\n'); if(ap===av)return ''; n.content=ap; await noteUpsert(n); return 'note retirée'; }
