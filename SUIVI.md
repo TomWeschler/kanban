@@ -117,7 +117,7 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - ADP et Décisions sont masqués, pas supprimés : ni menu, ni carte, ni signal, ni pastille ; Ctrl+K y mène si on les cherche. Pour les remettre : les retirer de `PAGES_MASQUEES`. Les automatismes tournent toujours.
 - Passe complète avant publication : les dix-huit suites au vert.
 
-**Publié en v2.8.0** : le comptable et le conseiller (H). Quatre vues de plus sur la page Finances : Ce mois, Abonnements, Et si ?, Impôts. `tests/conseil.js` : 108 sur 108, `tests/assistant.js` : 35 sur 35, `tests/serveur.js` : 108 sur 108. Passe complète avant publication : les dix-neuf suites au vert.
+**Publié en v2.8.0** : le comptable et le conseiller (H). Quatre vues de plus sur la page Finances : Ce mois, Abonnements, Et si ?, Impôts. `tests/conseil.js` : 108 sur 108, `tests/assistant.js` : 39 sur 39, `tests/serveur.js` : 108 sur 108. Passe complète avant publication : les dix-neuf suites au vert.
 - Tout se calcule dans l'appli, sans IA, section « FINANCES — LE COMPTABLE ET LE CONSEILLER » de `index.html`. Le classeur Finances n'est jamais modifié par ces vues : une ligne trouvée passe par « Placer des lignes » et son aperçu.
 - Tes choix vivent dans les onglets `fin_clotures`, `fin_abos`, `fin_bilans`, `fin_scenarios`, `fin_impots`, `fin_reglages`, compris dans la sauvegarde.
 - Impôts : seuils et taux dans `FC_FISC`, vérifiés le 24 décembre 2026 pour les revenus de 2026. **À revérifier chaque année** ; l'appli l'affiche pour toute autre année.
