@@ -11,9 +11,10 @@
 //   • jarvis_etat     — écrit ici, lu par l'appli (dernière sauvegarde, erreurs).
 // Les onglets de l'appli (tasks, habits…) ne sont JAMAIS modifiés d'ici.
 //
-// Les projets professionnels n'en sortent pas : seules les tâches des projets
-// cochés dans l'appli (« Perso » au départ) passent le filtre `partageable`.
-const SV_VERSION='3';     // 2 : le coach ; 3 : le conseiller financier
+// De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
+// budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
+// restreint à certains projets.
+const SV_VERSION='4';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -79,7 +80,6 @@ function reglages(frais){
   lire('jarvis_config').forEach(o=>{ const v=jsonDe(o.valeur,undefined); if(v!==undefined&&o.cle in JV_DEFAUTS)c[o.cle]=v; });
   c.preparer=Object.assign({},JV_DEFAUTS.preparer,c.preparer);   // un réglage plus ancien que l'option garde les autres
   poser('cfg',JSON.stringify(c).slice(0,8500)); poser('cfgLu',Date.now()); return c; }
-const partageable=(t,c)=>t.project?c.projets.indexOf(t.project)>=0:!!c.sansProjet;
 
 // ── Ce qu'on voit : les tâches du classeur, plus ce qui attend l'appli ──
 function appliquerOps(taches,ops){
@@ -93,7 +93,7 @@ function appliquerOps(taches,ops){
 function donnees(){
   const c=reglages(), ops=lire('jarvis_ops');
   const prio=ops.filter(o=>o.type==='priorites'&&o.etat==='').map(o=>jsonDe(o.donnees,null)).filter(Boolean).pop()||c.priorites;
-  return {cfg:c,ops,priorites:prio,taches:appliquerOps(lire('tasks'),ops).filter(t=>partageable(t,c)),
+  return {cfg:c,ops,priorites:prio,taches:appliquerOps(lire('tasks'),ops).filter(t=>jvVisible(t,c)),
     habitudes:lire('habits').filter(h=>h.active!=='FALSE'),coches:lire('habits_log'),
     objectifs:derniers(lire('goals'),'id').filter(g=>g.status!=='__deleted__'),
     seances:seancesVues(ops),faites:faitesVues(ops),repas:repasVus(ops),
@@ -517,7 +517,9 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+// Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
+const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};

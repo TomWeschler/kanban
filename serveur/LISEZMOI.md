@@ -11,11 +11,12 @@ Il fait ce que l'appli ne peut pas faire quand elle est fermée :
 
 ## Ce qui sort, et ce qui ne sort pas
 
-Seules les tâches des projets cochés dans l'appli (⋯ → Jarvis, « Perso » au départ)
-sont lues. Les tâches DCB, GLD et Airside, l'onglet ADP, ses contacts, ses jalons,
-ses budgets et ses journaux ne partent ni vers Telegram ni vers l'assistant.
-Une tâche sans projet est considérée comme professionnelle, sauf si tu décides
-l'inverse. `tests/serveur.js` le vérifie.
+Toutes tes tâches sont lues, celles des projets ADP comprises : titre, date, heure,
+lieu, importance, projet et reports. Leurs notes et leurs sous-tâches ne partent pas.
+Pour restreindre : ⋯ → **Jarvis** → décoche **Toutes mes tâches**, puis choisis les projets.
+
+L'onglet ADP, lui, n'est jamais lu : ni projets, ni contacts, ni jalons, ni budgets, ni
+journaux ne partent vers Telegram ou vers l'assistant. `tests/serveur.js` le vérifie.
 
 Exception évidente : ce que **tu** écris au bot passe par Telegram.
 
@@ -86,12 +87,15 @@ environnement existent. Reprends au point 3. Ils restent décrits pour pouvoir l
 Pour vérifier : écris au bot « par quoi je commence ? ». Il dit qu'il regarde, puis
 la réponse arrive. Dans l'appli, c'est la page **Jarvis** (G puis J).
 
-**Ce qu'il reçoit** : tes tâches des projets cochés, habitudes, objectifs, mesures
+**À quel moment** : à chaque demande, le serveur relit ton classeur, en tire ce qui sert et
+l'envoie avec ta question. Claude ne garde rien d'une demande à l'autre, sauf ta fiche.
+
+**Ce qu'il reçoit** : tes tâches, habitudes, objectifs, mesures
 (90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière
 nouvelle), ta fiche, et ton japonais pour les demandes de japonais. Pour les demandes de
 sport ou de repas, seulement le coach : ton profil (taille, année de naissance, objectif…),
 tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil. Tes finances :
-seulement si tu l'as choisi, voir plus bas. **Jamais** : l'ADP, les notes, les décisions.
+seulement si tu l'as choisi, voir plus bas. **Jamais** : l'onglet ADP, les notes, les décisions.
 
 **Ce qu'il peut faire** : proposer. Une tâche, un report, une note ne s'appliquent
 qu'après ton « Valider », dans l'appli ou sur Telegram.

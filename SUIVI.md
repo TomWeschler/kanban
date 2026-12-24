@@ -125,6 +125,11 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - L'appli ne conseille jamais un titre : règle à garder.
 - Pas encore essayé en vrai : une question au conseiller, qui demande de recoller `Code.gs`.
 
+**Publié en v2.8.1** : Jarvis voit toutes les tâches, celles des projets ADP comprises, à la demande de l'utilisateur (24/12/2026). `tests/serveur.js` : 113 sur 113, `tests/assistant.js` : 41 sur 41, `tests/jarvis.js` : 39 sur 39.
+- D'une tâche partent le titre, la date, l'heure, le lieu, l'importance, le projet et les reports ; jamais ses notes ni ses sous-tâches. L'onglet ADP n'est toujours pas lu.
+- Réglage `toutes` (vrai au départ), une seule règle pour l'appli et le serveur : `jvVisible` dans `serveur/commun.js`. Un serveur d'avant la version 4 reçoit la liste de tous les projets.
+- Épreuves : jamais de vrai montant dans un jeu de données. L'historique a été réécrit ce jour-là pour en retirer ; les identifiants de commits à partir du 21 décembre 2026 ont donc changé.
+
 **Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Reliée au serveur et lancée une première fois le même jour. Consigne mise à jour pour le coach (v2.6.0). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
 
 **Grande passe de non-régression, sur la v2.5.0**

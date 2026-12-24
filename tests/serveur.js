@@ -76,23 +76,31 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
   e=M.dit('<b>pirate</b> & co'); ok('le texte est échappé',/&lt;b&gt;/i.test(e[0].text),e);
   M.maj.push({update_id:1,message:{chat:{id:42},text:'vieux'}}); const n=M.ops().length; M.S.battement(); ok('un message déjà lu n\'est pas relu',M.ops().length===n);
 }
-{ const M=monde({onglets:{tasks:[TH,tache('1','Payer la cantine','2026-12-24'),tache('2','Payer le loyer','2026-12-24'),tache('3','Réviser contrat DCB','2026-12-24',{proj:'DCB'})]}});
+{ const M=monde({onglets:{jarvis_config:[['cle','valeur','updated_at'],['toutes','false','']],tasks:[TH,tache('1','Payer la cantine','2026-12-24'),tache('2','Payer le loyer','2026-12-24'),tache('3','Réviser contrat DCB','2026-12-24',{proj:'DCB'})]}});
   M.dit('fait : cantine'); ok('« fait » coche la seule qui correspond',M.ops()[0].type==='fait'&&M.ops()[0].d.id==='1',M.ops());
   const e=M.dit('fait payer'); ok('la tâche cochée ne revient plus dans la recherche',M.ops().length===2&&M.ops()[1].d.id==='2',e);
   ok('cocher deux fois ne double rien',M.clic('f:1')==='Déjà faite'&&M.ops().length===2);
   ok('repousser au lendemain',/demain/.test((M.t('tasks').push(tache('4','Vélo','2026-12-24')),M.clic('r:4:1')))&&M.ops()[2].d.due==='2026-12-25');
-  ok('une tâche pro ne se coche pas d\'ici',M.clic('f:3')==='Tâche introuvable'&&!/Réviser/.test(JSON.stringify(M.dit('fait contrat'))));
+  ok('accès restreint : une tâche pro ne se coche pas d\'ici',M.clic('f:3')==='Tâche introuvable'&&!/Réviser/.test(JSON.stringify(M.dit('fait contrat'))));
+  M.t('jarvis_config').pop(); M.props.cfgLu='0'; M.dit('fait contrat'); ok('au départ, elle se coche comme une autre',M.ops().some(o=>o.type==='fait'&&o.d.id==='3'),M.ops());
 }
 
-// 3. Aucune donnée professionnelle ne sort
+// 3. Ce qui sort des tâches : toutes au départ, ou les projets choisis. L'onglet ADP, jamais.
+{ const IA={CLAUDE_URL:'https://api.anthropic.com/v1/claude_code/routines/x/fire',CLAUDE_JETON:'tok',URL:'https://script.google.com/macros/s/A/exec'}, monter=(...cfg)=>{ const M=monde({le:'2026-12-24T07:31',envois:true,props:IA,
+    onglets:{tasks:[TH,tache('1','Audit DCB','2026-12-20',{proj:'DCB',imp:5}),tache('2','Rappeler le garage','2026-12-24',{proj:''}),tache('3','Acheter du pain','2026-12-24')],
+      adp_projects:[['id','name'],['1','SECRETPRO projet']],adp_contacts:[['id','name'],['1','SECRETPRO contact']],adp_milestones:[['id','title'],['1','SECRETPRO jalon']],adp_budget:[['id','nature'],['1','SECRETPRO budget']],notes:[['id','title','content'],['1','SECRETPRO note','SECRETPRO']],
+      jarvis_config:[['cle','valeur','updated_at'],...cfg]}}); M.t('tasks')[1][TH.indexOf('notes')]='SECRETPRO note de tâche'; M.S.battement(); M.dit('/taches'); M.dit('que dois-je faire en premier ?'); return M; }, q=M=>JSON.parse(M.appels.filter(a=>/anthropic/.test(a.u)).map(a=>a.c.text).filter(t=>/en premier/.test(t)).pop()).donnees;
+  let M=monter(); ok('au départ, l\'assistant voit toutes les tâches',q(M).taches.map(t=>t.titre).sort().join()==='Acheter du pain,Audit DCB,Rappeler le garage',q(M).taches); ok('...avec leur projet',q(M).taches.some(t=>t.projet==='DCB'));
+  ok('...mais ni l\'onglet ADP, ni les notes, ni celles des tâches',!/SECRETPRO/.test(tout(M)),(/.{60}SECRETPRO.{40}/.exec(tout(M))||[''])[0]);
+  M=monter(['toutes','false','']); ok('restreint : seulement les projets choisis',q(M).taches.map(t=>t.titre).join()==='Acheter du pain'&&!/Audit DCB|Rappeler le garage/.test(tout(M)),q(M).taches); }
 { const M=monde({le:'2026-12-24T07:31',envois:true,props:{CLAUDE_URL:'https://api.anthropic.com/v1/claude_code/routines/x/fire',CLAUDE_JETON:'tok',URL:'https://script.google.com/macros/s/A/exec'},
   onglets:{tasks:[TH,tache('1','SECRETPRO audit','2026-12-20',{proj:'DCB',imp:5,rep:9}),tache('2','SECRETPRO sans projet','2026-12-24',{proj:''}),tache('3','Acheter du pain','2026-12-24'),tache('9','SECRETPRO fini','2026-12-20',{proj:'GLD',fait:'2026-12-23'})],
     adp_projects:[['id','name'],['1','SECRETPRO projet']],adp_contacts:[['id','name'],['1','SECRETPRO contact']],
-    jarvis_config:[['cle','valeur','updated_at'],['preparer','{"revue":true,"lecon":true,"bilan":true}','']]}});
+    jarvis_config:[['cle','valeur','updated_at'],['toutes','false',''],['preparer','{"revue":true,"lecon":true,"bilan":true}','']]}});
   M.S.battement(); M.dit('/jour'); M.dit('/taches'); M.dit('/soir'); M.dit('que dois-je faire en premier ?');
   ok('le brief part à l\'heure',JSON.parse(M.props.envois).matin==='2026-12-24');
   ok('l\'assistant est appelé',M.appels.some(a=>/anthropic/.test(a.u)));
-  ok('AUCUN mot des projets pro vers Telegram ni vers Claude',!/SECRETPRO/.test(tout(M)),(/.{60}SECRETPRO.{40}/.exec(tout(M))||[''])[0]);
+  ok('accès restreint : AUCUN mot des projets pro vers Telegram ni vers Claude',!/SECRETPRO/.test(tout(M)),(/.{60}SECRETPRO.{40}/.exec(tout(M))||[''])[0]);
   ok('la tâche perso, elle, y est',/Acheter du pain/.test(tout(M)));
 }
 
@@ -128,7 +136,7 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
 
 // 6. L'assistant
 { const M=monde({props:{CLAUDE_URL:'https://api.anthropic.com/v1/claude_code/routines/x/fire',CLAUDE_JETON:'tok',URL:'https://script.google.com/macros/s/A/exec',SECRET:'k'},
-    onglets:{tasks:[TH,tache('1','Vélo','2026-12-24'),tache('8','Audit','2026-12-24',{proj:'DCB'})]}});
+    onglets:{jarvis_config:[['cle','valeur','updated_at'],['toutes','false','']],tasks:[TH,tache('1','Vélo','2026-12-24'),tache('8','Audit','2026-12-24',{proj:'DCB'})]}});
   M.dit('que faire ce soir ?'); const a=M.appels.find(x=>/anthropic/.test(x.u)), q=JSON.parse(a.c.text);
   ok('la question part avec les données et une clé unique',q.demande==='que faire ce soir ?'&&q.cle&&q.donnees.taches.length===1&&a.h.Authorization==='Bearer tok',q);
   const poste=b=>JSON.parse(M.S.doPost({postData:{contents:JSON.stringify(b)},parameter:{}}).t);
