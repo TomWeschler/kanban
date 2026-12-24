@@ -19,7 +19,7 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | Tu veux | Tu écris | Il répond |
 |---|---|---|
 | **Noter** | `payer la cantine vendredi 18h` · `rappelle-moi dans 2 h de sortir le linge` · `mangé 3 œufs et du riz` · `poids 82,4` · `note : …` | tout de suite |
-| **Voir** | `bonjour` · `j'ai quoi demain ?` · `et lundi ?` · `ma semaine` · `ma séance` · `mon assiette` · `mes objectifs` · `mes habitudes` | tout de suite |
+| **Voir** | `bonjour` · `j'ai quoi demain ?` · `et lundi ?` · `ma semaine` · `toutes mes tâches` · `ma séance` · `mon assiette` · `mes objectifs` · `mes habitudes` | tout de suite |
 | **Changer** | `c'est fait pour la cantine` · `décale le dentiste à jeudi 10h` · `reporte tout à demain` · `supprime le rendez-vous` | tout de suite |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
@@ -27,9 +27,12 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 
 Quelques réflexes :
 
-- **`oui` ou `non`** répond à sa dernière proposition. Les boutons numérotés valident une seule ligne.
-- **`annule`** défait ce qui vient d'être noté ou changé. Supprimer demande toujours confirmation.
-- **Une date ou une heure seule** (`plutôt mardi`, `18h`) corrige la tâche dont vous venez de parler.
+- **`oui` ou `non`** répond à sa dernière question. Si vous avez parlé d'autre chose depuis, il te remontre
+  sa proposition avant de l'appliquer. Les boutons numérotés valident une seule ligne.
+- **`annule`** défait ce qui vient d'être noté ou changé, et tout ce qu'un seul « oui » a validé.
+  Supprimer demande toujours confirmation. Seule une séance déjà rangée se corrige dans l'appli.
+- **Une date ou une heure seule** (`plutôt mardi`, `18h`, `10h30, à la maison`) corrige la tâche dont
+  vous venez de parler, ou répond au « à quel moment, et où ? » du matin.
 - **S'il te pose une question**, réponds simplement : il garde le fil. Pour revenir sur un ancien
   message, utilise « Répondre » de Telegram.
 - **S'il a mal compris** : `tâche : …` force une tâche, `? …` force une question, et le bouton « C'était une

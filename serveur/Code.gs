@@ -240,7 +240,7 @@ const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu
 • <i>mangé 3 œufs et du riz</i> · <i>poids 82,4</i> · <i>note : …</i>
 
 <b>Voir</b>, tout de suite
-• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>mes objectifs</i>
+• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>toutes mes tâches</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>mes objectifs</i>
 
 <b>Changer</b>
 • <i>c'est fait pour la cantine</i> · <i>décale le dentiste à jeudi 10h</i> · <i>supprime le rendez-vous</i>
