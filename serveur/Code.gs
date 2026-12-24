@@ -28,7 +28,7 @@ const SV_COLONNES={
   tasks:['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by','quand','ou'],
   habits:['id','title','frequency','reward_eur','category','active'],
   habits_log:['id','habit_id','date'],
-  goals:['id','parent_id','horizon','category','title','description','progress','reward','status','target_date','icon','checkpoints','level','reward_eur'],
+  goals:['id','parent_id','horizon','category','title','description','progress','reward','status','target_date','icon','checkpoints','level','reward_eur','source'],
   sport_plan:['date','type','duration_min','title'],sport_log:['date','status'],
   metric_defs:['key','label','unit','color','target','direction','cadence','icon','active'],metrics:['id','date','key','value','note','updated_at']};
 
@@ -101,7 +101,7 @@ function donnees(){
 const seulementLe=(freq,j)=>{ const dow=jvJourSem(j), dom=+j.slice(8); freq=String(freq||'');
   if(freq==='daily')return true; if(freq.indexOf('weekly:')===0)return freq.slice(7).split(',').map(Number).indexOf(dow)>=0;
   const p=freq.split(':'); if(p[0]==='monthly'&&p[1]==='day')return dom===+p[2]; if(p[0]==='monthly'&&p[1]==='first')return dow===+p[2]&&dom<=7; return false; };
-function avancement(g){ const e=jsonDe(g.checkpoints,null); if(Array.isArray(e)&&e.length)return Math.round(e.filter(x=>x.d).length/e.length*100); return Math.max(0,Math.min(100,parseInt(g.progress,10)||0)); }
+function avancement(g){ if(g.source)return Math.max(0,Math.min(100,parseInt(g.progress,10)||0)); const e=jsonDe(g.checkpoints,null); if(Array.isArray(e)&&e.length)return Math.round(e.filter(x=>x.d).length/e.length*100); return Math.max(0,Math.min(100,parseInt(g.progress,10)||0)); }
 
 // ── La file d'alertes : une seule, vidée trois fois par jour ──
 // niveau : 1 = à traiter, 2 = à surveiller, 3 = bon à savoir. `tous` = nombre de
@@ -361,7 +361,7 @@ function battement(){
     if(min%5===0&&min>=300&&prop('CLAUDE_URL'))try{ demandesEnAttente(); preparations(auj,h); }catch(e){ noterErreur('assistant',e); }
     if(min>=180&&(jsonDe(prop('sauvegarde'),{}).date!==auj)&&prop('sauvegardeEssai')!==auj+h.slice(0,2)){ poser('sauvegardeEssai',auj+h.slice(0,2)); if(sauvegarder().ok)try{ nettoyer(auj); }catch(e){ noterErreur('ménage',e); } }
     if(prop('TELEGRAM_CHAT')){ const c=reglages(), faits=jsonDe(prop('envois'),{});
-      ['matin','midi','soir'].forEach(k=>{ const s=minutesDe(c.envois[k]); if(!c.actifs[k]||faits[k]===auj||min<s||min>=s+180)return;
+      ['matin','midi','soir'].forEach(k=>{ const s=minutesDe(c.envois[k]); if(!c.actifs[k]||faits[k]===auj||min<s||min>=s+180||(k==='soir'&&c.cloture===auj))return;   // déjà close dans l'appli
         const es=faits.essais&&faits.essais.jour===auj?faits.essais:{jour:auj,n:0}; if(es.n>=6)return;
         try{ envoyer(k); faits[k]=auj; }catch(e){ es.n++; noterErreur('envoi du '+k,e); } faits.essais=es; poser('envois',JSON.stringify(faits)); }); }
     if(min%30===0)etat('battement',{le:auj+' '+h,version:SV_VERSION,telegram:!!prop('TELEGRAM_CHAT'),assistant:!!prop('CLAUDE_URL'),mode:prop('mode')||'releve'});
@@ -409,7 +409,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,preparer:{revue:false,lecon:false,bilan:false}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,cloture:'',preparer:{revue:false,lecon:false,bilan:false}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};

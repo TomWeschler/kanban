@@ -112,6 +112,7 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
 { const M=monde({envois:true,le:'2026-12-24T07:31'}); M.casse.sendMessage='panne'; M.S.battement();
   ok('un envoi raté est retenté, puis abandonné',!JSON.parse(M.props.envois).matin&&(()=>{ for(let i=0;i<10;i++)M.S.battement(); return JSON.parse(M.props.envois).essais.n===6; })());
   ok('l\'erreur est notée sans le jeton',/panne/.test(JSON.stringify(M.t('jarvis_etat')))&&!/SECRETBOT/.test(JSON.stringify(M.t('jarvis_etat')))); }
+{ const M=monde({envois:true,le:'2026-12-24T21:05',onglets:{jarvis_config:[['cle','valeur','updated_at'],['cloture','"2026-12-24"','']]}}); M.S.battement(); ok('journée close dans l\'appli : pas de message du soir',M.envois.length===0,M.envois); }
 { const M=monde({envois:true,le:'2026-12-24T11:45'}); M.S.battement(); ok('un matin manqué de plus de trois heures n\'est pas rattrapé',M.envois.length===0); }
 
 // 5. La sauvegarde
