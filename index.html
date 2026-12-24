@@ -5178,7 +5178,7 @@ const JV_VIDES=/^(?:les|des|une|mes|mon|ses|son|leur|pour|avec|aux|dans|sur|par|
 const jvMots=t=>jvPlat(t).split(/[^a-z0-9]+/).filter(x=>x.length>2&&!JV_VIDES.test(x)).map(x=>x.length>4?x.replace(/s$/,''):x);
 const jvTrouver=(t,l)=>{ const m=jvMots(t); return m.length?l.filter(x=>m.every(w=>jvPlat(x.title).indexOf(w)>=0)):[]; };
 // Une demande sans point d'interrogation. Lue avec ses accents : « résumé » n'est pas « résume ».
-const JV_PRIE=/^(?:(?:est-ce que )?tu (?:peux|pourrais|penses|crois|sais|as|vois)|(?:peux|pourrais|penses|crois|sais|as)[- ]tu|(?:dis|explique|donne|propose|montre|aide|fais|prépare|prepare|trouve|conseille|résume|resume|raconte|parle|liste|redis|refais|calcule|traduis|corrige)[- ]moi|fais (?:le|un) point|j'aimerais (?:savoir|que tu|ton avis)|je (?:veux|voudrais) (?:savoir|que tu|ton avis)|explique|traduis|corrige)(?![a-zà-ÿ])/i;
+const JV_PRIE=/^(?:(?:est-ce que )?tu (?:peux|pourrais|penses|crois|sais|as|vois)|(?:peux|pourrais|penses|crois|sais|as)[- ]tu|(?:dis|explique|donne|propose|montre|aide|fais|prépare|prepare|trouve|conseille|résume|resume|raconte|parle|liste|redis|refais|calcule|traduis|corrige)[- ]moi|fais (?:le|un) point|j'aimerais (?:savoir|que tu|ton avis)|je (?:veux|voudrais) (?:savoir|que tu|ton avis)|explique|traduis|corrige|résume|resume)(?![a-zà-ÿ])/i;
 // Jusqu'à quand : la date dite (« pas dispo mardi »), quatre semaines pour ce qui passe, toujours pour une préférence.
 function crFin(t,due,auj,garde){ const p=jvPlat(t); let dit='';
   if(due&&due>=auj&&!/\bdepuis\b/.test(p))dit=/\bsemaine prochaine\b/.test(p)?jvPlus(due,6):/\bmois prochain\b/.test(p)?jvPlus(jvPlusMois(due,1),-1):/\bweek-?end\b/.test(p)?jvPlus(due,1):due;
@@ -5208,7 +5208,9 @@ function jvPhrase(texte,o){
   if(libre&&(m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
   if(libre&&!/\?\s*$/.test(plat)&&(m=/^(?:(?:ca y est|voila)[, ]+)?(?:(?:c'est|j'ai)\s+)?(?:(?:bien|enfin|deja)\s+)?(?:fait|fini|termine)\s*[:,-]?\s+(?:(?:pour|de|avec)\s+)?(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
   // « mangé 3 œufs » ou « midi : poulet riz » ; sans les deux-points, « déjeuner avec Paul » reste une tâche.
-  if(libre&&(m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if(libre&&(m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length);
+    const mo=/(?:^|[\s,]+)(?:(?:ce|a|au)\s+)(petit[- ]dej(?:euner)?|matin|midi|dejeuner|gouter|soir|diner)(?=\s*(?:[,:.!]|$))/.exec(jvPlat(r.titre)); if(mo&&!r.moment){ const x=(r.titre.slice(0,mo.index)+' '+r.titre.slice(mo.index+mo[0].length)).replace(/^[\s,:]+|[\s,:.!]+$/g,''); if(x){ r.titre=x; r.moment=/^(petit|matin)/.test(mo[1])?'matin':/^(dej|midi)/.test(mo[1])?'midi':/^gou/.test(mo[1])?'gouter':'soir'; } }
+    return r; }
   if(libre&&(m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
     const d=mesures.find(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1]);
     if(d&&(!m[3]||jvPlat(d.unit||'')===m[3])){ r.type='mesure'; r.cle=d.key; r.valeur=parseFloat(m[2].replace(',','.')); r.titre=d.label; return r; } }
@@ -5277,7 +5279,7 @@ function jvPhrase(texte,o){
   if(garde||confie){ const x=garde?dit:dit.slice((CR_AMORCE.exec(jvPlat(dit))||[''])[0].length); r.type='carnet'; r.titre=x[0].toUpperCase()+x.slice(1); r.role=crRole(x); r.fin=crFin(x,r.due,auj,garde); return r; }
   // Le titre : ce qui reste, sans les formules d'amorce ni les mots orphelins.
   let t=brut.replace(/\s+/g,' ').trim(), p0;
-  do{ p0=t; t=t.replace(/^(ajoute[rz]?|nouvelle t[âa]che|rappelle[- ]moi( de| d['’])?|fais[- ]moi penser( à| a| de| d['’])?|il faut( que je| penser à)?|n['’]oublie pas( de| d['’])?|je dois|penser à)\s*[:,]?\s*/i,'').replace(/^[\s,;:.-]+/,''); }while(t!==p0);
+  do{ p0=t; t=t.replace(/^(ajoute[rz]?|nouvelle t[âa]che|rappelle[- ]moi( de| d['’])?|fais[- ]moi penser( à| a| de| d['’])?|(?:il )?faut( que je(?![a-zà-ÿ])| que j['’]| penser à)?|n['’]oublie pas( de| d['’])?|je dois|pense[rz]? à)\s*[:,]?\s*/i,'').replace(/^[\s,;:.-]+/,''); }while(t!==p0);
   do{ p0=t; t=t.replace(/[\s,;:-]+$/,'').replace(/\s(le|la|à|a|pour|avant|de|du|au|vers|dès|et)$/i,''); }while(t!==p0);
   t=t.replace(/\s+([,.])/g,'$1').replace(/\s*,\s*,/g,',').trim();
   r.vide=!t; r.titre=t?t[0].toUpperCase()+t.slice(1):r.texte;      // rien qu'une date ou une heure : elle peut viser la tâche dont on parlait
