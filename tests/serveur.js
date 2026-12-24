@@ -156,7 +156,7 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
   ok('...et rien d\'autre que le japonais',!q.donnees.taches&&!/Audit/.test(JSON.stringify(q)),Object.keys(q.donnees)); M.envois.length=0;
   const r=JSON.parse(M.S.doPost({postData:{contents:JSON.stringify({type:'reponse',id:q.id,cle:q.cle,contenu:{titre:'は et が'},resume:'x'})},parameter:{}}).t); ok('elle arrive sans réveiller personne',r.ok&&M.envois.length===0,M.envois);
   M.maintenant='2026-12-25T07:31'; M.S.battement(); ok('...et s\'annonce dans le brief',M.envois.some(e=>/Leçon prête : は et が/.test(e.text)),M.envois); }
-{ const M=monde({le:'2026-12-27T17:05',props:{CLAUDE_URL:'https://api.anthropic.com/f',CLAUDE_JETON:'t',URL:'u'},onglets:{jarvis_config:[['cle','valeur','updated_at'],['preparer','{"revue":true}','']]}});
+{ const M=monde({le:'2026-12-27T17:05',props:{CLAUDE_URL:'https://api.anthropic.com/f',CLAUDE_JETON:'t',URL:'u'},onglets:{jarvis_config:[['cle','valeur','updated_at'],['preparer','{"revue":true,"lecon":false,"bilan":false}','']]}});
   M.S.battement(); M.S.battement(); M.maintenant='2026-12-27T17:10'; M.S.battement(); ok('la revue du dimanche se prépare une seule fois',M.appels.filter(x=>/anthropic/.test(x.u)).length===1); }
 
 // 7. Mode instantané
@@ -171,6 +171,47 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
   M.S.nettoyer('2026-12-24'); ok('le ménage garde ce qui attend et ce qui est récent',M.ops().map(o=>o.id).join()==='2,3',M.ops());
   M.casse.verrou=true; M.appels.length=0; M.S.battement(); ok('deux battements ne se chevauchent pas',M.appels.length===0); }
 ok('aucun secret dans le fichier publié',!/\d{8,}:[A-Za-z0-9_-]{30,}|sk-ant-/.test(SRC));
+// ── Le coach (données fictives) ──
+{ const PL=['date','type','duration_min','title','content','bonus'], LG=['date','status','exercises','feeling','weight_kg','comment','bonus_done'], RP=['id','date','moment','texte','kcal','prot','statut','updated_at'], C=['cle','valeur','updated_at'];
+  const prof=JSON.stringify({sexe:'h',naissance:1990,taille:180,cible:78,jours:[1,3,5],minutes:30,lieu:'machines',maison:['corps','kettlebell'],kb:'8, 12',exclus:'thon',eviter:'',gouts:''});
+  const ex=l=>JSON.stringify(l.map(([e,w,s])=>({ex:e,weight:String(w||''),status:s||'done'}))), defs=[['key','label','unit','color','target','direction','cadence','icon','active'],['poids','Poids','kg','','','','','','TRUE'],['sommeil','Sommeil','h','','','','','','TRUE'],['pas','Pas','pas','','','','','','TRUE']];
+  const mes=[['id','date','key','value','note','updated_at'],['a','2026-12-01','poids','91'],['b','2026-12-10','poids','90,4'],['c','2026-12-20','poids','90']]; for(let i=1;i<9;i++)mes.push(['p'+i,'2026-12-'+(10+i),'pas','4700']);
+  const base=(o={})=>monde(Object.assign({le:'2026-12-25T07:31',props:{},onglets:Object.assign({jarvis_config:[C,['coach',prof,'']],sport_plan:[PL,['2026-12-23','Muscu','30','Séance A — jambes, pecs, dos','- Presse horizontale **3×10** @100kg','']],
+    sport_log:[LG,['2026-12-16','done',ex([['Presse horizontale 3×10',100]]),'4'],['2026-12-18','done',ex([['Tirage vertical machine 3×10',45]]),'4'],['2026-12-21','done',ex([['Presse horizontale 3×10',100]]),'4'],['2026-12-23','done',ex([['Presse horizontale 3×10',100]]),'4','','genou un peu raide']],metric_defs:defs,metrics:mes,
+    tasks:[TH,tache('8','Audit fournisseur','2026-12-24',{proj:'Client X'})],sport_program:[['date','description'],['2026-06-01','Ancien cap'],['2026-11-01','Cap actuel : trois séances courtes']]},o.onglets)},o.monde));
+  const jour=M=>{ M.props.envois=JSON.stringify({matin:'2026-12-25',midi:'2026-12-25',soir:'2026-12-25'}); M.props.sauvegarde=JSON.stringify({date:'2026-12-25',ok:true}); return M; };
+  let M=jour(base()); let e=M.dit('/seance')[0];
+  ok('/seance propose la séance suivante, chargée sur ce qui a été tenu',/Séance B/.test(e.text)&&/Tirage vertical machine <b>3×10<\/b> à 47,5 kg/.test(e.text)&&/Duo 1/.test(e.text),e.text);
+  ok('...avec faite, en partie, sautée, 15 min et à la maison',e.reply_markup.inline_keyboard.flat().map(b=>b.callback_data).join()==='s:done:2026-12-25,s:partial:2026-12-25,s:skipped:2026-12-25,a:15,a:maison');
+  M.clic('a:15'); let o=M.ops().filter(x=>x.type==='seances')[0]; ok('« 15 min » raccourcit et enregistre la séance',o&&o.d.seances[0].duration<=15&&o.d.seances[0].content.split('\n').filter(l=>l[0]==='-').length===3,o);
+  M.clic('s:done:2026-12-25'); ok('« Faite » note la séance',M.ops().some(x=>x.type==='seance'&&x.d.statut==='done'&&x.d.date==='2026-12-25')); ok('...et /seance s\'en souvient',/Déjà notée : faite/.test(M.dit('/seance')[0].text));
+  M=jour(base()); M.clic('a:maison'); o=M.ops()[0]; ok('« À la maison » n\'emploie que le matériel de la maison',o.d.seances[0].type==='Mixte'&&!/machine|horizontale/.test(o.d.seances[0].content),o.d.seances[0].content);
+  M=jour(base()); e=M.dit('mangé 3 œufs et 200 g de riz')[0]; o=M.ops()[0];
+  ok('un repas en une phrase est estimé et noté',o.type==='repas'&&o.d.kcal===510&&o.d.prot===27&&o.d.moment==='matin'&&o.d.date==='2026-12-25',o); ok('...avec le total du jour et la cible',/27 g sur 125/.test(e.text)&&/510 kcal sur \d+/.test(e.text),e.text);
+  ok('...qui s\'annule',M.clic('x:'+o.id)==='Annulé'&&/Rien de noté/.test(M.dit('/repas')[0].text));
+  M.dit('midi : poulet, riz, yaourt'); e=M.dit('/repas')[0]; ok('/repas dit où on en est et comment finir, sans l\'aliment exclu',/Midi : poulet, riz, yaourt/.test(e.text)&&/Il manque \d+ g/.test(e.text)&&!/thon/.test(e.text),e.text);
+  ok('sans l\'assistant, un plat inconnu le dit',/Je ne connais pas/.test(M.dit('mangé blanquette')[0].text));
+  // Avec l'assistant
+  const IA={CLAUDE_URL:'https://api.anthropic.com/f',CLAUDE_JETON:'t',URL:'https://script.google.com/macros/s/A/exec'}, dem=M=>JSON.parse(M.appels.filter(x=>/anthropic/.test(x.u)).pop().c.text), rend=(M,q,x)=>JSON.parse(M.S.doPost({postData:{contents:JSON.stringify(Object.assign({type:'reponse',id:q.id,cle:q.cle},x))},parameter:{}}).t);
+  M=jour(base({monde:{props:IA}})); M.dit('mangé blanquette de la cantine'); let q=dem(M); ok('un plat inconnu part chez l\'assistant',q.type==='coach_repas'&&JSON.parse(q.demande).texte==='blanquette de la cantine'&&/Estime/.test(q.consigne),q.type);
+  M.envois.length=0; rend(M,q,{contenu:{kcal:620,prot:35,mot:'Portion de 300 g avec du riz.'}}); o=M.ops()[0]; ok('...et son estimation se note seule',o.type==='repas'&&o.d.kcal===620&&/35 g sur/.test(M.envois[0].text),M.envois);
+  M=jour(base({monde:{props:IA}})); M.dit('Je fais quoi pour mes courbatures ?'); q=dem(M); const K=q.donnees.coach||{};
+  ok('une question de sport va au coach',q.type==='coach_question'); ok('...avec le cap le plus récent, les besoins, ce qui est fait et une base',/Cap actuel/.test(K.ligne_directrice.texte)&&K.besoins.prot===125&&K.fait.length===4&&K.base.length===7&&K.profil.age===36,Object.keys(K));
+  ok('...et rien d\'autre : ni tâche, ni projet, ni habitude',!q.donnees.taches&&!q.donnees.habitudes&&!/Audit|Client X/.test(JSON.stringify(q)),Object.keys(q.donnees));
+  ok('une question ordinaire reste chez Jarvis',(M.dit('Par quoi je commence ?'),dem(M).type==='question'&&!dem(M).donnees.coach));
+  M=base({monde:{le:'2026-12-27T18:05',props:IA},onglets:{jarvis_config:[C,['coach',prof,''],['preparer','{"revue":false,"lecon":false}','']]}}); M.props.envois=JSON.stringify({matin:'2026-12-27',midi:'2026-12-27',soir:'2026-12-27'}); M.S.battement(); M.maintenant='2026-12-27T18:10'; M.S.battement();
+  const ds=M.appels.filter(x=>/anthropic/.test(x.u)); ok('la semaine se prépare le dimanche soir, une fois',ds.length===1&&dem(M).type==='coach_semaine',ds.length); q=dem(M); ok('...à partir du lundi',q.donnees.coach.base[0].date==='2026-12-28',q.donnees.coach.base[0]);
+  ok('un contenu inutilisable est refusé, avec la raison',/contenu/.test(rend(M,q,{contenu:{seances:[{date:'demain'}]}}).erreur||''));
+  M.envois.length=0; const r=rend(M,q,{resume:'Trois séances.',contenu:{mot:'Trois séances courtes.',seances:[{date:'2026-12-28',type:'Muscu',minutes:30,titre:'Séance C',contenu:'- Presse horizontale **3×10** @105kg',bonus:'Marche'},{date:'2020-01-01',type:'Muscu'},{date:'2026-12-29',type:'Repos',minutes:0,titre:'Repos',bonus:'Étirements'}]}});
+  ok('la proposition attend une validation, sans la date passée',r.ok&&M.t('jarvis_demandes')[1][5]==='a_valider'&&M.t('jarvis_demandes')[1][6]==='Trois séances courtes.'&&/demain : Séance C \(30 min\)/.test(M.envois[1].text)&&!M.ops().length,M.envois.map(x=>x.text));
+  M.clic('v:'+q.id); ok('« Valider » confie les séances à l\'appli',M.ops()[0].type==='seances'&&M.ops()[0].d.seances.length===2);
+  M=jour(base({monde:{props:IA}})); M.S.demander('coach_menu','menu','app'); q=dem(M); ok('le menu reçoit les besoins et les sept jours, pas les séances passées',q.donnees.coach.jours_a_couvrir.length===7&&!q.donnees.coach.fait&&/125/.test(JSON.stringify(q.donnees.coach.besoins)));
+  rend(M,q,{contenu:{mot:'ok',jours:[{date:'2026-12-28',repas:[{moment:'midi',texte:'Poulet riz',kcal:600,prot:40},{moment:'nuit',texte:'x'}]}],courses:['Riz 1 kg','Poulet 600 g']}}); const ac=JSON.parse(M.t('jarvis_demandes')[1][7]); ok('...et rend un menu et une liste de courses',ac.map(x=>x.type).join()==='menu,courses'&&ac[0].d.repas.length===1&&ac[1].d.articles.length===2,ac);
+  // Les messages du jour
+  M=base({monde:{envois:true}}); M.S.battement(); ok('le brief annonce la séance du coach, même sans programme écrit',/🏃 Séance B/.test(M.envois[0].text)&&/\/seance/.test(M.envois[0].text),M.envois[0].text);
+  M=base({monde:{le:'2026-12-23T21:01',envois:true},onglets:{repas:[RP,['1','2026-12-23','midi','poulet','500','40','mange',''],['2','2026-12-23','soir','prévu','500','40','prevu','']],sport_log:[LG]}}); M.props.envois=JSON.stringify({matin:'2026-12-23',midi:'2026-12-23'}); M.S.battement(); e=M.envois[0]||{text:''};
+  ok('la clôture compte l\'assiette et demande si la séance est faite',/40 g de protéines sur 125/.test(e.text)&&/faite \?/.test(e.text)&&JSON.stringify(e.reply_markup).includes('s:done:2026-12-23'),e.text);
+  M=monde(); ok('sans profil de coach, rien ne change',!/🏃/.test(M.dit('/jour')[0].text)); }
 { const D='// ── Bloc commun', F='// ── Fin du bloc commun ──', bloc=s=>{ const a=s.indexOf(D), b=s.indexOf(F); return a<0||b<0?null:s.slice(a,b); }, app=bloc(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'));
   ok('le bloc commun est identique dans l\'appli et le serveur',app&&app===bloc(SRC),app?'différent':'absent de index.html'); }
 R.forEach(([n,o,d])=>{ console.log((o?'✅ ':'❌ ')+n+(o?'':'  → '+d)); });

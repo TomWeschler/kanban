@@ -29,7 +29,8 @@ const SV_COLONNES={
   habits:['id','title','frequency','reward_eur','category','active'],
   habits_log:['id','habit_id','date'],
   goals:['id','parent_id','horizon','category','title','description','progress','reward','status','target_date','icon','checkpoints','level','reward_eur','source'],
-  sport_plan:['date','type','duration_min','title'],sport_log:['date','status'],
+  sport_plan:['date','type','duration_min','title','content','bonus'],sport_log:['date','status','exercises','feeling','weight_kg','comment','bonus_done'],sport_program:['date','description'],
+  repas:['id','date','moment','texte','kcal','prot','statut','updated_at'],
   metric_defs:['key','label','unit','color','target','direction','cadence','icon','active'],metrics:['id','date','key','value','note','updated_at']};
 
 // ── Petits outils ──
@@ -76,6 +77,7 @@ function reglages(frais){
   const vu=+prop('cfgLu')||0; if(!frais&&Date.now()-vu<600000){ const c=jsonDe(prop('cfg'),null); if(c)return c; }
   const c=JSON.parse(JSON.stringify(JV_DEFAUTS));
   lire('jarvis_config').forEach(o=>{ const v=jsonDe(o.valeur,undefined); if(v!==undefined&&o.cle in JV_DEFAUTS)c[o.cle]=v; });
+  c.preparer=Object.assign({},JV_DEFAUTS.preparer,c.preparer);   // un réglage plus ancien que l'option garde les autres
   poser('cfg',JSON.stringify(c).slice(0,8500)); poser('cfgLu',Date.now()); return c; }
 const partageable=(t,c)=>t.project?c.projets.indexOf(t.project)>=0:!!c.sansProjet;
 
@@ -94,10 +96,15 @@ function donnees(){
   return {cfg:c,ops,priorites:prio,taches:appliquerOps(lire('tasks'),ops).filter(t=>partageable(t,c)),
     habitudes:lire('habits').filter(h=>h.active!=='FALSE'),coches:lire('habits_log'),
     objectifs:derniers(lire('goals'),'id').filter(g=>g.status!=='__deleted__'),
-    seances:derniers(lire('sport_plan'),'date'),faites:derniers(lire('sport_log'),'date'),
+    seances:seancesVues(ops),faites:faitesVues(ops),repas:repasVus(ops),
     mesures:derniers(lire('metric_defs'),'key').filter(m=>m.active!=='FALSE'),points:derniers(lire('metrics'),'id').filter(p=>p.key&&p.date),
     papiers:derniers(lire('papiers'),'id').filter(p=>p.statut!=='supprime'&&p.statut!=='clos'),
     proches:derniers(lire('proches'),'id').filter(p=>p.statut!=='supprime')}; }
+// Le sport et les repas : ce que l'appli a écrit, plus ce qui l'attend encore.
+const opsDe=(ops,type)=>{ const an={}; ops.forEach(o=>{ if(o.type==='annuler')an[(jsonDe(o.donnees,{})||{}).ref]=1; }); return ops.filter(o=>o.type===type&&o.etat===''&&!an[o.id]).map(o=>Object.assign({_id:o.id,_le:o.date},jsonDe(o.donnees,{}))); };
+function seancesVues(ops){ const m={}; lire('sport_plan').forEach(p=>{ m[p.date]=p; }); opsDe(ops,'seances').forEach(o=>(o.seances||[]).forEach(p=>{ m[p.date]=p; })); return Object.keys(m).sort().map(k=>m[k]).filter(p=>p.type!=='__deleted__'); }
+function faitesVues(ops){ const m={}; lire('sport_log').forEach(l=>{ m[l.date]=l; }); opsDe(ops,'seance').forEach(o=>{ m[o.date]=Object.assign({date:o.date,exercises:'',feeling:'',comment:''},m[o.date],{status:o.statut}); }); return Object.keys(m).sort().map(k=>m[k]); }
+const repasVus=ops=>derniers(lire('repas'),'id').filter(r=>r.statut!=='supprime').concat(opsDe(ops,'repas').map(o=>({id:o._id,date:o.date,moment:o.moment,texte:o.texte,kcal:o.kcal,prot:o.prot,statut:'mange'})));
 const seulementLe=(freq,j)=>{ const dow=jvJourSem(j), dom=+j.slice(8); freq=String(freq||'');
   if(freq==='daily')return true; if(freq.indexOf('weekly:')===0)return freq.slice(7).split(',').map(Number).indexOf(dow)>=0;
   const p=freq.split(':'); if(p[0]==='monthly'&&p[1]==='day')return dom===+p[2]; if(p[0]==='monthly'&&p[1]==='first')return dow===+p[2]&&dom<=7; return false; };
@@ -144,7 +151,7 @@ function brief(d,auj,vus){
   else L.push('','Aucune tâche urgente : la journée est à toi.');
   const sq=p.liste.filter(jvSansQuand)[0]; if(sq)L.push('',`💡 « ${html(sq.title)} » : à quel moment, et où ?`);
   if(reste.length)L.push('',`📋 Et ${reste.length} autre${reste.length>1?'s':''} tâche${reste.length>1?'s':''} pour aujourd'hui`);
-  if(seance&&!/repos/i.test(seance.type))L.push(`🏃 ${html(seance.title||seance.type)}${seance.duration_min?` · ${html(seance.duration_min)} min`:''}`);
+  const sj=seance||coachSeance(d,auj); if(sj&&!/repos/i.test(sj.type)){ L.push(`🏃 ${html(sj.title||sj.type)}${sj.duration_min||sj.duration?` · ${html(sj.duration_min||sj.duration)} min`:''} — /seance`); if(d.cfg.coach)coachForme(d,auj).raisons.slice(0,1).forEach(x=>L.push(`<i>${html(x)}</i>`)); }
   if(hab.length)L.push(`🔁 ${pluriel(hab.length,'habitude')}`);
   const lec=lire('jarvis_demandes').filter(o=>o.type==='jp_lecon'&&o.date===auj&&o.reponse&&o.etat!=='echec').pop(); if(lec)L.push(`🎌 Leçon prête : ${html((jsonDe(lec.reponse,{})||{}).titre||'japonais')}`);
   if(al.length){ L.push('','⚠️ <b>À surveiller</b>'); al.slice(0,5).forEach(a=>L.push('• '+html(a.texte))); if(al.length>5)L.push(`• et ${al.length-5} de plus dans l'appli`); }
@@ -166,8 +173,11 @@ function cloture(d,auj){
   if(hab.length)L.push(`🔁 ${hf.length}/${hab.length} habitudes${hf.length<hab.length?' — /habitudes pour cocher':''}`);
   if(reste.length)L.push('',`📌 Reste : ${reste.slice(0,4).map(t=>html(t.title)).join(', ')}${reste.length>4?'…':''}`);
   if(p.length){ L.push('','🎯 <b>Demain, je propose</b>'); p.forEach((t,i)=>L.push(`${i+1}. ${html(t.title)}`)); }
+  const sj=d.seances.filter(s=>s.date===auj&&!/repos/i.test(s.type))[0], sd=d.seances.filter(s=>s.date===demain)[0]||coachSeance(d,demain), oubli=sj&&!d.faites.some(f=>f.date===auj&&f.status);
+  const bes=coachBesoins(d,auj), mg=coJours(d.repas)[auj]; if(bes&&mg)L.push('',`🍽 ${Math.round(mg.prot)} g de protéines sur ${bes.prot}, ${Math.round(mg.kcal/10)*10} kcal sur ${bes.kcal}`);
+  if(sd&&!/repos/i.test(sd.type))L.push('',`🏃 Demain : ${html(sd.title||sd.type)}. Le sac est prêt ?`); if(oubli)L.push('','La séance du jour, faite ?');
   L.push('','Une chose à retenir de la journée ? Réponds « note … ».');
-  const b=boutonsTaches(reste.slice(0,3)); if(p.length)b.push([{text:'🎯 Garder ces trois',callback_data:'p:'+demain+':'+p.map(t=>t.id).join(',')}].filter(x=>x.callback_data.length<=64));
+  const b=boutonsTaches(reste.slice(0,3)); if(oubli)b.push(boutonsSeance(auj)); if(p.length)b.push([{text:'🎯 Garder ces trois',callback_data:'p:'+demain+':'+p.map(t=>t.id).join(',')}].filter(x=>x.callback_data.length<=64));
   return {texte:L.join('\n'),boutons:b.filter(x=>x.length),alertes:[]}; }
 function envoyer(moment){
   const auj=aujourdhui(), d=donnees(), vus=jsonDe(prop('vus'),{});
@@ -189,10 +199,11 @@ const SV_AIDE=`Écris-moi une phrase, je la range :
 • <i>payer la cantine vendredi 18h !!</i> → une tâche
 • <i>note : idée de cadeau</i> → le journal du jour
 • <i>poids 82,4</i> → une mesure
+• <i>mangé 3 œufs et du riz</i> → ton assiette du jour
 • <i>fait : cantine</i> → je coche
 • une question finie par « ? » → l'assistant
 
-/jour le brief · /taches · /habitudes · /etat · /sauvegarde`;
+/jour le brief · /taches · /habitudes · /seance · /repas · /etat · /sauvegarde`;
 function traiterMaj(u){
   const m=u.message, cb=u.callback_query, de=String(((m||(cb&&cb.message)||{}).chat||{}).id||''), chat=prop('TELEGRAM_CHAT');
   if(!de)return;
@@ -215,6 +226,8 @@ function traiterTexte(t){
     return dire(l.length?'<b>Aujourd\'hui</b>\n'+l.map((x,i)=>`${i+1}. ${html(x.title)}${html(quandTxt(x))}`).join('\n'):'Rien pour aujourd\'hui.',boutonsTaches(l)); }
   if(cmd==='habitudes'){ const d=donnees(), l=d.habitudes.filter(h=>seulementLe(h.frequency,auj)&&!d.coches.some(c=>c.habit_id===h.id&&c.date===auj)&&!opHabitude(d.ops,h.id,auj));
     return dire(l.length?'Lesquelles sont faites ?':'Toutes les habitudes du jour sont cochées.',l.map(h=>[{text:h.title,callback_data:'h:'+h.id}])); }
+  if(cmd==='seance'||cmd==='sport')return direSeance(donnees(),auj);
+  if(cmd==='repas')return dire(assiette(donnees(),auj));
   if(cmd==='sauvegarde'){ const s=sauvegarder(); return dire(s.ok?`Sauvegarde faite et relue : ${html(s.detail)}`:`Échec : ${html(s.erreur)}`); }
   if(cmd==='etat')return dire(etatTexte());
   if(cmd)return dire('Commande inconnue.\n\n'+SV_AIDE);
@@ -224,7 +237,8 @@ const opHabitude=(ops,id,j)=>ops.some(o=>o.type==='habitude'&&o.etat===''&&o.dat
 function ranger(r,auj,c){
   if(r.type==='note'){ const id=noterOp('note',{texte:r.titre}); return dire(`📝 Noté dans le journal du jour.`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='mesure'){ const id=noterOp('mesure',{cle:r.cle,valeur:r.valeur,date:auj}); return dire(`📈 ${html(r.titre)} : ${String(r.valeur).replace('.',',')}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
-  if(r.type==='question')return demander('question',r.titre,'telegram');
+  if(r.type==='repas')return noterRepas(r,auj);
+  if(r.type==='question')return demander(SV_SPORT.test(jvPlat(r.titre))?'coach_question':'question',r.titre,'telegram');
   if(r.type==='fait'){ const mots=jvPlat(r.titre).split(/[^a-z0-9]+/).filter(x=>x.length>2);
     const l=donnees().taches.filter(t=>!t.completed_at&&mots.length&&mots.every(w=>jvPlat(t.title).indexOf(w)>=0));
     if(l.length===1){ const id=noterOp('fait',{id:l[0].id}); return dire(`✓ ${html(l[0].title)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
@@ -242,9 +256,64 @@ function traiterBouton(cb){
     else if(p[0]==='h'){ if(!opHabitude(lire('jarvis_ops'),p[1],auj))noterOp('habitude',{id:p[1],date:auj}); rep='✓ cochée'; }
     else if(p[0]==='p'){ noterOp('priorites',{date:p[1],ids:p[2].split(',')}); rep='🎯 Gardées pour demain'; }
     else if(p[0]==='x'){ const o=lire('jarvis_ops').filter(x=>x.id===p[1])[0]; if(!o)rep='Rien à annuler'; else if(o.etat===''){ majLigne('jarvis_ops',o,{etat:'annule'}); rep='Annulé'; } else if(o.etat==='fait'){ noterOp('annuler',{ref:o.id}); rep='Annulé à la prochaine ouverture'; } else rep='Déjà annulé'; }
+    else if(p[0]==='s'){ const d=donnees(), s=d.seances.filter(x=>x.date===p[2])[0]; if(!s){ const n=coachSeance(d,p[2],{},true); if(n)noterOp('seances',{seances:[n]}); }
+      noterOp('seance',{date:p[2],statut:p[1]}); rep=p[1]==='done'?'✅ Notée. Bravo.':p[1]==='partial'?'◐ Notée':'Notée, on ajuste la suite'; }
+    else if(p[0]==='a'){ const d=donnees(), n=coachSeance(d,auj,p[1]==='maison'?{lieu:'maison'}:{minutes:+p[1]||15},true); if(n){ noterOp('seances',{seances:[n]}); direSeance(donnees(),auj); rep='Séance adaptée'; } }
     else if(p[0]==='v'||p[0]==='n')rep=trancher(p[1],p[0]==='v');
   }catch(e){ rep='Échec : '+sansSecret(e); }
   tg('answerCallbackQuery',{callback_query_id:cb.id,text:String(rep).slice(0,190)}); }
+
+// ── Le coach ──
+// Les calculs viennent du bloc commun, les mêmes que dans l'appli.
+const SV_SPORT=/\b(seances?|muscu\w*|sport|salle|proteines?|calories?|kcal|regime|menu|mange[rz]?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/;
+const SV_MOMENTS={matin:'Matin',midi:'Midi',gouter:'Goûter',soir:'Soir'};
+const pointsDe=(d,cle)=>d.points.filter(p=>p.key===cle&&coNb(p.value)>0).map(p=>[p.date,coNb(p.value)]);
+const pasMoyens=(d,auj)=>{ const l=pointsDe(d,'pas').filter(p=>jvEcart(p[0],auj)>0&&jvEcart(p[0],auj)<=14); return l.length>3?Math.round(l.reduce((t,p)=>t+p[1],0)/l.length):0; };
+const coachForme=(d,auj)=>coForme({auj,logs:d.faites,plans:d.seances,sommeil:pointsDe(d,'sommeil')});
+function coachBesoins(d,auj){ const p=coProfil(d.cfg.coach), pts=pointsDe(d,'poids'), t=coTendance(pts,auj); if(!d.cfg.coach||!t)return null;
+  const s=d.faites.filter(l=>coFait(l)&&jvEcart(l.date,auj)>=0&&jvEcart(l.date,auj)<28).length/4, o={auj,poids:t.poids,pas:pasMoyens(d,auj),seances:s}, b=coBesoins(p,o); if(!b)return null;
+  const m=coDepense(coJours(d.repas),pts,auj,b.repos); return m?coBesoins(p,Object.assign(o,{mesure:m})):b; }
+// La séance prévue, ou celle que le coach ferait ce jour-là. « force » : même un jour sans salle.
+function coachSeance(d,date,o,force){ if(!d.cfg.coach&&!force)return null; const p=coProfil(d.cfg.coach); if(!force&&p.jours.indexOf(jvJourSem(date))<0)return null;
+  const s=coSeance(Object.assign({auj:date,p,logs:d.faites,plans:d.seances,forme:coForme({auj:date,logs:d.faites,plans:d.seances,sommeil:pointsDe(d,'sommeil')}),pas:pasMoyens(d,date)},o)); return {date:s.date,type:s.type,duration:s.duration,title:s.title,content:s.content,bonus:s.bonus}; }
+const boutonsSeance=j=>[{text:'✅ Faite',callback_data:'s:done:'+j},{text:'◐ En partie',callback_data:'s:partial:'+j},{text:'✕ Sautée',callback_data:'s:skipped:'+j}];
+const texteSeance=c=>html(c).split('\n').map(l=>l.replace(/^#+\s*(.+)$/,'\n<b>$1</b>').replace(/^[-*]\s+/,'• ').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/@\s*([\d.,]+)\s*kg/g,(m,k)=>'à '+k.replace('.',',')+' kg')).join('\n').trim();
+function direSeance(d,auj){ const f=d.faites.filter(l=>l.date===auj&&l.status)[0], s=d.seances.filter(x=>x.date===auj)[0]||coachSeance(d,auj);
+  if(!s||/repos/i.test(s.type)){ return dire(`🛋 Pas de séance aujourd'hui.${s&&s.bonus?'\n✨ '+html(s.bonus):''}`,[[{text:'⏱ Une petite de 15 min',callback_data:'a:15'},{text:'🏠 À la maison',callback_data:'a:maison'}]]); }
+  const L=[`🏃 <b>${html(s.title||s.type)}</b>${s.duration_min||s.duration?` · ${html(s.duration_min||s.duration)} min`:''}`]; if(d.cfg.coach)coachForme(d,auj).raisons.forEach(r=>L.push(`<i>${html(r)}</i>`));
+  L.push('',texteSeance(s.content)); if(s.bonus)L.push('','✨ '+html(s.bonus)); if(f)L.push('',`Déjà notée : ${({done:'faite',partial:'en partie',skipped:'sautée'})[f.status]}.`);
+  dire(L.join('\n'),[boutonsSeance(auj),[{text:'⏱ 15 min',callback_data:'a:15'},{text:'🏠 À la maison',callback_data:'a:maison'}]]); }
+function assiette(d,auj){ const l=d.repas.filter(r=>r.date===auj&&r.statut==='mange'), pr=d.repas.filter(r=>r.date===auj&&r.statut==='prevu'), t=coJours(d.repas)[auj]||{kcal:0,prot:0}, b=coachBesoins(d,auj), m=b?Math.round(b.prot-t.prot):0;
+  const L=[`🍽 <b>${Math.round(t.prot)} g de protéines${b?' sur '+b.prot:''}, ${Math.round(t.kcal/10)*10} kcal${b?' sur '+b.kcal:''}</b>`]; l.forEach(r=>L.push(`• ${SV_MOMENTS[r.moment]||''} : ${html(r.texte)} (${Math.round(coNb(r.prot))} g)`));
+  if(!l.length)L.push('Rien de noté. Écris « mangé 3 œufs et du riz ».'); pr.forEach(r=>L.push(`<i>Prévu, ${(SV_MOMENTS[r.moment]||'').toLowerCase()} : ${html(r.texte)}</i>`)); if(b&&m>=10&&l.length)L.push('',`Il manque ${m} g : ${coIdees(m,d.cfg.coach.exclus).slice(0,3).join(', ')}.`); return L.join('\n'); }
+// Un repas dit en une phrase. Ce que la table ne connaît pas part chez l'assistant, s'il est branché.
+function noterRepas(r,auj){ const x=coAliments(r.titre), moment=r.moment||coMoment(minutesDe(heureQuil())/60);
+  if((x.inconnus.length||!x.items.length)&&prop('CLAUDE_URL'))return demander('coach_repas',JSON.stringify({date:auj,moment,texte:r.titre}),'telegram');
+  if(!x.items.length)return dire(`Je ne connais pas « ${html(r.titre)} ». Essaie avec des mots simples : « mangé poulet, riz, yaourt ».`);
+  poserRepas({date:auj,moment,texte:r.titre,kcal:x.kcal,prot:x.prot},x.inconnus,auj); }
+function poserRepas(r,inconnus,auj){ const id=noterOp('repas',r), d=donnees(), t=coJours(d.repas)[auj]||{kcal:0,prot:0}, b=coachBesoins(d,auj);
+  dire(`🍽 ${html(r.texte)} : environ ${r.kcal} kcal, ${Math.round(r.prot)} g de protéines${(inconnus||[]).length?`\nPas compté : ${html(inconnus.join(', '))}`:''}\n<b>Aujourd'hui : ${Math.round(t.prot)} g${b?' sur '+b.prot:''}, ${Math.round(t.kcal/10)*10} kcal${b?' sur '+b.kcal:''}</b>`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
+// Ce que l'assistant reçoit pour le coach : le sport, l'assiette, les mesures du corps. Rien d'autre.
+function coach(d,auj,type){
+  const p=coProfil(d.cfg.coach), pts=pointsDe(d,'poids'), t=coTendance(pts,auj), b=coachBesoins(d,auj), der=lire('sport_program').filter(x=>x.description).sort((a,b)=>a.date.localeCompare(b.date)).pop(), lundi=jvPlus(auj,jvJourSem(auj)===0?1:0);
+  const x={profil:{objectif:p.objectif,sexe:p.sexe,age:p.naissance?+auj.slice(0,4)-p.naissance:null,taille:p.taille,poids_vise:p.cible,rythme_kg_semaine:p.rythme,jours_seance:p.jours.map(j=>JV_JOURS[j]),minutes_max:p.minutes,lieu:p.lieu,maison:p.maison,kettlebells:p.kb,mouvements_a_eviter:p.eviter,aime:p.gouts,aliments_exclus:p.exclus,cuisine:p.cuisine},
+    ligne_directrice:der?{date:der.date,texte:der.description.slice(0,6000)}:null,besoins:b,poids:t?{tendance:t.poids,kg_par_semaine:t.parSemaine,derniere_pesee:t.le,cible_atteinte_le:coArrivee(t.poids,t.parSemaine,p.cible,auj),points:pts.slice(-20)}:null,
+    sommeil:pointsDe(d,'sommeil').filter(q=>jvEcart(q[0],auj)<14),pas_moyens:pasMoyens(d,auj),forme:coachForme(d,auj),objectifs:d.objectifs.filter(g=>g.status==='active'&&g.category==='Santé').map(g=>({titre:g.title,echeance:g.target_date}))};
+  if(type!=='coach_menu'&&type!=='coach_repas')Object.assign(x,{series_par_muscle_7j:coCouverture(d.faites,auj),prevu:d.seances.filter(s=>s.date>=auj).slice(0,10).map(s=>({date:s.date,type:s.type,minutes:s.duration_min||s.duration,titre:s.title,contenu:s.content})),
+    fait:d.faites.filter(l=>jvEcart(l.date,auj)<=70&&(l.status||l.comment)).slice(-30).map(l=>({date:l.date,statut:l.status,ressenti:+l.feeling||null,commentaire:l.comment||'',mouvements:(jsonDe(l.exercises,[])||[]).map(e=>[e.ex,e.weight||'',e.status||''].concat(e.gene?['gêne']:[]))})),
+    base:coSemaine({auj,de:lundi,p,logs:d.faites,plans:d.seances.filter(s=>s.date<lundi),forme:coachForme(d,auj),pas:pasMoyens(d,auj)}).map(s=>({date:s.date,type:s.type,minutes:s.duration,titre:s.title,contenu:s.content,bonus:s.bonus}))});
+  if(type!=='coach_semaine')x.repas=d.repas.filter(r=>r.statut==='mange'&&jvEcart(r.date,auj)<=14).slice(-60).map(r=>[r.date,r.moment,r.texte,r.kcal,r.prot]);
+  if(type==='coach_menu')x.jours_a_couvrir=[0,1,2,3,4,5,6].map(i=>{ const j=jvPlus(lundi,i); return {date:j,jour:JV_JOURS[jvJourSem(j)],seance:p.jours.indexOf(jvJourSem(j))>=0}; });
+  return x; }
+// Le contenu rendu par l'assistant, vérifié ligne à ligne avant de devenir une proposition.
+const jourOk=j=>/^\d{4}-\d{2}-\d{2}$/.test(j||'');
+const SV_SEANCES=l=>(Array.isArray(l)?l:[]).slice(0,10).filter(s=>s&&jourOk(s.date)&&s.date>=aujourdhui()&&jvEcart(aujourdhui(),s.date)<=21).map(s=>({date:s.date,type:['Muscu','Cardio','Marche','Mobilité','Mixte','Repos'].indexOf(s.type)>=0?s.type:'Mixte',duration:Math.min(180,Math.max(0,Math.round(+s.minutes||0))),title:String(s.titre||'').slice(0,120),content:String(s.contenu||'').slice(0,3000),bonus:String(s.bonus||'').slice(0,160)}));
+const SV_COACH={
+  coach_semaine:c=>{ const s=SV_SEANCES(c.seances); return {texte:String(c.mot||'La semaine est prête.'),actions:s.length?[{type:'seances',d:{seances:s}}]:[]}; },
+  coach_menu:c=>{ const r=[]; (Array.isArray(c.jours)?c.jours:[]).slice(0,7).forEach(j=>{ if(j&&jourOk(j.date))(Array.isArray(j.repas)?j.repas:[]).slice(0,5).forEach(x=>{ if(x&&x.texte&&SV_MOMENTS[x.moment])r.push({date:j.date,moment:x.moment,texte:String(x.texte).slice(0,200),kcal:Math.min(3000,Math.max(0,Math.round(+x.kcal||0))),prot:Math.min(250,Math.max(0,Math.round(+x.prot||0)))}); }); });
+    const a=(Array.isArray(c.courses)?c.courses:[]).slice(0,60).map(x=>String(x).slice(0,80)).filter(Boolean); return {texte:String(c.mot||'Le menu est prêt.'),actions:(r.length?[{type:'menu',d:{repas:r}}]:[]).concat(a.length?[{type:'courses',d:{articles:a}}]:[])}; },
+  coach_bilan:c=>({texte:String(c.bilan||''),actions:String(c.ligne||'').trim().length>80?[{type:'ligne',d:{texte:String(c.ligne).slice(0,6000)}}]:[]}),
+  coach_repas:c=>({texte:String(c.mot||''),repas:+c.kcal>0?{kcal:Math.min(5000,Math.round(+c.kcal)),prot:Math.min(300,Math.max(0,Math.round(+c.prot||0)))}:null,actions:[]})};
 // La relève : une minute entre deux passages au repos ; après un message, on reste à l'écoute.
 function releve(){
   if(prop('mode')==='instantane')return 0;
@@ -292,9 +361,11 @@ const SV_ACTIONS={
   priorites:(a,ids)=>/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')&&Array.isArray(a.ids)&&a.ids.length>0&&a.ids.every(i=>ids.indexOf(String(i))>=0)&&{date:a.date,ids:a.ids.slice(0,3).map(String)},
   fiche:a=>!!a.texte&&{texte:String(a.texte).slice(0,500)},
   cartes:a=>Array.isArray(a.cartes)&&a.cartes.length>0&&{cartes:a.cartes.slice(0,30).map(x=>({recto:String(x.recto||'').slice(0,300),verso:String(x.verso||'').slice(0,600),note:String(x.note||'').slice(0,300)})).filter(x=>x.recto&&x.verso)},
+  seances:a=>{ const s=SV_SEANCES(a.seances); return s.length>0&&{seances:s}; },
   erreurs:a=>Array.isArray(a.erreurs)&&a.erreurs.length>0&&{erreurs:a.erreurs.slice(0,20).map(x=>({point:String(x.point||'').slice(0,120),faux:String(x.faux||'').slice(0,300),juste:String(x.juste||'').slice(0,300),pourquoi:String(x.pourquoi||'').slice(0,500)})).filter(x=>x.point&&x.juste)}};
 const SV_ACTION_TXT={tache:(d,auj)=>`➕ ${d.titre} · ${jvDateFr(d.due,auj)}`,fait:(d,auj,t)=>`✓ ${nomTache(d.id,t)}`,reporter:(d,auj,t)=>`→ ${nomTache(d.id,t)} · ${jvDateFr(d.due,auj)}`,
-  note:d=>`📝 ${d.texte.slice(0,80)}`,priorites:(d,auj,t)=>`🎯 ${jvDateFr(d.date,auj)} : ${d.ids.map(i=>nomTache(i,t)).join(', ')}`,fiche:d=>`👤 À retenir : ${d.texte}`,cartes:d=>`🗂 ${pluriel(d.cartes.length,'carte')} pour Anki`,erreurs:d=>`📕 ${pluriel(d.erreurs.length,'erreur')} au carnet`};
+  note:d=>`📝 ${d.texte.slice(0,80)}`,priorites:(d,auj,t)=>`🎯 ${jvDateFr(d.date,auj)} : ${d.ids.map(i=>nomTache(i,t)).join(', ')}`,fiche:d=>`👤 À retenir : ${d.texte}`,cartes:d=>`🗂 ${pluriel(d.cartes.length,'carte')} pour Anki`,erreurs:d=>`📕 ${pluriel(d.erreurs.length,'erreur')} au carnet`,
+  seances:(d,auj)=>d.seances.filter(s=>s.type!=='Repos').map(s=>`🏃 ${jvDateFr(s.date,auj)} : ${s.title||s.type}${s.duration?` (${s.duration} min)`:''}`).join('\n')||'🛋 Une semaine de repos',menu:(d,auj)=>`🍽 ${pluriel(d.repas.length,'repas').replace('repass','repas')}, du ${jvDateFr(d.repas[0].date,auj)} au ${jvDateFr(d.repas[d.repas.length-1].date,auj)}`,courses:d=>`🛒 Une tâche « Courses » avec ${pluriel(d.articles.length,'article')}`,ligne:()=>'🧭 Une nouvelle ligne directrice'};
 const nomTache=(id,l)=>(l.filter(t=>String(t.id)===String(id))[0]||{title:'?'}).title;
 // Ce qu'on attend de lui, selon la demande. Le texte part avec chaque question :
 // mettre à jour ce fichier suffit, la tâche planifiée de Claude ne change jamais.
@@ -308,11 +379,20 @@ const SV_CONSIGNES={
   jp_lecture:SV_PROF+'Écris un texte original à son niveau, sur le sujet donné dans « demande » ou, à défaut, sur la vie quotidienne : 6 à 10 phrases, 90 % de mots courants. Remplis « contenu » : {"titre","niveau","phrases":[{"ja","kana","fr"}],"vocabulaire":[5 à 8 × {"mot","lecture","sens"}],"questions":[4 qcm de compréhension en français, sans répondre à côté du texte]}.'+SV_EXOS,
   jp_examen:SV_PROF+'Prépare une section d\'examen blanc dans le style du JLPT, au niveau visé si son test l\'a presque atteint, sinon juste en dessous. La section est dans « demande ». Questions originales, jamais recopiées d\'annales. Remplis « contenu » : {"titre","section":"vocab|grammaire|lecture|ecoute","niveau","minutes":10 à 25,"exercices":[12 à 15 ; 6 à 8 pour lecture, où chaque question porte son « texte »]}. Uniquement des qcm, ou des ecoute pour la section ecoute.'+SV_EXOS,
   jp_bilan:SV_PROF+'Fais le bilan de son mois. Markdown, 250 mots au plus, trois titres de niveau 3 : « Ce qui a progressé » (avec les chiffres), « Ce qui bloque » (les points qui reviennent dans erreurs, la compétence la plus faible), « Le mois prochain » (trois consignes concrètes, compatibles avec trente minutes le soir). Dis franchement s\'il est en avance ou en retard sur son plan. Dans « resume » : trois lignes.'};
+const SV_COACH_TXT='Tu es son coach sportif et nutritionniste. Tout est dans donnees.coach : profil, ligne_directrice (son cap et ses contraintes : elle prime), besoins déjà calculés, ce qui a été fait. Tes règles : l\'exécution d\'abord, un plan simple suivi vaut mieux qu\'un plan parfait ; après une coupure ou deux séances lâchées, on raccourcit ; une gêne signalée deux fois écarte le mouvement ; jamais sous besoins.kcal, jamais de produit miracle, de jeûne ni de complément à la place d\'un repas. Une douleur qui dure, un malaise, une maladie ou un rapport difficile à la nourriture : dis-lui d\'en parler à un médecin, sans donner de programme. ';
+const SV_FORMAT=' Format d\'une séance : {"date":"AAAA-MM-JJ","type":"Muscu|Cardio|Marche|Mobilité|Mixte|Repos","minutes":entier,"titre","contenu","bonus"}. « contenu » en Markdown : des titres « # … » et une ligne par mouvement, « - Presse horizontale **3×10** @105kg ». Un seul nombre de répétitions, jamais de fourchette. La charge en fin de ligne, seulement si « fait » en donne une, sinon rien. Garde les noms déjà employés, pour que la progression se suive. Pas d\'échauffement en salle ni de retour au calme. « bonus » : une activité courte, chaque jour, même de repos.';
+Object.assign(SV_CONSIGNES,{
+  coach_semaine:SV_COACH_TXT+'Prépare ses sept jours. Pars de donnees.coach.base, déjà équilibrée et chargée d\'après ses dernières séances : améliore-la au lieu de la réécrire. Tiens compte de ses commentaires, varie deux ou trois mouvements si la même séance revient depuis trois semaines, vérifie que chaque groupe de muscles reçoit au moins quatre séries, respecte minutes_max et jours_seance. Remplis « contenu » : {"mot":"trois phrases au plus : ce que tu as vu, ce que tu as choisi, la seule chose à réussir cette semaine","seances":[7 séances, une par jour de base]}. Dans « resume », recopie « mot ».'+SV_FORMAT,
+  coach_menu:SV_COACH_TXT+'Prépare ses repas pour jours_a_couvrir. Vise besoins.kcal et besoins.prot chaque jour, à dix pour cent près. Repars de ce qu\'il mange déjà (repas) et ce qu\'il aime ; aliments_exclus ne souffre aucune exception, allergie ou pas ; cuisine donne ses contraintes (cantine, temps, budget). Des plats simples, vingt minutes au plus, avec des restes qui servent le lendemain. Si un repas est pris à la cantine, décris seulement quoi choisir. Remplis « contenu » : {"mot":"deux phrases","jours":[{"date","repas":[{"moment":"matin|midi|gouter|soir","texte":"le plat et les quantités, 120 caractères au plus","kcal":entier,"prot":entier}]}],"courses":["article et quantité pour la semaine", 30 au plus, rangés par rayon, sans ce qui est pris à la cantine]}. Dans « resume », recopie « mot ».',
+  coach_bilan:SV_COACH_TXT+'Fais le point sur ses dix dernières semaines, puis revois sa ligne directrice. Remplis « contenu » : {"bilan":"Markdown, 250 mots au plus, trois titres de niveau 3 : « Ce que disent les chiffres » (régularité, charges, poids, sommeil, assiette), « Ce qui freine » (une hypothèse par point), « Ce qu\'on change » (deux choses au plus). Dis franchement si le poids visé est tenable à la date de l\'objectif, et donne la date réaliste sinon.","ligne":"la ligne directrice complète et à jour, 2 500 caractères au plus : objectif, contraintes, format, progression, garde-fous. Reprends l\'actuelle et ne change que ce que le bilan justifie. Vide si rien ne doit changer."}. Dans « resume » : trois lignes.',
+  coach_question:SV_COACH_TXT+'Réponds à « demande » en six phrases au plus, à partir de ses données ; commence par la réponse. S\'il veut changer une ou plusieurs séances, ajoute dans « actions » {"type":"seances","seances":[…]} avec les jours à remplacer, complets, et dis en une phrase ce que tu proposes.'+SV_FORMAT,
+  coach_repas:SV_COACH_TXT+'« demande » est un repas qu\'il vient de manger. Estime-le pour une portion adulte courante, sauf quantité donnée. Remplis « contenu » : {"kcal":entier,"prot":grammes de protéines,"mot":"une phrase courte : ce que tu as supposé"}. Aucune action, aucune morale.'});
 const octets=t=>Utilities.newBlob(t).getBytes().length;
 function contexte(d,auj,type){
   const il30=jvPlus(auj,-30), t=x=>({id:x.id,titre:x.title,echeance:x.due_date,quand:x.quand||'',importance:+x.importance||3,reports:+x.snoozes||0,projet:x.project||'',repete:x.recurrence||''});
   const base={aujourdhui:auj,jour:JV_JOURS[jvJourSem(auj)],fiche:d.cfg.fiche||''};
   if(/^jp/.test(type))return Object.assign(base,{japonais:japonais(auj)});
+  if(/^coach/.test(type))return Object.assign(base,{coach:coach(d,auj,type)});
   return Object.assign(base,{taches:d.taches.filter(x=>!x.completed_at).slice(0,150).map(t),terminees:d.taches.filter(x=>x.completed_at>=jvPlus(auj,-14)).slice(-80).map(x=>({titre:x.title,le:x.completed_at})),
     priorites:jvPriorites(d.taches,auj,d.priorites).liste.map(x=>x.title),
     habitudes:d.habitudes.map(h=>{ let du=0; for(let i=0;i<30;i++)if(seulementLe(h.frequency,jvPlus(auj,-i)))du++; return {titre:h.title,categorie:h.category,faites30j:d.coches.filter(c=>c.habit_id===h.id&&c.date>il30).length,prevues30j:du}; }),
@@ -332,7 +412,7 @@ function demander(type,texte,source,ligne){
   const id=ligne?ligne.id:nouvelId(), cle=Utilities.getUuid(), d=donnees();
   if(!ligne)ajouter('jarvis_demandes',[[id,auj,source,type,texte,'partie','','',auj]]); else majLigne('jarvis_demandes',ligne,{etat:'partie'});
   const x=contexte(d,auj,type), corps=()=>JSON.stringify({type,demande:texte,consigne:SV_CONSIGNES[type]||SV_CONSIGNES.question,id,cle,retour,donnees:x});
-  let ctx=corps(); if(octets(ctx)>60000){ delete x.terminees; if(x.taches)x.taches=x.taches.slice(0,60); if(x.japonais)Object.keys(x.japonais).forEach(k=>{ x.japonais[k]=x.japonais[k].slice(-12); }); ctx=corps(); }
+  let ctx=corps(); if(octets(ctx)>60000){ delete x.terminees; if(x.taches)x.taches=x.taches.slice(0,60); if(x.coach)['fait','repas'].forEach(k=>{ if(x.coach[k])x.coach[k]=x.coach[k].slice(-12); }); if(x.japonais)Object.keys(x.japonais).forEach(k=>{ x.japonais[k]=x.japonais[k].slice(-12); }); ctx=corps(); }
   const r=UrlFetchApp.fetch(url,{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+jeton,'anthropic-beta':'experimental-cc-routine-2026-04-01','anthropic-version':'2023-06-01'},payload:JSON.stringify({text:ctx}),muteHttpExceptions:true});
   if(r.getResponseCode()>=300){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(l)majLigne('jarvis_demandes',l,{etat:'echec',reponse:'Claude a refusé la demande ('+r.getResponseCode()+')'}); if(!muet)dire('Claude a refusé la demande ('+r.getResponseCode()+').'); return false; }
   poser('demandes',JSON.stringify({jour:auj,n:n+1}));
@@ -342,16 +422,20 @@ function demander(type,texte,source,ligne){
 // actions, et que les tâches visées sont bien de celles qu'on lui avait montrées.
 function recevoir(b){
   const att=jsonDe(prop('attentes'),{}), a=att[b.id]; if(!a||!b.cle||a.cle!==b.cle)return {ok:false,erreur:'demande inconnue ou déjà servie'};
-  const rep=b.contenu&&typeof b.contenu==='object'?JSON.stringify(b.contenu):String(b.reponse||'');
+  const l=lire('jarvis_demandes').filter(o=>o.id===String(b.id))[0], lu=l&&SV_COACH[l.type]&&b.contenu&&typeof b.contenu==='object'?SV_COACH[l.type](b.contenu):null;
+  if(lu&&!lu.actions.length&&!lu.repas&&l.type!=='coach_bilan')return {ok:false,erreur:'« contenu » ne donne rien d\'utilisable : vérifie les dates, les noms de champs et le format demandé'};
+  const rep=lu?(lu.texte||'C\'est noté.'):b.contenu&&typeof b.contenu==='object'?JSON.stringify(b.contenu):String(b.reponse||'');
   if(!rep.trim())return {ok:false,erreur:'réponse vide'}; if(rep.length>45000)return {ok:false,erreur:'réponse trop longue : 45 000 caractères au plus'};
   delete att[b.id]; poser('attentes',JSON.stringify(att));
-  const l=lire('jarvis_demandes').filter(o=>o.id===String(b.id))[0]; if(!l)return {ok:false,erreur:'demande introuvable'};
+  if(!l)return {ok:false,erreur:'demande introuvable'};
   const auj=aujourdhui(), d=donnees(), ids=d.taches.filter(t=>!t.completed_at).map(t=>String(t.id));
-  const ac=(Array.isArray(b.actions)?b.actions:[]).slice(0,12).map(x=>{ const f=x&&SV_ACTIONS.hasOwnProperty(x.type)&&SV_ACTIONS[x.type], v=f?f(x,ids):false; return v?{type:x.type,d:v}:null; }).filter(Boolean);
+  // Un repas estimé se note tout de suite, comme une mesure : tu l'as demandé en l'écrivant.
+  if(lu&&lu.repas){ const q=jsonDe(l.texte,{}), r={date:jourOk(q.date)?q.date:auj,moment:SV_MOMENTS[q.moment]?q.moment:'midi',texte:String(q.texte||'Repas').slice(0,200),kcal:lu.repas.kcal,prot:lu.repas.prot}; majLigne('jarvis_demandes',l,{etat:'validee',reponse:`${r.kcal} kcal, ${r.prot} g de protéines. ${lu.texte}`}); if(a.source==='telegram')poserRepas(r,[],auj); else noterOp('repas',r,'assistant'); return {ok:true,actions:0}; }
+  const ac=lu?lu.actions:(Array.isArray(b.actions)?b.actions:[]).slice(0,12).map(x=>{ const f=x&&SV_ACTIONS.hasOwnProperty(x.type)&&SV_ACTIONS[x.type], v=f?f(x,ids):false; return v?{type:x.type,d:v}:null; }).filter(Boolean);
   while(JSON.stringify(ac).length>45000)ac.pop();
   majLigne('jarvis_demandes',l,{etat:ac.length?'a_valider':'repondue',reponse:rep,actions:ac.length?JSON.stringify(ac):''});
   // La leçon se prépare à cinq heures : elle s'annonce dans le brief, pas en pleine nuit.
-  if(a.source!=='app'&&!(l.type==='jp_lecon'&&a.source==='auto')&&prop('TELEGRAM_CHAT')){ const long=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen)/.test(l.type);
+  if(a.source!=='app'&&!(l.type==='jp_lecon'&&a.source==='auto')&&prop('TELEGRAM_CHAT')){ const long=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen|coach_bilan)/.test(l.type);
     dire(long?String(b.resume||'C\'est prêt, à lire dans l\'appli.').slice(0,900):rep||'(réponse vide)',null,true);
     if(ac.length)dire('<b>Je propose :</b>\n'+ac.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d.taches))).join('\n'),[[{text:'✓ Valider',callback_data:'v:'+l.id},{text:'Non merci',callback_data:'n:'+l.id}]]); }
   return {ok:true,actions:ac.length}; }
@@ -364,10 +448,11 @@ function demandesEnAttente(){
   const att=jsonDe(prop('attentes'),{}); let ch=false;
   Object.keys(att).forEach(id=>{ if(Date.now()-att[id].le>1800000){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(l&&l.etat==='partie')majLigne('jarvis_demandes',l,{etat:'echec',reponse:'Pas de réponse au bout de 30 minutes.'}); if(att[id].source==='telegram')dire('Pas de réponse de l\'assistant cette fois-ci. Repose ta question ?'); delete att[id]; ch=true; } });
   if(ch)poser('attentes',JSON.stringify(att)); }
-// Ce qui se prépare tout seul : la revue le dimanche, la leçon de japonais le matin, le bilan le 1er.
+// Ce qui se prépare tout seul : la revue le dimanche, les séances le dimanche soir, la leçon de japonais le matin, le bilan le 1er.
 function preparations(auj,h){
   const c=reglages(), p=c.preparer||{}, fait=jsonDe(prop('prepare'),{}), m=minutesDe(h);
-  [['revue',p.revue&&jvJourSem(auj)===0&&m>=17*60,'Prépare la revue de ma semaine.'],['jp_lecon',p.lecon&&m>=5*60,'Prépare la leçon du jour.'],['jp_bilan',p.bilan&&auj.slice(8)==='01'&&m>=6*60,'Fais le bilan de mon mois de japonais.']]
+  [['revue',p.revue&&jvJourSem(auj)===0&&m>=17*60,'Prépare la revue de ma semaine.'],['jp_lecon',p.lecon&&m>=5*60,'Prépare la leçon du jour.'],['jp_bilan',p.bilan&&auj.slice(8)==='01'&&m>=6*60,'Fais le bilan de mon mois de japonais.'],
+   ['coach_semaine',p.coach&&c.coach&&jvJourSem(auj)===0&&m>=18*60,'Prépare ma semaine de sport.'],['coach_menu',p.menu&&c.coach&&jvJourSem(auj)===0&&m>=18*60,'Prépare mon menu de la semaine.']]
     .forEach(x=>{ if(x[1]&&fait[x[0]]!==auj){ fait[x[0]]=auj; poser('prepare',JSON.stringify(fait)); demander(x[0],x[2],'auto'); } }); }
 
 // ── Le battement : une minute, tous les jours ──
@@ -429,7 +514,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
@@ -459,6 +544,8 @@ function jvPhrase(texte,o){
   let m;
   if((m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
   if((m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
+  // « mangé 3 œufs » ou « midi : poulet riz » ; sans les deux-points, « déjeuner avec Paul » reste une tâche.
+  if((m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
   if((m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
     const d=mesures.find(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1]);
     if(d&&(!m[3]||jvPlat(d.unit||'')===m[3])){ r.type='mesure'; r.cle=d.key; r.valeur=parseFloat(m[2].replace(',','.')); r.titre=d.label; return r; } }
@@ -542,4 +629,235 @@ function jvPriorites(taches,auj,choix){
 }
 // Une tâche importante sans « quand » : c'est elle qu'on oublie.
 const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();
+// ════ Le coach : du calcul, rien d'autre ════
+// Tout ce qui suit marche sans l'assistant : une séance complète, des charges
+// qui suivent ce qui a été tenu, des besoins, un repas estimé. L'assistant part
+// de ces résultats et les améliore ; s'il se tait, rien ne manque.
+const CO_PROFIL={objectif:'perte',sexe:'',naissance:0,taille:0,cible:0,rythme:0.5,jours:[1,3,5],minutes:30,lieu:'machines',maison:['corps'],kb:'',eviter:'',gouts:'',exclus:'',cuisine:'',habSeance:'',habProt:''};
+const coProfil=c=>Object.assign({},CO_PROFIL,c||{});
+// Nom, matériel, répétitions (ou secondes), pas en kg (0 : poids du corps).
+const CO_EXOS={
+  presse:['Presse horizontale','machines',10,5],legext:['Extension de jambes','machines',12,2.5],goblet:['Kettlebell goblet squat','kettlebell',12,2],squat:['Squat au poids du corps','corps',15,0],fentes:['Fentes alternées','corps',12,0],
+  couche:['Développé couché machine','machines',10,2.5],incline:['Développé incliné machine','machines',10,2.5],pompes:['Pompes','corps',10,0],ecarte:['Écarté machine','machines',12,2.5],
+  tirageH:['Tirage horizontal machine','machines',10,2.5],tirageV:['Tirage vertical machine','machines',10,2.5],rowing:['Rowing kettlebell','kettlebell',12,2],superman:['Superman','corps',12,0],
+  legcurl:['Leg curl machine','machines',12,2.5],rdl:['Soulevé de terre roumain haltères','machines',10,2],swing:['Kettlebell swing','kettlebell',15,2],pont:['Pont fessier','corps',15,0],
+  epaules:['Développé épaules machine','machines',10,2.5],lateral:['Élévations latérales haltères','machines',12,1],epaulesKb:['Développé épaules kettlebell','kettlebell',10,2],pike:['Pompes piquées','corps',8,0],
+  curl:['Curl biceps poulie','machines',12,2.5],triceps:['Extension triceps poulie','machines',12,2.5],dips:['Dips sur chaise','corps',10,0],
+  planche:['Gainage planche','corps',30,0,'s'],genoux:['Relevé de genoux','corps',10,0],lat:['Gainage latéral','corps',25,0,'s'],crunch:['Crunch machine','machines',12,2.5]};
+// Chaque semaine passe par les sept groupes ; les trois premiers mouvements
+// sont l'essentiel, c'est ce qui reste quand le temps manque.
+const CO_SEANCES={
+  machines:[['A','jambes, pecs, dos',['presse','couche','tirageH','legcurl','planche']],['B','épaules, dos, bras',['epaules','tirageV','rdl','curl','triceps']],['C','jambes, haut des pecs, abdos',['presse','incline','tirageH','lateral','genoux']]],
+  maison:[['A','jambes, pecs, dos',['goblet','pompes','rowing','swing','planche']],['B','épaules, dos, fessiers',['fentes','epaulesKb','rowing','pont','lat']],['C','corps entier',['goblet','pompes','swing','dips','genoux']]]};
+const CO_GROUPES=['pecs','dos','épaules','cuisses','fessiers et ischios','bras','abdos'];
+// Le groupe principal d'une ligne de programme, puis ceux qui travaillent avec.
+const CO_MUSCLES=[[/leg curl|ischio|souleve|pont fessier|hip thrust|good morning|fessier|swing/,4,[]],[/gainage|planche|abdo|crunch|releve de (genou|jambe)/,6,[]],[/presse|squat|fente|extension de jambe|leg ext/,3,[4]],
+  [/epaule|militaire|lateral|oiseau|pompes piquees/,2,[]],[/triceps|biceps|curl|dips/,5,[]],[/couche|incline|pompe|ecarte|pec|developpe/,0,[5,2]],[/tirage|rowing|traction|superman/,1,[5]]];
+function coGroupe(txt){ const c=coCle(txt), m=CO_MUSCLES.find(x=>x[0].test(c)); return m?[CO_GROUPES[m[1]],m[2].map(i=>CO_GROUPES[i])]:null; }
+// « Développé couché **4×8** @60kg (RPE 8) » → « Développé couché » : c'est le mouvement qui fait la série, pas le prescriptif du jour.
+function coNom(txt){ return String(txt||'').replace(/\*\*/g,'').replace(/@\s*[\d.,]+\s*kg\b/ig,'').replace(/\b\d+\s*[x×]\s*\d+\s*(s|sec|min)?\b/ig,'').replace(/\((?:[^()]*)\)/g,'')
+  .replace(/[\d]+\s*(?:reps?|répétitions?)\b/ig,'').replace(/[·:,;–—-]+\s*$/,'').replace(/\s{2,}/g,' ').trim(); }
+const coCle=txt=>jvPlat(coNom(txt)).trim();
+const coSchema=txt=>{ const m=/(\d+)\s*[x×]\s*(\d+)/.exec(String(txt||'')); return m?{series:+m[1],reps:+m[2]}:{series:0,reps:0}; };
+const coNb=v=>{ const n=parseFloat(String(v==null?'':v).replace(',','.')); return isNaN(n)?0:n; };
+const coFr=n=>String(Math.round(n*100)/100).replace('.',',');
+const coFait=l=>l.status==='done'||l.status==='partial';
+// Les mouvements notés, à plat, du plus ancien au plus récent.
+function coHisto(logs){ const out=[];
+  logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{ let x=[]; try{ x=JSON.parse(l.exercises||'[]')||[]; }catch(e){} if(!Array.isArray(x))return;
+    x.forEach(e=>{ const cle=coCle(e&&e.ex), kg=coNb(e&&e.weight); if(!cle||!(e.status||kg>0))return; const s=coSchema(e.ex); out.push({date:l.date,cle,status:e.status||'',kg:kg>0?kg:null,gene:!!e.gene,reps:s.reps,series:s.series,feeling:+l.feeling||0}); }); });
+  return out; }
+// La charge du jour. On n'ajoute que ce qui a été gagné : une séance tenue
+// fait monter, une coupure fait redescendre, une gêne suspend.
+function coCharge(x,hist,auj,o){
+  o=o||{}; const cle=coCle(x[0]), base=x[2], pas=x[3], l=hist.filter(h=>h.cle===cle&&h.date<auj&&(!pas||h.kg)), d=l[l.length-1], av=l[l.length-2];
+  const kbs=x[1]==='kettlebell'?String(o.kb||'').split(/[^\d.,]+/).map(coNb).filter(n=>n>0).sort((a,b)=>a-b):[], plusBas=k=>kbs.length?kbs.filter(n=>n<=k).pop()||kbs[0]:Math.max(pas,Math.floor(k/Math.min(pas,2.5))*Math.min(pas,2.5));
+  if(!d)return {kg:kbs[0]||null,reps:base,neuf:!!pas,note:pas?'charge à trouver : garde deux ou trois répétitions de marge':''};
+  const trou=jvEcart(d.date,auj), R=d.reps||base, n=k=>pas?k:null, baisse=(f,note)=>({kg:n(plusBas(d.kg*f)),reps:pas?base:Math.max(Math.round(base*0.6),Math.round(R*f)),note});
+  if(trou>=28)return baisse(0.7,`reprise après ${trou} jours : 70 % de ta dernière charge`);
+  if(trou>=14)return baisse(0.9,`${trou} jours d'écart : un peu moins lourd`);
+  if(d.gene)return baisse(0.9,'gêne la dernière fois : plus léger, arrête si elle revient');
+  if(d.status!=='done')return av&&av.status!=='done'?baisse(0.9,'deux fois de suite pas terminé : on allège'):{kg:n(d.kg),reps:R,note:'même charge, pour la terminer'};
+  if(o.leger||(d.feeling&&d.feeling<=2))return {kg:n(d.kg),reps:R,note:'même charge : on ne force pas'};
+  if(!pas){ const max=x[4]?60:base*2, r=Math.min(max,R+(x[4]?5:2)); return {kg:null,reps:r,note:r>R?`+${r-R}${x[4]?' s':''} : tenu la dernière fois`:''}; }
+  const plus=kbs.length?kbs.find(k=>k>d.kg):d.kg+pas;
+  if(!plus)return {kg:d.kg,reps:Math.min(20,R+2),note:'kettlebell la plus lourde : on monte les répétitions'};
+  if((plus-d.kg)/d.kg<=0.1||R>=base+4)return {kg:plus,reps:base,note:`+${coFr(plus-d.kg)} kg : ${R} répétitions tenues la dernière fois`};
+  return {kg:d.kg,reps:R+2,note:'deux répétitions de plus avant de monter la charge'}; }
+// Dans quel état on arrive : le sommeil, le dernier ressenti, la régularité.
+function coForme(o){
+  const auj=o.auj, f=o.logs.filter(l=>coFait(l)&&l.date<auj).sort((a,b)=>a.date.localeCompare(b.date)), der=f[f.length-1], trou=der?jvEcart(der.date,auj):null, r=[];
+  const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
+  const reprise=!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
+  if(reprise)r.push(!der?'Première séance : on pose les charges.':!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
+  const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
+  if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
+  else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
+  if(der&&trou<=3&&der.feeling>0&&der.feeling<=2){ leger=true; r.push('La dernière séance t\'a vidé : on lève le pied.'); }
+  const prevues=(o.plans||[]).filter(p=>!/repos/i.test(p.type)&&p.date<auj&&jvEcart(p.date,auj)<=21).sort((a,b)=>a.date.localeCompare(b.date)).slice(-2);
+  const lachees=prevues.length===2&&prevues.every(p=>!o.logs.some(l=>l.date===p.date&&l.status==='done'));
+  if(lachees)r.push('Deux séances de suite pas terminées : format court, vingt minutes.');
+  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees?20:0,raisons:r}; }
+// Combien de mouvements et de séries tiennent dans le temps donné : 90 s pour
+// s'installer et faire une série légère, puis 80 s par série, enchaînées par deux.
+const coDuree=(n,s)=>n*(90+80*s)/60;
+// Plus de mouvements d'abord ; une quatrième série seulement s'il reste du temps.
+function coFormat(minutes,maxS){ let b=[2,2]; for(let n=2;n<=5;n++)for(let s=2;s<=maxS;s++){ const v=n*Math.min(s,3), w=b[0]*Math.min(b[1],3); if(coDuree(n,s)<=minutes&&(v>w||(v===w&&(n>b[0]||(n===b[0]&&s>b[1])))))b=[n,s]; } return b; }
+function coLettre(plans,avant){ const l=plans.filter(p=>p.date<avant&&/^Séance [ABC]\b/.test(p.title||'')).sort((a,b)=>a.date.localeCompare(b.date)).pop(); return l?'ABC'[('ABC'.indexOf(l.title[7])+1)%3]:'A'; }
+// Une séance complète, au format que l'appli sait lire.
+function coSeance(o){
+  const p=coProfil(o.p), lieu=o.lieu||p.lieu, h=coHisto(o.logs), forme=o.forme||coForme(o), lettre=o.lettre||coLettre(o.plans||[],o.auj), S=CO_SEANCES[lieu]||CO_SEANCES.maison, mod=S['ABC'.indexOf(lettre)]||S[0];
+  const max=Math.min(o.minutes||99,forme.minutes||99,p.minutes||30), [n,s]=coFormat(max,forme.series<3||o.leger?2:4), leger=forme.leger||!!o.leger;
+  const mat=lieu==='machines'?['machines','corps']:['corps'].concat(p.maison), non=jvPlat(p.eviter).split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x.length>2);
+  // Écarté : ce que tu ne veux pas faire, et ce qui a gêné deux fois de suite.
+  const exclu=id=>{ const x=CO_EXOS[id], c=coCle(x[0]), g=h.filter(e=>e.cle===c).slice(-2); return mat.indexOf(x[1])<0||non.some(m=>c.indexOf(m)>=0||jvPlat(coGroupe(x[0])[0])===m)||(g.length===2&&g.every(e=>e.gene)&&jvEcart(g[1].date,o.auj)<21); };
+  const pris=[]; mod[2].forEach(id=>{ if(pris.length>=n)return; let x=id; if(exclu(x)||pris.indexOf(x)>=0){ const g=coGroupe(CO_EXOS[id][0])[0]; x=Object.keys(CO_EXOS).filter(k=>coGroupe(CO_EXOS[k][0])[0]===g&&!exclu(k)&&pris.indexOf(k)<0&&mod[2].indexOf(k)<0)[0]; } if(x)pris.push(x); });
+  let neufs=0; const notes=[], ligne=id=>{ const x=CO_EXOS[id], c=coCharge(x,h,o.auj,{leger,kb:p.kb}); if(c.note&&!c.neuf)notes.push(`${x[0]} : ${c.note}`); else if(c.neuf&&!c.kg)neufs++; return `- ${x[0]} **${s}×${c.reps}${x[4]||''}**${c.kg?` @${c.kg}kg`:''}`; };
+  const L=[]; for(let i=0;i<pris.length;i+=2){ const duo=pris.slice(i,i+2); L.push(duo.length>1?`# Duo ${i/2+1} — enchaîne les deux, puis 60 s de repos`:'# Pour finir — 45 s de repos'); duo.forEach(id=>L.push(ligne(id))); }
+  if(neufs)notes.push(`${neufs>1?neufs+' charges':'Une charge'} à trouver : garde deux ou trois répétitions de marge.`);
+  return {date:o.auj,type:lieu==='machines'?'Muscu':'Mixte',duration:Math.ceil(coDuree(pris.length,s)),title:`Séance ${lettre} — ${mod[1]}`,content:L.join('\n'),bonus:coBonus(o.auj,p,o.pas),notes,raisons:forme.raisons}; }
+// Le bonus du jour : court, et la marche part de ce que tu fais déjà.
+function coBonus(date,p,pas){ const j=jvJourSem(date), but=pas?Math.min(9000,Math.ceil((pas+500)/500)*500):0;
+  if(j%2===0||!but)return j===0?'Étirements 10 min':p.maison.indexOf('rameur')>=0&&p.jours.indexOf(j)<0?'Rameur 10 min, à une allure où tu peux parler':'Marche 15 min après un repas';
+  return `Marche : ${String(but).replace(/(\d)(\d{3})$/,'$1 $2')} pas dans la journée`; }
+// Les jours vides d'une semaine. Ce qui est déjà prévu ne bouge pas.
+function coSemaine(o){ const p=coProfil(o.p), out=[], pris=(o.plans||[]).slice(), forme=o.forme||coForme(o);
+  for(let i=0;i<(o.n||7);i++){ const date=jvPlus(o.de||o.auj,i); if(pris.some(x=>x.date===date))continue;
+    const s=p.jours.indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
+    pris.push(s); out.push(s); } return out; }
+// Une séance vient d'être notée : les suivantes reprennent les bonnes charges.
+function coReviser(contenu,logs,date,o){ const h=coHisto(logs);
+  return String(contenu||'').split('\n').map(l=>{ if(!/^\s*[-•*]\s/.test(l))return l; const c=coCle(l.replace(/^\s*[-•*]\s/,'')), d=h.filter(e=>e.cle===c&&e.kg).pop(), sc=coSchema(l); if(!d||!sc.reps)return l;
+    const x=Object.keys(CO_EXOS).map(k=>CO_EXOS[k]).filter(e=>coCle(e[0])===c)[0]||[coNom(l),'machines',sc.reps,2.5], n=coCharge(x,h,date,o); if(!n.kg)return l;
+    l=l.replace(/(\d+\s*[x×]\s*)\d+/,'$1'+n.reps); return /@\s*[\d.,]+\s*kg/i.test(l)?l.replace(/@\s*[\d.,]+\s*kg/i,`@${n.kg}kg`):`${l} @${n.kg}kg`; }).join('\n'); }
+// Séries par groupe sur sept jours : quatre au moins, c'est le repère retenu.
+function coCouverture(logs,auj){ const s={}; CO_GROUPES.forEach(g=>{ s[g]=0; });
+  coHisto(logs).forEach(e=>{ const j=jvEcart(e.date,auj), g=coGroupe(e.cle); if(j<0||j>6||!g||(e.status!=='done'&&e.status!=='partial'))return; const n=(e.series||3)*(e.status==='done'?1:0.5); s[g[0]]+=n; g[1].forEach(k=>{ s[k]+=n/2; }); }); return s; }
+
+// ── Le poids et les besoins ──
+// La droite qui passe au mieux dans les pesées : un kilo d'eau ne compte pas.
+function coTendance(points,auj,jours){
+  const l=points.filter(p=>coNb(p[1])>0&&p[0]<=auj).sort((a,b)=>a[0].localeCompare(b[0])), d=l[l.length-1]; if(!d)return null;
+  const v=l.filter(p=>jvEcart(p[0],auj)<=(jours||42)), r={poids:coNb(d[1]),le:d[0],vieux:jvEcart(d[0],auj),parSemaine:null,n:v.length}; if(v.length<3||jvEcart(v[0][0],v[v.length-1][0])<10)return r;
+  const x=v.map(p=>jvEcart(v[0][0],p[0])), y=v.map(p=>coNb(p[1])), mx=x.reduce((a,b)=>a+b,0)/x.length, my=y.reduce((a,b)=>a+b,0)/y.length;
+  const pente=x.reduce((t,a,i)=>t+(a-mx)*(y[i]-my),0)/x.reduce((t,a)=>t+(a-mx)*(a-mx),0);
+  r.parSemaine=Math.round(pente*700)/100; r.poids=Math.round((my+pente*(x[x.length-1]-mx))*10)/10; return r; }
+function coArrivee(poids,parSemaine,cible,auj){ const e=cible-poids; if(!cible||!parSemaine||e*parSemaine<=0)return null; const s=e/parSemaine; return s>260?null:jvPlus(auj,Math.round(s*7)); }
+// Dépense au repos par Mifflin-St Jeor, puis l'activité réelle (pas, séances).
+// Des garde-fous : jamais sous 1 500 ou 1 200 kcal, jamais plus de 0,75 kg par
+// semaine, et pas de déficit pour un mineur ou un poids déjà bas.
+function coBesoins(p,o){
+  const kg=+o.poids, m=(+p.taille||0)/100, age=+o.auj.slice(0,4)-(+p.naissance||0); if(!kg||!m||!p.naissance||!p.sexe)return null;
+  const repos=Math.round(10*kg+625*m-5*age+(p.sexe==='h'?5:-161)), pas=+o.pas||0, s=+o.seances||0, act=pas>=7500&&s>=3?1.55:pas>=5000||s>=1?1.375:1.2, dep=Math.round((o.mesure||repos*act)/10)*10;
+  const imc=kg/m/m, bloque=age<18?'Moins de 18 ans : pas de déficit sans l\'avis d\'un médecin.':imc<20?'Ton poids est déjà bas : pas de déficit proposé.':'', perte=p.objectif==='perte'&&!bloque;
+  const veut=perte?Math.min(+p.rythme||0.5,0.75)*1100:p.objectif==='prise'?-250:0, plancher=p.sexe==='h'?1500:1200, kcal=Math.max(plancher,Math.round((dep-veut)/50)*50);
+  const ref=Math.min(kg,+p.cible&&+p.cible<kg?Math.max(+p.cible,20*m*m):Math.max(25*m*m,Math.min(kg,27*m*m)));
+  return {repos,depense:dep,mesuree:!!o.mesure,kcal,prot:Math.round(ref*1.6/5)*5,imc:Math.round(imc*10)/10,parSemaine:Math.round((dep-kcal)/11)/100,bloque,plancher:kcal===plancher&&dep-veut<plancher}; }
+// Ce que ton corps dépense vraiment : ce que tu as mangé, corrigé du poids perdu.
+function coDepense(jours,points,auj,repos){ const v=Object.keys(jours).filter(j=>jvEcart(j,auj)>0&&jvEcart(j,auj)<=28&&jours[j].kcal>=1000), t=coTendance(points,auj,28); if(v.length<14||!t||t.parSemaine===null||t.n<4||!repos)return null;
+  const d=v.reduce((s,j)=>s+jours[j].kcal,0)/v.length-t.parSemaine*1100; return d>repos*1.05&&d<repos*2.3?Math.round(d):null; }
+
+// ── Les repas ──
+// Mots reconnus : libellé : kcal et protéines pour 100 g : une part (g) : « p » si elle se compte à la pièce.
+// Valeurs moyennes arrondies, pour situer un repas ; pas pour peser au gramme.
+const CO_ALIMENTS=`oeuf|omelette:Œuf:140:12.7:55:p
+blanc de poulet|escalope de poulet|poulet:Poulet:150:29:130
+dinde:Dinde:130:29:130
+jambon:Jambon blanc:115:20:45:p
+steak hache|steak|boeuf|bavette|entrecote:Bœuf:190:26:125
+porc|roti:Porc:200:27:130
+veau:Veau:160:29:130
+canard|magret:Canard:200:26:130
+saucisse|merguez|chipolata:Saucisse:290:15:60:p
+lardon|bacon:Lardons:270:16:40
+saumon:Saumon:205:21:130
+thon|sardine|maquereau:Poisson en boîte:150:25:100
+cabillaud|colin|poisson|lieu|merlu:Poisson blanc:95:21:140
+crevette:Crevettes:95:20:100
+tofu:Tofu:130:14:120
+lentille:Lentilles:120:9:200
+pois chiche|houmous:Pois chiches:150:8:150
+haricot vert:Haricots verts:30:2:200
+haricot rouge|haricot blanc|haricot:Haricots secs:115:8:150
+riz:Riz cuit:140:3:180
+pate|spaghetti|coquillette|nouille:Pâtes cuites:150:5.3:200
+pomme de terre|patate:Pommes de terre:80:2:200
+puree:Purée:100:2:200
+frite:Frites:290:3.5:150
+semoule|quinoa|boulgour|ble:Semoule, blé:145:5:180
+pain au chocolat|chocolatine:Pain au chocolat:420:8:70:p
+croissant:Croissant:420:8:60:p
+pain|baguette|tartine|biscotte:Pain:260:9:40:p
+flocon d'avoine|avoine|porridge:Flocons d'avoine:370:13:50
+cereale|muesli|granola:Céréales:390:8:45
+skyr:Skyr:60:10:150:p
+fromage blanc|petit suisse:Fromage blanc:75:7.5:150
+yaourt|yogourt:Yaourt:65:4:125:p
+lait:Lait:47:3.3:200
+mozzarella|burrata:Mozzarella:240:17:60
+fromage|comte|emmental|camembert|feta|raclette:Fromage:350:23:30
+shaker|whey|proteine en poudre:Shaker de protéines:380:78:30:p
+barre proteinee:Barre protéinée:370:33:50:p
+barre:Barre de céréales:420:6:25:p
+banane:Banane:90:1.1:120:p
+avocat:Avocat:170:1.7:150:p
+pomme|poire|peche|orange|kiwi|clementine|fruit:Fruit:55:0.6:140:p
+fraise|framboise|myrtille|raisin|melon|pasteque|ananas:Fruits:50:0.7:150
+compote:Compote:70:0.3:100:p
+salade de fruit:Salade de fruits:60:0.6:150
+salade|crudite|concombre:Salade, crudités:20:1.2:120
+soupe|veloute:Soupe:40:1.2:300
+legume|brocoli|courgette|carotte|tomate|epinard|chou|poivron|ratatouille|champignon|poireau|aubergine:Légumes:35:2:200
+huile:Huile:900:0:10
+beurre de cacahuete:Beurre de cacahuète:620:25:20
+beurre:Beurre:745:0.7:10
+mayonnaise|sauce:Sauce:400:1:20
+amande|noix|cacahuete|noisette|cajou:Fruits à coque:620:20:30
+chocolat:Chocolat:545:6:20
+biscuit|cookie|gateau sec:Biscuit:480:6:15:p
+gateau|tarte|brownie|crepe|dessert:Dessert:350:5:90:p
+glace|sorbet:Glace:200:3:100
+bonbon:Bonbons:380:1:30
+chips:Chips:540:6:30
+pizza:Pizza:240:10:350:p
+burger|hamburger:Burger:250:13:220:p
+kebab|tacos:Kebab, tacos:220:12:380:p
+sandwich|wrap|panini:Sandwich:250:11:200:p
+croque:Croque-monsieur:270:14:150:p
+sushi|maki:Sushi:150:6:30:p
+ramen|pho|bo bun:Bol de nouilles:95:5:500:p
+couscous|paella|tajine|chili|curry|risotto:Plat complet:150:8:400:p
+lasagne|gratin|hachis|moussaka|quiche:Plat au four:170:9:300:p
+cafe|the|tisane:Café, thé:2:0.1:150:p
+soda|coca|limonade:Soda:42:0:330:p
+jus:Jus de fruit:45:0.6:200
+vin:Vin:83:0.1:125:p
+biere:Bière:43:0.4:330:p
+miel|confiture|nutella:Miel, confiture:330:1:20
+sucre:Sucre:400:0:5:p`.split('\n').map(l=>{ const c=l.split(':'); return {mots:c[0].split('|'),nom:c[1],kcal:+c[2],prot:+c[3],part:+c[4],piece:c[5]==='p'}; });
+// Les noms, du plus long au plus court : « pain au chocolat » passe avant « pain ».
+const CO_MOTS=CO_ALIMENTS.reduce((t,a)=>t.concat(a.mots.map(m=>[m,a])),[]).sort((a,b)=>b[0].length-a[0].length);
+const CO_CREUX=/^(de|du|des|la|le|les|un|une|au|aux|et|avec|en|sur|sans|puis|plus|a|l|d|j|ai|mange|petit|petite|grand|grande|gros|grosse|bol|assiette|verre|tasse|tranches?|parts?|portions?|poignee|cuilleres?|cantine|resto|maison|nature|cuit|cuite|grille|grillee|vapeur|blanc|vert|verte|noir|complet|complete|midi|soir|matin|gouter|repas|dejeuner|diner|moitie|demi|demie|g|gr|kg|ml|cl)$/;
+function coAliments(texte){
+  let t=' '+jvPlat(texte).replace(/œ/g,'oe').replace(/\bun demi\b|\bune demie?\b|\bdemi-?e?\b|\b1\/2\b/g,'0.5').replace(/\s+/g,' ')+' '; const out=[];
+  // On repère tous les aliments, puis on lit la quantité écrite juste avant, ou juste après (« riz 200 g »).
+  const vus=[]; CO_MOTS.forEach(([m,a])=>{ const x=new RegExp('(^|[^a-z])('+m.split(' ').join('s? ')+'(?:s|x|es)?)(?![a-z])','g'); let r; while((r=x.exec(t))){ const i=r.index+r[1].length, f=i+r[2].length; if(!vus.some(v=>i<v.f&&f>v.i))vus.push({i,f,a}); x.lastIndex=f; } });
+  vus.sort((a,b)=>a.i-b.i); const mots=JV_NOMBRES, qte='(\\d+(?:[.,]\\d+)?|'+Object.keys(mots).join('|')+')'; let fin=0;
+  const reste=[]; vus.forEach((v,k)=>{ const avant=t.slice(fin,v.i), apres=t.slice(v.f,vus[k+1]?vus[k+1].i:t.length), A=v.a; let g=0, m;
+    if((m=new RegExp(qte+'\\s*(kg|g|gr|grammes?|ml|cl)\\s*(?:de |d\')?(?:[a-z]+ )?$').exec(avant)))g=(mots[m[1]]||coNb(m[1]))*(m[2]==='kg'?1000:m[2]==='cl'?10:1);
+    else if((m=/^\s*\(?(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|cl)\b/.exec(apres))){ g=coNb(m[1])*(m[2]==='kg'?1000:m[2]==='cl'?10:1); v.f+=m[0].length; }
+    else if((m=new RegExp('(?:^|[^a-z0-9])'+qte+'\\s*(?:(?:tranches?|parts?|portions?|bols?|verres?|tasses?|assiettes?|pots?|poignees?|boites?|petite?s?|grande?s?|grosse?s?)\\s*)*(?:de |d\')?(?:[a-z]+ )?$').exec(avant)))g=(mots[m[1]]||coNb(m[1]))*A.part;
+    else g=A.part;
+    if(!/\d\s*(kg|g|gr|ml|cl)/.test(avant)){ if(/\bpetite?s?\s*$/.test(avant)||/\bpetite?s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=0.7; else if(/\b(gros|grosse|grand|grande)s?\s*$/.test(avant)||/\b(gros|grosse|grand|grande)s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=1.4; }
+    g=Math.min(2000,g); out.push({nom:A.nom,g:Math.round(g),kcal:Math.round(A.kcal*g/100),prot:Math.round(A.prot*g/10)/10}); reste.push(avant); fin=v.f; });
+  reste.push(t.slice(fin));
+  // Un bout de phrase sans aucun aliment connu est signalé, jamais compté pour zéro en silence.
+  const inconnus=[]; let pos=0; t.split(/[,;+\n]| et | avec /).forEach(b=>{ const i=t.indexOf(b,pos), f=i+b.length; pos=f; if(vus.some(v=>v.i<f&&v.f>i))return; const w=b.split(/[^a-z0-9']+/).filter(x=>x.length>2&&!/^\d/.test(x)&&!CO_CREUX.test(x)); if(w.length)inconnus.push(w.join(' ')); });
+  return {items:out,inconnus,kcal:Math.round(out.reduce((s,x)=>s+x.kcal,0)/10)*10,prot:Math.round(out.reduce((s,x)=>s+x.prot,0))}; }
+const coMoment=h=>h<11?'matin':h<15?'midi':h<18?'gouter':'soir';
+function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach(r=>{ const x=j[r.date]=j[r.date]||{kcal:0,prot:0,n:0}; x.kcal+=coNb(r.kcal); x.prot+=coNb(r.prot); x.n++; }); return j; }
+// De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
+function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
+  return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]
+    .filter(i=>!x.some(m=>i[2].indexOf(m)>=0||m.indexOf(i[2])>=0)).sort((a,b)=>Math.abs(a[1]-manque)-Math.abs(b[1]-manque)).slice(0,4).map(i=>`${i[0]} (${i[1]} g)`); }
 // ── Fin du bloc commun ──

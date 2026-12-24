@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
@@ -32,6 +32,8 @@ function jvPhrase(texte,o){
   let m;
   if((m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
   if((m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
+  // « mangé 3 œufs » ou « midi : poulet riz » ; sans les deux-points, « déjeuner avec Paul » reste une tâche.
+  if((m=/^(?:j'ai mange|mange|repas\s*:?|(petit[- ]dej(?:euner)?|matin|dejeuner|midi|gouter|collation|diner|soir)\s*:)\s+(.+)$/.exec(plat))){ r.type='repas'; r.moment=!m[1]?'':/^(petit|matin)/.test(m[1])?'matin':/^(dej|midi)/.test(m[1])?'midi':/^(gou|col)/.test(m[1])?'gouter':'soir'; r.titre=brut.slice(brut.length-m[2].length); return r; }
   if((m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
     const d=mesures.find(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1]);
     if(d&&(!m[3]||jvPlat(d.unit||'')===m[3])){ r.type='mesure'; r.cle=d.key; r.valeur=parseFloat(m[2].replace(',','.')); r.titre=d.label; return r; } }
@@ -115,4 +117,235 @@ function jvPriorites(taches,auj,choix){
 }
 // Une tâche importante sans « quand » : c'est elle qu'on oublie.
 const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();
+// ════ Le coach : du calcul, rien d'autre ════
+// Tout ce qui suit marche sans l'assistant : une séance complète, des charges
+// qui suivent ce qui a été tenu, des besoins, un repas estimé. L'assistant part
+// de ces résultats et les améliore ; s'il se tait, rien ne manque.
+const CO_PROFIL={objectif:'perte',sexe:'',naissance:0,taille:0,cible:0,rythme:0.5,jours:[1,3,5],minutes:30,lieu:'machines',maison:['corps'],kb:'',eviter:'',gouts:'',exclus:'',cuisine:'',habSeance:'',habProt:''};
+const coProfil=c=>Object.assign({},CO_PROFIL,c||{});
+// Nom, matériel, répétitions (ou secondes), pas en kg (0 : poids du corps).
+const CO_EXOS={
+  presse:['Presse horizontale','machines',10,5],legext:['Extension de jambes','machines',12,2.5],goblet:['Kettlebell goblet squat','kettlebell',12,2],squat:['Squat au poids du corps','corps',15,0],fentes:['Fentes alternées','corps',12,0],
+  couche:['Développé couché machine','machines',10,2.5],incline:['Développé incliné machine','machines',10,2.5],pompes:['Pompes','corps',10,0],ecarte:['Écarté machine','machines',12,2.5],
+  tirageH:['Tirage horizontal machine','machines',10,2.5],tirageV:['Tirage vertical machine','machines',10,2.5],rowing:['Rowing kettlebell','kettlebell',12,2],superman:['Superman','corps',12,0],
+  legcurl:['Leg curl machine','machines',12,2.5],rdl:['Soulevé de terre roumain haltères','machines',10,2],swing:['Kettlebell swing','kettlebell',15,2],pont:['Pont fessier','corps',15,0],
+  epaules:['Développé épaules machine','machines',10,2.5],lateral:['Élévations latérales haltères','machines',12,1],epaulesKb:['Développé épaules kettlebell','kettlebell',10,2],pike:['Pompes piquées','corps',8,0],
+  curl:['Curl biceps poulie','machines',12,2.5],triceps:['Extension triceps poulie','machines',12,2.5],dips:['Dips sur chaise','corps',10,0],
+  planche:['Gainage planche','corps',30,0,'s'],genoux:['Relevé de genoux','corps',10,0],lat:['Gainage latéral','corps',25,0,'s'],crunch:['Crunch machine','machines',12,2.5]};
+// Chaque semaine passe par les sept groupes ; les trois premiers mouvements
+// sont l'essentiel, c'est ce qui reste quand le temps manque.
+const CO_SEANCES={
+  machines:[['A','jambes, pecs, dos',['presse','couche','tirageH','legcurl','planche']],['B','épaules, dos, bras',['epaules','tirageV','rdl','curl','triceps']],['C','jambes, haut des pecs, abdos',['presse','incline','tirageH','lateral','genoux']]],
+  maison:[['A','jambes, pecs, dos',['goblet','pompes','rowing','swing','planche']],['B','épaules, dos, fessiers',['fentes','epaulesKb','rowing','pont','lat']],['C','corps entier',['goblet','pompes','swing','dips','genoux']]]};
+const CO_GROUPES=['pecs','dos','épaules','cuisses','fessiers et ischios','bras','abdos'];
+// Le groupe principal d'une ligne de programme, puis ceux qui travaillent avec.
+const CO_MUSCLES=[[/leg curl|ischio|souleve|pont fessier|hip thrust|good morning|fessier|swing/,4,[]],[/gainage|planche|abdo|crunch|releve de (genou|jambe)/,6,[]],[/presse|squat|fente|extension de jambe|leg ext/,3,[4]],
+  [/epaule|militaire|lateral|oiseau|pompes piquees/,2,[]],[/triceps|biceps|curl|dips/,5,[]],[/couche|incline|pompe|ecarte|pec|developpe/,0,[5,2]],[/tirage|rowing|traction|superman/,1,[5]]];
+function coGroupe(txt){ const c=coCle(txt), m=CO_MUSCLES.find(x=>x[0].test(c)); return m?[CO_GROUPES[m[1]],m[2].map(i=>CO_GROUPES[i])]:null; }
+// « Développé couché **4×8** @60kg (RPE 8) » → « Développé couché » : c'est le mouvement qui fait la série, pas le prescriptif du jour.
+function coNom(txt){ return String(txt||'').replace(/\*\*/g,'').replace(/@\s*[\d.,]+\s*kg\b/ig,'').replace(/\b\d+\s*[x×]\s*\d+\s*(s|sec|min)?\b/ig,'').replace(/\((?:[^()]*)\)/g,'')
+  .replace(/[\d]+\s*(?:reps?|répétitions?)\b/ig,'').replace(/[·:,;–—-]+\s*$/,'').replace(/\s{2,}/g,' ').trim(); }
+const coCle=txt=>jvPlat(coNom(txt)).trim();
+const coSchema=txt=>{ const m=/(\d+)\s*[x×]\s*(\d+)/.exec(String(txt||'')); return m?{series:+m[1],reps:+m[2]}:{series:0,reps:0}; };
+const coNb=v=>{ const n=parseFloat(String(v==null?'':v).replace(',','.')); return isNaN(n)?0:n; };
+const coFr=n=>String(Math.round(n*100)/100).replace('.',',');
+const coFait=l=>l.status==='done'||l.status==='partial';
+// Les mouvements notés, à plat, du plus ancien au plus récent.
+function coHisto(logs){ const out=[];
+  logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{ let x=[]; try{ x=JSON.parse(l.exercises||'[]')||[]; }catch(e){} if(!Array.isArray(x))return;
+    x.forEach(e=>{ const cle=coCle(e&&e.ex), kg=coNb(e&&e.weight); if(!cle||!(e.status||kg>0))return; const s=coSchema(e.ex); out.push({date:l.date,cle,status:e.status||'',kg:kg>0?kg:null,gene:!!e.gene,reps:s.reps,series:s.series,feeling:+l.feeling||0}); }); });
+  return out; }
+// La charge du jour. On n'ajoute que ce qui a été gagné : une séance tenue
+// fait monter, une coupure fait redescendre, une gêne suspend.
+function coCharge(x,hist,auj,o){
+  o=o||{}; const cle=coCle(x[0]), base=x[2], pas=x[3], l=hist.filter(h=>h.cle===cle&&h.date<auj&&(!pas||h.kg)), d=l[l.length-1], av=l[l.length-2];
+  const kbs=x[1]==='kettlebell'?String(o.kb||'').split(/[^\d.,]+/).map(coNb).filter(n=>n>0).sort((a,b)=>a-b):[], plusBas=k=>kbs.length?kbs.filter(n=>n<=k).pop()||kbs[0]:Math.max(pas,Math.floor(k/Math.min(pas,2.5))*Math.min(pas,2.5));
+  if(!d)return {kg:kbs[0]||null,reps:base,neuf:!!pas,note:pas?'charge à trouver : garde deux ou trois répétitions de marge':''};
+  const trou=jvEcart(d.date,auj), R=d.reps||base, n=k=>pas?k:null, baisse=(f,note)=>({kg:n(plusBas(d.kg*f)),reps:pas?base:Math.max(Math.round(base*0.6),Math.round(R*f)),note});
+  if(trou>=28)return baisse(0.7,`reprise après ${trou} jours : 70 % de ta dernière charge`);
+  if(trou>=14)return baisse(0.9,`${trou} jours d'écart : un peu moins lourd`);
+  if(d.gene)return baisse(0.9,'gêne la dernière fois : plus léger, arrête si elle revient');
+  if(d.status!=='done')return av&&av.status!=='done'?baisse(0.9,'deux fois de suite pas terminé : on allège'):{kg:n(d.kg),reps:R,note:'même charge, pour la terminer'};
+  if(o.leger||(d.feeling&&d.feeling<=2))return {kg:n(d.kg),reps:R,note:'même charge : on ne force pas'};
+  if(!pas){ const max=x[4]?60:base*2, r=Math.min(max,R+(x[4]?5:2)); return {kg:null,reps:r,note:r>R?`+${r-R}${x[4]?' s':''} : tenu la dernière fois`:''}; }
+  const plus=kbs.length?kbs.find(k=>k>d.kg):d.kg+pas;
+  if(!plus)return {kg:d.kg,reps:Math.min(20,R+2),note:'kettlebell la plus lourde : on monte les répétitions'};
+  if((plus-d.kg)/d.kg<=0.1||R>=base+4)return {kg:plus,reps:base,note:`+${coFr(plus-d.kg)} kg : ${R} répétitions tenues la dernière fois`};
+  return {kg:d.kg,reps:R+2,note:'deux répétitions de plus avant de monter la charge'}; }
+// Dans quel état on arrive : le sommeil, le dernier ressenti, la régularité.
+function coForme(o){
+  const auj=o.auj, f=o.logs.filter(l=>coFait(l)&&l.date<auj).sort((a,b)=>a.date.localeCompare(b.date)), der=f[f.length-1], trou=der?jvEcart(der.date,auj):null, r=[];
+  const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
+  const reprise=!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
+  if(reprise)r.push(!der?'Première séance : on pose les charges.':!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
+  const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
+  if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
+  else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
+  if(der&&trou<=3&&der.feeling>0&&der.feeling<=2){ leger=true; r.push('La dernière séance t\'a vidé : on lève le pied.'); }
+  const prevues=(o.plans||[]).filter(p=>!/repos/i.test(p.type)&&p.date<auj&&jvEcart(p.date,auj)<=21).sort((a,b)=>a.date.localeCompare(b.date)).slice(-2);
+  const lachees=prevues.length===2&&prevues.every(p=>!o.logs.some(l=>l.date===p.date&&l.status==='done'));
+  if(lachees)r.push('Deux séances de suite pas terminées : format court, vingt minutes.');
+  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees?20:0,raisons:r}; }
+// Combien de mouvements et de séries tiennent dans le temps donné : 90 s pour
+// s'installer et faire une série légère, puis 80 s par série, enchaînées par deux.
+const coDuree=(n,s)=>n*(90+80*s)/60;
+// Plus de mouvements d'abord ; une quatrième série seulement s'il reste du temps.
+function coFormat(minutes,maxS){ let b=[2,2]; for(let n=2;n<=5;n++)for(let s=2;s<=maxS;s++){ const v=n*Math.min(s,3), w=b[0]*Math.min(b[1],3); if(coDuree(n,s)<=minutes&&(v>w||(v===w&&(n>b[0]||(n===b[0]&&s>b[1])))))b=[n,s]; } return b; }
+function coLettre(plans,avant){ const l=plans.filter(p=>p.date<avant&&/^Séance [ABC]\b/.test(p.title||'')).sort((a,b)=>a.date.localeCompare(b.date)).pop(); return l?'ABC'[('ABC'.indexOf(l.title[7])+1)%3]:'A'; }
+// Une séance complète, au format que l'appli sait lire.
+function coSeance(o){
+  const p=coProfil(o.p), lieu=o.lieu||p.lieu, h=coHisto(o.logs), forme=o.forme||coForme(o), lettre=o.lettre||coLettre(o.plans||[],o.auj), S=CO_SEANCES[lieu]||CO_SEANCES.maison, mod=S['ABC'.indexOf(lettre)]||S[0];
+  const max=Math.min(o.minutes||99,forme.minutes||99,p.minutes||30), [n,s]=coFormat(max,forme.series<3||o.leger?2:4), leger=forme.leger||!!o.leger;
+  const mat=lieu==='machines'?['machines','corps']:['corps'].concat(p.maison), non=jvPlat(p.eviter).split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x.length>2);
+  // Écarté : ce que tu ne veux pas faire, et ce qui a gêné deux fois de suite.
+  const exclu=id=>{ const x=CO_EXOS[id], c=coCle(x[0]), g=h.filter(e=>e.cle===c).slice(-2); return mat.indexOf(x[1])<0||non.some(m=>c.indexOf(m)>=0||jvPlat(coGroupe(x[0])[0])===m)||(g.length===2&&g.every(e=>e.gene)&&jvEcart(g[1].date,o.auj)<21); };
+  const pris=[]; mod[2].forEach(id=>{ if(pris.length>=n)return; let x=id; if(exclu(x)||pris.indexOf(x)>=0){ const g=coGroupe(CO_EXOS[id][0])[0]; x=Object.keys(CO_EXOS).filter(k=>coGroupe(CO_EXOS[k][0])[0]===g&&!exclu(k)&&pris.indexOf(k)<0&&mod[2].indexOf(k)<0)[0]; } if(x)pris.push(x); });
+  let neufs=0; const notes=[], ligne=id=>{ const x=CO_EXOS[id], c=coCharge(x,h,o.auj,{leger,kb:p.kb}); if(c.note&&!c.neuf)notes.push(`${x[0]} : ${c.note}`); else if(c.neuf&&!c.kg)neufs++; return `- ${x[0]} **${s}×${c.reps}${x[4]||''}**${c.kg?` @${c.kg}kg`:''}`; };
+  const L=[]; for(let i=0;i<pris.length;i+=2){ const duo=pris.slice(i,i+2); L.push(duo.length>1?`# Duo ${i/2+1} — enchaîne les deux, puis 60 s de repos`:'# Pour finir — 45 s de repos'); duo.forEach(id=>L.push(ligne(id))); }
+  if(neufs)notes.push(`${neufs>1?neufs+' charges':'Une charge'} à trouver : garde deux ou trois répétitions de marge.`);
+  return {date:o.auj,type:lieu==='machines'?'Muscu':'Mixte',duration:Math.ceil(coDuree(pris.length,s)),title:`Séance ${lettre} — ${mod[1]}`,content:L.join('\n'),bonus:coBonus(o.auj,p,o.pas),notes,raisons:forme.raisons}; }
+// Le bonus du jour : court, et la marche part de ce que tu fais déjà.
+function coBonus(date,p,pas){ const j=jvJourSem(date), but=pas?Math.min(9000,Math.ceil((pas+500)/500)*500):0;
+  if(j%2===0||!but)return j===0?'Étirements 10 min':p.maison.indexOf('rameur')>=0&&p.jours.indexOf(j)<0?'Rameur 10 min, à une allure où tu peux parler':'Marche 15 min après un repas';
+  return `Marche : ${String(but).replace(/(\d)(\d{3})$/,'$1 $2')} pas dans la journée`; }
+// Les jours vides d'une semaine. Ce qui est déjà prévu ne bouge pas.
+function coSemaine(o){ const p=coProfil(o.p), out=[], pris=(o.plans||[]).slice(), forme=o.forme||coForme(o);
+  for(let i=0;i<(o.n||7);i++){ const date=jvPlus(o.de||o.auj,i); if(pris.some(x=>x.date===date))continue;
+    const s=p.jours.indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
+    pris.push(s); out.push(s); } return out; }
+// Une séance vient d'être notée : les suivantes reprennent les bonnes charges.
+function coReviser(contenu,logs,date,o){ const h=coHisto(logs);
+  return String(contenu||'').split('\n').map(l=>{ if(!/^\s*[-•*]\s/.test(l))return l; const c=coCle(l.replace(/^\s*[-•*]\s/,'')), d=h.filter(e=>e.cle===c&&e.kg).pop(), sc=coSchema(l); if(!d||!sc.reps)return l;
+    const x=Object.keys(CO_EXOS).map(k=>CO_EXOS[k]).filter(e=>coCle(e[0])===c)[0]||[coNom(l),'machines',sc.reps,2.5], n=coCharge(x,h,date,o); if(!n.kg)return l;
+    l=l.replace(/(\d+\s*[x×]\s*)\d+/,'$1'+n.reps); return /@\s*[\d.,]+\s*kg/i.test(l)?l.replace(/@\s*[\d.,]+\s*kg/i,`@${n.kg}kg`):`${l} @${n.kg}kg`; }).join('\n'); }
+// Séries par groupe sur sept jours : quatre au moins, c'est le repère retenu.
+function coCouverture(logs,auj){ const s={}; CO_GROUPES.forEach(g=>{ s[g]=0; });
+  coHisto(logs).forEach(e=>{ const j=jvEcart(e.date,auj), g=coGroupe(e.cle); if(j<0||j>6||!g||(e.status!=='done'&&e.status!=='partial'))return; const n=(e.series||3)*(e.status==='done'?1:0.5); s[g[0]]+=n; g[1].forEach(k=>{ s[k]+=n/2; }); }); return s; }
+
+// ── Le poids et les besoins ──
+// La droite qui passe au mieux dans les pesées : un kilo d'eau ne compte pas.
+function coTendance(points,auj,jours){
+  const l=points.filter(p=>coNb(p[1])>0&&p[0]<=auj).sort((a,b)=>a[0].localeCompare(b[0])), d=l[l.length-1]; if(!d)return null;
+  const v=l.filter(p=>jvEcart(p[0],auj)<=(jours||42)), r={poids:coNb(d[1]),le:d[0],vieux:jvEcart(d[0],auj),parSemaine:null,n:v.length}; if(v.length<3||jvEcart(v[0][0],v[v.length-1][0])<10)return r;
+  const x=v.map(p=>jvEcart(v[0][0],p[0])), y=v.map(p=>coNb(p[1])), mx=x.reduce((a,b)=>a+b,0)/x.length, my=y.reduce((a,b)=>a+b,0)/y.length;
+  const pente=x.reduce((t,a,i)=>t+(a-mx)*(y[i]-my),0)/x.reduce((t,a)=>t+(a-mx)*(a-mx),0);
+  r.parSemaine=Math.round(pente*700)/100; r.poids=Math.round((my+pente*(x[x.length-1]-mx))*10)/10; return r; }
+function coArrivee(poids,parSemaine,cible,auj){ const e=cible-poids; if(!cible||!parSemaine||e*parSemaine<=0)return null; const s=e/parSemaine; return s>260?null:jvPlus(auj,Math.round(s*7)); }
+// Dépense au repos par Mifflin-St Jeor, puis l'activité réelle (pas, séances).
+// Des garde-fous : jamais sous 1 500 ou 1 200 kcal, jamais plus de 0,75 kg par
+// semaine, et pas de déficit pour un mineur ou un poids déjà bas.
+function coBesoins(p,o){
+  const kg=+o.poids, m=(+p.taille||0)/100, age=+o.auj.slice(0,4)-(+p.naissance||0); if(!kg||!m||!p.naissance||!p.sexe)return null;
+  const repos=Math.round(10*kg+625*m-5*age+(p.sexe==='h'?5:-161)), pas=+o.pas||0, s=+o.seances||0, act=pas>=7500&&s>=3?1.55:pas>=5000||s>=1?1.375:1.2, dep=Math.round((o.mesure||repos*act)/10)*10;
+  const imc=kg/m/m, bloque=age<18?'Moins de 18 ans : pas de déficit sans l\'avis d\'un médecin.':imc<20?'Ton poids est déjà bas : pas de déficit proposé.':'', perte=p.objectif==='perte'&&!bloque;
+  const veut=perte?Math.min(+p.rythme||0.5,0.75)*1100:p.objectif==='prise'?-250:0, plancher=p.sexe==='h'?1500:1200, kcal=Math.max(plancher,Math.round((dep-veut)/50)*50);
+  const ref=Math.min(kg,+p.cible&&+p.cible<kg?Math.max(+p.cible,20*m*m):Math.max(25*m*m,Math.min(kg,27*m*m)));
+  return {repos,depense:dep,mesuree:!!o.mesure,kcal,prot:Math.round(ref*1.6/5)*5,imc:Math.round(imc*10)/10,parSemaine:Math.round((dep-kcal)/11)/100,bloque,plancher:kcal===plancher&&dep-veut<plancher}; }
+// Ce que ton corps dépense vraiment : ce que tu as mangé, corrigé du poids perdu.
+function coDepense(jours,points,auj,repos){ const v=Object.keys(jours).filter(j=>jvEcart(j,auj)>0&&jvEcart(j,auj)<=28&&jours[j].kcal>=1000), t=coTendance(points,auj,28); if(v.length<14||!t||t.parSemaine===null||t.n<4||!repos)return null;
+  const d=v.reduce((s,j)=>s+jours[j].kcal,0)/v.length-t.parSemaine*1100; return d>repos*1.05&&d<repos*2.3?Math.round(d):null; }
+
+// ── Les repas ──
+// Mots reconnus : libellé : kcal et protéines pour 100 g : une part (g) : « p » si elle se compte à la pièce.
+// Valeurs moyennes arrondies, pour situer un repas ; pas pour peser au gramme.
+const CO_ALIMENTS=`oeuf|omelette:Œuf:140:12.7:55:p
+blanc de poulet|escalope de poulet|poulet:Poulet:150:29:130
+dinde:Dinde:130:29:130
+jambon:Jambon blanc:115:20:45:p
+steak hache|steak|boeuf|bavette|entrecote:Bœuf:190:26:125
+porc|roti:Porc:200:27:130
+veau:Veau:160:29:130
+canard|magret:Canard:200:26:130
+saucisse|merguez|chipolata:Saucisse:290:15:60:p
+lardon|bacon:Lardons:270:16:40
+saumon:Saumon:205:21:130
+thon|sardine|maquereau:Poisson en boîte:150:25:100
+cabillaud|colin|poisson|lieu|merlu:Poisson blanc:95:21:140
+crevette:Crevettes:95:20:100
+tofu:Tofu:130:14:120
+lentille:Lentilles:120:9:200
+pois chiche|houmous:Pois chiches:150:8:150
+haricot vert:Haricots verts:30:2:200
+haricot rouge|haricot blanc|haricot:Haricots secs:115:8:150
+riz:Riz cuit:140:3:180
+pate|spaghetti|coquillette|nouille:Pâtes cuites:150:5.3:200
+pomme de terre|patate:Pommes de terre:80:2:200
+puree:Purée:100:2:200
+frite:Frites:290:3.5:150
+semoule|quinoa|boulgour|ble:Semoule, blé:145:5:180
+pain au chocolat|chocolatine:Pain au chocolat:420:8:70:p
+croissant:Croissant:420:8:60:p
+pain|baguette|tartine|biscotte:Pain:260:9:40:p
+flocon d'avoine|avoine|porridge:Flocons d'avoine:370:13:50
+cereale|muesli|granola:Céréales:390:8:45
+skyr:Skyr:60:10:150:p
+fromage blanc|petit suisse:Fromage blanc:75:7.5:150
+yaourt|yogourt:Yaourt:65:4:125:p
+lait:Lait:47:3.3:200
+mozzarella|burrata:Mozzarella:240:17:60
+fromage|comte|emmental|camembert|feta|raclette:Fromage:350:23:30
+shaker|whey|proteine en poudre:Shaker de protéines:380:78:30:p
+barre proteinee:Barre protéinée:370:33:50:p
+barre:Barre de céréales:420:6:25:p
+banane:Banane:90:1.1:120:p
+avocat:Avocat:170:1.7:150:p
+pomme|poire|peche|orange|kiwi|clementine|fruit:Fruit:55:0.6:140:p
+fraise|framboise|myrtille|raisin|melon|pasteque|ananas:Fruits:50:0.7:150
+compote:Compote:70:0.3:100:p
+salade de fruit:Salade de fruits:60:0.6:150
+salade|crudite|concombre:Salade, crudités:20:1.2:120
+soupe|veloute:Soupe:40:1.2:300
+legume|brocoli|courgette|carotte|tomate|epinard|chou|poivron|ratatouille|champignon|poireau|aubergine:Légumes:35:2:200
+huile:Huile:900:0:10
+beurre de cacahuete:Beurre de cacahuète:620:25:20
+beurre:Beurre:745:0.7:10
+mayonnaise|sauce:Sauce:400:1:20
+amande|noix|cacahuete|noisette|cajou:Fruits à coque:620:20:30
+chocolat:Chocolat:545:6:20
+biscuit|cookie|gateau sec:Biscuit:480:6:15:p
+gateau|tarte|brownie|crepe|dessert:Dessert:350:5:90:p
+glace|sorbet:Glace:200:3:100
+bonbon:Bonbons:380:1:30
+chips:Chips:540:6:30
+pizza:Pizza:240:10:350:p
+burger|hamburger:Burger:250:13:220:p
+kebab|tacos:Kebab, tacos:220:12:380:p
+sandwich|wrap|panini:Sandwich:250:11:200:p
+croque:Croque-monsieur:270:14:150:p
+sushi|maki:Sushi:150:6:30:p
+ramen|pho|bo bun:Bol de nouilles:95:5:500:p
+couscous|paella|tajine|chili|curry|risotto:Plat complet:150:8:400:p
+lasagne|gratin|hachis|moussaka|quiche:Plat au four:170:9:300:p
+cafe|the|tisane:Café, thé:2:0.1:150:p
+soda|coca|limonade:Soda:42:0:330:p
+jus:Jus de fruit:45:0.6:200
+vin:Vin:83:0.1:125:p
+biere:Bière:43:0.4:330:p
+miel|confiture|nutella:Miel, confiture:330:1:20
+sucre:Sucre:400:0:5:p`.split('\n').map(l=>{ const c=l.split(':'); return {mots:c[0].split('|'),nom:c[1],kcal:+c[2],prot:+c[3],part:+c[4],piece:c[5]==='p'}; });
+// Les noms, du plus long au plus court : « pain au chocolat » passe avant « pain ».
+const CO_MOTS=CO_ALIMENTS.reduce((t,a)=>t.concat(a.mots.map(m=>[m,a])),[]).sort((a,b)=>b[0].length-a[0].length);
+const CO_CREUX=/^(de|du|des|la|le|les|un|une|au|aux|et|avec|en|sur|sans|puis|plus|a|l|d|j|ai|mange|petit|petite|grand|grande|gros|grosse|bol|assiette|verre|tasse|tranches?|parts?|portions?|poignee|cuilleres?|cantine|resto|maison|nature|cuit|cuite|grille|grillee|vapeur|blanc|vert|verte|noir|complet|complete|midi|soir|matin|gouter|repas|dejeuner|diner|moitie|demi|demie|g|gr|kg|ml|cl)$/;
+function coAliments(texte){
+  let t=' '+jvPlat(texte).replace(/œ/g,'oe').replace(/\bun demi\b|\bune demie?\b|\bdemi-?e?\b|\b1\/2\b/g,'0.5').replace(/\s+/g,' ')+' '; const out=[];
+  // On repère tous les aliments, puis on lit la quantité écrite juste avant, ou juste après (« riz 200 g »).
+  const vus=[]; CO_MOTS.forEach(([m,a])=>{ const x=new RegExp('(^|[^a-z])('+m.split(' ').join('s? ')+'(?:s|x|es)?)(?![a-z])','g'); let r; while((r=x.exec(t))){ const i=r.index+r[1].length, f=i+r[2].length; if(!vus.some(v=>i<v.f&&f>v.i))vus.push({i,f,a}); x.lastIndex=f; } });
+  vus.sort((a,b)=>a.i-b.i); const mots=JV_NOMBRES, qte='(\\d+(?:[.,]\\d+)?|'+Object.keys(mots).join('|')+')'; let fin=0;
+  const reste=[]; vus.forEach((v,k)=>{ const avant=t.slice(fin,v.i), apres=t.slice(v.f,vus[k+1]?vus[k+1].i:t.length), A=v.a; let g=0, m;
+    if((m=new RegExp(qte+'\\s*(kg|g|gr|grammes?|ml|cl)\\s*(?:de |d\')?(?:[a-z]+ )?$').exec(avant)))g=(mots[m[1]]||coNb(m[1]))*(m[2]==='kg'?1000:m[2]==='cl'?10:1);
+    else if((m=/^\s*\(?(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|cl)\b/.exec(apres))){ g=coNb(m[1])*(m[2]==='kg'?1000:m[2]==='cl'?10:1); v.f+=m[0].length; }
+    else if((m=new RegExp('(?:^|[^a-z0-9])'+qte+'\\s*(?:(?:tranches?|parts?|portions?|bols?|verres?|tasses?|assiettes?|pots?|poignees?|boites?|petite?s?|grande?s?|grosse?s?)\\s*)*(?:de |d\')?(?:[a-z]+ )?$').exec(avant)))g=(mots[m[1]]||coNb(m[1]))*A.part;
+    else g=A.part;
+    if(!/\d\s*(kg|g|gr|ml|cl)/.test(avant)){ if(/\bpetite?s?\s*$/.test(avant)||/\bpetite?s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=0.7; else if(/\b(gros|grosse|grand|grande)s?\s*$/.test(avant)||/\b(gros|grosse|grand|grande)s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=1.4; }
+    g=Math.min(2000,g); out.push({nom:A.nom,g:Math.round(g),kcal:Math.round(A.kcal*g/100),prot:Math.round(A.prot*g/10)/10}); reste.push(avant); fin=v.f; });
+  reste.push(t.slice(fin));
+  // Un bout de phrase sans aucun aliment connu est signalé, jamais compté pour zéro en silence.
+  const inconnus=[]; let pos=0; t.split(/[,;+\n]| et | avec /).forEach(b=>{ const i=t.indexOf(b,pos), f=i+b.length; pos=f; if(vus.some(v=>v.i<f&&v.f>i))return; const w=b.split(/[^a-z0-9']+/).filter(x=>x.length>2&&!/^\d/.test(x)&&!CO_CREUX.test(x)); if(w.length)inconnus.push(w.join(' ')); });
+  return {items:out,inconnus,kcal:Math.round(out.reduce((s,x)=>s+x.kcal,0)/10)*10,prot:Math.round(out.reduce((s,x)=>s+x.prot,0))}; }
+const coMoment=h=>h<11?'matin':h<15?'midi':h<18?'gouter':'soir';
+function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach(r=>{ const x=j[r.date]=j[r.date]||{kcal:0,prot:0,n:0}; x.kcal+=coNb(r.kcal); x.prot+=coNb(r.prot); x.n++; }); return j; }
+// De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
+function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
+  return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]
+    .filter(i=>!x.some(m=>i[2].indexOf(m)>=0||m.indexOf(i[2])>=0)).sort((a,b)=>Math.abs(a[1]-manque)-Math.abs(b[1]-manque)).slice(0,4).map(i=>`${i[0]} (${i[1]} g)`); }
 // ── Fin du bloc commun ──
