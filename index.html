@@ -2711,6 +2711,21 @@ input.bud-y-e:focus{color:var(--text)}
 .bk-tbl .bk-n{text-align:right;font-family:var(--font-mono)}
 .bk-tbl .bk-cur{color:var(--text-dim)}
 .bk-abs{color:var(--text-dim);opacity:0.6}
+.tk-qo{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
+.card-qo{font-family:var(--font-mono);font-size:0.52rem;color:var(--accent);white-space:nowrap}
+.cap{display:grid;grid-template-columns:1fr auto;gap:0 0.4rem;margin:0.2rem 0 0.9rem}
+.cap input{min-width:0;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.6rem 0.75rem;font:inherit;font-size:0.85rem}
+.cap input:focus{outline:none;border-color:var(--accent)}
+.cap-b{background:none;border:1px solid var(--border);color:var(--accent);font-size:1rem;width:2.6rem;cursor:pointer}
+.cap-a{grid-column:1/-1;font-family:var(--font-mono);font-size:0.56rem;color:var(--text-mid);min-height:1.1rem;padding-top:0.3rem;line-height:1.5}
+.jv-l{display:grid;grid-template-columns:0.6rem 7.5rem 1fr;gap:0.6rem;align-items:baseline;padding:0.3rem 0;font-size:0.78rem;color:var(--text-mid)}
+.jv-l b{color:var(--text);font-weight:600}.jv-l span{overflow-wrap:anywhere}
+.jv-p{width:0.5rem;height:0.5rem;border-radius:50%;background:var(--text-dim);align-self:center}.jv-p.ok{background:var(--green)}.jv-p.ko{background:var(--danger)}
+.jv-projs{display:flex;flex-wrap:wrap;gap:0.3rem 1rem}
+.jv-c{display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--text-mid);cursor:pointer;padding:0.25rem 0;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.jv-c em{font-style:normal;font-size:0.68rem;color:var(--text-dim)}
+.jv-e{display:flex;align-items:center;justify-content:space-between;gap:0.7rem}
+.jv-e input[type=time]{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.3rem 0.4rem;font:inherit;font-size:0.8rem}
 .sig-f{display:flex;align-items:center;gap:0.7rem;margin-bottom:0.45rem}
 .sig-f label{flex:1;text-transform:none;letter-spacing:0;font-size:0.78rem;color:var(--text-mid);margin:0}
 .sig-in{display:flex;align-items:center;gap:0.35rem;flex-shrink:0}
@@ -3302,6 +3317,7 @@ body,body *{font-family:var(--font-body)}
         <button class="om-i" onclick="closeMoreMenu();openShortcuts()">⌨ Raccourcis clavier <span class="om-v">?</span></button>
         <button class="om-i" onclick="closeMoreMenu();exportBackup()">⬇ Exporter la sauvegarde</button>
         <button class="om-i" onclick="closeMoreMenu();pickBackup()">⬆ Restaurer une sauvegarde</button>
+        <button class="om-i" onclick="closeMoreMenu();openJarvis()">◉ Jarvis : réglages et état</button>
         <button class="om-i" onclick="closeMoreMenu();openSigCfg()">⚙ Seuils des signaux</button>
         <div class="om-t">Application</div>
         <button class="om-i" onclick="closeMoreMenu();forceUpdate()">↻ Vider le cache et recharger <span class="om-v" id="omVer"></span></button>
@@ -3317,6 +3333,7 @@ body,body *{font-family:var(--font-body)}
   <div class="pg-bg" id="todayBg"></div>
   <div class="td-wrap">
     <div class="td-hdr" id="tdDate"></div>
+    <form class="cap" onsubmit="capValider(event)"><input type="text" id="capIn" oninput="capApercu()" placeholder="Écris une phrase : payer la cantine vendredi 18h !!" autocomplete="off" aria-label="Ajouter en une phrase"><button class="cap-b" title="Ranger (Entrée)">＋</button><div class="cap-a" id="capAp" aria-live="polite"></div></form>
     <div id="sysBox"></div>
     <div class="td-pills" id="tdPills"></div>
     <div id="tdGrid">
@@ -4017,6 +4034,18 @@ body,body *{font-family:var(--font-body)}
 <input type="file" id="bkFile" accept="application/json,.json" style="display:none"
        onchange="onBackupFile(this.files[0]);this.value=''">
 
+<div class="modal-bg" id="jvModal">
+  <div class="modal" style="width:min(560px,94vw)">
+    <div class="modal-hdr">JARVIS</div>
+    <button class="modal-close" onclick="closeJarvis()">✕</button>
+    <div id="jvBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeJarvis()">Annuler</button>
+      <button class="btn-primary" onclick="saveJarvis()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="sigCfgModal">
   <div class="modal" style="width:min(520px,94vw)">
     <div class="modal-hdr">SEUILS DES SIGNAUX</div>
@@ -4148,6 +4177,8 @@ body,body *{font-family:var(--font-body)}
       </div>
     </div>
     <div class="field"><label>Date d'échéance</label><input type="date" id="fDue" onchange="syncColFromDue()" oninput="syncColFromDue()"/></div>
+    <div class="tk-qo"><div class="field"><label>Quand</label><input type="text" id="fQuand" placeholder="18h, après le café…" autocomplete="off"/></div>
+      <div class="field"><label>Où</label><input type="text" id="fOu" placeholder="Bureau, garage…" autocomplete="off"/></div></div>
     <div class="field"><label>Récurrence</label>
       <select id="fRec">
         <option value="">Aucune</option>
@@ -4536,8 +4567,8 @@ const cfg = {
   account:       'weschler.tom@gmail.com'
 };
 
-const SHEET_HEADER      = ['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by'];
-const TASK_LAST_COL     = 'M';
+const SHEET_HEADER      = ['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by','quand','ou'];
+const TASK_LAST_COL     = 'O';
 // ── Tâches en attente ─────────────────────────────────────────────────────
 // Une tâche n'est pas seulement « à faire » ou « faite » : la moitié du travail
 // d'un chef de projet attend quelqu'un d'autre. Tant qu'elle attend, elle n'est
@@ -4815,8 +4846,10 @@ async function hfHandle(raw){
   // on retire les formules d'amorce eventuelles
   const title=raw.replace(/^\s*(ajoute[rz]?|nouvelle t[âa]che|note[rz]?|rappelle[- ]moi de?)\s+/i,'').trim();
   if(!title){ hfResume(); return; }
-  hfLast=await quickAddTask({title,imp:3});
-  voEl('voLast').textContent='✓ '+hfLast.title;
+  const cap=await capturer(raw);
+  if(!cap){ say('Je n\'ai pas trouvé', hfResume); return; }
+  hfLast=cap.tache||null;
+  voEl('voLast').textContent='✓ '+(hfLast?hfLast.title+' · '+jvDateFr(hfLast.due_date,td())+quandTxt(hfLast):title);
   voEl('voHeard').textContent='';
   // on ne repete PAS le titre : le micro le recapterait, et cela rallonge
   // inutilement le silence entre deux dictees
@@ -4845,6 +4878,125 @@ function stopHandsFree(){
   renderSubTabs();updateHStats();
 }
 
+// ── Bloc commun à l'appli et au serveur (copié tel quel dans les deux ; tests/serveur.js vérifie qu'ils sont identiques) ──
+// Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
+// entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
+// Les réglages, tels que l'appli les écrit et que le serveur les lit.
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,preparer:{revue:false,lecon:false,bilan:false}};
+const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
+// Sans accents ni majuscules, mais de MÊME longueur : une position trouvée ici vaut dans le texte d'origine.
+function jvPlat(s){ return Array.from(String(s||'').normalize('NFC')).map(c=>{ if(c==='’')return "'"; if(c.length>1)return '  '; const n=c.normalize('NFD')[0].toLowerCase(); return n.length===1?n:c; }).join(''); }
+const jvD=s=>{ const p=String(s).split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])); };
+const jvS=d=>d.toISOString().slice(0,10);
+function jvPlus(jour,n){ const d=jvD(jour); d.setUTCDate(d.getUTCDate()+n); return jvS(d); }
+function jvEcart(a,b){ return Math.round((jvD(b)-jvD(a))/86400000); }          // de a vers b, en jours
+const jvJourSem=j=>jvD(j).getUTCDay();
+const jvValide=(a,m,j)=>{ const d=new Date(Date.UTC(a,m-1,j)); return d.getUTCFullYear()===a&&d.getUTCMonth()===m-1&&d.getUTCDate()===j; };
+const jvIso=(a,m,j)=>`${a}-${String(m).padStart(2,'0')}-${String(j).padStart(2,'0')}`;
+function jvPlusMois(jour,n){ const d=jvD(jour), q=d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()+n);
+  d.setUTCDate(Math.min(q,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate())); return jvS(d); }
+function jvDateFr(j,auj){ if(!j)return 'sans date'; const e=auj?jvEcart(auj,j):null;
+  if(e===0)return "aujourd'hui"; if(e===1)return 'demain'; if(e===-1)return 'hier';
+  const d=jvD(j), M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], q=d.getUTCDate();
+  return `${JV_JOURS[d.getUTCDay()]} ${q===1?'1er':q} ${M[d.getUTCMonth()]}${auj&&auj.slice(0,4)!==j.slice(0,4)?' '+j.slice(0,4):''}`; }
+
+// ── Une phrase → une tâche, une note, une mesure, une coche ou une question ──
+// « payer la cantine vendredi 18h !!! #perso » → titre, échéance, heure,
+// importance, projet. Ce qui n'est pas compris reste dans le titre : on ne perd rien.
+function jvPhrase(texte,o){
+  o=o||{}; const auj=o.auj, projets=o.projets||[], mesures=o.mesures||[];
+  let brut=String(texte||'').normalize('NFC').replace(/\s+/g,' ').trim(), plat=jvPlat(brut);
+  const r={type:'tache',titre:'',due:null,quand:'',ou:'',imp:3,proj:'',rec:'',texte:brut};
+  let m;
+  if((m=/^(note|noter|idee|journal)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='note'; r.titre=brut.slice(brut.length-m[2].length); return r; }
+  if((m=/^(?:fait|fini|termine)\s*[:,-]?\s+(.+)$/.exec(plat))){ r.type='fait'; r.titre=brut.slice(brut.length-m[1].length); return r; }
+  if((m=/^([a-z][a-z' ]*?)\s*[:=]?\s+(-?\d+(?:[.,]\d+)?)\s*([a-z%\/]*)$/.exec(plat))){
+    const d=mesures.find(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1]);
+    if(d&&(!m[3]||jvPlat(d.unit||'')===m[3])){ r.type='mesure'; r.cle=d.key; r.valeur=parseFloat(m[2].replace(',','.')); r.titre=d.label; return r; } }
+  if(/\?\s*$/.test(plat)||/^(combien|quand|pourquoi|comment|quel|quelle|quels|quelles|qu'est-ce|est-ce|ou en|que dois|qui)\b/.test(plat)){ r.type='question'; r.titre=brut; return r; }
+  // Retire du texte ce que l'expression reconnaît, et rend la correspondance.
+  const prendre=(src,suite)=>{ const x=new RegExp('(^|[^a-z0-9#])(?:'+src+')'+(suite||'(?![a-z0-9])')).exec(plat); if(!x)return null;
+    const a=x.index+x[1].length, b=x.index+x[0].length; brut=brut.slice(0,a)+' '+brut.slice(b); plat=plat.slice(0,a)+' '+plat.slice(b); return x.slice(2); };
+  const AV="(?:(?:avant|pour|d'ici|jusqu'a|jusqu'au|a partir de|des|au plus tard)\\s+)?(?:le\\s+|ce\\s+|a\\s+)?";
+  const N='(\\d{1,3}|'+Object.keys(JV_NOMBRES).join('|')+')', nb=s=>JV_NOMBRES[s]||parseInt(s,10);
+  // Le projet : #perso, ou « Perso : … » en tête.
+  if((m=/(^|\s)#([^\s#]+)/.exec(brut))){ const v=jvPlat(m[2]), p=projets.find(x=>jvPlat(x).replace(/\s+/g,'')===v); r.proj=p||m[2];
+    brut=(brut.slice(0,m.index)+' '+brut.slice(m.index+m[0].length)); plat=jvPlat(brut); }
+  else for(const p of projets){ const q=jvPlat(p); if(plat.startsWith(q+' :')||plat.startsWith(q+':')){ r.proj=p; const k=plat.indexOf(':')+1; brut=brut.slice(k); plat=plat.slice(k); break; } }
+  // L'importance.
+  if((m=/!{2,}/.exec(plat))){ r.imp=m[0].length>=3?5:4; brut=brut.replace(m[0],' '); plat=plat.replace(m[0],' '); }
+  if(prendre("pas urgent(?:e)?|quand j'ai le temps|un de ces jours")){ r.imp=2; r.due=''; }
+  else if(prendre('tres urgent(?:e)?|tres important(?:e)?|urgent(?:e)?'))r.imp=5;
+  else if(prendre('important(?:e)?',"(?=\\s*[:,.]|\\s*$)"))r.imp=4;
+  // La répétition.
+  const jr='('+JV_JOURS.join('|')+')';
+  if((m=prendre('(?:tous les|chaque)\\s+'+jr+'s?'))){ r.rec='weekly'; r.due=jvProchain(auj,JV_JOURS.indexOf(m[0]),true); }
+  else if((m=prendre('(?:tous les|chaque)\\s+(\\d{1,2}|1er)\\s+du mois'))||(m=prendre('le\\s+(\\d{1,2}|1er)\\s+(?:de\\s+)?(?:chaque|tous les)\\s+mois'))){ r.rec='monthly'; r.due=jvJourDuMois(auj,parseInt(m[0],10)); }
+  else if(prendre('tous les jours|chaque jour')){ r.rec='daily'; r.due=auj; }
+  else if(prendre('toutes les semaines|chaque semaine'))r.rec='weekly';
+  else if(prendre('tous les mois|chaque mois'))r.rec='monthly';
+  else if(prendre('tous les ans|chaque annee'))r.rec='yearly';
+  // L'échéance : la première forme reconnue l'emporte.
+  const an=+auj.slice(0,4), moisJour=(j,mo,a)=>{ let y=a?(+a<100?2000+ +a:+a):an; if(!jvValide(y,mo,j)){ if(a||!jvValide(y+1,mo,j)&&!jvValide(y+2,mo,j))return null; }
+    let s=jvIso(y,mo,j); for(let k=0;k<4&&!a&&(s<auj||!jvValide(y,mo,j));k++){ y++; s=jvIso(y,mo,j); } return s; };
+  const tenter=[
+    ()=>(m=prendre(AV+'(\\d{4})-(\\d{2})-(\\d{2})'))&&jvValide(+m[0],+m[1],+m[2])?m.slice(0,3).join('-'):null,
+    ()=>(m=prendre(AV+'(?:'+JV_JOURS.join('|')+')?\\s*(\\d{1,2}|1er)\\s+('+JV_MOIS.join('|')+')(?:\\s+(\\d{4}))?'))?moisJour(parseInt(m[0],10),JV_MOIS.indexOf(m[1])+1,m[2]):null,
+    ()=>(m=prendre(AV+'(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?'))?moisJour(+m[0],+m[1],m[2]):null,
+    ()=>prendre(AV+'apres[- ]demain')?jvPlus(auj,2):null,
+    ()=>(m=prendre(AV+'demain(?:\\s+(matin|midi|apres-midi|soir))?'))?(r.quand=r.quand||m[0]||'',jvPlus(auj,1)):null,
+    ()=>prendre(AV+"aujourd'hui")?auj:null,
+    ()=>(m=prendre('(?:ce|cet)\\s+(matin|midi|apres-midi|soir)'))?(r.quand=r.quand||m[0],auj):null,
+    ()=>(m=prendre('(?:dans|d\'ici)\\s+'+N+'\\s+(jour|semaine|mois|an)s?'))?({jour:()=>jvPlus(auj,nb(m[0])),semaine:()=>jvPlus(auj,7*nb(m[0])),mois:()=>jvPlusMois(auj,nb(m[0])),an:()=>jvPlusMois(auj,12*nb(m[0]))})[m[1]]():null,
+    ()=>(m=prendre(AV+jr+'(?:\\s+(prochain|en huit|en 8))?(?:\\s+(matin|midi|apres-midi|soir))?'))?(r.quand=r.quand||m[2]||'',jvPlus(jvProchain(auj,JV_JOURS.indexOf(m[0]),false),/^en/.test(m[1]||'')?7:0)):null,
+    ()=>prendre(AV+'week-?end(?:\\s+prochain)?')?(jvJourSem(auj)===0||jvJourSem(auj)===6?auj:jvProchain(auj,6,true)):null,
+    ()=>prendre('(?:la )?semaine prochaine')?jvProchain(auj,1,false):null,
+    ()=>prendre('(?:le )?mois prochain')?jvPlusMois(auj.slice(0,8)+'01',1):null,
+    ()=>prendre(AV+'(?:la )?fin (?:du|de) mois')?jvPlus(jvPlusMois(auj.slice(0,8)+'01',1),-1):null,
+    ()=>prendre(AV+'(?:la )?fin (?:de|de la) semaine')?(jvJourSem(auj)===5?auj:jvProchain(auj,5,true)):null,
+    ()=>(m=prendre('(?:avant |pour )?le\\s+(\\d{1,2}|1er)','(?=\\s*(?:$|[,.;]|a\\s|vers\\s|avant\\s|chez\\s|au\\s))'))?jvJourDuMois(auj,parseInt(m[0],10)):null,
+    ()=>prendre('sans date')?'':null];
+  if(r.due===null||r.rec)for(const f of tenter){ const avant=[brut,plat], v=f(); if(v!==null&&v!==false&&v!==undefined){ r.due=v; break; } brut=avant[0]; plat=avant[1]; }
+  // L'heure : « à 18h », « vers 9h30 », ou « 18h » seule si une date a été dite.
+  const heure=(h,mi)=>+h<24&&(!mi||+mi<60)?`${String(+h).padStart(2,'0')}:${mi||'00'}`:'';
+  if((m=prendre('(?:a|vers|des|pour)\\s+(\\d{1,2})\\s*(?:h|:)\\s*(\\d{2})?')))r.quand=heure(m[0],m[1])||r.quand;
+  else if((m=prendre('a\\s+(midi|minuit)')))r.quand=m[0]==='midi'?'12:00':'23:59';
+  else if(r.due!==null&&(m=prendre('(\\d{1,2})(?:h|:)(\\d{2})?')))r.quand=heure(m[0],m[1])||r.quand;
+  if(r.quand&&r.due===null)r.due=auj;
+  if(r.quand==='apres-midi')r.quand='après-midi';
+  // Le lieu : « @bureau ».
+  if((m=/(^|\s)@([^\s@]+)/.exec(brut))){ r.ou=m[2].replace(/_/g,' '); brut=brut.replace(m[0],' '); }
+  // Le titre : ce qui reste, sans les formules d'amorce ni les mots orphelins.
+  let t=brut.replace(/\s+/g,' ').trim(), p0;
+  do{ p0=t; t=t.replace(/^(ajoute[rz]?|nouvelle t[âa]che|rappelle[- ]moi( de| d['’])?|il faut( que je| penser à)?|n['’]oublie pas( de| d['’])?|je dois|penser à)\s*[:,]?\s*/i,'').replace(/^[\s,;:.-]+/,''); }while(t!==p0);
+  do{ p0=t; t=t.replace(/[\s,;:-]+$/,'').replace(/\s(le|la|à|a|pour|avant|de|du|au|vers|dès|et)$/i,''); }while(t!==p0);
+  t=t.replace(/\s+([,.])/g,'$1').replace(/\s*,\s*,/g,',').trim();
+  r.titre=t?t[0].toUpperCase()+t.slice(1):r.texte;
+  return r;
+}
+function jvProchain(auj,jour,inclus){ const e=(jour-jvJourSem(auj)+7)%7; return jvPlus(auj,e===0?(inclus?0:7):e); }
+function jvJourDuMois(auj,j){ if(!(j>=1&&j<=31))return null; let a=+auj.slice(0,4), m=+auj.slice(5,7);
+  for(let k=0;k<24;k++){ if(jvValide(a,m,j)&&jvIso(a,m,j)>=auj)return jvIso(a,m,j); m++; if(m>12){ m=1; a++; } } return null; }
+
+// ── Les trois priorités du jour ──
+// Choisies la veille ou le matin ; sinon proposées. L'échéance dépassée pèse,
+// l'importance pèse plus, et ce qu'on repousse sans cesse remonte un peu.
+function jvScore(t,auj){ const imp=Number(t.importance)||3; let s=imp*10;
+  if(t.due_date){ const e=jvEcart(auj,t.due_date); if(e<0)s+=12+Math.min(8,-e/2); else if(e===0)s+=10; else if(e<=2)s+=4; else s-=Math.min(20,e); } else s-=12;
+  s+=Math.min(4,Number(t.snoozes)||0); if(t.quand)s+=2; return s; }
+function jvPriorites(taches,auj,choix){
+  const ouvertes=taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim());
+  const ids=choix&&choix.date===auj&&Array.isArray(choix.ids)?choix.ids.map(String):[];
+  const choisies=ids.map(i=>taches.find(t=>String(t.id)===i)).filter(Boolean);
+  if(choisies.length)return {choisies:true,liste:choisies.slice(0,3)};
+  return {choisies:false,liste:ouvertes.filter(t=>t.due_date&&t.due_date<=jvPlus(auj,2)||Number(t.importance)>=5).sort((a,b)=>jvScore(b,auj)-jvScore(a,auj)||String(a.due_date).localeCompare(String(b.due_date))).slice(0,3)};
+}
+// Une tâche importante sans « quand » : c'est elle qu'on oublie.
+const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();
+// ── Fin du bloc commun ──
+
 // ── Capture rapide depuis le telephone ────────────────────────────────────
 // Trois entrees possibles, toutes ramenees au meme traitement :
 //   ?new=<titre>   raccourci d'icone (appui long) ou lien direct
@@ -4864,6 +5016,7 @@ let startIntent=null, startIntentDone=false;
     proj:q.get('proj')||'',
     imp:Math.min(5,Math.max(1,parseInt(q.get('imp'),10)||3)),
     due:q.get('due'),
+    phrase:q.has('new'), impDite:q.has('imp'),
     voice:q.get('voice')==='1',
     note:q.has('note')?String(q.get('note')||'').trim():null,
     newnote:q.has('newnote')
@@ -4892,10 +5045,10 @@ async function quickAddTask(o){
   const due=intentDue(o.due);
   const nt={id:uid(),title:o.title,column:taskColumnFromDate(due),importance:o.imp||3,
             due_date:due,created_at:td(),completed_at:'',notes:'',project:o.proj||'',
-            recurrence:'',checklist:'',snoozes:0};
+            recurrence:o.rec||'',checklist:'',snoozes:0,blocked_by:'',quand:o.quand||'',ou:o.ou||''};
   allTasks.push(nt);refreshActive();
   render();renderCurrentPage();
-  offerUndo(`Tâche ajoutée · ${nt.title}`,async()=>{
+  offerUndo(`Tâche ajoutée · ${nt.title} · ${jvDateFr(nt.due_date,td())}${quandTxt(nt)}`,async()=>{
     const i=allTasks.indexOf(nt);if(i>=0)allTasks.splice(i,1);
     refreshActive();render();renderCurrentPage();await persist();
   });
@@ -4919,7 +5072,8 @@ function applyStartIntent(){
   }
   if(it.page&&!it.isNew){ switchPage(it.page); return; }
   if(!it.isNew)return;
-  if(it.title){ quickAddTask(it); return; }
+  // Un lien ?new= se lit comme une phrase ; un partage depuis une autre appli reste tel quel.
+  if(it.title){ if(it.phrase)capturer(it.title,{proj:it.proj,imp:it.impDite?it.imp:0,due:it.due}); else quickAddTask(it); return; }
   if(it.voice){ hfTarget='task'; startHandsFree(); return; }
   // raccourci sans titre : on ouvre le formulaire pret a saisir
   switchPage('board');
@@ -5052,6 +5206,7 @@ function initTokenClient() {
       render();
       renderCurrentPage();
       applyStartIntent();
+      jvSync(true);
       // ADP alimente la page AUJOURD'HUI et la pastille : il ne peut pas
       // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
       loadAdp().then(()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
@@ -5093,7 +5248,7 @@ async function loadFromSheets() {
       importance:parseInt(p[3])||3, due_date:p[4]||'', created_at:p[5]||td(),
       completed_at:p[6]||'', notes:p[7]||'', project:(p[8]||'').trim(),
       recurrence:(p[9]||'').trim(), checklist:p[10]||'', snoozes:parseInt(p[11],10)||0,
-      blocked_by:(p[12]||'').trim()
+      blocked_by:(p[12]||'').trim(), quand:(p[13]||'').trim(), ou:(p[14]||'').trim()
     }));
     // Migration : le projet vivait dans le titre (« DCB : … »). On le remonte dans
     // sa colonne et on retire le préfixe, devenu redondant avec le tag de la carte.
@@ -5169,14 +5324,14 @@ async function sheetWriteRows(sheet,items){
 // Le contrôle « quelqu'un a-t-il écrit depuis ma dernière lecture ? » relisait
 // l'onglet entier avant CHAQUE enregistrement : 450 Ko descendus toutes les
 // 700 ms de frappe apaisée, à trois ans de données. On écrit désormais un
-// jeton dans une cellule à part, hors des colonnes de données (A:M), et c'est
+// jeton dans une cellule à part, hors des colonnes de données (A:O), et c'est
 // lui seul qu'on relit : environ 200 octets. Le jeton change à chaque écriture,
 // d'où qu'elle vienne — donc s'il est resté le nôtre, personne n'a touché à
 // l'onglet et il n'y a rien à comparer. S'il a changé, alors seulement on
 // relit tout et on compare les empreintes, exactement comme avant : une
 // écriture concurrente qui produit un contenu identique n'est toujours pas un
 // conflit.
-const TASK_JETON_CELL = 'O1';
+const TASK_JETON_CELL = 'Z1';
 let jetonLocal = null;
 const nouveauJeton = ()=>uid().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 // Le jeton ne dit qu'une chose : « aucune autre INSTANCE DE CETTE APP n'a
@@ -5207,7 +5362,7 @@ async function fetchRemoteRows(){
 function taskToRow(t){
   return [String(t.id),t.title,taskColumnFromDate(t.due_date),String(t.importance),
           t.due_date||'',t.created_at||'',t.completed_at||'',t.notes||'',t.project||'',t.recurrence||'',t.checklist||'',
-          String(t.snoozes||0),t.blocked_by||''];
+          String(t.snoozes||0),t.blocked_by||'',t.quand||'',t.ou||''];
 }
 let conflictPending=false;
 async function saveToSheets(force) {
@@ -5273,6 +5428,7 @@ async function saveToSheets(force) {
     conflictPending=false;
     setSyncStatus('ok','SYNCED');
     toast('💾 Sauvegardé','ok');
+    return true;
   } catch(e) { setSyncStatus('error','ERREUR SYNC'); toast('Erreur sauvegarde Sheets','err'); }
 }
 
@@ -7794,7 +7950,7 @@ function mkCard(t, now) {
       `<span class="card-cp${c.d?' done':''}" title="${tdEsc(c.t)}" onclick="event.stopPropagation();toggleTaskCp(${t.id},${i})"></span>`).join('')
     }<span class="card-cp-count">${done}/${cps.length}</span></div>`:'';
   const rec=t.recurrence?`<span class="card-rec" title="Récurrente : ${(RECURRENCES.find(r=>r[0]===t.recurrence)||['','?'])[1].toLowerCase()}">↻</span>`:'';
-  c.innerHTML=`${tag}<div class="card-title">${tdEsc(t.title)}</div><div class="card-meta"><div class="imp-dots">${dots}</div>${rec}${badge}</div>${sub}${notes}<div class="card-actions"><button class="btn-done" onclick="completeTask(${t.id})">✓ TERMINER</button><button class="btn-edit" onclick="openModal(${t.id})">ÉDITER</button><button class="btn-snooze" onclick="snoozeTask(${t.id},1)" title="Reporter d'un jour">+1J</button><button class="btn-snooze" onclick="snoozeTask(${t.id},7)" title="Reporter d'une semaine">+1S</button></div>`;
+  c.innerHTML=`${tag}<div class="card-title">${tdEsc(t.title)}</div><div class="card-meta"><div class="imp-dots">${dots}</div>${rec}${t.quand||t.ou?`<span class="card-qo">${tdEsc(quandTxt(t).slice(3))}</span>`:''}${badge}</div>${sub}${notes}<div class="card-actions"><button class="btn-done" onclick="completeTask(${t.id})">✓ TERMINER</button><button class="btn-edit" onclick="openModal(${t.id})">ÉDITER</button><button class="btn-snooze" onclick="snoozeTask(${t.id},1)" title="Reporter d'un jour">+1J</button><button class="btn-snooze" onclick="snoozeTask(${t.id},7)" title="Reporter d'une semaine">+1S</button></div>`;
   c.addEventListener('dragstart',()=>{dragSrcId=t.id;setTimeout(()=>c.classList.add('dragging'),0)});
   c.addEventListener('dragend',()=>{dragSrcId=null;c.classList.remove('dragging')});
   return c;
@@ -7899,22 +8055,23 @@ function autoTachesImportantes(){
   toggleHabit(h.id); toast(`« ${h.title} » cochée : deux tâches importantes terminées`,'ok');
   return true;
 }
+// La règle seule, sans l'écran : Jarvis l'applique aussi, à la date où tu l'as dit.
+function taskTerminer(t,date){
+  t.completed_at=date;
+  if(!t.recurrence)return null;
+  // une tâche récurrente réapparaît immédiatement à sa prochaine échéance
+  const nd=nextDueAfter(t.due_date||date,t.recurrence); if(!nd)return null;
+  const cps=taskChecklist(t).map(c=>({t:c.t,d:false})); // la checklist repart vierge
+  const s={...t,id:uid(),created_at:date,completed_at:'',due_date:nd,snoozes:0,
+           column:taskColumnFromDate(nd),checklist:cps.length?JSON.stringify(cps):''};
+  allTasks.push(s);
+  return s;
+}
 async function completeTask(id){
   const t=allTasks.find(x=>x.id===id);if(!t)return;
   const prev=t.completed_at;
-  t.completed_at=td();
+  const spawned=taskTerminer(t,td());
   autoTachesImportantes();
-  // une tâche récurrente réapparaît immédiatement à sa prochaine échéance
-  let spawned=null;
-  if(t.recurrence){
-    const nd=nextDueAfter(t.due_date||td(),t.recurrence);
-    if(nd){
-      const cps=taskChecklist(t).map(c=>({t:c.t,d:false})); // la checklist repart vierge
-      spawned={...t,id:uid(),created_at:td(),completed_at:'',due_date:nd,snoozes:0,
-               column:taskColumnFromDate(nd),checklist:cps.length?JSON.stringify(cps):''};
-      allTasks.push(spawned);
-    }
-  }
   refreshActive();render();
   if(curPage==='today')renderTodayPage();
   if(curPage==='objectifs')renderObjectifs();
@@ -7996,7 +8153,7 @@ function openModal(id, prefill, proj){
   document.getElementById('fNotes').value='';setImp(3);
   projFillSelect(proj||'');
   document.getElementById('fRec').value='';document.getElementById('fCheck').value='';
-  document.getElementById('fBlock').value='';
+  document.getElementById('fBlock').value='';document.getElementById('fQuand').value='';document.getElementById('fOu').value='';
   document.getElementById('btnDel').style.display='none';
   document.getElementById('modalTitle').textContent='NOUVELLE TÂCHE';
   if(id){
@@ -8008,6 +8165,7 @@ function openModal(id, prefill, proj){
     document.getElementById('fRec').value=t.recurrence||'';
     document.getElementById('fCheck').value=checklistToText(taskChecklist(t));
     document.getElementById('fBlock').value=t.blocked_by||'';
+    document.getElementById('fQuand').value=heureFr(t.quand);document.getElementById('fOu').value=t.ou||'';
     document.getElementById('btnDel').style.display='block';
     document.getElementById('modalTitle').textContent='ÉDITER LA TÂCHE';
   }
@@ -8082,6 +8240,7 @@ async function renderTodayPage(){
         <button class="td-check" onclick="completeTask(${t.id})" title="Terminer"></button>
         <span class="td-lbl">${tag}${tdEsc(t.title)}
           ${t.recurrence?`<span class="card-rec" title="${tdEsc((RECURRENCES.find(r=>r[0]===t.recurrence)||['','?'])[1])}">↻</span>`:''}
+          ${t.quand||t.ou?`<span class="card-qo">${tdEsc(quandTxt(t).slice(3))}</span>`:''}
           ${cps.length?`<span class="td-sub">${cps.filter(c=>c.d).length}/${cps.length}</span>`:''}</span>
         ${badge}
         <div class="imp-dots td-imp" title="Importance ${t.importance}">${dots}</div>
@@ -11114,6 +11273,7 @@ const CMD_ACTIONS=[
   ['Tâches terminées',        'historique archive fait done',    ()=>openDoneModal()],
   ['Exporter la sauvegarde',  'backup export json donnees',      ()=>exportBackup()],
   ['Forcer la mise à jour',   'version cache vider recharger',   ()=>hardReset()],
+  ['Jarvis : réglages et état','serveur telegram brief sauvegarde assistant', ()=>openJarvis()],
   ['Raccourcis clavier',      'aide touches clavier fiche raccourci', ()=>openShortcuts()],
 ];
 
@@ -11166,7 +11326,9 @@ function cmdSearch(q){
     out.push({kind:t.kind==='mail'?'Modèle':'Procédure',label:t.title,meta:t.category||'',
               go:()=>{switchPage('adp');setAdpView(t.kind==='mail'?'modeles':'procedures');openAdpTpl(t.id);}}));
   // Sans recherche, on ne noie pas l'utilisateur : les actions et les pages
-  return n?out.slice(0,40):out.filter(o=>o.kind==='Action'||o.kind==='Page');
+  if(!n)return out.filter(o=>o.kind==='Action'||o.kind==='Page');
+  // La phrase tapée peut aussi se ranger telle quelle : en premier si rien ne correspond, sinon en dernier.
+  const l=out.slice(0,40); if(n.length>3)l.push({kind:'Ajouter',label:capResume(capLire(q.trim())),meta:'',go:()=>capturer(q.trim())}); return l;
 }
 function renderCmdResults(){
   cmdItems=cmdSearch(document.getElementById('cmdInput').value);
@@ -11308,6 +11470,7 @@ function closeBackupModal(){ modalFerme('backupModal'); bkData=null; }
 const bkKey=(k,o)=>k==='mesDefs'?o.key
   :k==='cartes_prix'?o.carte+'|'+o.date                             // un point par carte et par jour
   :(k==='sportPlans'||k==='sportLogs'||k==='jpJournal')?o.date   // une journée par date
+  :tableaux[k]?o[tableaux[k].cle]
   :k==='jpMesures'?o.cle                                          // un compteur par clé
   :o.id;
 async function applyBackup(){
@@ -11354,6 +11517,7 @@ async function applyBackup(){
       if(jpJournal.length)  ok=await sheetBatchUpsert('jp_journal',jpJournal.map(jpJourRow))&&ok;
       if(jpMesures.length)  ok=await sheetBatchUpsert('jp_mesures',jpMesures.map(jpMesRow))&&ok;
       if(jpCheck.length)    ok=await sheetBatchUpsert('jp_check',jpCheck.map(jpChkRow))&&ok;
+      for(const T of Object.values(tableaux))if(T.lignes.length){ await tableauxCreer([T.nom]); ok=await sheetBatchUpsert(T.nom,T.lignes.map(T.rang))&&ok; }
       if(caTout().length){ await ensureCartesSheet(); ok=await sheetBatchUpsert(CA_SHEET,caTout().map(caRow))&&ok; }
       if(caHist.size){ await ensureCartesSheet(); ok=await sheetBatchUpsert(CA_HIST,[...caHist.values()].flat().map(caHistRow))&&ok; }
       if(sysQuete.versions.length||Object.keys(sysStats.alloc||{}).length||Object.keys(sysDonjons).length||sysInv.objets.length||(sysBoutique.articles||[]).length||sysClasses.liste.length){ await sysOnglet();
@@ -11370,6 +11534,213 @@ async function applyBackup(){
   render(); renderCurrentPage(); updateHStats();
   toast(ok?`Restauré · ${n} ligne(s) ${mode==='replace'?'remplacées':'ajoutées'}`
           :'Restauré en local — l\'envoi au classeur a échoué, il repartira',ok?'ok':'err');
+}
+
+// ════════════════════════════════════════════════════
+// LES PETITS ONGLETS — une seule façon d'en ajouter un
+// ════════════════════════════════════════════════════
+// Chaque nouvel onglet demandait sa création, son chargement, son cache, son
+// écriture, et une ligne dans la sauvegarde qu'on a oubliée trois fois. Ici,
+// une déclaration suffit : la première colonne est la clé, la dernière ligne
+// d'une même clé l'emporte, et « statut = supprime » efface.
+const tableaux={};
+function tableau(nom,libelle,entete){
+  const cle=entete[0];
+  const T={nom,entete,cle,lignes:cacheGet(nom,[]),
+    rang:x=>entete.map(k=>k==='updated_at'?td():x[k]==null?'':typeof x[k]==='object'?JSON.stringify(x[k]):String(x[k])),
+    lire(rows){
+      const m=new Map();
+      (rows||[]).slice(1).forEach(r=>{ const c=String(r[0]||'').trim(); if(!c)return;
+        const x={}; entete.forEach((k,i)=>{ x[k]=String(r[i]==null?'':r[i]).trim(); }); m.set(c,x); });
+      T.lignes=[...m.values()].filter(x=>x.statut!=='supprime'); cacheSet(nom,T.lignes); return T.lignes; },
+    trouver:id=>T.lignes.find(x=>x[cle]===String(id)),
+    async mettre(...xs){
+      xs.forEach(x=>{ x[cle]=String(x[cle]); const i=T.lignes.findIndex(y=>y[cle]===x[cle]); if(i>=0)T.lignes[i]=x; else T.lignes.push(x); });
+      cacheSet(nom,T.lignes);
+      if(!accessToken)return false;
+      if(navigator.onLine)await tableauxCreer([nom]);
+      return sheetBatchUpsert(nom,xs.map(T.rang)); },
+    async retirer(id){
+      const x=T.trouver(id); if(!x)return false;
+      T.lignes=T.lignes.filter(y=>y!==x); cacheSet(nom,T.lignes);
+      return sheetBatchUpsert(nom,[T.rang({...x,statut:'supprime'})]); }};
+  tableaux[nom]=T;
+  BK_TABLES.push([nom,libelle,()=>T.lignes,v=>{ T.lignes=v; cacheSet(nom,v); }]);
+  return T;
+}
+// Crée ce qui manque, en un appel, puis pose les en-têtes.
+async function tableauxCreer(noms){
+  const t=await sheetTitres(); if(!t.length)return false;
+  const manque=noms.filter(n=>!t.includes(n)); if(!manque.length)return true;
+  sheetTitresOublie();
+  await authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${cfg.spreadsheetId}:batchUpdate`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:manque.map(n=>({addSheet:{properties:{title:n}}}))})});
+  for(const n of manque)await sheetPut(`${n}!A1`,[tableaux[n].entete]);
+  return true;
+}
+// Relit ceux qui existent ; un onglet absent n'est pas une erreur, il est vide.
+async function tableauxCharger(noms){
+  const t=await sheetTitres(), la=noms.filter(n=>t.includes(n)); if(!la.length)return false;
+  const r=await sheetBatchGet(la.map(n=>`${n}!A:${colLettre(tableaux[n].entete.length)}`));
+  la.forEach((n,i)=>tableaux[n].lire(r[i])); return true;
+}
+const colLettre=n=>String.fromCharCode(64+n);          // 26 colonnes au plus : largement assez ici
+
+// ════════════════════════════════════════════════════
+// JARVIS — le lien avec le serveur (voir serveur/LISEZMOI.md)
+// ════════════════════════════════════════════════════
+// Le serveur ne touche jamais aux onglets de l'appli : il note ce qu'il a reçu
+// dans jarvis_ops, et c'est ICI qu'on l'applique, avec les mêmes règles que si
+// tu l'avais fait à la main (récurrences, or des habitudes…).
+const JV_CONFIG=tableau('jarvis_config','Jarvis, réglages',['cle','valeur','updated_at']);
+const JV_ETAT_ENT=['cle','valeur','updated_at'], JV_OPS_ENT=['id','date','source','type','donnees','etat','updated_at'];
+let jvEtat=cacheGet('jarvis_etat',{}), jvEnCours=false, jvDerniere=0;
+const jvJson=(s,def)=>{ try{ const v=JSON.parse(s); return v==null?def:v; }catch(e){ return def; } };
+function jvCfg(){ const c=JSON.parse(JSON.stringify(JV_DEFAUTS));
+  JV_CONFIG.lignes.forEach(x=>{ const v=jvJson(x.valeur,undefined); if(v!==undefined&&x.cle in JV_DEFAUTS)c[x.cle]=v; }); return c; }
+async function jvRegler(o){ const ok=await JV_CONFIG.mettre(...Object.entries(o).map(([cle,v])=>({cle,valeur:JSON.stringify(v)}))); jvSonner(); return ok; }
+// Prévenir le serveur sans attendre son prochain battement. Sans application
+// web déployée, il n'y a personne à prévenir et ce n'est pas grave.
+function jvSonner(){ const w=jvEtat.web; if(!w||!/^https:\/\/script\.google\.com\//.test(w.url||'')||!navigator.onLine)return;
+  fetch(w.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'sonnette',k:w.k})}).catch(()=>{}); }
+
+// ── Appliquer ce qui a été noté ──
+// Une opération appliquée deux fois ne doit rien changer : la tâche créée porte
+// l'identifiant de l'opération, une coche déjà là reste une coche.
+const jvTache=id=>allTasks.find(t=>String(t.id)===String(id));
+const jvHeure=id=>{ const d=new Date(Number(id)); return isNaN(d)?'':d.toTimeString().slice(0,5); };
+async function jvNoteDu(date){ if(!notesLoaded)await loadNotes(); return date===td()?dailyNote():(noteByTitle(dailyTitle(new Date(date+'T12:00')))||dailyNote()); }
+const JV_OPS={
+  tache(o,d){ if(jvTache(o.id))return ''; const due=d.due||'';
+    allTasks.push({id:Number(o.id),title:String(d.titre||'Sans titre'),column:taskColumnFromDate(due),importance:Number(d.imp)||3,due_date:due,created_at:o.date,completed_at:'',
+      notes:'',project:d.proj||'',recurrence:RECURRENCES.some(r=>r[0]===d.rec)?d.rec:'',checklist:'',snoozes:0,blocked_by:'',quand:d.quand||'',ou:d.ou||''}); return 'tâche ajoutée'; },
+  fait(o,d){ const t=jvTache(d.id); if(!t||t.completed_at)return ''; taskTerminer(t,o.date); return 'tâche cochée'; },
+  reporter(o,d){ const t=jvTache(d.id); if(!t||t.completed_at||t.due_date===d.due)return ''; t.due_date=d.due; t.column=taskColumnFromDate(d.due); t.snoozes=(t.snoozes||0)+1; return 'tâche reportée'; },
+  async habitude(o,d){ const h=habits.find(x=>String(x.id)===String(d.id)); if(!h||habitsLog.some(l=>String(l.habit_id)===String(h.id)&&l.date===d.date))return '';
+    const e={id:o.id,habit_id:h.id,date:d.date,reward_eur:h.reward_eur,category:h.category}; habitsLog.push(e); cacheSet('habitsLog',habitsLog); await appendHabitsLog(e); return 'habitude cochée'; },
+  async note(o,d){ const n=await jvNoteDu(o.date), l=`- ${o.date===n.title.slice(0,10)?'':o.date+' '}${jvHeure(o.id)} · ${d.texte}`;
+    if((n.content||'').includes(l))return ''; n.content=(n.content?n.content.replace(/\s*$/,'')+'\n':'')+l; await noteUpsert(n); return 'note ajoutée'; },
+  async mesure(o,d){ if(!mesLoaded)await loadMetrics(); if(mesVals.some(v=>v.id==='j'+o.id)||!mesDefs.some(m=>m.key===d.cle))return '';
+    await mesSaveVal({id:'j'+o.id,date:d.date||o.date,key:d.cle,value:Number(d.valeur),note:''}); return 'mesure ajoutée'; },
+  async priorites(o,d){ await JV_CONFIG.mettre({cle:'priorites',valeur:JSON.stringify({date:d.date,ids:d.ids})}); return 'priorités choisies'; },
+  async fiche(o,d){ const f=String(jvCfg().fiche||''); if(f.includes(d.texte))return ''; await JV_CONFIG.mettre({cle:'fiche',valeur:JSON.stringify((f?f.replace(/\s*$/,'')+'\n':'')+'- '+d.texte)}); return 'info retenue'; },
+  async annuler(o,d,toutes){ const v=toutes.find(x=>x.id===String(d.ref)); if(!v)return ''; const w=jvJson(v.donnees,{});
+    if(v.type==='tache'){ const i=allTasks.findIndex(t=>String(t.id)===v.id&&!t.completed_at); if(i<0)return ''; allTasks.splice(i,1); return 'tâche annulée'; }
+    if(v.type==='fait'){ const t=jvTache(w.id); if(!t||!t.completed_at)return ''; const s=t.recurrence?allTasks.findIndex(x=>x!==t&&!x.completed_at&&x.title===t.title&&x.created_at===t.completed_at):-1;
+      t.completed_at=''; if(s>=0)allTasks.splice(s,1); return 'coche retirée'; }
+    if(v.type==='mesure'){ if(!mesLoaded)await loadMetrics(); if(!mesVals.some(x=>x.id==='j'+v.id))return ''; await mesDeleteVal('j'+v.id); return 'mesure retirée'; }
+    if(v.type==='note'){ const n=await jvNoteDu(v.date), av=n.content||'', ap=av.split('\n').filter(l=>!(l.startsWith('- ')&&l.endsWith(`${jvHeure(v.id)} · ${w.texte}`))).join('\n'); if(ap===av)return ''; n.content=ap; await noteUpsert(n); return 'note retirée'; }
+    return ''; }
+};
+const JV_TOUCHE_TACHES=['tache','fait','reporter','annuler'];
+// Une modification locale pas encore envoyée : on ne recharge pas par-dessus.
+const jvTachesSales=()=>JSON.stringify(allTasks)!==localStorage.getItem(LS_CACHE);
+async function jvAppliquer(rows,premier){
+  const toutes=rows.slice(1).map(r=>{ const o={}; JV_OPS_ENT.forEach((k,i)=>{ o[k]=String(r[i]==null?'':r[i]).trim(); }); return o; }).filter(o=>o.id);
+  const attente=toutes.filter(o=>o.etat===''&&JV_OPS[o.type]); if(!attente.length)return 0;
+  const taches=attente.some(o=>JV_TOUCHE_TACHES.includes(o.type));
+  if(taches&&!premier){ if(conflictPending||jvTachesSales())return 0; await loadFromSheets(); }
+  const vus={}, faites=[];
+  for(const o of attente){
+    try{ const r=await JV_OPS[o.type](o,jvJson(o.donnees,{}),toutes); if(r)vus[r]=(vus[r]||0)+1; faites.push(o); }
+    catch(e){ console.warn('jarvis',o.type,e); if(!JV_TOUCHE_TACHES.includes(o.type))continue; }
+  }
+  if(taches){ refreshActive(); if(!await saveToSheets())return 0; }     // pas enregistré : on ne raye rien, la prochaine passe reprendra
+  // Les numéros de ligne se relisent juste avant : le serveur a pu ajouter ou ranger entre-temps.
+  const li=await sheetKeyRows('jarvis_ops');
+  const maj=faites.filter(o=>li[o.id]).map(o=>({range:`jarvis_ops!F${li[o.id]}:G${li[o.id]}`,values:[['fait',td()]]}));
+  if(maj.length)await sheetWriteRows('jarvis_ops',maj);
+  const txt=Object.entries(vus).map(([k,n])=>n>1?`${n} ${k.split(' ').map(m=>/s$/.test(m)?m:m+'s').join(' ')}`:`1 ${k}`).join(', ');
+  if(txt)toast('Jarvis : '+txt,'ok');
+  if(faites.some(o=>o.type==='fait'))autoTachesImportantes();
+  render(); renderCurrentPage(); updateHStats();
+  return faites.length;
+}
+async function jvSync(premier){
+  if(!accessToken||!navigator.onLine||jvEnCours)return false;
+  jvEnCours=true;
+  try{
+    const t=await sheetTitres(), la=['jarvis_config','jarvis_etat','jarvis_ops'].filter(n=>t.includes(n));
+    jvDerniere=Date.now(); if(!la.length)return false;
+    const r=await sheetBatchGet(la.map(n=>n+'!A:G')), de=n=>r[la.indexOf(n)]||[];
+    if(la.includes('jarvis_config'))JV_CONFIG.lire(de('jarvis_config'));
+    jvEtat={}; de('jarvis_etat').slice(1).forEach(x=>{ jvEtat[String(x[0])]=jvJson(x[1],null); }); cacheSet('jarvis_etat',jvEtat);
+    await jvAppliquer(de('jarvis_ops'),premier);
+    if(document.getElementById('jvModal').classList.contains('open'))jvRendreEtat();
+    return true;
+  }catch(e){ console.warn('jarvis',e); return false; }
+  finally{ jvEnCours=false; }
+}
+// Relu au retour sur l'appli, et toutes les trois minutes tant qu'on la regarde.
+const jvPasse=()=>{ if(!document.hidden&&jvDerniere&&Date.now()-jvDerniere>60000)jvSync(); };
+document.addEventListener('visibilitychange',jvPasse);
+setInterval(jvPasse,180000);
+
+// ── Une phrase, rangée au bon endroit ──
+const capLire=txt=>jvPhrase(txt,{auj:td(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
+function capResume(r){
+  if(r.type==='note')return `📝 Journal du jour : ${r.titre}`;
+  if(r.type==='mesure')return `📈 ${r.titre} : ${mesFmt(r.valeur,mesDefs.find(d=>d.key===r.cle))}`;
+  if(r.type==='fait'){ const l=capFaites(r); return l.length===1?`✓ Terminer « ${l[0].title} »`:l.length?`✓ ${l.length} tâches correspondent : précise`:'Aucune tâche ouverte ne correspond'; }
+  return `➕ ${r.titre} · ${jvDateFr(r.due===null?plusDays(7):r.due,td())}${quandTxt(r)}${r.proj?' · '+r.proj:''}${r.imp!==3?' · importance '+r.imp:''}${r.rec?' · '+(RECURRENCES.find(x=>x[0]===r.rec)||['',''])[1].toLowerCase():''}`;
+}
+const capFaites=r=>{ const mots=voNorm(r.titre).split(/[^a-z0-9]+/).filter(x=>x.length>2); return mots.length?tasks.filter(t=>mots.every(w=>voNorm(t.title).includes(w))):[]; };
+// « o » : ce qu'un lien a fixé lui-même (projet, importance, date) l'emporte sur la phrase.
+async function capturer(txt,o={}){
+  const r=capLire(txt);
+  if(r.type==='note'){ await captureToDaily(r.titre); toast('Ajouté au journal','ok'); return {type:'note',texte:r.titre}; }
+  if(r.type==='mesure'){ await mesSaveVal({id:'m'+uid(),date:td(),key:r.cle,value:r.valeur,note:''}); toast(capResume(r),'ok'); renderCurrentPage(); return {type:'mesure'}; }
+  if(r.type==='fait'){ const l=capFaites(r); if(l.length===1){ await completeTask(l[0].id); return {type:'fait'}; }
+    toast(capResume(r),'info'); return null; }
+  const t=await quickAddTask({title:r.type==='question'?r.texte:r.titre,imp:o.imp||r.imp,proj:o.proj||r.proj,due:o.due!=null?o.due:r.due===null?undefined:r.due||'none',rec:r.rec,quand:r.quand,ou:r.ou});
+  return {type:'tache',tache:t};
+}
+// « 18:00 » s'écrit « 18h » ; un moment en toutes lettres reste tel quel.
+const quandNorm=v=>{ const t=String(v||'').trim(), m=/^(?:à\s*)?(\d{1,2})\s*[h:]\s*(\d{2})?$/i.exec(t); return m&&+m[1]<24&&(!m[2]||+m[2]<60)?`${m[1].padStart(2,'0')}:${m[2]||'00'}`:t; };
+const heureFr=q=>String(q||'').replace(/^0?(\d+):00$/,'$1h').replace(/^0?(\d+):(\d\d)$/,'$1h$2');
+const quandTxt=t=>(t.quand?' · '+heureFr(t.quand):'')+(t.ou?' · '+t.ou:'');
+// La ligne de saisie de la page du jour.
+function capApercu(){ const i=document.getElementById('capIn'), a=document.getElementById('capAp'); if(!i||!a)return; const v=i.value.trim(); a.textContent=v?capResume(capLire(v)):''; }
+async function capValider(e){ if(e)e.preventDefault(); const i=document.getElementById('capIn'), v=i.value.trim(); if(!v)return;
+  i.value=''; capApercu(); if(!await capturer(v)&&!i.value){ i.value=v; capApercu(); } }
+
+// ── Le panneau de réglages ──
+const JV_ENVOIS=[['matin','Brief du matin','trois priorités, la journée, ce qui approche'],['midi','Point de midi','seulement s\'il y a du neuf'],['soir','Clôture du soir','ce qui est fait, ce qui reste, les trois de demain']];
+const JV_GUIDE='https://github.com/TomWeschler/kanban/blob/main/serveur/LISEZMOI.md';
+function jvEtatLignes(){
+  const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
+  if(!b)return [['','Serveur','pas encore installé']];
+  const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000;
+  L.push([age<90?'ok':'ko','Serveur',age<90?'en marche':`silencieux depuis le ${b.le}`]);
+  L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
+  L.push([!s?'':s.ok&&dayDiff(s.date)>=-2?'ok':'ko','Sauvegarde',!s?'pas encore faite':s.ok?`${jvDateFr(s.date,td())} à ${heureFr(s.heure)} — ${s.detail||''}`:`échec : ${s.erreur}`]);
+  if(er&&er.le&&er.le.slice(0,10)>=plusDays(-2))L.push(['ko','Dernière erreur',`${er.le} · ${er.ou} : ${er.quoi}`]);
+  return L;
+}
+function jvRendreEtat(){ const el=document.getElementById('jvEtat'); if(!el)return;
+  el.innerHTML=jvEtatLignes().map(([c,l,v])=>`<div class="jv-l"><i class="jv-p ${c}"></i><b>${l}</b><span>${tdEsc(v)}</span></div>`).join('')
+    +`<div class="fld-hint"><a href="${JV_GUIDE}" target="_blank" rel="noopener">${jvEtat.battement?'Le guide du serveur':'Comment l\'installer (dix minutes, une fois)'}</a></div>`; }
+function openJarvis(){
+  const c=jvCfg(), tags=[...new Set([...projTags(),...c.projets])];
+  document.getElementById('jvBody').innerHTML=`<div id="jvEtat"></div>
+    <div class="mh-sec">Ce que Jarvis a le droit de lire</div>
+    <div class="jv-projs">${tags.map(p=>`<label class="jv-c"><input type="checkbox" data-jvp="${tdEsc(p)}"${c.projets.includes(p)?' checked':''} onchange="jvCompte()"> ${tdEsc(p)}</label>`).join('')}
+      <label class="jv-c"><input type="checkbox" id="jvSans"${c.sansProjet?' checked':''} onchange="jvCompte()"> Tâches sans projet</label></div>
+    <div class="fld-hint" id="jvCompte"></div>
+    <div class="mh-sec">Les trois envois</div>
+    ${JV_ENVOIS.map(([k,l,h])=>`<div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_${k}"${c.actifs[k]?' checked':''}> ${l}<em>${h}</em></label><input type="time" id="jvH_${k}" value="${tdEsc(c.envois[k])}" aria-label="Heure : ${l}"></div>`).join('')}`;
+  jvRendreEtat(); jvCompte(); modalOuvre('jvModal');
+  sheetTitresOublie(); jvSync();
+}
+const jvChoix=()=>({projets:[...document.querySelectorAll('[data-jvp]:checked')].map(x=>x.dataset.jvp),sansProjet:document.getElementById('jvSans').checked});
+function jvCompte(){ const c=jvChoix(), vues=tasks.filter(t=>t.project?c.projets.includes(t.project):c.sansProjet).length;
+  document.getElementById('jvCompte').textContent=`${vues} tâche${vues>1?'s':''} visible${vues>1?'s':''} pour Jarvis et Telegram, ${tasks.length-vues} gardée${tasks.length-vues>1?'s':''} dans l'appli. L'onglet ADP n'est jamais lu, quoi que tu coches.`; }
+function closeJarvis(){ modalFerme('jvModal'); }
+async function saveJarvis(){
+  const c=jvCfg(), envois={}, actifs={};
+  JV_ENVOIS.forEach(([k])=>{ envois[k]=document.getElementById('jvH_'+k).value||c.envois[k]; actifs[k]=document.getElementById('jvA_'+k).checked; });
+  const ch=jvChoix(); closeJarvis();
+  toast(await jvRegler({...ch,envois,actifs})?'Réglages de Jarvis enregistrés':'Réglages gardés ici, pas encore envoyés',accessToken?'ok':'info');
 }
 
 // ── Seuils des signaux ────────────────────────────────────────────────────
@@ -18272,6 +18643,7 @@ async function saveTask(){
     notes:document.getElementById('fNotes').value.trim(),project:document.getElementById('fProj').value,
     recurrence:document.getElementById('fRec').value,
     blocked_by:document.getElementById('fBlock').value.trim(),
+    quand:quandNorm(document.getElementById('fQuand').value),ou:document.getElementById('fOu').value.trim(),
     checklist:(()=>{const c=parseChecklistText(document.getElementById('fCheck').value);return c.length?JSON.stringify(c):''})()};
   if(editId){
     const t=tasks.find(t=>t.id===parseInt(editId));if(t)Object.assign(t,data);

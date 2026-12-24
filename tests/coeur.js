@@ -86,7 +86,7 @@ await p.evaluate(()=>UNDO()); await attendre(1100);
 chk('...annuler la remet',ligne('tasks',nid)[1]==='Prendre rendez-vous, dentiste');
 
 console.log('=== 3. DEUX APPAREILS, HORS LIGNE ===');
-C.ecrire('tasks!B2',[['Payer la cantine (téléphone)']]); C.ecrire('tasks!O1',[['autre-jeton']]);
+C.ecrire('tasks!B2',[['Payer la cantine (téléphone)']]); C.ecrire('tasks!Z1',[['autre-jeton']]);
 await p.evaluate(()=>{ CHOIX=null; allTasks.find(t=>t.id===2).title='Relire le contrat, ici'; return persist(); }); await attendre(1300);
 x=await p.evaluate(()=>CHOIX&&CHOIX.map(c=>c[0]).join());
 chk('Une écriture venue d\'ailleurs n\'est pas écrasée : on demande',x==='Recharger,Écraser'&&ligne('tasks',1)[1]==='Payer la cantine (téléphone)',x);
