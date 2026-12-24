@@ -2490,6 +2490,18 @@ html.discret :is(#sysBox,#tdHabits,#tdSport,#tdClo,#tdPills,#sigBox){display:non
 .fo-pil{position:fixed;left:1rem;bottom:1rem;z-index:60;align-items:center;background:var(--surface);border:1px solid var(--accent);color:var(--accent);font-family:var(--font-mono);font-size:0.8rem;padding:0.6rem 0.9rem;cursor:pointer}
 .sante{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--text-mid);padding-bottom:0.9rem}.sante>span{flex:1 1 16rem}.sante em{font-style:normal;color:var(--warn)}.sante a{text-decoration:none}
 .gl-par{font-size:0.68rem;line-height:1.5;color:var(--text-mid);border-left:2px solid var(--warn);padding-left:0.5rem;margin-top:0.45rem;overflow-wrap:anywhere}
+.fc-ong button{min-height:2.4rem}.fc-p{font-style:normal;font-size:0.62rem;background:var(--accent);color:#09090e;border-radius:99px;padding:0 0.4rem;margin-left:0.4rem;font-weight:700}
+#fcPage{display:flex;flex-direction:column;gap:0.8rem;max-width:64rem;width:100%}#fcPage[hidden]{display:none}#fcPage .fin-box{border-radius:10px;padding:1rem 1.1rem}#fcPage .fin-box-hdr{gap:0.4rem 1rem;flex-wrap:wrap;margin-bottom:0.4rem}#fcPage .clo-b.on{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}
+.fc-k{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:0!important}.fc-k small{font-size:0.6em;font-weight:400;color:var(--text-dim)}
+.fc-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0.35rem 1.1rem;align-items:center;padding:0.65rem 0;border-bottom:1px solid var(--border)}.fc-r:last-child{border-bottom:0}.fc-r.clo{grid-template-columns:minmax(0,1fr) 9rem 7.5rem}
+.fc-n b{display:block;font-size:0.9rem;font-weight:600;color:var(--text);overflow-wrap:anywhere}.fc-n span{display:block;font-size:0.76rem;color:var(--text-mid);line-height:1.45}.fc-n i{font-style:normal}.fc-n i.r,.fc-e.r{color:var(--danger)}.fc-n i.w{color:var(--warn)}
+.fc-m{text-align:right}.fc-m b{display:block;font-size:0.9rem;color:var(--text);white-space:nowrap}.fc-m em{display:block;font-style:normal;font-size:0.7rem;color:var(--text-dim);white-space:nowrap}
+.fc-a{display:flex;gap:0.35rem;justify-content:flex-end;align-items:center;min-width:17rem}.fc-a .clo-b,.fc-sel{min-height:2.1rem}.fc-sel{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font:inherit;font-size:0.7rem;padding:0.2rem 0.3rem;max-width:7.4rem}
+.fc-e{text-align:right;font-size:0.84rem;font-weight:600;color:var(--text-dim);white-space:nowrap}.fc-e.g{color:var(--green)}.fc-s{text-align:right;font-variant-numeric:tabular-nums}.fc-pistes{grid-column:1/-1;border-left:2px solid var(--warn);padding-left:0.8rem}.fc-pistes .fp-o{border-bottom:0;padding:0.25rem 0}.fc-pistes .clo-b{margin-left:0.3rem}
+.fc-hs{display:flex;gap:0.3rem;flex-wrap:wrap}.fc-h{font-size:0.66rem;color:var(--text-dim);border:1px solid var(--border);border-radius:99px;padding:0.1rem 0.5rem}.fc-h.ok{color:var(--green);border-color:var(--green)}.fc-h.ecart{color:var(--danger);border-color:var(--danger)}
+.fc-dt{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;font-size:0.8rem;color:var(--text-mid);padding-bottom:0.4rem}.fc-dt label{display:flex;align-items:center;gap:0.5rem}.fc-dt .clo-in{width:auto}#fcPage input[type=date]{color-scheme:dark}
+.fc-pistes .ca-lienbtn{font-size:0.78rem;padding:0.4rem 0}#fcPage .fin-box.fc-d{padding:0.45rem 1.1rem}.fc-d summary{cursor:pointer;font-size:0.82rem;color:var(--text-mid);padding:0.35rem 0}.fc-d summary:hover{color:var(--text)}.fc-f{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr auto;gap:0.5rem;padding-top:0.5rem}
+@media(max-width:700px){.fc-k{grid-template-columns:1fr 1fr!important}.fc-k>:first-child{grid-column:1/-1}#fcPage .fin-box{padding:0.85rem 0.9rem}.fc-r{grid-template-columns:minmax(0,1fr) auto}.fc-r.clo{grid-template-columns:minmax(0,1fr) 7.5rem}.fc-r.clo .fc-e{grid-column:1/-1;text-align:right}.fc-r.clo .fc-e:empty{display:none}.fc-a{grid-column:1/-1;min-width:0}.fc-a>*{flex:1;max-width:none}#fcPage .clo-b,.fc-sel,#fcPage .clo-in{min-height:44px}#fcPage .clo-in{font-size:1rem}.fc-f{grid-template-columns:1fr 1fr}.fc-f>:first-child,.fc-f .btn-nav{grid-column:1/-1}.fc-f .btn-nav{min-height:44px}.fc-ong{width:100%}.fc-ong button{min-height:44px;padding:0.4rem 0.7rem}#finVues{margin:0 -0.7rem;padding:0 0.7rem;overflow:hidden}}
 .fp-v{font-size:1.9rem;font-weight:600;color:var(--text)}.fp-v.r{color:var(--danger)}.fp-l{display:flex;justify-content:space-between;gap:1rem;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--text-mid)}.fp-l b{color:var(--text);white-space:nowrap}.fp-l .g{color:var(--green)}.fp-l .r{color:var(--danger)}.fp-l em{font-style:normal;color:var(--text-dim);font-size:0.72rem}.fp-o{font-size:0.8rem;line-height:1.55;color:var(--text-mid);padding:0.45rem 0;border-bottom:1px solid var(--border)}.fp-o b{color:var(--text)}
 .jp-tabs{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.9rem 0}.jp-tabs .gl-pill{font-size:0.7rem;padding:0.45rem 0.9rem}.jp-tabs .active{background:var(--accent);border-color:var(--accent);color:#fff}
 .jp-sous{line-height:1.6}.jp-kanji{white-space:nowrap}
@@ -3652,13 +3664,15 @@ body,body *{font-family:var(--font-body)}
 
 <!-- FINANCES PAGE -->
 <div class="page" id="pagefinances">
-  <div id="finAnnees"></div>
-  <div id="finBanner"></div>
-  <div id="finPrevision" class="fin-section"></div>
-  <div id="finAccounts" class="fin-section"></div>
-  <div id="finCharts" class="fin-section"></div>
-  <div id="finMilestone" class="fin-section"></div>
-  <div id="finTable" class="fin-section"></div>
+  <div id="finVues"></div>
+  <div id="fcPage" data-fv="autres" hidden></div>
+  <div id="finAnnees" data-fv="tableau"></div>
+  <div id="finBanner" data-fv="tableau"></div>
+  <div id="finPrevision" class="fin-section" data-fv="tableau"></div>
+  <div id="finAccounts" class="fin-section" data-fv="tableau"></div>
+  <div id="finCharts" class="fin-section" data-fv="tableau"></div>
+  <div id="finMilestone" class="fin-section" data-fv="tableau"></div>
+  <div id="finTable" class="fin-section" data-fv="tableau"></div>
 </div>
 
 <!-- SPORT PAGE -->
@@ -5665,7 +5679,7 @@ function initTokenClient() {
       // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
       loadAdp().then(()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
                .catch(()=>{});
-      tableauxCharger([...Object.keys(FICHES),...JP_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
+      tableauxCharger([...Object.keys(FICHES),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); fcRedessiner(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
       loadMetrics().then(async()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='metrics')renderMetricsPage(); if(!goalsLoaded)await loadGoals(); await goalSourcesMaj(); santeAuto(); })
                    .catch(()=>{});
     }
@@ -12682,6 +12696,7 @@ function ficheSignaux(push){
   FICHES.proches.T.lignes.forEach(x=>{ const n=anniversaireProchain(x.anniversaire); if(n&&n.dans<=7){ const i=x.idees.split('\n').filter(Boolean)[0];
       push('ann.'+x.id,n.dans<=1?'rouge':'orange',`🎂 ${x.nom} : ${n.dans===0?'aujourd\'hui':n.dans===1?'demain':'dans '+n.dans+' jours'}${n.age?` (${n.age} ans)`:''}`,i?`Idée notée : ${i}`:'',()=>{ switchPage('proches'); openFiche('proches',x.id); }); }
     const d=x.dernier&&+x.cadence?-dayDiff(x.dernier):-1; if(d>=0&&d>=+x.cadence)push('pro.'+x.id,'bleu',`${x.nom} : pas de nouvelles depuis ${d} jours`,'',()=>switchPage('proches')); });
+  fcSignaux(push);
   if(auMenu('decisions'))FICHES.decisions.T.lignes.filter(x=>x.relire&&!x.resultat&&dayDiff(x.relire)<=0).slice(0,3).forEach(x=>push('dec.'+x.id,'bleu',`Décision à relire : « ${x.titre} »`,x.attendu?`Tu attendais : ${x.attendu.slice(0,120)}`:'',()=>{ switchPage('decisions'); openFiche('decisions',x.id); }));
 }
 
@@ -27241,6 +27256,7 @@ async function renderFinancesPage() {
     ]);
     showLoad(false);
   }
+  fcRendre(); if(fcVue!=='tableau')return;
   const annees=finAnnees();
   if(!annees.includes(finAnnee))finAnnee=finAnneeCourante();
   const enCours=finAnnee===finAnneeCourante();
@@ -27722,6 +27738,251 @@ function renderFinTable(depenses) {
       <div id="finTxCorps"></div>
     </div>`;
   finTxMaj();
+}
+
+// ════════════════════════════════════════════════════
+// FINANCES — LE COMPTABLE ET LE CONSEILLER
+// ════════════════════════════════════════════════════
+// Le Tableau montre l'année. Ces vues-ci servent à agir : clore le mois, trier
+// les abonnements, savoir quoi faire de la paie, essayer une dépense avant de
+// la faire, préparer les impôts. Tout se calcule ici, sans IA, à partir des
+// lignes du classeur ; rien n'y est jamais écrit sans passer par « Placer des
+// lignes » et son aperçu. Ce que TU décides vit dans tes onglets « fin_… ».
+const FC_CLO=tableau('fin_clotures','Finances, clôtures',['id','date','mois','compte','reel','note','statut','updated_at']);
+const FC_ABO=tableau('fin_abos','Finances, abonnements',['id','nom','genre','decision','le','tache','montant','periode','prochaine','note','statut','updated_at']);
+const FC_BIL=tableau('fin_bilans','Finances, bilans',['id','mois','genre','cible','montant','texte','statut','updated_at']);
+const FC_SCE=tableau('fin_scenarios','Finances, simulations',['id','nom','type','montant','debut','fin','actif','statut','updated_at']);
+const FC_IMP=tableau('fin_impots','Finances, impôts',['id','annee','genre','date','libelle','montant','valeur','note','statut','updated_at']);
+const FC_REG=tableau('fin_reglages','Finances, réglages',['cle','valeur','updated_at']);
+const FC_ONGLETS=['fin_clotures','fin_abos','fin_bilans','fin_scenarios','fin_impots','fin_reglages'];
+const FC_VUES=[['tableau','Tableau'],['mois','Ce mois'],['abos','Abonnements'],['projets','Et si ?'],['impots','Impôts']];
+let fcVue='tableau';
+const FC_REG_DEF={matelas:300,precaution:3,classes:{},cibles:{place:null,risque:null},projets:[],rendement:0,parMois:null,ouverts:{},investi:null,comptesEtranger:[]};
+function fcReg(){ const c=JSON.parse(JSON.stringify(FC_REG_DEF)); FC_REG.lignes.forEach(x=>{ const v=jvJson(x.valeur,undefined); if(v!==undefined&&x.cle in FC_REG_DEF)c[x.cle]=v; }); return c; }
+async function fcRegler(o){ const p=FC_REG.mettre(...Object.entries(o).map(([cle,v])=>({cle,valeur:JSON.stringify(v)}))); fcRedessiner(); return p; }
+
+const fcR2=v=>Math.round(v*100)/100, fcC=v=>Math.round(v*100);
+// Un montant tapé : la virgule, les espaces, le € et même « 120+35 » passent.
+const fcNb=s=>finExprValeur(String(s==null?'':s).replace(/[€\u202f\u00a0]/g,'').trim());
+const fcNomMois=m=>`${FIN_MOIS_NOMS[+m.slice(5,7)-1].toLowerCase()} ${m.slice(0,4)}`;
+const fcMoisPlus=(m,n)=>finMoisMoins(m,-n);
+const fcFinMois=m=>{ const [a,b]=m.split('-').map(Number); return ymd(new Date(a,b,0,12)); };
+const FC_MOIS_CT=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fcJourFr=j=>`${+j.slice(8,10)===1?'1er':+j.slice(8,10)} ${FIN_MOIS_NOMS[+j.slice(5,7)-1].toLowerCase()}`;
+
+// ── Les lignes et les soldes ──
+// Une date dont l'année contredit la colonne « Mois » (« 2029 ») est une faute
+// de frappe : la colonne Mois l'emporte, comme partout sur cette page.
+function fcDateDe(d){ const m=/^(\d{2})\s+(\d{1,2})/.exec(d.mois||''); return m&&d.date.slice(0,4)!=='20'+m[1]?`20${m[1]}-${m[2].padStart(2,'0')}-${d.date.slice(8,10)}`:d.date; }
+let fcMemo={};
+function fcTx(){ if(fcMemo.src!==finDepenses){ fcMemo={src:finDepenses,tx:parseDepenses().map(d=>({...d,date:fcDateDe(d)}))}; } return fcMemo.tx; }
+const fcDe=(tx,compte)=>{ const k=compte.toLowerCase(); return tx.filter(d=>d.compte.toLowerCase()===k); };
+// Le solde de chaque compte à une date : le départ (INIT) plus tout ce qui a bougé jusque-là.
+function fcSoldes(jour){
+  if(!finComptes.length)return []; const {init,type}=finColonnes(), tx=fcTx(), mv={};
+  tx.forEach(d=>{ if(d.date<=jour){ const k=d.compte.toLowerCase(); mv[k]=(mv[k]||0)+d.amount; } });
+  return finComptes.slice(1).filter(r=>r.some(c=>c!=='')).map(r=>{ const nom=String(r[0]||'').trim(); return {nom,type:type>=0?String(r[type]||'').trim():'',solde:fcR2(finParseNum(r[init])+(mv[nom.toLowerCase()]||0))}; }).filter(c=>c.nom&&!/^total$/i.test(c.nom));
+}
+// Trois familles : ce qui est disponible, ce qui est placé, ce qui est risqué.
+const FC_CLASSES=[['dispo','Disponible'],['place','Placé'],['risque','Risqué']];
+function fcClasse(nom){ const f=fcReg().classes[nom]; if(f)return f; const n=tabSansAccent(nom);
+  return /crypto|winamax|pokemon/.test(n)?'risque':/\bpea\b|\bpee\b|perco?|pereco|\bper\b|assurance|\bav\b|\bcto\b|titres|bourse|action/.test(n)?'place':'dispo'; }
+const fcBloque=nom=>/\bpee\b|perco?\b|pereco|\bper\b/.test(tabSansAccent(nom));
+const fcCourant=()=>{ const c=fcSoldes(td()).find(x=>/courant/i.test(x.nom)); return c?c.nom:''; };
+
+// ════════════════════════════════════════════════════
+// CE QUI REVIENT — abonnements, charges, paie
+// ════════════════════════════════════════════════════
+// Même libellé, à intervalle régulier : tous les mois, tous les trois mois ou
+// tous les ans. Une ligne rangée dans « Abonnement » compte dès sa deuxième
+// fois ; les autres doivent se répéter trois fois, au même prix ou presque.
+const FC_PERIODES={mois:{lib:'par mois',n:1,min:24,max:38},trimestre:{lib:'par trimestre',n:3,min:80,max:100},an:{lib:'par an',n:12,min:345,max:385}};
+const fcEstAbo=cat=>/abonn/.test(tabSansAccent(cat));
+const FC_ABO_MOTS=/netflix|spotify|disney|prime|youtube|google|apple|icloud|canal\b|deezer|crunchyroll|basic.?fit|fitness|\bfree\b|\bsfr\b|orange|bouygues|sosh|\bred\b|forfait|mobile|internet|claude|openai|chatgpt|playstation|xbox|nintendo|\bwow\b|warcraft|gym|cloud|premium/;
+const FC_CHARGE_MOTS=/loyer|\bedf\b|engie|electri|\bgaz\b|\beau\b|assurance|mutuelle|impot|taxe|credit|\bpret\b|charges|syndic|navigo|cantine|\bmaif\b|\bmacif\b|\bmatmut\b|\baxa\b/;
+// La vie courante se répète aussi, sans être un abonnement.
+const FC_VIE_MOTS=/course|aliment|resto|sortie|coiffeur|essence|carburant|cadeau|loisir|voyage|sante|medecin|pharma|pokemon|poker|vetement|habit/;
+const fcGenreDe=r=>{ const t=tabSansAccent(`${r.nom} ${r.cat}`); return FC_CHARGE_MOTS.test(t)?'charge':fcEstAbo(r.cat)||FC_ABO_MOTS.test(t)?'abo':'autre'; };
+function fcSerie(g,jour,abo){
+  const l=[...g].sort((a,b)=>a.date.localeCompare(b.date)), der=l[l.length-1], prix=x=>Math.abs(x.amount);
+  for(const [p,P] of Object.entries(FC_PERIODES)){
+    let n=1; while(n<l.length){ const e=jvEcart(l[l.length-n-1].date,l[l.length-n].date); if(e<P.min||e>P.max)break; n++; }
+    if(n<(p==='an'||abo?2:3))continue;
+    const s=l.slice(-n), md=finMediane(s.map(prix)), av=s[n-2];
+    if(!abo&&Math.max(...s.map(prix))-Math.min(...s.map(prix))>Math.max(2,md*0.4))continue;
+    if(!abo&&p==='mois'){ const j=s.slice(-4).map(x=>+x.date.slice(8,10)); if(Math.max(...j)-Math.min(...j)>6&&!(Math.min(...j)<=4&&Math.max(...j)>=27))continue; }
+    const d=prix(der)-prix(av);
+    return {periode:p,n,serie:s,montant:der.amount,hausse:d>=0.5&&prix(der)/prix(av)>=1.03?{de:prix(av),a:prix(der)}:null};
+  }
+  // Une seule fois, mais rangée en abonnement : on la montre, sans en jurer.
+  return abo&&l.length===1?{periode:'mois',n:1,serie:l,montant:der.amount,hausse:null,sur:false}:null;
+}
+function fcRecurrents(tx,jour){
+  const gr={}, out=[];
+  tx.forEach(d=>{ if(d.date>jour||!d.amount||!finEstFlux(d))return; const c=finCle(d.desc); if(c)(gr[(d.amount<0?'-':'+')+c]=gr[(d.amount<0?'-':'+')+c]||[]).push(d); });
+  const poser=(cle,g)=>{ const der=g.reduce((x,d)=>d.date>=x.date?d:x), abo=g.some(d=>fcEstAbo(d.cat)), s=fcSerie(g,jour,abo); if(!s)return false;
+    const P=FC_PERIODES[s.periode], prochaine=jvPlusMois(der.date,P.n), age=jvEcart(der.date,jour);
+    const r={cle,sens:cle[0]==='-'?-1:1,nom:der.desc,cat:der.cat,compte:der.compte,montant:s.montant,periode:s.periode,parAn:fcR2(Math.abs(s.montant)*12/P.n),n:s.n,dates:s.serie.map(d=>[d.date,d.amount]),
+      premiere:s.serie[0].date,derniere:der.date,prochaine,hausse:s.hausse,sur:s.sur!==false,fini:age>P.max+(P.n===1?12:25)};
+    r.genre=fcGenreDe(r); if(r.genre!=='autre'||r.sens>0||!FC_VIE_MOTS.test(tabSansAccent(`${r.nom} ${r.cat}`)))out.push(r); return true; };
+  Object.entries(gr).forEach(([cle,g])=>{ if(poser(cle,g))return;
+    // Deux abonnements chez le même marchand : on les sépare par leur prix.
+    const par={}; g.forEach(d=>{ (par[fcC(d.amount)]=par[fcC(d.amount)]||[]).push(d); }); if(Object.keys(par).length<2)return;
+    Object.entries(par).forEach(([m,x])=>{ if(x.length>1)poser(`${cle}|${Math.abs(m)}`,x); }); });
+  return out;
+}
+const fcRec=()=>{ fcTx(); const j=td(); if(fcMemo.jRec!==j){ fcMemo.jRec=j; fcMemo.rec=fcRecurrents(fcMemo.tx,j); } return fcMemo.rec; };
+
+// ── Mes abonnements : ce qui se voit dans les lignes, plus ce que j'en ai décidé ──
+function fcAbos(jour=td()){
+  const vus=(jour===td()?fcRec():fcRecurrents(fcTx(),jour)).filter(r=>r.sens<0), l=vus.map(r=>{ const f=FC_ABO.trouver(r.cle)||{};
+    const x={...r,genre:f.genre||r.genre,decision:f.decision||'',le:f.le||'',tache:f.tache||''};
+    // Résilié, et pourtant prélevé : passé le dernier mois dû, chaque ligne de plus est une erreur.
+    if(x.decision==='resilie'&&x.le)x.encore=r.dates.filter(([d])=>d>jvPlus(x.le,r.periode==='mois'?35:20)).length;
+    return x; });
+  FC_ABO.lignes.filter(f=>f.periode&&!vus.some(r=>r.cle===f.id)).forEach(f=>{ const P=FC_PERIODES[f.periode]||FC_PERIODES.mois, m=-Math.abs(+f.montant||0); let p=f.prochaine||''; for(let i=0;p&&p<jour&&i<60;i++)p=jvPlusMois(f.prochaine,P.n*(i+1));
+    l.push({cle:f.id,sens:-1,nom:f.nom,cat:'',compte:'',montant:m,periode:f.periode,parAn:fcR2(-m*12/P.n),n:0,dates:[],premiere:'',derniere:'',prochaine:p,hausse:null,sur:true,fini:false,genre:f.genre||'abo',decision:f.decision||'',le:f.le||'',tache:f.tache||'',main:true}); });
+  return l.sort((a,b)=>b.parAn-a.parAn);
+}
+const fcActifs=l=>l.filter(x=>!x.fini&&x.genre!=='non');
+const fcParMois=l=>l.reduce((t,x)=>t+x.parAn/12,0);
+async function fcAboNoter(cle,ch){ const f=FC_ABO.trouver(cle)||{id:cle}, r=fcAbos().find(x=>x.cle===cle); await FC_ABO.mettre({...f,nom:f.nom||(r&&r.nom)||'',...ch}); }
+// « Je résilie » : la tâche porte le nom, jamais le montant. Une semaine avant le prochain prélèvement.
+async function fcAboDecider(cle,decision){
+  const r=fcAbos().find(x=>x.cle===cle); if(!r)return; const avant=JSON.stringify(FC_ABO.trouver(cle)||null); let tache=r.tache;
+  if(decision==='resilie'&&!(tache&&jvTache(tache))){ const id=String(uid()), a=r.prochaine?jvPlus(r.prochaine,-7):'', due=a>td()?a:plusDays(1);
+    JV_OPS.tache({id,date:td()},{titre:`Résilier ${r.nom}`,due,imp:4,proj:PROJ_FIN}); tache=id; refreshActive(); saveToSheets(); }
+  const p=fcAboNoter(cle,{decision,le:td(),tache:decision==='resilie'?tache:''}); fcRedessiner();
+  offerUndo(decision==='resilie'?`Tâche « Résilier ${r.nom} » ajoutée au Board`:decision==='garde'?`${r.nom} : gardé`:`${r.nom} : à décider`,async()=>{
+    if(tache&&tache!==r.tache){ allTasks=allTasks.filter(t=>String(t.id)!==tache); refreshActive(); await saveToSheets(); }
+    const a=JSON.parse(avant); if(a)await FC_ABO.mettre(a); else await FC_ABO.retirer(cle); fcRedessiner(); });
+  await p;
+}
+async function fcAboGenre(cle,genre){ const p=fcAboNoter(cle,{genre}); fcRedessiner(); await p; }
+async function fcAboAjouter(e){ e.preventDefault(); const v=id=>document.getElementById(id).value.trim(), nom=v('fcAN'), m=fcNb(v('fcAM')); if(!nom||!m){ toast('Il faut un nom et un montant','err'); return; }
+  const p=FC_ABO.mettre({id:'main|'+uid(),nom,genre:'abo',decision:'',montant:Math.abs(m),periode:v('fcAP'),prochaine:v('fcAD')}); fcRedessiner(); toast(`${nom} ajouté`,'ok'); await p; }
+async function fcAboRetirer(cle){ const f=FC_ABO.trouver(cle); if(!f)return; const c={...f}, p=FC_ABO.retirer(cle); fcRedessiner(); offerUndo(`${f.nom} retiré`,async()=>{ await FC_ABO.mettre(c); fcRedessiner(); }); await p; }
+
+function fcAbosHtml(){
+  const tous=fcAbos(), ac=fcActifs(tous), abo=ac.filter(x=>x.genre==='abo'), ch=ac.filter(x=>x.genre==='charge'), au=ac.filter(x=>x.genre==='autre'), E=tdEsc, C=MD_ATT;
+  const res=abo.filter(x=>x.decision==='resilie'), reste=abo.filter(x=>x.decision!=='resilie'), an=l=>l.reduce((t,x)=>t+x.parAn,0), finis=tous.filter(x=>x.fini&&x.genre==='abo'&&jvEcart(x.derniere,td())<400);
+  const prix=x=>`<b>${finEur2(-x.montant)}</b><em>${FC_PERIODES[x.periode].lib}${x.periode==='mois'?` · ${finEur0(x.parAn)} par an`:''}</em>`;
+  const quand=x=>x.main?(x.prochaine?`prochain vers le ${fcJourFr(x.prochaine)}`:'ajouté à la main'):x.prochaine>=td()?`prochain vers le ${fcJourFr(x.prochaine)}`:`dernier le ${fcJourFr(x.derniere)}`;
+  const sel=x=>`<select class="fc-sel" aria-label="Classer ${C(x.nom)}" onchange="fcAboGenre('${C(x.cle)}',this.value)">${[['abo','Abonnement'],['charge','Charge fixe'],['autre','À classer'],['non','Ne plus montrer']].map(([k,l])=>`<option value="${k}"${k===x.genre?' selected':''}>${l}</option>`).join('')}</select>`;
+  const tache=x=>{ const t=x.tache&&jvTache(x.tache); return !t?'':t.completed_at?`tâche faite le ${fcJourFr(t.completed_at.slice(0,10))} : je surveille qu'il ne revienne pas`:`tâche au Board, ${jvDateFr(t.due_date,td())}`; };
+  const L=x=>`<div class="fc-r${x.decision==='resilie'?' res':''}"><div class="fc-n"><b>${E(x.nom)}</b><span>${[x.encore?`<i class="r">toujours prélevé ${x.encore} fois après ta décision</i>`:'',x.hausse?`<i class="w">passé de ${finEur2(x.hausse.de)} à ${finEur2(x.hausse.a)}</i>`:'',x.sur?'':'vu une seule fois',x.decision==='resilie'?tache(x):quand(x)].filter(Boolean).join(' · ')}</span></div>
+      <div class="fc-m">${prix(x)}</div><div class="fc-a">${x.decision==='resilie'?`<button class="clo-b" onclick="fcAboDecider('${C(x.cle)}','')">Annuler</button>`:x.genre==='abo'?`<button class="clo-b${x.decision==='garde'?' on':''}" onclick="fcAboDecider('${C(x.cle)}','${x.decision==='garde'?'':'garde'}')">${x.decision==='garde'?'✓ Gardé':'Je garde'}</button><button class="clo-b" onclick="fcAboDecider('${C(x.cle)}','resilie')">Je résilie</button>`:''}${x.main?`<button class="clo-b" onclick="fcAboRetirer('${C(x.cle)}')" aria-label="Retirer ${C(x.nom)}">✕</button>`:sel(x)}</div></div>`;
+  const bloc=(t,l,aide)=>l.length?`<div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">${t}</span><span class="fin-box-aide">${aide}</span></div>${l.map(L).join('')}</div>`:'';
+  return `<div class="fin-an-kpis fc-k"><div class="fin-an-kpi"><div class="fin-an-kpi-l">Abonnements</div><div class="fin-an-kpi-v">${finEur0(an(abo))}<small> par an</small></div><div class="fin-an-kpi-s">${abo.length} en cours · ${finEur2(fcParMois(abo))} par mois</div></div>
+      <div class="fin-an-kpi"><div class="fin-an-kpi-l">Charges fixes</div><div class="fin-an-kpi-v">${finEur0(an(ch))}<small> par an</small></div><div class="fin-an-kpi-s">${ch.length} repérée${ch.length>1?'s':''} · ${finEur0(fcParMois(ch))} par mois</div></div>
+      <div class="fin-an-kpi"><div class="fin-an-kpi-l">En résiliant</div><div class="fin-an-kpi-v" style="color:var(--green)">${finEur0(an(res))}<small> par an</small></div><div class="fin-an-kpi-s">${res.length?res.map(x=>E(x.nom)).join(', '):'rien pour l\'instant'}</div></div></div>
+    ${bloc('À résilier',res,'je vérifie que le prélèvement s\'arrête')}
+    ${bloc('Mes abonnements',reste,'« Je résilie » crée une tâche au Board, sans montant')||(res.length?'':'<div class="fin-box clo-p">Aucun abonnement repéré. Une ligne de Type « Abonnement », ou un prélèvement qui se répète trois mois de suite, apparaîtra ici.</div>')}
+    ${bloc('À classer',au,'ça revient, mais est-ce un abonnement ?')}
+    ${ch.length?`<details class="fin-box fc-d"${fcOuvert('charges',false)}><summary>Charges fixes (${ch.length}) : ${finEur0(fcParMois(ch))} par mois</summary>${ch.map(L).join('')}</details>`:''}
+    <details class="fin-box fc-d"><summary>Ajouter un abonnement qui ne se voit pas</summary><form class="fc-f" onsubmit="fcAboAjouter(event)"><input class="clo-in" id="fcAN" placeholder="Nom" aria-label="Nom" autocomplete="off"><input class="clo-in" id="fcAM" ${CHAMP_DEC} placeholder="Montant" aria-label="Montant"><select class="clo-in" id="fcAP" aria-label="Fréquence"><option value="an">par an</option><option value="mois">par mois</option><option value="trimestre">par trimestre</option></select><input class="clo-in" id="fcAD" type="date" aria-label="Prochain prélèvement"><button class="btn-nav">Ajouter</button></form></details>
+    ${finis.length?`<details class="fin-box fc-d"><summary>Terminés (${finis.length})</summary>${finis.map(x=>`<div class="fp-l"><span>${E(x.nom)} <em>dernier le ${fcJourFr(x.derniere)} ${x.derniere.slice(0,4)}</em></span><b>${finEur2(-x.montant)}</b></div>`).join('')}</details>`:''}`;
+}
+
+// ════════════════════════════════════════════════════
+// LA CLÔTURE DU MOIS
+// ════════════════════════════════════════════════════
+// Seul le solde réel est gardé : l'écart se recalcule à chaque affichage. La
+// ligne oubliée une fois placée à sa date, la clôture passe donc au vert seule.
+const fcMoisClos=date=>+date.slice(8,10)<=10?finMoisMoins(date.slice(0,7),1):date.slice(0,7);
+let fcCloDate='';
+const fcCloDef=()=>{ const m=td().slice(0,7), av=finMoisMoins(m,1); return FC_CLO.lignes.some(x=>x.mois===av)&&+td().slice(8,10)>10?td():fcFinMois(av); };
+function fcCloture(date){
+  const s=fcSoldes(date);
+  return s.map(c=>{ const f=FC_CLO.trouver(`${date}|${c.nom}`), reel=f&&f.reel!==''?+f.reel:null; return {...c,classe:fcClasse(c.nom),reel,ecart:reel==null?null:fcR2(reel-c.solde)}; });
+}
+// L'état d'un mois : ce que disent les comptes disponibles à la dernière date saisie.
+function fcCloEtat(mois){ const l=FC_CLO.lignes.filter(x=>x.mois===mois&&x.reel!==''); if(!l.length)return {etat:'vide'};
+  const date=l.map(x=>x.date).sort().pop(), v=fcCloture(date).filter(c=>c.classe==='dispo'&&c.ecart!=null), faux=v.filter(c=>Math.abs(c.ecart)>=0.01);
+  return {etat:!v.length?'vide':faux.length?'ecart':'ok',date,ecart:fcR2(faux.reduce((t,c)=>t+c.ecart,0)),comptes:v,faux}; }
+
+// QUI EST LE COUPABLE ? Un écart a une signature : le montant exact d'une ligne
+// en double, le double d'une ligne au mauvais signe, neuf fois une virgule mal
+// placée… En centimes, pour comparer juste. `sur` classe les pistes.
+function fcSuspects({tx,compte,date,depuis,ecart,recurrents}){
+  const e=fcC(ecart), out=[]; if(!e)return out; const k=compte.toLowerCase(), c=d=>fcC(d.amount), age=d=>jvEcart(d.date,date), pose=(g,sur,l,txt,o)=>out.push({g,sur,l,txt,...o});
+  const ici=tx.filter(d=>d.compte.toLowerCase()===k&&d.date<=date&&d.date>depuis), N=d=>`« ${d.desc||'sans libellé'} » du ${fcJourFr(d.date)}, ${finEur2(d.amount)}`, vus=new Set();
+  ici.forEach((d,i)=>{ if(c(d)!==-e)return; const j=ici.find((x,n)=>n>i&&c(x)===c(d)&&Math.abs(jvEcart(d.date,x.date))<=3); if(j){ vus.add(d); vus.add(j); pose('double',finCle(j.desc)===finCle(d.desc)?95:80,[d,j],`En double : ${N(d)}${finCle(j.desc)===finCle(d.desc)&&j.date===d.date?', saisi deux fois':` et ${N(j)}`}`); } });
+  ici.forEach(d=>{ if(vus.has(d))return; if(c(d)===-e)pose(age(d)<=5?'attente':'trop',age(d)<=5?85:55,[d],age(d)<=5?`Pas encore passée à la banque : ${N(d)}`:`Peut-être en trop : ${N(d)}. Est-elle sur ton relevé ?`);
+    else if(c(d)*-2===e)pose('signe',88,[d],`Signe inversé : ${N(d)}. Avec l'autre signe, le compte est juste`); });
+  tx.forEach(d=>{ if(c(d)!==e)return; const m=d.compte.toLowerCase()===k; if(!m&&d.date<=date&&d.date>depuis)pose('ailleurs',75,[d],`Rangée sur « ${d.compte||'aucun compte'} » : ${N(d)}. Elle irait sur « ${compte} »`); else if(m&&d.date>date&&jvEcart(date,d.date)<=6)pose('apres',82,[d],`Datée d'après la clôture : ${N(d)}. La banque l'a comptée avant`); });
+  // Une charge attendue sur la période, et absente.
+  (recurrents||[]).filter(r=>r.compte.toLowerCase()===k&&r.periode==='mois').forEach(r=>{ if(r.fini)return; const du=r.prochaine>date?null:r.prochaine; if(!du||du<=depuis)return; const p=Math.abs(fcC(r.montant)-e), l={date:du,desc:r.nom,amount:ecart,cat:r.cat,compte};
+    if(p===0)pose('absent',96,[l],`Oubliée : « ${r.nom} », attendue vers le ${fcJourFr(du)}, ${finEur2(r.montant)}`,{placer:l}); else if(r.montant*ecart>0&&p<=Math.abs(e)*0.1)pose('absent',70,[l],`Oubliée ? « ${r.nom} », attendue vers le ${fcJourFr(du)}, autour de ${finEur2(r.montant)}`,{placer:l}); });
+  ici.forEach(d=>{ const a=c(d); if(!a)return; if(a*9===e)pose('virgule',72,[d],`Virgule mal placée : ${N(d)}. Serait-ce ${finEur2(d.amount*10)} ?`); else if(a%10===0&&-a*0.9===e)pose('virgule',72,[d],`Virgule mal placée : ${N(d)}. Serait-ce ${finEur2(d.amount/10)} ?`);
+    const s=String(Math.abs(a)); for(let i=0;i<s.length-1;i++){ if(s[i]===s[i+1]||(i===0&&s[1]==='0'))continue; const b=(a<0?-1:1)*Number(s.slice(0,i)+s[i+1]+s[i]+s.slice(i+2)); if(b-a===e){ pose('chiffres',68,[d],`Deux chiffres inversés : ${N(d)}. Serait-ce ${finEur2(b/100)} ?`); break; } } });
+  // Deux lignes de la dernière semaine, ensemble.
+  if(!out.some(x=>x.sur>=80)){ const l=ici.filter(d=>age(d)<=6); for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(c(l[i])+c(l[j])===-e){ pose('attente',60,[l[i],l[j]],`Pas encore passées à la banque : ${N(l[i])} et ${N(l[j])}`); i=l.length; break; } }
+  return out.sort((a,b)=>b.sur-a.sur).slice(0,4);
+}
+// Remonter jusqu'à la dernière clôture juste de ce compte, deux mois au moins.
+function fcDepuis(compte,date){ const justes=FC_CLO.lignes.filter(x=>x.compte===compte&&x.date<date&&x.reel!==''&&Math.abs(+x.reel-((fcSoldes(x.date).find(c=>c.nom===compte)||{}).solde||0))<0.01).map(x=>x.date).sort(); return justes.pop()||jvPlus(date,-62); }
+async function fcCloNoter(compte,v){
+  const date=fcCloDate, id=`${date}|${compte}`, n=v.trim()===''?null:fcNb(v); if(v.trim()!==''&&n==null){ toast('Ce montant ne se lit pas','err'); return; }
+  const p=n==null?FC_CLO.retirer(id):FC_CLO.mettre({id,date,mois:fcMoisClos(date),compte,reel:n,note:''}); setTimeout(fcRedessiner,0); await p;
+}
+function fcCloAu(d){ if(/^\d{4}-\d\d-\d\d$/.test(d)){ fcCloDate=d; fcRedessiner(); } }
+// Vers « Placer des lignes », bloc prêt : rien ne s'écrit avant l'aperçu.
+function fcPlacer(l){ finImpOuvrir(); document.getElementById('finImpTxt').value=l.map(x=>`${x.date.split('-').reverse().join('/')} | ${x.desc} | ${String(x.amount).replace('.',',')} | ${x.cat||''} | ${x.compte} |`).join('\n'); finImpApercu(); }
+let fcAPlacer=[];
+const fcBoutonPlacer=(l,t)=>{ fcAPlacer.push(l); return `<button class="clo-b" onclick="fcPlacer(fcAPlacer[${fcAPlacer.length-1}])">${t}</button>`; };
+function fcVoirLignes(compte,mois){ fcVue='tableau'; finAnnee=+mois.slice(0,4); renderFinancesPage().then(()=>finTxFiltrer({q:'',cat:'',compte,mois,sens:''})); }
+
+function fcClotureHtml(){
+  if(!fcCloDate)fcCloDate=fcCloDef(); const date=fcCloDate, mois=fcMoisClos(date), l=fcCloture(date), E=tdEsc, C=MD_ATT, finAv=fcFinMois(finMoisMoins(td().slice(0,7),1));
+  const champ=c=>`<input class="clo-in fc-s" id="fcC_${C(c.nom.replace(/\W+/g,'_'))}" ${CHAMP_DEC} value="${c.reel==null?'':String(c.reel).replace('.',',')}" placeholder="solde réel" aria-label="Solde réel : ${C(c.nom)}" onchange="fcCloNoter('${fcJs(c.nom)}',this.value)">`;
+  const L=c=>{ const ok=c.ecart!=null&&Math.abs(c.ecart)<0.01, dispo=c.classe==='dispo'; let suite='';
+    if(c.ecart!=null&&!ok&&dispo){ const depuis=fcDepuis(c.nom,date), s=fcSuspects({tx:fcTx(),compte:c.nom,date,depuis,ecart:c.ecart,recurrents:fcRecurrents(fcTx().filter(d=>d.date<=date),date)}), livret=!/courant/i.test(c.nom)&&c.ecart>0;
+      suite=`<div class="fc-pistes">${s.map(x=>`<div class="fp-o">${E(x.txt)}.${x.placer?' '+fcBoutonPlacer([x.placer],'Placer cette ligne'):''}</div>`).join('')}
+        ${livret?`<div class="fp-o">Des intérêts ? ${fcBoutonPlacer([{date,desc:`Intérêts ${c.nom}`,amount:c.ecart,cat:'Plus-value',compte:c.nom}],`Placer ${finEur2(c.ecart)} en intérêts`)}</div>`:''}
+        ${s.length||livret?'':`<div class="fp-o">Aucune ligne ne correspond à cet écart depuis le ${fcJourFr(depuis)}. ${c.ecart<0?'Une dépense manque, ou une rentrée est en trop.':'Une rentrée manque, ou une dépense est en trop.'}</div>`}
+        <button class="ca-lienbtn" onclick="fcVoirLignes('${fcJs(c.nom)}','${date.slice(0,7)}')">comparer ligne à ligne</button></div>`; }
+    if(c.ecart!=null&&!ok&&!dispo)suite=`<div class="fc-pistes"><div class="fp-o">${c.ecart>0?'Une hausse':'Une baisse'} de ${finEur2(Math.abs(c.ecart))} depuis la dernière mise à jour. ${fcBoutonPlacer([{date,desc:`${c.ecart>0?'Plus':'Moins'}-value ${c.nom}`,amount:c.ecart,cat:'Plus-value',compte:c.nom}],'Placer la ligne')}</div></div>`;
+    return `<div class="fc-r clo"><div class="fc-n"><b>${E(c.nom)}</b><span>dans l'appli : ${finEur2(c.solde)}</span></div>${champ(c)}<div class="fc-e ${ok?'g':c.ecart==null?'':dispo?'r':''}">${c.ecart==null?'':ok?'✓ juste':`${c.ecart>0?'+':'−'}${finEur2(Math.abs(c.ecart))}`}</div>${suite}</div>`; };
+  const dispo=l.filter(c=>c.classe==='dispo'), autres=l.filter(c=>c.classe!=='dispo'), m0=td().slice(0,7);
+  const hist=[5,4,3,2,1,0].map(n=>finMoisMoins(m0,n)).map(m=>{ const s=fcCloEtat(m); return `<span class="fc-h ${s.etat}" title="${fcNomMois(m)} : ${s.etat==='ok'?'juste':s.etat==='ecart'?'écart de '+finEur2(s.ecart):'pas clôturé'}">${FC_MOIS_CT[+m.slice(5)-1]} ${s.etat==='ok'?'✓':s.etat==='ecart'?'≠':'·'}</span>`; }).join('');
+  return `<div class="fin-box" id="fcClo"><div class="fin-box-hdr"><span class="fin-box-ttl">Clôture : ${fcNomMois(mois)}</span><span class="fc-hs">${hist}</span></div>
+    <div class="fc-dt"><label>Soldes au <input type="date" class="clo-in" value="${date}" max="${td()}" onchange="fcCloAu(this.value)"></label>${date===finAv?'':`<button class="clo-b" onclick="fcCloAu('${finAv}')">fin ${FIN_MOIS_NOMS[+finAv.slice(5,7)-1].toLowerCase()}</button>`}${date===td()?'':`<button class="clo-b" onclick="fcCloAu(td())">aujourd'hui</button>`}</div>
+    ${dispo.length?dispo.map(L).join(''):'<div class="clo-p">Aucun compte dans l\'onglet « Comptes ».</div>'}
+    ${autres.length?`<details class="fc-d"${fcOuvert('places',autres.some(c=>c.reel!=null))}><summary>Mettre à jour les placements (${autres.length})</summary>${autres.map(L).join('')}</details>`:''}</div>`;
+}
+
+// ════════════════════════════════════════════════════
+// LES VUES DE LA PAGE
+// ════════════════════════════════════════════════════
+const fcJs=s=>MD_ATT(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
+const fcOuv={};                                        // les volets ouverts, tant que l'appli l'est
+const fcOuvert=(k,def)=>` data-fcd="${k}"${(k in fcOuv?fcOuv[k]:def)?' open':''}`;
+const FC_HTML={abos:fcAbosHtml,mois:()=>fcClotureHtml()};
+// Une pastille sur un onglet : quelque chose y attend une décision, pas une information.
+function fcAlertes(){ const m=finMoisMoins(td().slice(0,7),1);
+  return {abos:FC_ABO.lignes.length?fcAbos().filter(x=>x.encore).length:0,mois:FC_CLO.lignes.length&&+td().slice(8,10)>=3&&fcCloEtat(m).etat!=='ok'?1:0}; }
+function fcTete(){
+  const a=finLoaded?fcAlertes():{};
+  document.getElementById('finVues').innerHTML=`<div class="co-ong fc-ong" role="tablist" aria-label="Vues des finances">${FC_VUES.filter(([k])=>k==='tableau'||FC_HTML[k]).map(([k,l])=>`<button role="tab" aria-selected="${k===fcVue}" class="${k===fcVue?'on':''}" onclick="fcAller('${k}')">${l}${a[k]?`<i class="fc-p">${a[k]}</i>`:''}</button>`).join('')}</div>`;
+  document.querySelectorAll('#pagefinances>[data-fv]').forEach(s=>{ s.hidden=(s.dataset.fv==='tableau')!==(fcVue==='tableau'); }); }
+function fcAller(v){ fcVue=v; curPage==='finances'?renderFinancesPage():switchPage('finances'); const e=document.getElementById('pagefinances'); if(e)e.scrollTop=0; }
+function fcRendre(){
+  fcTete(); const el=document.getElementById('fcPage'); if(fcVue==='tableau'){ el.innerHTML=''; return; }
+  fcAPlacer=[]; el.innerHTML=FC_HTML[fcVue]();
+  el.querySelectorAll('details[data-fcd]').forEach(d=>d.addEventListener('toggle',()=>{ fcOuv[d.dataset.fcd]=d.open; }));
+}
+// Redessiner sans perdre le champ où l'on écrit.
+function fcRedessiner(){
+  if(curPage==='today')return renderSignals(); if(curPage!=='finances'||!finLoaded||fcVue==='tableau')return;
+  const a=document.activeElement, q=a&&a.id&&a.closest('#fcPage')?a.id:'', v=q&&isTyping(a)?a.value:null, ecrit=q&&v!==a.defaultValue; fcRendre();
+  const e=q&&document.getElementById(q); if(!e)return; if(ecrit&&v!=null)e.value=v; e.focus({preventScroll:true});
+}
+function fcSignaux(push){
+  if(!finDepenses.length||!finComptes.length)return;
+  if(FC_ABO.lignes.length)fcAbos().filter(x=>x.encore).forEach(x=>push('fcabo.'+x.cle,'rouge',`${x.nom} : résilié, mais toujours prélevé`,'Le dernier prélèvement est postérieur à ta résiliation.',()=>fcAller('abos')));
+  const m=finMoisMoins(td().slice(0,7),1), e=FC_CLO.lignes.length&&+td().slice(8,10)>=3?fcCloEtat(m):null;
+  if(e&&e.etat==='vide')push('fcclo.'+m,'bleu',`Clôture de ${fcNomMois(m)} à faire`,'Saisis le solde de tes comptes : l\'appli cherche l\'écart.',()=>fcAller('mois'));
 }
 
 // ════════════════════════════════════════════════════
