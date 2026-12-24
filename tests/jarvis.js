@@ -101,9 +101,9 @@ chk('les réglages partent au classeur',/06:45/.test(L('jarvis_config','envois')
 chk('et le serveur est prévenu',sonne.length>0&&/"sonnette"/.test(sonne[0])&&/secret/.test(sonne[0]),sonne);
 
 // La version qui répond vraiment
-{ const etat=o=>p.evaluate(o=>{ jvEtat.battement={le:td()+' '+new Date().toTimeString().slice(0,5),telegram:true,assistant:true,...o}; const l=jvEtatLignes().map(x=>x.join(' ')).join('|'); return {l,v:jvVersion(),fin:jvVersion()>=3}; },o); let e=await etat({version:'5',web:'5'});
-  chk('serveur à jour : dit simplement',e.v===5&&/en marche, version 5\|/.test(e.l)&&!/Une étape manque|à mettre à jour/.test(e.l),e); e=await etat({version:'5',web:'0'}); chk('collé sans redéployer : l\'appli le dit et n\'y compte pas',e.v===2&&!e.fin&&/Une étape manque/.test(e.l)&&/Nouvelle version/.test(e.l),e);
-  e=await etat({version:'5',web:'?'}); chk('sans réponse claire, on n\'accuse personne',e.v===5&&!/Une étape manque/.test(e.l),e); e=await etat({version:'2'}); chk('ancien serveur : ce que la mise à jour apporte',e.v===2&&/version 2, à mettre à jour pour le conseiller financier et les rappels/.test(e.l),e); }
+{ const etat=o=>p.evaluate(o=>{ jvEtat.battement={le:td()+' '+new Date().toTimeString().slice(0,5),telegram:true,assistant:true,...o}; const l=jvEtatLignes().map(x=>x.join(' ')).join('|'); return {l,v:jvVersion(),fin:jvVersion()>=3}; },o); let e=await etat({version:'6',web:'6'});
+  chk('serveur à jour : dit simplement',e.v===6&&/en marche, version 6\|/.test(e.l)&&!/Une étape manque|à mettre à jour/.test(e.l),e); e=await etat({version:'6',web:'0'}); chk('collé sans redéployer : l\'appli le dit et n\'y compte pas',e.v===2&&!e.fin&&/Une étape manque/.test(e.l)&&/Nouvelle version/.test(e.l),e);
+  e=await etat({version:'6',web:'?'}); chk('sans réponse claire, on n\'accuse personne',e.v===6&&!/Une étape manque/.test(e.l),e); e=await etat({version:'2'}); chk('ancien serveur : ce que la mise à jour apporte',e.v===2&&/version 2, à mettre à jour pour le conseiller financier, les rappels à l'heure et les carnets/.test(e.l),e); }
 
 // 5. Un lien ?new= se lit comme une phrase
 { const q=await ctx.newPage(); q.on('pageerror',e=>errs.push(String(e).split('\n')[0]));

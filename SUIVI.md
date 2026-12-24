@@ -148,3 +148,5 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Le carnet du comptable ne part que si l'accès aux finances est ouvert, sans le nom de l'employeur.
 - Le calcul automatique de séance, sans Claude, ne lit pas le carnet.
 - Corrigé au passage : le script de changement de version abîmait l'icône du plastron depuis la v2.5.0.
+- Passe complète, tout au vert : cartes 379, systeme 232, serveur 218, nba 213, cartesgestion 119, conseil 108, coach 106, confort 67, finances 65, japonais 52, quotidien 48, coeur 45, jarvis 43, assistant 41, carnets 32, lienweb 29, maj 23, curseur 20, lignesvides 20, financesformat 8. `finances` s'est figée une fois à l'ouverture du navigateur, avant de charger l'appli ; relancée, elle passe.
+- Reste à voir pour de vrai, une fois collé : une ligne que Claude écrit de lui-même.
