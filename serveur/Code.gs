@@ -146,6 +146,7 @@ function brief(d,auj,vus){
   if(reste.length)L.push('',`📋 Et ${reste.length} autre${reste.length>1?'s':''} tâche${reste.length>1?'s':''} pour aujourd'hui`);
   if(seance&&!/repos/i.test(seance.type))L.push(`🏃 ${html(seance.title||seance.type)}${seance.duration_min?` · ${html(seance.duration_min)} min`:''}`);
   if(hab.length)L.push(`🔁 ${pluriel(hab.length,'habitude')}`);
+  const lec=lire('jarvis_demandes').filter(o=>o.type==='jp_lecon'&&o.date===auj&&o.reponse&&o.etat!=='echec').pop(); if(lec)L.push(`🎌 Leçon prête : ${html((jsonDe(lec.reponse,{})||{}).titre||'japonais')}`);
   if(al.length){ L.push('','⚠️ <b>À surveiller</b>'); al.slice(0,5).forEach(a=>L.push('• '+html(a.texte))); if(al.length>5)L.push(`• et ${al.length-5} de plus dans l'appli`); }
   return {texte:L.join('\n'),boutons:boutonsTaches(p.liste),alertes:al.slice(0,5)}; }
 // Midi : seulement s'il y a du neuf ou une heure à tenir. Sinon, silence.
@@ -297,9 +298,16 @@ const SV_ACTION_TXT={tache:(d,auj)=>`➕ ${d.titre} · ${jvDateFr(d.due,auj)}`,f
 const nomTache=(id,l)=>(l.filter(t=>String(t.id)===String(id))[0]||{title:'?'}).title;
 // Ce qu'on attend de lui, selon la demande. Le texte part avec chaque question :
 // mettre à jour ce fichier suffit, la tâche planifiée de Claude ne change jamais.
+const SV_PROF='Tu es son professeur de japonais. Il est francophone, vise le niveau « cible » à la date « examen » (donnees.japonais), et travaille environ trente minutes le soir. Son dernier test est dans niveau : 0 à 1 = N5 en cours, 1 à 2 = N4 en cours, 2 à 3 = N3 en cours. Le japonais doit être irréprochable et naturel : relis chaque phrase et chaque lecture avant d\'envoyer. ';
+const SV_EXOS=' Format d\'un exercice : {"type","q","bon","point","pourquoi"} et, selon le type : qcm → "choix" (4, dont exactement "bon" ; une seule réponse défendable) ; trou → "q" contient ＿ et "accepte" liste les autres réponses justes ; ordre → "mots" à ranger, qui mis bout à bout donnent "bon", et "q" est la phrase en français ; ecoute → "ja" est la phrase lue à voix haute, "q" et "choix" sont en français. "pourquoi" explique en une phrase. Ne donne jamais la réponse dans la question.';
 const SV_CONSIGNES={
   question:'Réponds à « demande » à partir de « donnees ». Cinq phrases au plus, ou une courte liste. Commence par la réponse. Si la demande veut un changement, propose-le dans « actions » et dis en une phrase ce que tu proposes. Si les données ne permettent pas de répondre, dis lesquelles manquent.',
-  revue:'Prépare le brouillon de sa revue de semaine, qu\'il relira. Markdown, quatre titres de niveau 3 : « Ce qui a avancé » (à partir de terminees, habitudes, sport, mesures), « Ce qui coince » (retards, reports répétés, objectifs immobiles : une hypothèse par point, formulée comme une hypothèse), « Trois priorités pour la semaine » (des tâches existantes, avec le moment où les faire), « À laisser tomber » (une ou deux choses, avec la raison). 350 mots au plus. Dans « resume », les trois points essentiels en trois lignes. Dans « actions », au plus six propositions : les priorités du lundi et les reports utiles.'};
+  revue:'Prépare le brouillon de sa revue de semaine, qu\'il relira. Markdown, quatre titres de niveau 3 : « Ce qui a avancé » (à partir de terminees, habitudes, sport, mesures), « Ce qui coince » (retards, reports répétés, objectifs immobiles : une hypothèse par point, formulée comme une hypothèse), « Trois priorités pour la semaine » (des tâches existantes, avec le moment où les faire), « À laisser tomber » (une ou deux choses, avec la raison). 350 mots au plus. Dans « resume », les trois points essentiels en trois lignes. Dans « actions », au plus six propositions : les priorités du lundi et les reports utiles.',
+  jp_lecon:SV_PROF+'Prépare la leçon du jour, dix minutes. Choisis UN point de grammaire ou d\'usage à son niveau : d\'abord ce qui revient dans erreurs, sinon la suite logique, jamais un point déjà traité dans lecons ces trois dernières semaines. Remplis « contenu » : {"titre":"le point, en japonais et en français","niveau":"N5|N4|N3","explication":"Markdown, 120 mots au plus : à quoi ça sert, comment ça se construit, le piège courant pour un francophone","exemples":[4 × {"ja","kana","fr"}],"exercices":[7 exercices, du plus simple au plus dur, dont au moins un ecoute, un trou et un ordre],"phrase":"une consigne en français pour écrire une phrase avec ce point","cartes":[3 à 5 × {"recto":"phrase ou mot en japonais","verso":"lecture — sens","note":"le point"}]}. Dans « resume » : le titre, et une phrase qui donne envie.'+SV_EXOS,
+  jp_correction:SV_PROF+'« demande » est ce qu\'il a écrit en japonais. Réponds dans « reponse », en Markdown court : la version corrigée en gras, puis chaque faute avec la règle en une phrase, puis, si c\'est utile, la façon dont un natif le dirait. S\'il n\'y a pas de faute, dis-le et propose une tournure plus naturelle. Dans « actions » : une action erreurs avec les vraies fautes (pas les questions de style), et une action cartes s\'il y a une tournure à retenir (deux au plus).',
+  jp_lecture:SV_PROF+'Écris un texte original à son niveau, sur le sujet donné dans « demande » ou, à défaut, sur la vie quotidienne : 6 à 10 phrases, 90 % de mots courants. Remplis « contenu » : {"titre","niveau","phrases":[{"ja","kana","fr"}],"vocabulaire":[5 à 8 × {"mot","lecture","sens"}],"questions":[4 qcm de compréhension en français, sans répondre à côté du texte]}.'+SV_EXOS,
+  jp_examen:SV_PROF+'Prépare une section d\'examen blanc dans le style du JLPT, au niveau visé si son test l\'a presque atteint, sinon juste en dessous. La section est dans « demande ». Questions originales, jamais recopiées d\'annales. Remplis « contenu » : {"titre","section":"vocab|grammaire|lecture|ecoute","niveau","minutes":10 à 25,"exercices":[12 à 15 ; 6 à 8 pour lecture, où chaque question porte son « texte »]}. Uniquement des qcm, ou des ecoute pour la section ecoute.'+SV_EXOS,
+  jp_bilan:SV_PROF+'Fais le bilan de son mois. Markdown, 250 mots au plus, trois titres de niveau 3 : « Ce qui a progressé » (avec les chiffres), « Ce qui bloque » (les points qui reviennent dans erreurs, la compétence la plus faible), « Le mois prochain » (trois consignes concrètes, compatibles avec trente minutes le soir). Dis franchement s\'il est en avance ou en retard sur son plan. Dans « resume » : trois lignes.'};
 const octets=t=>Utilities.newBlob(t).getBytes().length;
 function contexte(d,auj,type){
   const il30=jvPlus(auj,-30), t=x=>({id:x.id,titre:x.title,echeance:x.due_date,quand:x.quand||'',importance:+x.importance||3,reports:+x.snoozes||0,projet:x.project||'',repete:x.recurrence||''});
@@ -312,8 +320,10 @@ function contexte(d,auj,type){
     mesures:d.mesures.map(m=>({nom:m.label,unite:m.unit,cible:m.target,points:d.points.filter(p=>p.key===m.key&&p.date>jvPlus(auj,-90)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20).map(p=>[p.date,p.value])})),
     sport:{prevu:d.seances.filter(s=>s.date>=auj).slice(0,7).map(s=>({date:s.date,type:s.type,titre:s.title})),fait:d.faites.filter(s=>s.date>jvPlus(auj,-28)).map(s=>({date:s.date,statut:s.status}))},
     papiers:d.papiers.map(p=>({titre:p.titre,echeance:p.echeance})),proches:d.proches.map(p=>({nom:p.nom,anniversaire:p.anniversaire,dernier:p.dernier}))}); }
-function japonais(auj){ const l=(n,c)=>lire(n).slice(-c).map(o=>{ const x=Object.assign({},o); delete x._l; delete x.updated_at; return x; });
-  return {journal:l('jp_journal',30),erreurs:l('jp_erreurs',60),compteurs:l('jp_mesures',40),niveau:l('jp_niveau',10),lecons:l('jp_lecons',10).map(x=>({date:x.date,titre:x.titre}))}; }
+function japonais(auj){ const l=(n,c,f)=>lire(n).filter(f||(()=>true)).slice(-c).map(o=>{ const x=Object.assign({},o); delete x._l; delete x.updated_at; delete x.id; delete x.langue; delete x.statut; return x; }), J=reglages().japonais;
+  return {cible:J.cible,examen:J.examen,phase:l('jp_plan',1,p=>p.debut<=auj&&p.fin>=auj).map(p=>({titre:p.titre,jusquau:p.fin,resume:p.resume}))[0]||null,niveau:l('jp_niveau',4),
+    erreurs:l('jp_erreurs',50,x=>x.statut==='ouverte').map(x=>({point:x.point,question:x.question,faux:x.faux,juste:x.juste,palier:x.palier})),
+    lecons:l('jp_lecons',40).map(x=>({date:x.date,type:x.type,titre:x.titre,section:x.section,score:x.bons+'/'+x.total})),journal:l('jp_journal',31).map(x=>({date:x.date,minutes:x.minutes,blocs:x.blocs,ressenti:x.ressenti})),anki:l('jp_anki',8),compteurs:l('jp_mesures',12)}; }
 function demander(type,texte,source,ligne){
   const url=prop('CLAUDE_URL'), jeton=prop('CLAUDE_JETON'), retour=prop('URL'), auj=aujourdhui(), c=reglages(), muet=source==='app'||source==='auto';
   const refuser=m=>{ if(ligne)majLigne('jarvis_demandes',ligne,{etat:'echec',reponse:m}); if(!muet)dire(html(m)); return false; };
@@ -340,7 +350,8 @@ function recevoir(b){
   const ac=(Array.isArray(b.actions)?b.actions:[]).slice(0,12).map(x=>{ const f=x&&SV_ACTIONS.hasOwnProperty(x.type)&&SV_ACTIONS[x.type], v=f?f(x,ids):false; return v?{type:x.type,d:v}:null; }).filter(Boolean);
   while(JSON.stringify(ac).length>45000)ac.pop();
   majLigne('jarvis_demandes',l,{etat:ac.length?'a_valider':'repondue',reponse:rep,actions:ac.length?JSON.stringify(ac):''});
-  if(a.source!=='app'&&prop('TELEGRAM_CHAT')){ const long=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen)/.test(l.type);
+  // La leçon se prépare à cinq heures : elle s'annonce dans le brief, pas en pleine nuit.
+  if(a.source!=='app'&&!(l.type==='jp_lecon'&&a.source==='auto')&&prop('TELEGRAM_CHAT')){ const long=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen)/.test(l.type);
     dire(long?String(b.resume||'C\'est prêt, à lire dans l\'appli.').slice(0,900):rep||'(réponse vide)',null,true);
     if(ac.length)dire('<b>Je propose :</b>\n'+ac.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d.taches))).join('\n'),[[{text:'✓ Valider',callback_data:'v:'+l.id},{text:'Non merci',callback_data:'n:'+l.id}]]); }
   return {ok:true,actions:ac.length}; }
@@ -418,7 +429,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,cloture:'',preparer:{revue:true,lecon:false,bilan:false}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};

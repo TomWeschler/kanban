@@ -149,6 +149,13 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
   M.S.doPost({postData:{contents:JSON.stringify({type:'sonnette',k:'k'})}}); ok('la sonnette fait partir la demande de l\'appli',M.appels.some(x=>/anthropic/.test(x.u))&&M.envois.length===0);
   M.maintenant='2026-12-24T08:05'; M.S.battement(); ok('sans réponse après 30 minutes, la demande est close',M.t('jarvis_demandes').find(l=>l[0]==='d9')[5]==='echec');
   M.props.demandes=JSON.stringify({jour:'2026-12-24',n:15}); M.appels.length=0; M.dit('encore une ?'); ok('la limite du jour protège l\'abonnement',!M.appels.some(x=>/anthropic/.test(x.u))&&/Limite/.test(M.envois[0].text)); }
+{ const M=monde({le:'2026-12-25T05:00',envois:true,props:{CLAUDE_URL:'https://api.anthropic.com/f',CLAUDE_JETON:'t',URL:'u'},onglets:{tasks:[TH,tache('8','Audit','2026-12-24',{proj:'Perso'})],
+    jp_plan:[['id','ordre','debut','fin','titre','resume'],['ph1','1','2026-12-01','2027-03-01','Phase 1 — Finir N5','Bases']],jp_erreurs:[['id','date','langue','point','question','faux','juste','pourquoi','source','palier','prochaine','statut'],['1','2026-12-20','ja','は et が','q','は','が','','leçon','0','2026-12-21','ouverte'],['2','2026-12-20','ja','vieux','q','a','b','','leçon','5','','acquise']]}});
+  M.S.battement(); const q=JSON.parse(M.appels.find(x=>/anthropic/.test(x.u)).c.text), J=q.donnees.japonais||{};
+  ok('la leçon se demande au petit matin, avec le programme et les erreurs ouvertes',q.type==='jp_lecon'&&J.examen==='2028-07-02'&&/N5/.test(J.phase.titre)&&J.erreurs.length===1&&/professeur/.test(q.consigne),J);
+  ok('...et rien d\'autre que le japonais',!q.donnees.taches&&!/Audit/.test(JSON.stringify(q)),Object.keys(q.donnees)); M.envois.length=0;
+  const r=JSON.parse(M.S.doPost({postData:{contents:JSON.stringify({type:'reponse',id:q.id,cle:q.cle,contenu:{titre:'は et が'},resume:'x'})},parameter:{}}).t); ok('elle arrive sans réveiller personne',r.ok&&M.envois.length===0,M.envois);
+  M.maintenant='2026-12-25T07:31'; M.S.battement(); ok('...et s\'annonce dans le brief',M.envois.some(e=>/Leçon prête : は et が/.test(e.text)),M.envois); }
 { const M=monde({le:'2026-12-27T17:05',props:{CLAUDE_URL:'https://api.anthropic.com/f',CLAUDE_JETON:'t',URL:'u'},onglets:{jarvis_config:[['cle','valeur','updated_at'],['preparer','{"revue":true}','']]}});
   M.S.battement(); M.S.battement(); M.maintenant='2026-12-27T17:10'; M.S.battement(); ok('la revue du dimanche se prépare une seule fois',M.appels.filter(x=>/anthropic/.test(x.u)).length===1); }
 
