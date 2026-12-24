@@ -94,7 +94,13 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - 24 : ADP est revenu au menu, sous « Pro ». Pour le masquer : l'ajouter à `PAGES_MASQUEES`.
 - 26 : décision, rien à coder.
 
-**Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Jamais lancée : elle attend le jeton et le serveur (étape 2, points 3 et 4 de `serveur/LISEZMOI.md`). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
+**Publié en v2.6.0** : le coach (G). `tests/coach.js` : 96 sur 96, `tests/serveur.js` : 97 sur 97.
+- Le moteur vit dans `serveur/commun.js`, recopié tel quel dans `index.html` et `serveur/Code.gs` : ne modifier que l'original.
+- L'appli écrit seule dans `sport_plan`, `sport_log`, `sport_program` et `repas` ; le serveur passe par `jarvis_ops`.
+- Le serveur annonce sa version : sous la 2, l'appli demande de recoller `Code.gs` au lieu d'envoyer des demandes qu'il ne connaît pas.
+- Séances vues par Google Health : lecture écrite d'après la documentation, pas encore essayée avec le vrai compte. Son échec est sans effet.
+
+**Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Reliée au serveur et lancée une première fois le même jour. Consigne mise à jour pour le coach (v2.6.0). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
 
 **Grande passe de non-régression, sur la v2.5.0**
 - Au vert : coeur 44, quotidien 37, jarvis 37, assistant 23, serveur 70, maj 23, lignesvides 20, curseur 20, lienweb 29, financesformat 8, finances 65, confort 56, systeme 232, nba 213, japonais 52, cartes 379, cartesgestion 119. Les dix-sept suites passent.
