@@ -103,6 +103,7 @@ chk('et quand date la sauvegarde',/aujourd'hui à 3h/.test(txt),txt.slice(0,300)
 chk('au départ, Jarvis voit toutes les tâches',await p.isChecked('#jvToutes')&&await p.isHidden('#jvProjs')&&/ 0 gardée/.test(await p.textContent('#jvCompte')),await p.textContent('#jvCompte')); await p.uncheck('#jvToutes'); chk('décocher ouvre le choix par projet',await p.isVisible('#jvProjs'));
 chk('DCB n\'est pas coché, Perso l\'est',await p.evaluate(()=>!document.querySelector('[data-jvp="DCB"]').checked&&document.querySelector('[data-jvp="Perso"]').checked&&!document.getElementById('jvSans').checked));
 const avant=await p.textContent('#jvCompte'); await p.check('#jvSans'); chk('le compte suit les cases',avant!==await p.textContent('#jvCompte'),avant);
+chk('le point du dimanche est réglable, à 17 h 30 par défaut',await p.isChecked('#jvA_dimanche')&&await p.inputValue('#jvH_dimanche')==='17:30'); await p.fill('#jvH_dimanche','18:15');
 await p.fill('#jvH_matin','06:45'); await p.uncheck('#jvA_midi'); await p.evaluate(()=>saveJarvis()); await attendre(400);
 chk('les réglages partent au classeur',/06:45/.test(L('jarvis_config','envois')[1])&&/"midi":false/.test(L('jarvis_config','actifs')[1])&&L('jarvis_config','sansProjet')[1]==='true'&&L('jarvis_config','toutes')[1]==='false',F('jarvis_config'));
 chk('et le serveur est prévenu',sonne.length>0&&/"sonnette"/.test(sonne[0])&&/secret/.test(sonne[0]),sonne);

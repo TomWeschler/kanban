@@ -52,7 +52,9 @@ const lire=async p=>p.evaluate(async()=>{
   out.comptes=[...document.querySelectorAll('#finAccounts .fin-account-name')].map(x=>x.textContent).join();
   return out;
 });
-const choisir=async(p,a)=>p.evaluate(async a=>{ [...document.querySelectorAll('#finAnnees .ca-vue')].find(b=>b.textContent===String(a)).click(); await new Promise(r=>setTimeout(r,150)); },a);
+const choisir=async(p,a)=>{ await p.evaluate(a=>[...document.querySelectorAll('#finAnnees .ca-vue')].find(b=>b.textContent===String(a)).click(),a);
+  // L'horloge de la page est fixée : on attend d'ici, pas depuis la page.
+  for(let i=0;i<60;i++){ await p.waitForTimeout(50); if(await p.evaluate(a=>(document.querySelector('#finAnnees .ca-vue.on')||{}).textContent===String(a)&&(document.querySelector('#finTable .fin-section-lbl')||{}).textContent==='TRANSACTIONS '+a,a))break; } };
 
 (async()=>{
 const b=await chromium.launch({executablePath:NAVIGATEUR});
@@ -227,6 +229,37 @@ const BLOC=['```','Date | Description | Montant | Type | Compte | gras',
   chk('Un fichier en anglais : la somme prend le point',o2.formule==='=-9-3.5-7',o2.formule);
   chk('...une colonne Mois en formule : la formule est recopiée sur la nouvelle ligne',o2.copie===2&&o2.mois==='=LIBMOIS(A7)|=LIBMOIS(A8)'&&/A7:E7.*A8:E8/.test(o2.plages),JSON.stringify(o2));
   chk('...et l\'annulation ne touche à rien si le fichier a changé entre-temps',o2.prudent===true);
+  errs.push(...e); await ctx.close(); }
+
+console.log('=== 5 bis. CE QUE JARVIS A LU SUR UNE CAPTURE ===');
+{ const {p,errs:e,ctx}=await ouvrir(b,'2026-12-22T10:00:00+01:00',COMPTES26);
+  const o=await p.evaluate(async([sim])=>{ new Function(sim)();
+    const att=ms=>new Promise(r=>setTimeout(r,ms)), out={}, et=()=>FC_PHOTO.lignes.map(x=>x.nom+':'+x.statut).join(), bande=()=>document.getElementById('fcPhoto').textContent.replace(/[\u00a0\u202f]/g,' ');
+    FC_PHOTO.lignes=[]; switchPage('finances'); await att(200); out.vide=bande();
+    const L=[{date:'2026-09-08',libelle:'CARTE 07/09 BOULANGERIE | N°12',nom:'Boulangerie',montant:-4.2},{date:'2026-09-01',libelle:'CARTE CB POKEMON CENTER',nom:'Pokemon Center',montant:-120.4},{date:'2026-09-25',libelle:'VIR SALAIRE',nom:'Salaire',montant:3210.5,compte:'Assurance'}];
+    out.dit=await JV_OPS.finances({id:'9'},{lignes:L}); out.redit=await JV_OPS.finances({id:'9'},{lignes:L}); out.double=await JV_OPS.finances({id:'10'},{lignes:[L[0],{...L[0]}]}); out.bande=bande(); out.n=FC_PHOTO.lignes.length; out.annule=await JV_OPS.annuler({id:'11'},{ref:'10'},[{id:'10',type:'finances',donnees:'{}'}]); out.apresAnnule=et();
+    let sig=[]; fcSignaux((id,c,t)=>sig.push(t)); out.signal=sig[0]; out.fichier=JSON.stringify(FS.rows)===FS0;
+    fcPhotoPlacer(); await att(30); const tr=()=>[...document.querySelectorAll('#finImpApercu tbody tr')]; out.bloc=document.getElementById('finImpTxt').value; out.deja=tr().filter(t=>t.classList.contains('deja')&&!t.querySelector('input').checked).map(t=>t.children[2].querySelector('input').value).join(); finImpFermer(); await att(30); out.ferme=et();
+    // Il corrige le nom et le type avant de placer : c'est ce qui se retient.
+    fcPhotoPlacer(); await att(30); out.mode=[getComputedStyle(document.querySelector('.fin-imp-saisie')).display,document.querySelectorAll('#finTypes option').length>1,document.getElementById('finImpResume').textContent].join('|');
+    const met=(k,v)=>{ const e=document.getElementById('finPh_'+k+'1'); e.value=v; e.dispatchEvent(new Event('change')); }; met('desc',''); out.vide2=document.getElementById('finPh_desc1').value; met('desc','Pain'); met('type','Courses'); out.sur=document.getElementById('finImpResume').textContent; await finImpPlacer(); await att(300);
+    finImpOuvrir(); out.mode2=getComputedStyle(document.querySelector('.fin-imp-saisie')).display; finImpFermer();
+    out.ligne=(FS.rows.find(r=>r[1]==='Pain')||[]).join('|'); out.places=FC_PHOTO.lignes.map(x=>x.statut+':'+x.desc+':'+x.type).join(' ; '); out.bande2=bande();
+    await JV_OPS.finances({id:'12'},{lignes:[{date:'2026-09-15',libelle:'CARTE 14/09 BOULANGERIE | N°12',nom:'Boulangerie',montant:-3}]}); fcPhotoPlacer(); out.retenu=document.getElementById('finImpTxt').value; finImpFermer();
+    await fcPhotoJeter(); out.jete=bande()+'|'+et(); await ANNUL[ANNUL.length-1].fn(); out.rejete=et();
+    await ANNUL[0].fn(); await att(200); out.defait=(JSON.stringify(FS.rows)===FS0)+'|'+et();
+    return out;
+  },[SIMULE('fr_FR',false)]);
+  chk('Une capture lue : ses opérations attendent, rien n\'est écrit dans le fichier',o.vide===''&&/3 opérations/.test(o.dit)&&o.fichier&&/4 opérations lues/.test(o.bande)&&/Compta : 3 opérations à placer/.test(o.signal),JSON.stringify([o.dit,o.bande,o.signal]));
+  chk('...la même demande deux fois : rien de plus ; une capture qui en recouvre une autre : seulement ce qui est nouveau',o.redit===''&&o.n===4&&/une opération/.test(o.double),JSON.stringify([o.redit,o.n,o.double]));
+  chk('...« annule » retire celles de cette capture, pas les autres',/retirées/.test(o.annule)&&/Boulangerie:attente,Pokemon Center:attente,Salaire:attente,Boulangerie:jete/.test(o.apresAnnule),o.apresAnnule);
+  chk('L\'aperçu : le type repris du fichier quand le commerçant y est, sinon le doute en gras',o.bloc.split('\n').join(' ; ')==='01/09/2026 | Pokémon | -120,4 | Pokémon | Compte Courant | ; 08/09/2026 | Boulangerie | -4,2 |  | Compte Courant | gras ; 25/09/2026 | Salaire | 3210,5 | Salaire | Assurance Vie |',o.bloc);
+  chk('...une opération déjà dans le fichier est décochée ; refermer ne perd rien',o.deja==='Pokémon'&&/^Boulangerie:attente,Pokemon Center:attente,Salaire:attente/.test(o.ferme),JSON.stringify([o.deja,o.ferme]));
+  chk('...le nom et le type se corrigent dans la liste, sans toucher au texte',/^none\|true\|.*1 en gras/.test(o.mode)&&o.vide2==='Boulangerie'&&!/gras/.test(o.sur)&&o.mode2!=='none',JSON.stringify([o.mode,o.vide2,o.sur,o.mode2]));
+  chk('Placées : la correction est dans le fichier et la bande disparaît',/^08\/09\/2026\|Pain\|-4,2\|Courses\|Compte Courant/.test(o.ligne)&&o.bande2===''&&/place:Pain:Courses ; place:: ; place:Salaire:Salaire/.test(o.places),JSON.stringify([o.ligne,o.places,o.bande2]));
+  chk('...la fois suivante, le même commerçant garde ce nom et ce type',o.retenu==='15/09/2026 | Pain | -3 | Courses | Compte Courant |',o.retenu);
+  chk('« Oublier » s\'annule',/\|.*jete$/.test(o.jete)&&/attente$/.test(o.rejete),JSON.stringify([o.jete,o.rejete]));
+  chk('Annuler le placement remet le fichier, et les opérations en attente',/^true\|Boulangerie:attente,Pokemon Center:attente,Salaire:attente/.test(o.defait),o.defait);
   errs.push(...e); await ctx.close(); }
 
 console.log('=== 6. CORRIGER DES LIGNES DÉJÀ DANS LE FICHIER ===');

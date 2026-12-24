@@ -18,6 +18,7 @@ const base=()=>({
     G('vie','','Vivre bien'),G('ligne','vie','75 kg',{d:jour(400)}),G('a','ligne','82kg',{d:jour(60)}),G('b','a','78,5 kg',{d:jour(5)}),
     G('sp','vie','3 séances de sport / semaine'),G('ep','vie',`Économiser 12 000 € en ${an+1}`,{d:`${an+1}-12-31`}),G('n4','vie','JLTP N4'),G('n5','n4','JLPT N5'),
     G('cp','vie','Garder ses étapes',{cp:'[{"t":"un","d":true},{"t":"deux","d":false}]'}),G('enf','cp','Repeindre la cuisine'),G('main','vie','Ranger le grenier')],
+  proches:[['id','nom','lien','anniversaire','cadence','dernier','idees','notes','statut','updated_at'],['pr1','Mamie','famille','','14',jour(-30),'','','','']],
   jarvis_config:[['cle','valeur','updated_at']]});
 (async()=>{
 const b=await chromium.launch({executablePath:NAVIGATEUR}), errs=[], attendre=(p,ms)=>p.waitForTimeout(ms);
@@ -72,6 +73,10 @@ chk('reculer deux fois dans le coach recule de deux jours',await p.evaluate(()=>
 v=await p.evaluate(async j=>{ sportLogs=[]; sportPlans=[]; sportLoaded=true; const ex=[{ex:'Presse horizontale 3×10',status:'done',weight:'82.5'},{ex:'Leg curl machine 3×12',status:'partial',weight:'30',gene:true}];
   await JV_OPS.seance({id:'1'},{date:j,statut:'partial',ex}); await JV_OPS.seance({id:'2'},{date:j,statut:'partial',ressenti:4}); const re=await JV_OPS.seance({id:'3'},{date:j,statut:'partial',ressenti:4}); return [sportLogFor(j),re]; },jour(0));
 chk('la séance du bot est notée avec ses charges et son ressenti',v[0]&&/82\.5/.test(v[0].exercises)&&/"gene":true/.test(v[0].exercises)&&v[0].feeling===4&&v[0].status==='partial'&&v[1]==='',v);
+
+// Le dimanche, « c'est fait » pour un proche remet son compteur à aujourd'hui, une fois.
+v=await p.evaluate(async j=>[await JV_OPS.proche({id:'4'},{id:'pr1',date:j}),await JV_OPS.proche({id:'5'},{id:'pr1',date:j}),await JV_OPS.proche({id:'6'},{id:'inconnu',date:j})],jour(0));
+chk('des nouvelles prises d\'un proche se notent dans sa fiche',v.join()==='nouvelles prises,,'&&F('proches')[0][5]===jour(0)&&F('proches')[0][1]==='Mamie',[v,F('proches')]);
 
 // 4. Le formulaire garde les nouvelles sources
 await p.evaluate(()=>loadGoals()); for(const [t,rempli,att] of [['seances',async()=>p.fill('#gfSrcN','2'),/"t":"seances","n":2/],['epargne',async()=>{ await p.fill('#gfSrcAn',String(an)); await p.fill('#gfSrcA','5000'); },/"t":"epargne".*"a":5000/],['jlpt',async()=>p.selectOption('#gfSrcK','N3'),/"t":"jlpt","k":"N3"/],['enfants',async()=>{},/"t":"enfants"/]]){

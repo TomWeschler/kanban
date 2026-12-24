@@ -1937,6 +1937,15 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-imp-t tr.deja td{opacity:0.55}
 .fin-imp-t tr.remp td.ou{color:var(--accent)}
 .fin-imp-t td.ou b{color:var(--text-mid);font-weight:600}
+.fin-imp-lu{display:none;font-size:0.8rem;color:var(--text-mid);line-height:1.55}
+#finImpModal.photo .fin-imp-aide,#finImpModal.photo .fin-imp-saisie{display:none}#finImpModal.photo .fin-imp-lu{display:block}
+.fin-imp-t input.ph{width:100%;min-width:7rem;font:inherit;color:inherit;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:0.35rem 0.45rem}
+.fin-imp-t tr.gras input.ph:placeholder-shown{border-color:var(--warn,#e0a030)}
+@media(max-width:700px){#finImpModal.photo .fin-imp-t thead{display:none}
+  #finImpModal.photo .fin-imp-t tr{display:grid;grid-template-columns:1.6rem 1fr 1fr;gap:0.35rem 0.5rem;align-items:center;padding:0.65rem 0;border-bottom:1px solid var(--border)}
+  #finImpModal.photo .fin-imp-t td{padding:0;border:0;min-width:0}#finImpModal.photo .fin-imp-t td:nth-child(3){grid-area:2/2}#finImpModal.photo .fin-imp-t td:nth-child(5){grid-area:2/3}
+  #finImpModal.photo .fin-imp-t td:nth-child(6),#finImpModal.photo .fin-imp-t td:nth-child(7){display:none}#finImpModal.photo .fin-imp-t td.ou{grid-area:3/2/4/4;min-width:0}
+  #finImpModal.photo .fin-imp-t input.ph{font-size:16px;min-width:0}}
 .fin-account-lien{cursor:pointer}.fin-account-lien:hover{border-color:var(--border2)}
 .fin-account-ecart{color:var(--warn)!important}
 .fin-an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.6rem;margin-bottom:0.8rem}
@@ -4025,8 +4034,9 @@ body,body *{font-family:var(--font-body)}
       <div class="fin-imp-aide">Colle le bloc préparé par le skill « maj-finances » : une ligne par dépense,
         <code>Date | Description | Montant | Type | Compte | gras</code>. Chaque ligne se place à sa date dans l'onglet Finances ; rien ne s'écrit avant « Placer ».
         Avec <code>remplace</code> en dernière colonne, la ligne corrige celle du fichier de même date et de même montant au lieu de s'ajouter.</div>
+      <div class="fin-imp-lu">Lues sur tes captures. Corrige un nom, choisis un type : la prochaine opération du même commerçant les reprendra.</div><datalist id="finTypes"></datalist>
       <div class="fin-imp-saisie">
-        <textarea id="finImpTxt" rows="6" spellcheck="false" placeholder="08/09/2026 | Pokemon | =-9-3,5-7 | Pokémon | Compte Courant |&#10;25/09/2026 | Salaire | 4011,59 | Salaire | Compte Courant |&#10;25/09/2026 | Impôts |  | Impôts | Compte Courant |" oninput="finImpApercuBientot()"></textarea>
+        <textarea id="finImpTxt" rows="6" spellcheck="false" placeholder="08/09/2026 | Pokemon | =-9-3,5-7 | Pokémon | Compte Courant |&#10;25/09/2026 | Salaire | 2500 | Salaire | Compte Courant |&#10;25/09/2026 | Impôts |  | Impôts | Compte Courant |" oninput="finImpApercuBientot()"></textarea>
         <button class="btn-nav out" onclick="finImpColler()" title="Lire le presse-papiers">📋 Coller</button>
       </div>
       <div id="finImpApercu"></div>
@@ -12322,7 +12332,9 @@ const JV_OPS={
 Object.assign(JV_OPS,{
   async cartes(o,d){ const n=await jpCartesAjouter(d.cartes); return n?'lot de cartes':''; },
   async proche(o,d){ const T=FICHES.proches.T; if(!T.trouver(d.id))await tableauxCharger(['proches']); const x=T.trouver(d.id); if(!x||x.dernier>=d.date)return ''; await T.mettre({...x,dernier:d.date}); return 'nouvelles prises'; },
-  async finances(o,d){ const l=(d.lignes||[]).map((x,i)=>({id:`j${o.id}.${i}`,date:x.date,libelle:x.libelle||x.nom,nom:x.nom||x.libelle,montant:String(x.montant),compte:x.compte||'',desc:'',type:'',statut:'attente'})).filter(x=>!FC_PHOTO.trouver(x.id)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&fcNb(x.montant)); if(!l.length)return ''; await FC_PHOTO.mettre(...l); fcPhotoDire(); return `${l.length>1?l.length+' opérations':'une opération'} à placer dans Finances`; },
+  // Deux captures se chevauchent souvent : une opération déjà lue ailleurs (même jour, même montant, même libellé) n'entre pas deux fois.
+  async finances(o,d){ await tableauxCharger(['fin_a_placer']); const cle=x=>[x.date,fcNb(x.montant),fcLibelle(x.libelle)].join('|'), vues=FC_PHOTO.lignes.filter(x=>x.statut!=='jete'&&!x.id.startsWith(`j${o.id}.`)).map(cle), neuve=x=>{ const k=vues.indexOf(cle(x)); if(k>=0)vues.splice(k,1); return k<0; };
+    const l=(d.lignes||[]).map((x,i)=>({id:`j${o.id}.${i}`,date:x.date,libelle:x.libelle||x.nom,nom:x.nom||x.libelle,montant:String(x.montant),compte:x.compte||'',desc:'',type:'',statut:'attente'})).filter(x=>!FC_PHOTO.trouver(x.id)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&fcNb(x.montant)&&neuve(x)); if(!l.length)return ''; await FC_PHOTO.mettre(...l); fcPhotoDire(); return `${l.length>1?l.length+' opérations':'une opération'} à placer dans Finances`; },
   // Une carte prise depuis Telegram : elle arrive avec son image et sa cote.
   async carte(o,d){ if(!cartesLoaded)await loadCartes(); const id='j'+o.id; if(!d.nom||caParId(id))return ''; const k=poCle(d.set||'',d.num||'')+(d.rev?':r':''), c={id,section:'',nom:String(d.nom),url:'',prix:coNb(d.prix)||null,vente:null,tags:[],langue:'',image:/^https:\/\/assets\.tcgdex\.net\//.test(d.image||'')?d.image+'/high.webp':'',drive_id:'',ref:`${d.ext||''} ${d.num||''}`.trim(),
       cote:coNb(d.cote)||null,case:d.rev&&CA_CLES_SUIVIES.has(k)?k:'',ordre:0,etat:'',raison:'',created_at:o.date,updated_at:td(),condition:'',commentaire:'',statut:'',vendue_prix:null,vendue_le:''}; caEnDernier(c); await caSauver([c],'depart'); return 'carte ajoutée'; },
@@ -27395,7 +27407,7 @@ function finImpOuvrir(){
   document.getElementById('finImpTxt').value=''; finImp={lignes:[],erreurs:[]}; finImpDessiner();
   modalOuvre('finImpModal'); setTimeout(()=>document.getElementById('finImpTxt').focus(),50);
 }
-function finImpFermer(){ modalFerme('finImpModal'); fcPhotoIds=null; }
+function finImpFermer(){ modalFerme('finImpModal'); fcPhotoIds=null; document.getElementById('finImpModal').classList.remove('photo'); }
 async function finImpColler(){
   try{ const t=await navigator.clipboard.readText(); document.getElementById('finImpTxt').value=t; finImpApercu(); }
   catch(e){ toast('Le presse-papiers ne se lit pas ici : colle le bloc dans le cadre (Ctrl+V).','err'); }
@@ -27412,6 +27424,7 @@ function finImpApercu(){
     if(l.remplace){ if(l.deja!=null)p.add(l.deja); l.ok=l.deja!=null; } else l.ok=l.deja==null; });
   finImpDessiner();
 }
+function finImpChamp(i,k,v){ const l=finImp.lignes[i], e=document.getElementById(`finPh_${k}${i}`); if(!l)return; v=v.trim(); if(k==='desc'&&!v){ e.value=l.desc; return; } l[k]=v; if(k==='type'){ l.gras=!v; e.closest('tr').classList.toggle('gras',!v); } finImpResume(); }
 function finImpCocher(i,v){ const l=finImp.lignes[i]; if(l&&!(l.remplace&&l.deja==null))l.ok=v; finImpResume(); }
 function finImpResume(){
   const ok=finImp.lignes.filter(l=>l.ok), n=ok.filter(l=>!l.remplace).length, k=ok.filter(l=>l.remplace).length, g=ok.filter(l=>l.gras).length;
@@ -27424,6 +27437,8 @@ function finImpDessiner(){
   const el=document.getElementById('finImpApercu'), L=finImp.lignes;
   const tri=L.map((l,i)=>({l,i})).sort((a,b)=>a.l.date.localeCompare(b.l.date)||a.i-b.i);
   const eur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  // Des opérations lues en photo se corrigent ici, au doigt ; un bloc collé se corrige dans son texte.
+  const ph=(l,i,k,t)=>fcPhotoIds?`<input class="ph" id="finPh_${k}${i}" value="${MD_ATT(l[k])}" placeholder="${t}" aria-label="${t} : ${MD_ATT(l.desc)}"${k==='type'?' list="finTypes"':''} onchange="finImpChamp(${i},'${k}',this.value)">`:tdEsc(l[k]);
   el.innerHTML=(finImp.erreurs.length?`<div class="fin-imp-err">${finImp.erreurs.map(tdEsc).join('<br>')}</div>`:'')+
     (L.length?`<div class="fin-imp-tw"><table class="fin-imp-t"><thead><tr><th></th><th>Date</th><th>Description</th><th>Montant</th><th>Type</th><th>Compte</th><th>Mois</th><th>Place</th></tr></thead><tbody>${tri.map(({l,i})=>{
       const v=finImpValeursDe(l.cible), V=v||[], apres=v?finImpApres(V,l.date):0, ancienne=l.deja!=null?V[l.deja]:null;
@@ -27431,9 +27446,9 @@ function finImpDessiner(){
       const ou=l.remplace?(ancienne?`remplace la ligne ${l.deja+1} : « ${tdEsc(String(ancienne[1]||'').trim())} »${ancienne[3]?' · '+tdEsc(ancienne[3]):''}`:`rien à remplacer : aucune ligne le ${l.date.slice(8)}/${l.date.slice(5,7)} à ce montant`)
         :l.deja!=null?`déjà là ? ligne ${l.deja+1} — ${tdEsc(finImpLigneTxt(ancienne))}`:!v?`nouvel onglet ${tdEsc(l.cible)}`:apres?`après ${tdEsc(finImpLigneTxt(V[apres]))}`:'en tête';
       return `<tr class="${l.remplace?(l.deja!=null?'remp':'deja'):l.deja!=null?'deja':''}${l.gras?' gras':''}"><td><input type="checkbox" ${l.ok?'checked':''} ${l.remplace&&l.deja==null?'disabled':''} onchange="finImpCocher(${i},this.checked)" aria-label="Placer cette ligne"></td>
-        <td>${l.date.slice(8)}/${l.date.slice(5,7)}/${l.date.slice(0,4)}</td><td>${tdEsc(l.desc)}</td>
+        <td>${l.date.slice(8)}/${l.date.slice(5,7)}/${l.date.slice(0,4)}</td><td>${ph(l,i,'desc','Nom')}</td>
         <td class="num${l.montant!=null&&l.montant<0?' neg':''}"${l.formule?` title="${MD_ATT(l.formule)}"`:''}>${eur(l.montant)}${l.formule?' <small>Σ</small>':''}</td>
-        <td>${tdEsc(l.type)}</td><td>${tdEsc(l.compte)}</td><td>${finImpAMois(l.cible)?tdEsc(finMoisEtiquette(l.date,V)):'—'}</td>
+        <td>${ph(l,i,'type','Type')}</td><td>${tdEsc(l.compte)}</td><td>${finImpAMois(l.cible)?tdEsc(finMoisEtiquette(l.date,V)):'—'}</td>
         <td class="ou">${tab}${ou}</td></tr>`; }).join('')}</tbody></table></div>`:'');
   finImpResume();
 }
@@ -27494,7 +27509,7 @@ async function finImpPlacer(){
     const pl=x=>x>1?'s':'', msg=[place.length?`${place.length} ligne${pl(place.length)} placée${pl(place.length)}`:'',corr.length?`${corr.length} corrigée${pl(corr.length)}`:'',
       crees.length?`onglet${pl(crees.length)} ${crees.join(', ')} créé${pl(crees.length)}`:''].filter(Boolean).join(', ')+' dans Finances';
     toast(msg,'ok');
-    offerUndo(msg,()=>finImpAnnuler(place,corr),30000);
+    offerUndo(msg,async()=>{ if(await finImpAnnuler(place,corr)&&photos)await fcPhotoRemettre(photos); },30000);
     await reloadFinancesData();
   }catch(e){
     toast(`Finances : ${e.message||e}`,'err'); go.disabled=false; finImpResume();
@@ -27572,7 +27587,7 @@ async function finImpAnnuler(place,corr){
       await finBatch(f.base,co.map(c=>({repeatCell:{range:finGr(f.sheetId,c.r,c.r+1,0,moisCol?6:5),cell:{userEnteredFormat:{textFormat:{bold:!!c.ancien.gras}}},fields:'userEnteredFormat.textFormat.bold'}}))
         .concat(pl.map(p=>p.r).sort((a,b)=>b-a).map(r=>({deleteDimension:{range:{sheetId:f.sheetId,dimension:'ROWS',startIndex:r,endIndex:r+1}}}))));
     }
-    toast('Finances remis comme avant','ok'); await reloadFinancesData();
+    toast('Finances remis comme avant','ok'); await reloadFinancesData(); return true;
   }catch(e){ toast(`Finances : annulation impossible (${e.message||e})`,'err'); }
 }
 // ── CRÉER L'ONGLET D'UNE ANNÉE ──
@@ -28355,14 +28370,16 @@ const fcPhotos=()=>FC_PHOTO.lignes.filter(x=>x.statut==='attente').sort((a,b)=>a
 // Le libellé d'une banque, sans ce qui change à chaque fois : dates, numéros, « CARTE », « PRLV »…
 const fcLibelle=s=>jvPlat(s).replace(/\b(?:carte|cb|paiement|achat|prlv|sepa|vir(?:ement)?|inst|avoir|du|de|par|en ligne)\b/g,' ').replace(/[^a-z]+/g,' ').trim();
 function fcReconnaitre(x){ const k=fcLibelle(x.libelle), n=fcLibelle(x.nom), su=FC_PHOTO.lignes.filter(y=>y.statut==='place'&&y.desc&&(fcLibelle(y.libelle)===k||fcLibelle(y.nom)===n)&&(+y.montant<0)===(+x.montant<0)).pop(); if(su)return {desc:su.desc,type:su.type,sur:true};
-  const m=n.split(' ').filter(w=>w.length>3), t=m.length?fcTx().filter(y=>(y.amount<0)===(+x.montant<0)&&y.cat&&m.some(w=>fcLibelle(y.desc).split(' ').includes(w))).pop():null; return t?{desc:t.desc,type:t.cat,sur:true}:{desc:x.nom,type:'',sur:false}; }
+  const m=n.split(' ').filter(w=>w.length>3), t=m.length?fcTx().filter(y=>(y.amount<0)===(+x.montant<0)&&y.cat&&y.cat!=='Autre'&&m.some(w=>fcLibelle(y.desc).split(' ').includes(w))).pop():null; return t?{desc:t.desc,type:t.cat,sur:true}:{desc:x.nom,type:'',sur:false}; }
 function fcPhotoHtml(){ const l=fcPhotos(); if(!l.length)return ''; const s=l.reduce((t,x)=>t+(+x.montant),0); return `<div class="fc-photo"><span>📷 <b>${l.length} opération${l.length>1?'s':''} lue${l.length>1?'s':''} sur tes captures</b>, ${caEur(Math.round(s*100)/100)} en tout.</span><button class="btn-nav" onclick="fcPhotoPlacer()">Voir et placer</button><button class="btn-nav out" onclick="fcPhotoJeter()">Oublier</button></div>`; }
 function fcPhotoDire(){ const el=document.getElementById('fcPhoto'); if(el)el.innerHTML=fcPhotoHtml(); }
 let fcPhotoIds=null;
 function fcPhotoPlacer(){ const l=fcPhotos(); if(!l.length)return; const cpt=x=>{ const c=jvPlat(x.compte); return c&&[...new Set(fcTx().map(y=>y.compte).filter(Boolean))].find(n=>jvPlat(n)===c||jvPlat(n).includes(c)||c.includes(jvPlat(n)))||'Compte Courant'; };
-  finImpOuvrir(); fcPhotoIds=l.map(x=>x.id); document.getElementById('finImpTxt').value=l.map(x=>{ const r=fcReconnaitre(x), net=v=>String(v).replace(/\|/g,' '); return `${x.date.split('-').reverse().join('/')} | ${net(r.desc)} | ${String(x.montant).replace('.',',')} | ${net(r.type)} | ${cpt(x)} |${r.sur?'':' gras'}`; }).join('\n'); finImpApercu(); }
+  finImpOuvrir(); fcPhotoIds=l.map(x=>x.id); document.getElementById('finImpModal').classList.add('photo'); const n={}; fcTx().forEach(y=>{ if(y.cat&&y.cat!=='Autre')n[y.cat]=(n[y.cat]||0)+1; }); document.getElementById('finTypes').innerHTML=Object.keys(n).sort((a,b)=>n[b]-n[a]).map(c=>`<option value="${MD_ATT(c)}">`).join('');
+  document.getElementById('finImpTxt').value=l.map(x=>{ const r=fcReconnaitre(x), net=v=>String(v).replace(/\|/g,' '); return `${x.date.split('-').reverse().join('/')} | ${net(r.desc)} | ${String(x.montant).replace('.',',')} | ${net(r.type)} | ${cpt(x)} |${r.sur?'':' gras'}`; }).join('\n'); finImpApercu(); }
 // Après l'écriture : ce que tu as gardé, tel que tu l'as corrigé, sert de mémoire. Décochée, la ligne était déjà dans le fichier.
 async function fcPhotoPlacees(){ const ids=fcPhotoIds; fcPhotoIds=null; if(!ids)return; const un=finImp.lignes.length===ids.length; await FC_PHOTO.mettre(...ids.map((id,i)=>{ const x=FC_PHOTO.trouver(id), l=un&&finImp.lignes[i]; return x&&{...x,statut:'place',desc:l&&l.ok?l.desc:'',type:l&&l.ok?l.type:''}; }).filter(Boolean)); fcPhotoDire(); }
+async function fcPhotoRemettre(ids){ await FC_PHOTO.mettre(...ids.map(id=>FC_PHOTO.trouver(id)).filter(Boolean).map(x=>({...x,statut:'attente',desc:'',type:''}))); fcPhotoDire(); }
 async function fcPhotoJeter(){ const l=fcPhotos(); await FC_PHOTO.mettre(...l.map(x=>({...x,statut:'jete'}))); fcPhotoDire(); offerUndo(`${l.length} opération${l.length>1?'s':''} oubliée${l.length>1?'s':''}`,async()=>{ await FC_PHOTO.mettre(...l); fcPhotoDire(); }); }
 const fcBoutonPlacer=(l,t)=>{ fcAPlacer.push(l); return `<button class="clo-b" onclick="fcPlacer(fcAPlacer[${fcAPlacer.length-1}])">${t}</button>`; };
 function fcVoirLignes(compte,mois){ fcVue='tableau'; finAnnee=+mois.slice(0,4); renderFinancesPage().then(()=>finTxFiltrer({q:'',cat:'',compte,mois,sens:''})); }
