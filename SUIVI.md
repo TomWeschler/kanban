@@ -25,17 +25,17 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 - [ ] 10. Fiche « ce que Jarvis sait de moi »
 
 ## C. Décider et tenir
-- [ ] 11. 3 priorités du jour, le reste replié
+- [x] 11. 3 priorités du jour, le reste replié
 - [x] 12. « Quand et où » sur les tâches importantes
-- [ ] 13. Clôture du soir en 2 minutes
-- [ ] 14. Objectifs alimentés par mesures, habitudes, épargne
+- [x] 13. Clôture du soir en 2 minutes
+- [x] 14. Objectifs alimentés par mesures, habitudes, épargne
 - [ ] 15. Obstacle prévu et parade par objectif
 - [ ] 16. Mode focus avec minuteur
-- [ ] 17. Journal de décisions avec date de relecture
+- [x] 17. Journal de décisions avec date de relecture
 
 ## D. Pans de vie absents
-- [ ] 18. Papiers et échéances
-- [ ] 19. Relations personnelles
+- [x] 18. Papiers et échéances
+- [x] 19. Relations personnelles
 - [ ] 20. Prévision de fin de mois
 - [ ] 22. Santé automatique (Google Health) — accès individuel à vérifier d'abord
 
@@ -67,7 +67,9 @@ Les étapes en cours sont poussées sur la branche au fur et à mesure ; `main` 
 **Publié en v2.1.0** : serveur (1, 2, 3), capture en une phrase (5), brief (6), quand et où (12), file d'alertes (25).
 Vérifié avec un Google et un Telegram imités ; l'essai en vrai attend l'installation par Tom (`serveur/LISEZMOI.md`).
 
-**En cours : 11, 13, 14, 18, et dans la foulée 17 et 19** (même moteur de fiches)
+**Publié en v2.2.0** : trois priorités du jour (11), clôture du soir (13), objectifs qui avancent seuls (14), décisions (17), papiers (18), proches (19). `tests/quotidien.js` : 37 sur 37.
+
+**En cours : 7, 8, 9, 10** — l'assistant, sur l'abonnement
 
 **Pour la grande passe de non-régression, à la fin**
 - `systeme.js` : 231 sur 232. « La quête accomplie » attend 305 XP et en trouve 405, à cause des 100 XP du monstre de la semaine vaincu. Même résultat sur la v2.0.0 : l'épreuve dépend du jour, à corriger.

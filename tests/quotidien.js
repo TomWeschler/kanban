@@ -84,7 +84,7 @@ await p.evaluate(()=>openGoalModal('g3')); await attendre(150); await p.selectOp
 await p.fill('#gfSrcA','82'); await p.evaluate(()=>saveGoal()); chk('départ égal à la cible : refusé',await p.evaluate(()=>document.getElementById('goalModal').classList.contains('open')));
 await p.fill('#gfSrcA','80,5'); await p.evaluate(()=>saveGoal()); await attendre(400); chk('la source est enregistrée',/"a":80.5/.test(L('goals','g3')[14]||'')&&L('goals','g3')[6]==='0',L('goals','g3'));
 
-for(const [n,w] of [['pc',1400],['tel',390]]){ await p.setViewportSize({width:w,height:900}); for(const pg of ['today','papiers']){ await p.evaluate(x=>switchPage(x),pg); await attendre(250); if(w===390)chk(`${pg} tient sur un téléphone`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); if(process.env.CAPTURE)await p.screenshot({path:`${process.env.CAPTURE}${pg}_${n}.png`}); }
+for(const [n,w] of [['pc',1400],['tel',390]]){ await p.setViewportSize({width:w,height:900}); for(const pg of ['today','papiers']){ await p.evaluate(x=>switchPage(x),pg); await attendre(250); await p.evaluate(()=>document.querySelectorAll('.modal-bg.open').forEach(m=>modalFerme(m.id))); await attendre(150); if(w===390)chk(`${pg} tient sur un téléphone`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); if(process.env.CAPTURE)await p.screenshot({path:`${process.env.CAPTURE}${pg}_${n}.png`}); }
   await p.evaluate(()=>openCloture()); await attendre(300); if(process.env.CAPTURE)await p.screenshot({path:`${process.env.CAPTURE}clo_${n}.png`}); await p.evaluate(()=>closeCloture()); }
 await b.close(); bilan(R,errs);
 })();

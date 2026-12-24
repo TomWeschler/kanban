@@ -2727,7 +2727,7 @@ input.bud-y-e:focus{color:var(--text)}
 .clo-h{display:flex;flex-wrap:wrap;gap:0.35rem;padding-top:0.4rem}
 .clo-l{display:flex;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem;flex-wrap:wrap;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.82rem;color:var(--text)}
 .clo-l em,.clo-c em{font-style:normal;font-size:0.68rem;color:var(--text-dim)}.clo-g{display:flex;gap:0.3rem}
-.clo-c{display:flex;padding:0.4rem 0}.clo-c.on{color:var(--text)}
+.jv-c.clo-c{display:flex;padding:0.4rem 0}.jv-c.clo-c.on{color:var(--text)}
 .clo-in{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.5rem 0.65rem;font:inherit;font-size:0.82rem}
 .td-clo{display:block;width:100%;text-align:left;background:none;border:1px solid var(--border);border-left:3px solid var(--accent);color:var(--text);padding:0.65rem 0.8rem;margin-bottom:0.9rem;font:inherit;font-size:0.82rem;cursor:pointer}
 .td-prio{color:var(--accent)}.td-prio em{font-style:normal;color:var(--text-dim);letter-spacing:0.05em;text-transform:none;font-weight:400}
@@ -27503,7 +27503,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.1.0';
+const APP_VERSION='v2.2.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
