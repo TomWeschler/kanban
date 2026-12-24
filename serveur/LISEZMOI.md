@@ -114,6 +114,11 @@ personnel, à moins de cent comptes, s'en passe. Si l'accord est à redonner cha
 semaine, l'application est en mode « Test » : passe-la « En production » dans
 **Google Auth Platform** → **Audience**.
 
+Si la lecture échoue, la page **Mesures** affiche la raison donnée par Google.
+`ACCOUNT_NOT_LINKED` veut dire que ce compte n'a pas de profil Google Health actif :
+termine l'inscription avec lui, ou prends **Autre compte** pour choisir celui de ton
+téléphone. En mode « Test », cet autre compte doit aussi être utilisateur test.
+
 Une valeur saisie à la main n'est jamais remplacée. Ces points sont des mesures comme
 les autres : si l'assistant est branché, il les reçoit aussi.
 
