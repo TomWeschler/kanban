@@ -2035,6 +2035,7 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-av{display:inline-flex;align-items:center;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;background:#0f766e;color:#fff;
   font-family:var(--font-mono);font-size:0.55rem;font-weight:700;letter-spacing:0.02em;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap}
 .ca-ventes-kpis{margin-bottom:0.6rem}
+.fc-photo{display:flex;flex-wrap:wrap;gap:0.6rem 1rem;align-items:center;padding:0.7rem 0.9rem;margin-bottom:0.9rem;border:1px solid var(--accent);border-radius:10px;font-size:0.84rem}.fc-photo span{flex:1;min-width:14rem;line-height:1.5}
 .cc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:1rem;align-items:start}
 .cc-s{margin:0;min-width:0}.cc-s>.ca-aide{font-size:0.76rem;line-height:1.5;margin:0.5rem 0}.cc-s .ca-lienbtn{font-size:0.8rem;margin-top:0.4rem}.cc-p{font-size:0.82rem;line-height:1.5;margin:0.45rem 0}.cc-t{margin-top:0.8rem}
 .cc-r{display:flex;flex-wrap:wrap;gap:0.5rem 0.8rem;align-items:center;margin:0.5rem 0;font-size:0.8rem}.cc-r select{max-width:100%}.cc-b{width:5rem}.cc-q{flex:1;min-width:11rem}
@@ -3693,6 +3694,7 @@ body,body *{font-family:var(--font-body)}
 <!-- FINANCES PAGE -->
 <div class="page" id="pagefinances">
   <div id="finVues"></div>
+  <div id="fcPhoto"></div>
   <div id="fcPage" data-fv="autres" hidden></div>
   <div id="finAnnees" data-fv="tableau"></div>
   <div id="finBanner" data-fv="tableau"></div>
@@ -12310,6 +12312,7 @@ const JV_OPS={
     if(v.type==='carnet')return JV_CARNET.trouver('j'+v.id)&&await JV_CARNET.retirer('j'+v.id)?'note effacée':'';
     // La coche porte l'identifiant de l'opération : une habitude cochée à la main ce jour-là n'est jamais touchée.
     if(v.type==='habitude'){ const i=habitsLog.findIndex(l=>String(l.id)===v.id); if(i<0)return ''; const [l]=habitsLog.splice(i,1); if(!await rewriteHabitsLog()){ habitsLog.splice(i,0,l); throw new Error('habitudes non enregistrées'); } cacheSet('habitsLog',habitsLog); return 'habitude décochée'; }
+    if(v.type==='finances'){ const l=FC_PHOTO.lignes.filter(x=>x.id.startsWith(`j${v.id}.`)&&x.statut==='attente'); if(!l.length)return ''; await FC_PHOTO.mettre(...l.map(x=>({...x,statut:'jete'}))); fcPhotoDire(); return 'opérations retirées'; }
     if(v.type==='carte'){ if(!cartesLoaded)await loadCartes(); const id='j'+v.id; if(!caParId(id))return ''; cartes=cartes.filter(c=>c.id!==id); cartesVendues=cartesVendues.filter(c=>c.id!==id); delete caAttenteEcr[id]; cacheSet('cartes',caTout()); if(accessToken)await sheetBatchUpsert(CA_SHEET,[caTombe(id)]); return 'carte retirée'; }
     if(v.type==='repas')return REPAS.trouver('j'+v.id)&&await REPAS.retirer('j'+v.id)?'repas retiré':'';
     if(v.type==='mesure'){ if(!mesLoaded)await loadMetrics(); if(!mesVals.some(x=>x.id==='j'+v.id))return ''; await mesDeleteVal('j'+v.id); return 'mesure retirée'; }
@@ -12319,6 +12322,7 @@ const JV_OPS={
 Object.assign(JV_OPS,{
   async cartes(o,d){ const n=await jpCartesAjouter(d.cartes); return n?'lot de cartes':''; },
   async proche(o,d){ const T=FICHES.proches.T; if(!T.trouver(d.id))await tableauxCharger(['proches']); const x=T.trouver(d.id); if(!x||x.dernier>=d.date)return ''; await T.mettre({...x,dernier:d.date}); return 'nouvelles prises'; },
+  async finances(o,d){ const l=(d.lignes||[]).map((x,i)=>({id:`j${o.id}.${i}`,date:x.date,libelle:x.libelle||x.nom,nom:x.nom||x.libelle,montant:String(x.montant),compte:x.compte||'',desc:'',type:'',statut:'attente'})).filter(x=>!FC_PHOTO.trouver(x.id)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&fcNb(x.montant)); if(!l.length)return ''; await FC_PHOTO.mettre(...l); fcPhotoDire(); return `${l.length>1?l.length+' opérations':'une opération'} à placer dans Finances`; },
   // Une carte prise depuis Telegram : elle arrive avec son image et sa cote.
   async carte(o,d){ if(!cartesLoaded)await loadCartes(); const id='j'+o.id; if(!d.nom||caParId(id))return ''; const k=poCle(d.set||'',d.num||'')+(d.rev?':r':''), c={id,section:'',nom:String(d.nom),url:'',prix:coNb(d.prix)||null,vente:null,tags:[],langue:'',image:/^https:\/\/assets\.tcgdex\.net\//.test(d.image||'')?d.image+'/high.webp':'',drive_id:'',ref:`${d.ext||''} ${d.num||''}`.trim(),
       cote:coNb(d.cote)||null,case:d.rev&&CA_CLES_SUIVIES.has(k)?k:'',ordre:0,etat:'',raison:'',created_at:o.date,updated_at:td(),condition:'',commentaire:'',statut:'',vendue_prix:null,vendue_le:''}; caEnDernier(c); await caSauver([c],'depart'); return 'carte ajoutée'; },
@@ -12537,7 +12541,7 @@ async function jvRevues(){
 }
 
 // ── La page ──
-const JV_NOMS={revue:'Revue de la semaine',coach_semaine:'Ta semaine de sport',coach_menu:'Le menu de la semaine',coach_bilan:'Le point sur ton sport'};
+const JV_NOMS={revue:'Revue de la semaine',coach_semaine:'Ta semaine de sport',coach_menu:'Le menu de la semaine',coach_bilan:'Le point sur ton sport',photo_compta:'Ta compta en photo',photo_assiette:'Ton repas en photo',photo_carte:'Une carte en photo'};
 const jvTitre=x=>JV_NOMS[x.type]||(x.type==='coach_repas'?'Estimer : '+(jvJson(x.texte,{}).texte||'un repas'):x.texte);
 // Une demande, sa réponse et ce qu'il propose. « detail » : de quoi juger avant de valider.
 function jvEchange(x,detail){ const ac=jvActions(x);
@@ -27391,7 +27395,7 @@ function finImpOuvrir(){
   document.getElementById('finImpTxt').value=''; finImp={lignes:[],erreurs:[]}; finImpDessiner();
   modalOuvre('finImpModal'); setTimeout(()=>document.getElementById('finImpTxt').focus(),50);
 }
-function finImpFermer(){ modalFerme('finImpModal'); }
+function finImpFermer(){ modalFerme('finImpModal'); fcPhotoIds=null; }
 async function finImpColler(){
   try{ const t=await navigator.clipboard.readText(); document.getElementById('finImpTxt').value=t; finImpApercu(); }
   catch(e){ toast('Le presse-papiers ne se lit pas ici : colle le bloc dans le cadre (Ctrl+V).','err'); }
@@ -27486,7 +27490,7 @@ async function finImpPlacer(){
       const r=await finImpEcrire(f,ls.filter(l=>!l.remplace),ls.filter(l=>l.remplace));
       place.push(...r.place); corr.push(...r.corr);
     }
-    finImpFermer();
+    const photos=fcPhotoIds; finImpFermer(); fcPhotoIds=photos; await fcPhotoPlacees();
     const pl=x=>x>1?'s':'', msg=[place.length?`${place.length} ligne${pl(place.length)} placée${pl(place.length)}`:'',corr.length?`${corr.length} corrigée${pl(corr.length)}`:'',
       crees.length?`onglet${pl(crees.length)} ${crees.join(', ')} créé${pl(crees.length)}`:''].filter(Boolean).join(', ')+' dans Finances';
     toast(msg,'ok');
@@ -28162,7 +28166,10 @@ const FC_BIL=tableau('fin_bilans','Finances, bilans',['id','mois','genre','cible
 const FC_SCE=tableau('fin_scenarios','Finances, simulations',['id','nom','type','montant','debut','fin','actif','statut','updated_at']);
 const FC_IMP=tableau('fin_impots','Finances, impôts',['id','annee','genre','date','libelle','montant','valeur','note','statut','updated_at']);
 const FC_REG=tableau('fin_reglages','Finances, réglages',['cle','valeur','updated_at']);
-const FC_ONGLETS=['fin_clotures','fin_abos','fin_bilans','fin_scenarios','fin_impots','fin_reglages'];
+// Ce que Jarvis a lu sur tes captures : rien n'entre dans le fichier sans passer par l'aperçu de « Placer des lignes ».
+// Une ligne placée reste, avec la description et le type que tu lui as donnés : la prochaine du même libellé les reprend.
+const FC_PHOTO=tableau('fin_a_placer','Finances, lignes lues en photo',['id','date','libelle','nom','montant','compte','desc','type','statut','updated_at']);
+const FC_ONGLETS=['fin_a_placer','fin_clotures','fin_abos','fin_bilans','fin_scenarios','fin_impots','fin_reglages'];
 const FC_VUES=[['tableau','Tableau'],['mois','Ce mois'],['abos','Abonnements'],['projets','Et si ?'],['impots','Impôts']];
 let fcVue='tableau';
 const FC_REG_DEF={matelas:300,precaution:3,classes:{},cibles:{place:null,risque:null},projets:[],parMois:null,investi:null,comptesEtranger:[]};
@@ -28344,6 +28351,19 @@ function fcCloAu(d){ if(/^\d{4}-\d\d-\d\d$/.test(d)){ fcCloDate=d; fcRedessiner(
 // Vers « Placer des lignes », bloc prêt : rien ne s'écrit avant l'aperçu.
 function fcPlacer(l){ finImpOuvrir(); document.getElementById('finImpTxt').value=l.map(x=>`${x.date.split('-').reverse().join('/')} | ${x.desc} | ${String(x.amount).replace('.',',')} | ${x.cat||''} | ${x.compte} |`).join('\n'); finImpApercu(); }
 let fcAPlacer=[];
+const fcPhotos=()=>FC_PHOTO.lignes.filter(x=>x.statut==='attente').sort((a,b)=>a.date.localeCompare(b.date));
+// Le libellé d'une banque, sans ce qui change à chaque fois : dates, numéros, « CARTE », « PRLV »…
+const fcLibelle=s=>jvPlat(s).replace(/\b(?:carte|cb|paiement|achat|prlv|sepa|vir(?:ement)?|inst|avoir|du|de|par|en ligne)\b/g,' ').replace(/[^a-z]+/g,' ').trim();
+function fcReconnaitre(x){ const k=fcLibelle(x.libelle), n=fcLibelle(x.nom), su=FC_PHOTO.lignes.filter(y=>y.statut==='place'&&y.desc&&(fcLibelle(y.libelle)===k||fcLibelle(y.nom)===n)&&(+y.montant<0)===(+x.montant<0)).pop(); if(su)return {desc:su.desc,type:su.type,sur:true};
+  const m=n.split(' ').filter(w=>w.length>3), t=m.length?fcTx().filter(y=>(y.amount<0)===(+x.montant<0)&&y.cat&&m.some(w=>fcLibelle(y.desc).split(' ').includes(w))).pop():null; return t?{desc:t.desc,type:t.cat,sur:true}:{desc:x.nom,type:'',sur:false}; }
+function fcPhotoHtml(){ const l=fcPhotos(); if(!l.length)return ''; const s=l.reduce((t,x)=>t+(+x.montant),0); return `<div class="fc-photo"><span>📷 <b>${l.length} opération${l.length>1?'s':''} lue${l.length>1?'s':''} sur tes captures</b>, ${caEur(Math.round(s*100)/100)} en tout.</span><button class="btn-nav" onclick="fcPhotoPlacer()">Voir et placer</button><button class="btn-nav out" onclick="fcPhotoJeter()">Oublier</button></div>`; }
+function fcPhotoDire(){ const el=document.getElementById('fcPhoto'); if(el)el.innerHTML=fcPhotoHtml(); }
+let fcPhotoIds=null;
+function fcPhotoPlacer(){ const l=fcPhotos(); if(!l.length)return; const cpt=x=>{ const c=jvPlat(x.compte); return c&&[...new Set(fcTx().map(y=>y.compte).filter(Boolean))].find(n=>jvPlat(n)===c||jvPlat(n).includes(c)||c.includes(jvPlat(n)))||'Compte Courant'; };
+  finImpOuvrir(); fcPhotoIds=l.map(x=>x.id); document.getElementById('finImpTxt').value=l.map(x=>{ const r=fcReconnaitre(x), net=v=>String(v).replace(/\|/g,' '); return `${x.date.split('-').reverse().join('/')} | ${net(r.desc)} | ${String(x.montant).replace('.',',')} | ${net(r.type)} | ${cpt(x)} |${r.sur?'':' gras'}`; }).join('\n'); finImpApercu(); }
+// Après l'écriture : ce que tu as gardé, tel que tu l'as corrigé, sert de mémoire. Décochée, la ligne était déjà dans le fichier.
+async function fcPhotoPlacees(){ const ids=fcPhotoIds; fcPhotoIds=null; if(!ids)return; const un=finImp.lignes.length===ids.length; await FC_PHOTO.mettre(...ids.map((id,i)=>{ const x=FC_PHOTO.trouver(id), l=un&&finImp.lignes[i]; return x&&{...x,statut:'place',desc:l&&l.ok?l.desc:'',type:l&&l.ok?l.type:''}; }).filter(Boolean)); fcPhotoDire(); }
+async function fcPhotoJeter(){ const l=fcPhotos(); await FC_PHOTO.mettre(...l.map(x=>({...x,statut:'jete'}))); fcPhotoDire(); offerUndo(`${l.length} opération${l.length>1?'s':''} oubliée${l.length>1?'s':''}`,async()=>{ await FC_PHOTO.mettre(...l); fcPhotoDire(); }); }
 const fcBoutonPlacer=(l,t)=>{ fcAPlacer.push(l); return `<button class="clo-b" onclick="fcPlacer(fcAPlacer[${fcAPlacer.length-1}])">${t}</button>`; };
 function fcVoirLignes(compte,mois){ fcVue='tableau'; finAnnee=+mois.slice(0,4); renderFinancesPage().then(()=>finTxFiltrer({q:'',cat:'',compte,mois,sens:''})); }
 
@@ -28760,7 +28780,7 @@ function fcTete(){
   document.querySelectorAll('#pagefinances>[data-fv]').forEach(s=>{ s.hidden=(s.dataset.fv==='tableau')!==(fcVue==='tableau'); }); }
 function fcAller(v){ fcVue=v; curPage==='finances'?renderFinancesPage():switchPage('finances'); const e=document.getElementById('pagefinances'); if(e)e.scrollTop=0; }
 function fcRendre(){
-  fcTete(); const el=document.getElementById('fcPage'); if(fcVue==='tableau'){ el.innerHTML=''; return; }
+  fcTete(); fcPhotoDire(); const el=document.getElementById('fcPage'); if(fcVue==='tableau'){ el.innerHTML=''; return; }
   if(!finDepenses.length){ el.innerHTML='<div class="fin-box"><div class="clo-p">Je n\'ai pas encore lu ton classeur Finances. Connecte-toi, puis reviens ici.</div></div>'; return; }
   fcAPlacer=[]; el.innerHTML=FC_HTML[fcVue](); if(fcVue==='projets')fcCourbeVive();
   el.querySelectorAll('details[data-fcd]').forEach(d=>d.addEventListener('toggle',()=>{ fcOuv[d.dataset.fcd]=d.open; }));
@@ -28772,6 +28792,7 @@ function fcRedessiner(){
   const e=q&&document.getElementById(q); if(!e)return; if(ecrit&&v!=null)e.value=v; e.focus({preventScroll:true});
 }
 function fcSignaux(push){
+  const ph=fcPhotos().length; if(ph)push('fcphoto','orange',`Compta : ${ph} opération${ph>1?'s':''} à placer`,'Lue'+(ph>1?'s':'')+' sur tes captures, dans Telegram.',()=>switchPage('finances'));
   if(!finDepenses.length||!finComptes.length)return;
   if(FC_ABO.lignes.length)fcAbos().filter(x=>x.encore).forEach(x=>push('fcabo.'+x.cle,'rouge',`${x.nom} : résilié, mais toujours prélevé`,'Le dernier prélèvement est postérieur à ta résiliation.',()=>fcAller('abos')));
   const pl=FC_BIL.lignes.length?fcPlafond(td().slice(0,7)):null; if(pl&&pl.pct>100)push('fcpla.'+td().slice(0,7),'orange','Le plafond du mois est dépassé','Le détail est dans Finances, « Ce mois ».',()=>fcAller('mois'));
