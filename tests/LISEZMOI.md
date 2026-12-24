@@ -8,6 +8,7 @@ vérifie ce que le code **doit** faire, pas ce qu'il fait.
 ```bash
 python3 -m http.server 8899 --bind 127.0.0.1 &   # depuis la racine du dépôt
 npm install playwright --no-audit --no-fund       # une fois
+node tests/coeur.js
 node tests/lienweb.js
 node tests/curseur.js
 node tests/lignesvides.js
@@ -24,6 +25,8 @@ node tests/financesformat.js
 
 | Fichier | Sujet |
 |---|---|
+| `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
+| `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |
 | `lienweb.js` | Poser et rendre un lien vers une page web. |
 | `curseur.js` | La position du curseur dans l'éditeur de notes, à travers les reconstructions de l'interface. |
 | `lignesvides.js` | Les lignes vides voulues, rendues à la lecture. |

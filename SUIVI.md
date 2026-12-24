@@ -1,0 +1,65 @@
+# Suivi du chantier « outil ultime »
+
+Liste numérotée validée le 24/12/2026. Le 21 (banque automatique) est écarté.
+On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une coupure.
+
+## Règles du chantier
+- Aucune donnée ADP dans Telegram ni chez l'assistant (projets, contacts, journaux, tâches liées).
+- Pas de clé API : l'intelligence passe par les tâches planifiées de Claude (abonnement).
+- Aucun secret dans ce dépôt, qui est public : tout vit dans les propriétés du script Google.
+- Une étape = du code, ses épreuves, une version publiée, une case cochée.
+
+## A. Moteur
+- [x] 4. Épreuves du cœur (tâches, ADP, objectifs, automatismes, signaux, sauvegarde)
+- [ ] 1. Serveur Google Apps Script
+- [ ] 2. Telegram dans les deux sens
+- [ ] 3. Sauvegarde chaque nuit, Finances comprises
+
+## B. Assistant
+- [ ] 5. Capture en une phrase
+- [ ] 6. Brief du matin
+- [ ] 25. Une seule file d'alertes, 3 envois par jour
+- [ ] 7. Questions sur les données
+- [ ] 8. Actions sur demande (proposer, valider, annuler)
+- [ ] 9. Revue de semaine pré-rédigée
+- [ ] 10. Fiche « ce que Jarvis sait de moi »
+
+## C. Décider et tenir
+- [ ] 11. 3 priorités du jour, le reste replié
+- [ ] 12. « Quand et où » sur les tâches importantes
+- [ ] 13. Clôture du soir en 2 minutes
+- [ ] 14. Objectifs alimentés par mesures, habitudes, épargne
+- [ ] 15. Obstacle prévu et parade par objectif
+- [ ] 16. Mode focus avec minuteur
+- [ ] 17. Journal de décisions avec date de relecture
+
+## D. Pans de vie absents
+- [ ] 18. Papiers et échéances
+- [ ] 19. Relations personnelles
+- [ ] 20. Prévision de fin de mois
+- [ ] 22. Santé automatique (Google Health) — accès individuel à vérifier d'abord
+
+## E. À modifier
+- [ ] 23. Accueil sur « Aujourd'hui » + mode discret
+- [ ] 24. Menu en cinq espaces : Jour, Pro, Perso, Argent, Savoir
+- [ ] 26. Le Système : ne plus l'enrichir (décision, rien à coder)
+
+## F. Japonais et langues
+- [ ] 27. Remettre 日本語 au menu
+- [ ] 28. Test de niveau de 20 minutes
+- [ ] 29. Plan recalculé jusqu'à l'examen (juillet 2028)
+- [ ] 30. Leçon du jour, 10 minutes
+- [ ] 31. Correction de phrases
+- [ ] 32. Conversation écrite puis orale
+- [ ] 33. Carnet d'erreurs
+- [ ] 34. Écoute en voiture
+- [ ] 35. Lecture guidée
+- [ ] 36. Examens blancs par section
+- [ ] 37. Lire les statistiques Anki
+- [ ] 38. Envoyer des cartes à Anki
+- [ ] 39. Progression mesurée
+- [ ] 40. Bilan mensuel du professeur
+- [ ] 41. Base multi-langues
+
+## Reprise
+Prochaine étape : 1, 2, 3 (dossier `serveur/`).
