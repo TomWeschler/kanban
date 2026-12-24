@@ -114,9 +114,13 @@ await p.evaluate(()=>{ sportLogs=sportLogs.filter(l=>l.date!==td()); localStorag
 await p.click('#coMot .co-carte .btn-nav:has-text("Oui")'); await attendre(300); chk('...et se note d\'un geste',L('sport_log',jour(0))[1]==='done'&&/32 min/.test(L('sport_log',jour(0))[5]),L('sport_log',jour(0)));
 await p.evaluate(()=>coBonusAuto()); await attendre(200); chk('un bonus « pas » se valide seul quand la mesure arrive',L('sport_log',jour(-4))[6]==='TRUE'||L('sport_log',jour(-4))[6]==='1'||(await p.evaluate(d=>sportLogFor(d).bonusDone,jour(-4)))===true,L('sport_log',jour(-4)));
 
+{ const v=await p.evaluate(async()=>{ window.santeAppel=async u=>{ window.URLS=u; const [a,m,j]=td().split('-').map(Number); return {dataPoints:[{exercise:{interval:{startTime:td()+'T17:05:00Z',civilStartTime:{date:{year:a,month:m,day:j},time:{hours:18,minutes:5}}},exerciseType:'ROWING',displayName:'Rameur',activeDuration:'1260s',metricsSummary:{averageHeartRateBeatsPerMinute:'131'}}},{exercise:{exerciseType:'WALKING',interval:{startTime:td()+'T10:00:00Z'},activeDuration:'3000s'}},{}]}; }; await santeSeances(); return [coSanteListe().l,URLS]; }); chk('lecture des séances Google Health : durée, heure, pouls ; la marche est laissée de côté',v[0].length===1&&v[0][0].min===21&&v[0][0].heure==='18:05'&&v[0][0].fc===131&&/^exercise\/dataPoints\?/.test(v[1]),v); }
+
 // ── Avec l'assistant ──
 chk('sans l\'assistant, aucun bouton Jarvis',!/Jarvis/.test(await vis('#coSemaine'))&&!(await p.$('#coQ')));
-L('jarvis_etat','battement')[1]=JSON.stringify({le,version:'1',telegram:true,assistant:true,mode:'releve'}); await p.evaluate(async()=>{ await jvSync(); renderSportPage(); }); await attendre(200);
+const bat=v=>{ L('jarvis_etat','battement')[1]=JSON.stringify({le,version:v,telegram:true,assistant:true,mode:'releve'}); return p.evaluate(async()=>{ await jvSync(); renderSportPage(); }); };
+await bat('1'); chk('serveur trop ancien : la page le dit au lieu d\'envoyer dans le vide',/mets d'abord le serveur à jour/.test(await vis('#coQuestion'))&&!(await p.$('#coQ')));
+await bat('2'); await attendre(200);
 await p.fill('#coQ','J\'ai mal au genou, je fais quoi ?'); await p.press('#coQ','Enter'); await attendre(400); let d=F('jarvis_demandes')[1]||[]; chk('la question part au coach',d[3]==='coach_question'&&d[5]==='nouvelle'&&/réfléchit/.test(await vis('#coQuestion')),d);
 d[5]='repondue'; d[6]='Remplace la presse par le **pont fessier**.'; await p.evaluate(()=>jvSync()); await attendre(250); chk('la réponse arrive sur la page, sans la recharger',/pont fessier/.test(await vis('#coQuestion')),await vis('#coQuestion')); await photo('co_question');
 await p.evaluate(()=>coAller('semaine')); await p.click('#coSemaine .clo-b:has-text("Jarvis")'); await attendre(300); d=F('jarvis_demandes').find(x=>x[3]==='coach_semaine')||[]; chk('demander la semaine, une seule fois à la fois',d[5]==='nouvelle'&&await p.isDisabled('#coSemaine .clo-h .clo-b'),d);

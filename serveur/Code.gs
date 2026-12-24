@@ -13,7 +13,7 @@
 //
 // Les projets professionnels n'en sortent pas : seules les tâches des projets
 // cochés dans l'appli (« Perso » au départ) passent le filtre `partageable`.
-const SV_VERSION='1';
+const SV_VERSION='2';     // 2 : le coach
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';

@@ -61,6 +61,12 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 - [x] 40. Bilan mensuel du professeur
 - [x] 41. Base multi-langues
 
+## G. Coach sportif et nutritionniste (demandé le 24/12/2026)
+- [x] Moteur commun à l'appli et au serveur : charges, forme du jour, semaine, besoins, repas
+- [x] Page Coach : Aujourd'hui, Semaine, Assiette, Progrès, Profil ; séance guidée
+- [x] Assistant et Telegram : semaine, menu, point, questions, repas inconnus, `/seance`, `/repas`
+- [x] Épreuves (`tests/coach.js`), guide, version 2 du serveur
+
 ## Reprise
 Les étapes en cours sont poussées sur la branche au fur et à mesure ; `main` (le site) ne reçoit que les étapes finies.
 

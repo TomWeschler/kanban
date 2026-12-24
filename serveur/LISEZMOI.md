@@ -6,7 +6,8 @@ Il fait ce que l'appli ne peut pas faire quand elle est fermée :
 - **recevoir** tes messages Telegram et les ranger (tâche, note, mesure, coche) ;
 - **envoyer** le brief du matin, le point de midi s'il y a du neuf, la clôture du soir ;
 - **sauvegarder** chaque nuit les deux classeurs (Kanban et Finances) ;
-- **interroger l'assistant**, sur ton abonnement Claude (étape 2, facultative).
+- **interroger l'assistant**, sur ton abonnement Claude (étape 2, facultative) ;
+- **tenir le rôle de coach** : la séance du jour, l'assiette, la semaine à venir.
 
 ## Ce qui sort, et ce qui ne sort pas
 
@@ -87,15 +88,36 @@ la réponse arrive. Dans l'appli, c'est la page **Jarvis** (G puis J).
 
 **Ce qu'il reçoit** : tes tâches des projets cochés, habitudes, objectifs, mesures
 (90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière
-nouvelle), ta fiche, et ton japonais pour les demandes de japonais. **Jamais** :
+nouvelle), ta fiche, et ton japonais pour les demandes de japonais. Pour les demandes de
+sport ou de repas, seulement le coach : ton profil (taille, année de naissance, objectif…),
+tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil. **Jamais** :
 l'ADP, les notes, les finances, les décisions.
 
 **Ce qu'il peut faire** : proposer. Une tâche, un report, une note ne s'appliquent
 qu'après ton « Valider », dans l'appli ou sur Telegram.
 
+## Le coach
+
+Rien à installer : remplis ton profil dans l'appli (**Perso** → **Coach** → **Profil**).
+Sur Telegram :
+
+| Tu écris | Il se passe |
+|---|---|
+| `/seance` | la séance du jour, avec tes charges ; des boutons pour la raccourcir, la faire à la maison ou la noter |
+| `mangé 3 œufs et du riz` | le repas est estimé et noté ; un plat inconnu est estimé par Claude |
+| `/repas` | où tu en es de la journée, et de quoi la finir |
+| `je fais quoi pour mes courbatures ?` | la question va au coach |
+
+Le dimanche à 18 h, il propose les séances de la semaine, et le menu avec sa liste de
+courses si tu l'as coché (⋯ → Jarvis). Rien ne s'écrit sans ton « Valider ».
+
+Les besoins viennent d'une formule (Mifflin-St Jeor), puis de tes propres chiffres après
+deux semaines de repas et de pesées. Ce sont des repères, pas un avis médical.
+
 ## Étape 3 — Google Health (facultatif, sans serveur)
 
-Pas, sommeil et poids arrivent seuls dans la page **Mesures**. C'est l'appli qui les
+Pas, sommeil et poids arrivent seuls dans la page **Mesures**, et une séance vue par ta
+montre se propose sur la page **Coach**. C'est l'appli qui les
 lit, en lecture seule ; les étapes 1 et 2 ne sont pas nécessaires.
 
 1. **Activer l'API.** Dans la console Google Cloud, choisis le projet de l'appli
@@ -127,7 +149,8 @@ les autres : si l'assistant est branché, il les reçoit aussi.
 
 ## Mettre à jour
 
-Recolle `Code.gs` et enregistre. Si tu as déployé l'application web :
+Recolle [`Code.gs`](https://raw.githubusercontent.com/TomWeschler/kanban/main/serveur/Code.gs)
+à la place de l'ancien et enregistre. Tes jetons ne bougent pas. Si tu as déployé l'application web :
 **Déployer** → **Gérer les déploiements** → crayon → Version : **Nouvelle version**.
 
 ## Tout arrêter
