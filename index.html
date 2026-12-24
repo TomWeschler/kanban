@@ -5135,7 +5135,7 @@ function stopHandsFree(){
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -12267,7 +12267,7 @@ const JV_ETAT_ENT=['cle','valeur','updated_at'], JV_OPS_ENT=['id','date','source
 let jvEtat=cacheGet('jarvis_etat',{}), jvEnCours=false, jvDerniere=0;
 const jvJson=(s,def)=>{ try{ const v=JSON.parse(s); return v==null?def:v; }catch(e){ return def; } };
 function jvCfg(){ const c=JSON.parse(JSON.stringify(JV_DEFAUTS));
-  JV_CONFIG.lignes.forEach(x=>{ const v=jvJson(x.valeur,undefined); if(v!==undefined&&x.cle in JV_DEFAUTS)c[x.cle]=v; }); c.preparer={...JV_DEFAUTS.preparer,...c.preparer}; return c; }
+  JV_CONFIG.lignes.forEach(x=>{ const v=jvJson(x.valeur,undefined); if(v!==undefined&&x.cle in JV_DEFAUTS)c[x.cle]=v; }); ['envois','actifs','preparer'].forEach(k=>{ c[k]={...JV_DEFAUTS[k],...c[k]}; }); return c; }
 async function jvRegler(o){ const ok=await JV_CONFIG.mettre(...Object.entries(o).map(([cle,v])=>({cle,valeur:JSON.stringify(v)}))); jvSonner(); return ok; }
 // Prévenir le serveur sans attendre son prochain battement. Sans application
 // web déployée, il n'y a personne à prévenir et ce n'est pas grave.
@@ -12318,6 +12318,7 @@ const JV_OPS={
 };
 Object.assign(JV_OPS,{
   async cartes(o,d){ const n=await jpCartesAjouter(d.cartes); return n?'lot de cartes':''; },
+  async proche(o,d){ const T=FICHES.proches.T; if(!T.trouver(d.id))await tableauxCharger(['proches']); const x=T.trouver(d.id); if(!x||x.dernier>=d.date)return ''; await T.mettre({...x,dernier:d.date}); return 'nouvelles prises'; },
   // Une carte prise depuis Telegram : elle arrive avec son image et sa cote.
   async carte(o,d){ if(!cartesLoaded)await loadCartes(); const id='j'+o.id; if(!d.nom||caParId(id))return ''; const k=poCle(d.set||'',d.num||'')+(d.rev?':r':''), c={id,section:'',nom:String(d.nom),url:'',prix:coNb(d.prix)||null,vente:null,tags:[],langue:'',image:/^https:\/\/assets\.tcgdex\.net\//.test(d.image||'')?d.image+'/high.webp':'',drive_id:'',ref:`${d.ext||''} ${d.num||''}`.trim(),
       cote:coNb(d.cote)||null,case:d.rev&&CA_CLES_SUIVIES.has(k)?k:'',ordre:0,etat:'',raison:'',created_at:o.date,updated_at:td(),condition:'',commentaire:'',statut:'',vendue_prix:null,vendue_le:''}; caEnDernier(c); await caSauver([c],'depart'); return 'carte ajoutée'; },
@@ -12416,7 +12417,7 @@ async function capValider(e){ if(e)e.preventDefault(); const i=document.getEleme
   i.value=''; capApercu(); if(!await capturer(v)&&!i.value){ i.value=v; capApercu(); } }
 
 // ── Le panneau de réglages ──
-const JV_ENVOIS=[['matin','Brief du matin','trois priorités, la journée, ce qui approche'],['midi','Point de midi','seulement s\'il y a du neuf'],['soir','Clôture du soir','ce qui est fait, ce qui reste, les trois de demain']];
+const JV_ENVOIS=[['matin','Brief du matin','trois priorités, la journée, ce qui approche'],['midi','Point de midi','seulement s\'il y a du neuf'],['soir','Clôture du soir','ce qui est fait, ce qui reste, les trois de demain'],['dimanche','Point du dimanche','une question à la fois : retards, compta, pesée, séances, menu, un proche']];
 const JV_RAPPELS=[['0','à l\'heure dite'],['10','10 min avant'],['30','30 min avant'],['60','1 h avant'],['-1','jamais']];
 const JV_PREPARE=[['revue','Revue de la semaine','le dimanche à 17 h, un brouillon dans la note de la semaine'],['coach','Semaine du coach','le dimanche à 18 h, tes séances à valider'],['menu','Menu de la semaine','le dimanche à 18 h, avec la liste de courses'],['lecon','Leçon de japonais','chaque matin, dix minutes'],['bilan','Bilan du professeur','le 1er du mois']];
 const JV_GUIDE='https://github.com/TomWeschler/kanban/blob/main/serveur/LISEZMOI.md';
