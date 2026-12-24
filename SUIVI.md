@@ -140,3 +140,11 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 corrigé : message perdu pendant une panne de Google ; préparation ratée jamais relancée ; habitudes et mesures du bot absentes des calculs avant l'ouverture de l'appli ; question sur plusieurs lignes coupée ; `/sauvegarde` qui jetait la copie du jour ; leçon qui plantait sur un gros carnet d'erreurs ; version affichée en retard, et celle de l'application web inconnue. S'y ajoutent une fiche trop longue et un classeur en panne, qui arrêtaient le serveur.
 Ajouté : rappel à l'heure ; suite des échanges ; réponses mises en forme ; week-ends et jours fériés sans les projets du travail (appli et serveur, même règle dans le bloc commun) ; réveil toutes les cinq minutes en mode immédiat.
 Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, confort 67, finances 65, japonais 52, quotidien 48, coeur 45, jarvis 43, assistant 41, lienweb 29, maj 23, curseur 20, lignesvides 20, financesformat 8 ; `serveur` 187 après la relecture. Reste à voir pour de vrai, une fois collé : le changement de réveil et la lecture de la version par l'application web.
+
+**v2.10.0** (24/12/2026), serveur en version 6, à coller à la place de la 5 jamais installée. Un carnet par rôle.
+- Une phrase sur soi (« j'ai mal au genou », « retiens que… ») devient une ligne de carnet au lieu d'une tâche : `crConfie`, `crRole`, `crFin` dans `serveur/commun.js`. Ce qui passe s'oublie après quatre semaines, une date dite fait foi, une préférence reste.
+- Onglet `jarvis_carnets`, écrit par l'appli seule. Le serveur passe par `jarvis_ops` (`carnet`, `oubli`) et compte aussitôt ce qui attend.
+- Chaque rôle reçoit le commun et le sien (`carnetPour`). Claude y écrit seul, deux lignes au plus, dans le carnet de son rôle (`carnetDe`) ; c'est décrit dans la consigne du serveur, la tâche planifiée ne change pas.
+- Le carnet du comptable ne part que si l'accès aux finances est ouvert, sans le nom de l'employeur.
+- Le calcul automatique de séance, sans Claude, ne lit pas le carnet.
+- Corrigé au passage : le script de changement de version abîmait l'icône du plastron depuis la v2.5.0.

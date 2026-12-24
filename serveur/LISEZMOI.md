@@ -36,6 +36,8 @@ script », visibles de toi seul. Ne les colle jamais ici, ni dans une conversati
 - **Une panne chez Google.** Ton message est gardé et retenté pendant une heure. S'il ne passe
   toujours pas, le bot te rend le texte. Une préparation ratée est retentée quatre fois,
   toutes les demi-heures.
+- **Les carnets.** Ce que tu dis de toi ne devient plus une tâche : la ligne va au carnet de celui
+  que ça regarde, et y reste. Voir plus bas.
 - **Vos échanges.** Une question part avec les quatre derniers échanges des dernières
   vingt-quatre heures. Ceux qui parlent d'argent n'y sont plus si tu fermes l'accès aux finances.
 
@@ -104,17 +106,45 @@ Pour vérifier : écris au bot « par quoi je commence ? ». Il dit qu'il regard
 la réponse arrive. Dans l'appli, c'est la page **Jarvis** (G puis J).
 
 **À quel moment** : à chaque demande, le serveur relit ton classeur, en tire ce qui sert et
-l'envoie avec ta question. Claude ne garde rien d'une demande à l'autre, sauf ta fiche.
+l'envoie avec ta question. Claude ne garde rien d'une demande à l'autre : sa mémoire, ce sont ta
+fiche, les carnets et vos derniers échanges, que le serveur lui remet à chaque fois.
 
 **Ce qu'il reçoit** : tes tâches, habitudes, objectifs, mesures
 (90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière
-nouvelle), ta fiche, et ton japonais pour les demandes de japonais. Pour les demandes de
+nouvelle), ta fiche, son carnet, et ton japonais pour les demandes de japonais. Pour les demandes de
 sport ou de repas, seulement le coach : ton profil (taille, année de naissance, objectif…),
 tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil. Tes finances :
 seulement si tu l'as choisi, voir plus bas. **Jamais** : l'onglet ADP, les notes, les décisions.
 
 **Ce qu'il peut faire** : proposer. Une tâche, un report, une note ne s'appliquent
-qu'après ton « Valider », dans l'appli ou sur Telegram.
+qu'après ton « Valider », dans l'appli ou sur Telegram. Seule exception : une ligne à son
+carnet, deux au plus par réponse. Il te la montre, et « Effacer » la retire.
+
+## Quatre rôles, et leurs carnets
+
+C'est le même Claude, mais chaque rôle a ses consignes et ne reçoit que ses données.
+
+| Rôle | Quand | Ce qu'il lit | Son carnet |
+|---|---|---|---|
+| **Jarvis** | tes tâches, ta journée, la revue du dimanche | tâches, habitudes, objectifs, mesures, papiers, proches | carnet de Jarvis |
+| **Le coach** | sport, repas, corps, la semaine du dimanche | séances, repas, poids, sommeil, ligne directrice | carnet du coach |
+| **Le comptable** | une question d'argent | tes finances si tu les ouvres, et tes tâches | carnet du comptable |
+| **Le professeur** | le japonais | leçons, erreurs, Anki | son carnet d'erreurs |
+
+Ta fiche et le **carnet commun** sont lus par les quatre.
+
+| Tu écris | Il se passe |
+|---|---|
+| `j'ai mal au genou depuis hier` | carnet du coach, quatre semaines |
+| `pas dispo mardi` | carnet commun, jusqu'à mardi |
+| `retiens que je préfère le matin` | carnet de Jarvis, jusqu'à ce que tu l'effaces |
+| `mon loyer passe à 900 €` | carnet du comptable, lu seulement si tes finances sont ouvertes |
+| `/carnet` | tout ce qui est retenu, avec un bouton pour effacer |
+| `tâche : …` | une tâche, quoi que dise la phrase |
+
+Chaque ligne arrive avec trois boutons : demander un avis tout de suite, « C'est une tâche » s'il
+s'est trompé, « Annuler ». Tout se lit et se corrige dans l'appli, page **Jarvis**, et chez le coach et
+le comptable.
 
 ## Le coach
 
@@ -149,7 +179,7 @@ Jarvis ou dans **Finances** → **Ce mois**. Une question posée sur Telegram re
 
 L'appli écrit ce résumé dans l'onglet `fin_resume` quand tu ouvres la page Finances ; le serveur ne lit que
 lui pour répondre. Le nom de ton employeur en est retiré. Revenir à **Rien** vide l'onglet et coupe l'accès
-tout de suite. Ce qui est déjà parti dans une question ne se reprend pas.
+tout de suite, carnet du comptable compris. Ce qui est déjà parti dans une question ne se reprend pas.
 
 Il raisonne en familles et en montants. Il ne conseille aucun titre, et ce n'est pas un avis fiscal.
 
