@@ -5129,7 +5129,7 @@ function stopHandsFree(){
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -5332,7 +5332,7 @@ const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();
 // Tout ce qui suit marche sans l'assistant : une séance complète, des charges
 // qui suivent ce qui a été tenu, des besoins, un repas estimé. L'assistant part
 // de ces résultats et les améliore ; s'il se tait, rien ne manque.
-const CO_PROFIL={objectif:'perte',sexe:'',naissance:0,taille:0,cible:0,rythme:0.5,jours:[1,3,5],minutes:30,lieu:'machines',maison:['corps'],kb:'',eviter:'',gouts:'',exclus:'',cuisine:'',habSeance:'',habProt:''};
+const CO_PROFIL={objectif:'perte',sexe:'',naissance:0,taille:0,cible:0,rythme:0.5,jours:[1,3,5],heure:'',minutes:30,lieu:'machines',maison:['corps'],kb:'',eviter:'',gouts:'',exclus:'',cuisine:'',habSeance:'',habProt:''};
 const coProfil=c=>Object.assign({},CO_PROFIL,c||{});
 // Nom, matériel, répétitions (ou secondes), pas en kg (0 : poids du corps).
 const CO_EXOS={
@@ -5383,12 +5383,20 @@ function coCharge(x,hist,auj,o){
   if(!plus)return {kg:d.kg,reps:Math.min(20,R+2),note:'kettlebell la plus lourde : on monte les répétitions'};
   if((plus-d.kg)/d.kg<=0.1||R>=base+4)return {kg:plus,reps:base,note:`+${coFr(plus-d.kg)} kg : ${R} répétitions tenues la dernière fois`};
   return {kg:d.kg,reps:R+2,note:'deux répétitions de plus avant de monter la charge'}; }
+// Revenir après quatre semaines sans rien : trois semaines à deux séances de vingt
+// minutes. Reprendre au rythme d'avant est ce qui fait lâcher une deuxième fois.
+function coReprise(logs,auj){ const f=logs.filter(l=>coFait(l)&&l.date<auj).map(l=>l.date).sort(); let i=f.length-1; if(i<0)return null;
+  if(jvEcart(f[i],auj)>=28)return {trou:jvEcart(f[i],auj),semaine:1}; while(i>0&&jvEcart(f[i-1],f[i])<28)i--;
+  return i&&jvEcart(f[i],auj)<21?{trou:jvEcart(f[i-1],f[i]),semaine:Math.floor(jvEcart(f[i],auj)/7)+1}:null; }
+// Les jours de séance ; pendant la reprise, les deux les plus espacés.
+function coJoursDe(p,logs,auj){ const l=p.jours.slice().sort(); if(l.length<3||!coReprise(logs,auj))return l; let b=[l[0],l[1]], m=0;
+  l.forEach((x,i)=>l.slice(i+1).forEach(y=>{ const e=Math.min(y-x,7-y+x); if(e>m){ m=e; b=[x,y]; } })); return b; }
 // Dans quel état on arrive : le sommeil, le dernier ressenti, la régularité.
 function coForme(o){
   const auj=o.auj, f=o.logs.filter(l=>coFait(l)&&l.date<auj).sort((a,b)=>a.date.localeCompare(b.date)), der=f[f.length-1], trou=der?jvEcart(der.date,auj):null, r=[];
   const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
-  const reprise=!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
-  if(reprise)r.push(!der?'Première séance : on pose les charges.':!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
+  const rep=coReprise(o.logs,auj), reprise=!!rep||!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
+  if(reprise)r.push(!der?'Première séance : on pose les charges.':rep&&trou>=28?`${trou} jours sans séance : trois semaines à deux séances de vingt minutes, puis on remonte.`:rep?`Reprise, semaine ${rep.semaine} sur 3 : vingt minutes, deux séries.`:!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
   const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
   if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
   else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
@@ -5396,7 +5404,7 @@ function coForme(o){
   const prevues=(o.plans||[]).filter(p=>!/repos/i.test(p.type)&&p.date<auj&&jvEcart(p.date,auj)<=21).sort((a,b)=>a.date.localeCompare(b.date)).slice(-2);
   const lachees=prevues.length===2&&prevues.every(p=>!o.logs.some(l=>l.date===p.date&&l.status==='done'));
   if(lachees)r.push('Deux séances de suite pas terminées : format court, vingt minutes.');
-  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees?20:0,raisons:r}; }
+  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees||rep?20:0,raisons:r}; }
 // Combien de mouvements et de séries tiennent dans le temps donné : 90 s pour
 // s'installer et faire une série légère, puis 80 s par série, enchaînées par deux.
 const coDuree=(n,s)=>n*(90+80*s)/60;
@@ -5422,7 +5430,7 @@ function coBonus(date,p,pas){ const j=jvJourSem(date), but=pas?Math.min(9000,Mat
 // Les jours vides d'une semaine. Ce qui est déjà prévu ne bouge pas.
 function coSemaine(o){ const p=coProfil(o.p), out=[], pris=(o.plans||[]).slice(), forme=o.forme||coForme(o);
   for(let i=0;i<(o.n||7);i++){ const date=jvPlus(o.de||o.auj,i); if(pris.some(x=>x.date===date))continue;
-    const s=p.jours.indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
+    const s=coJoursDe(p,o.logs,date).indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
     pris.push(s); out.push(s); } return out; }
 // Une séance vient d'être notée : les suivantes reprennent les bonnes charges.
 function coReviser(contenu,logs,date,o){ const h=coHisto(logs);
@@ -12388,6 +12396,7 @@ function openJarvis(){
     <div class="mh-sec">Les trois envois</div>
     ${JV_ENVOIS.map(([k,l,h])=>`<div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_${k}"${c.actifs[k]?' checked':''}> ${l}<em>${h}</em></label><input type="time" id="jvH_${k}" value="${tdEsc(c.envois[k])}" aria-label="Heure : ${l}"></div>`).join('')}
     <div class="jv-e"><label class="jv-c" for="jvRappel">Rappel d'une tâche du jour qui a une heure<em>sur Telegram, à cinq minutes près${b&&v<5?' — après la mise à jour du serveur':''}</em></label><select id="jvRappel" class="ca-tri">${JV_RAPPELS.map(([k,l])=>`<option value="${k}"${String(c.rappel)===k?' selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_seance"${c.actifs.seance!==false?' checked':''}> La séance de sport<em>un quart d'heure avant, avec de quoi la commencer ou la déplacer. L'heure se règle dans le profil du coach, ou en l'écrivant au bot : « séance à 18h30 »</em></label></div>
     <div class="mh-sec">Les jours sans travail</div>
     <label class="jv-c jv-f"><input type="checkbox" id="jvRepos"${c.repos?' checked':''} onchange="document.getElementById('jvPros').hidden=!this.checked"> <span>Week-ends et jours fériés sans le travail<em>Ici et sur Telegram, les trois du jour laissent de côté les projets cochés. Une tâche que tu choisis toi-même reste.</em></span></label>
     <div class="jv-projs" id="jvPros"${c.repos?'':' hidden'}>${[...new Set([...tags,...c.pro])].filter(p=>p!==PROJ_FIN).map(p=>`<label class="jv-c"><input type="checkbox" data-jvpro="${tdEsc(p)}"${c.pro.includes(p)?' checked':''}> ${tdEsc(p)}</label>`).join('')}</div>
@@ -12403,7 +12412,7 @@ function jvCompte(){ const c=jvChoix(), vues=tasks.filter(t=>jvVisible(t,c)).len
 function closeJarvis(){ modalFerme('jvModal'); }
 async function saveJarvis(){
   const c=jvCfg(), envois={}, actifs={};
-  JV_ENVOIS.forEach(([k])=>{ envois[k]=document.getElementById('jvH_'+k).value||c.envois[k]; actifs[k]=document.getElementById('jvA_'+k).checked; });
+  JV_ENVOIS.forEach(([k])=>{ envois[k]=document.getElementById('jvH_'+k).value||c.envois[k]; actifs[k]=document.getElementById('jvA_'+k).checked; }); actifs.seance=document.getElementById('jvA_seance').checked;
   const preparer={}; JV_PREPARE.forEach(([k])=>{ preparer[k]=document.getElementById('jvP_'+k).checked; });
   const demandesJour=Math.min(50,Math.max(1,Math.round(nbFr(document.getElementById('jvMax').value,15))));
   const ch=jvChoix(), fin=(document.querySelector('[name=jvFin]:checked')||{}).value||'rien', bouge=fin!==c.finances||fin==='rien'; closeJarvis();
@@ -29481,7 +29490,7 @@ const coEtat=date=>coForme({auj:date||td(),logs:sportLogs,plans:sportPlans,somme
 // La séance que le coach ferait ce jour-là.
 function coFaire(date,o){ const s=coSeance({auj:date,p:coP(),logs:sportLogs,plans:sportPlans.filter(x=>x.date<date),forme:coEtat(date),pas:coPasMoy(),...o});
   return {date:s.date,type:s.type,duration:s.duration,title:s.title,content:s.content,bonus:s.bonus}; }
-const coJourSeance=date=>coP().jours.includes(jvJourSem(date));
+const coJourSeance=date=>coJoursDe(coP(),sportLogs,date).includes(jvJourSem(date));
 const coRepos=p=>/repos/i.test((p||{}).type||'');
 
 const surSport=()=>curPage==='sport'||curPage==='seance';
@@ -29675,7 +29684,7 @@ async function coPeser(e){ e.preventDefault(); const v=nbFr(document.getElementB
 // ── Le profil ──
 // Une ligne directrice déjà écrite dit souvent l'essentiel : on en tire ce qui est sans ambiguïté.
 function coDeviner(txt){ const t=jvPlat(txt), o={}, n=x=>+(x||[])[1]||0; const cm=n(/(\d{3})\s*cm\b/.exec(t)); if(cm>=130&&cm<=220)o.taille=cm;
-  const s=/salle\s+([^.\n]*)/.exec(t), js=JV_JOURS.map((x,i)=>[x,i]).filter(([x])=>s&&s[1].split(/,? (?:pas|sauf)\b/)[0].includes(x)).map(x=>x[1]); if(js.length)o.jours=js; const mn=n(/(\d{2})\s*min\b/.exec(t)); if([15,20,30,45,60].includes(mn))o.minutes=mn;
+  const s=/salle\s+([^.\n]*)/.exec(t), js=JV_JOURS.map((x,i)=>[x,i]).filter(([x])=>s&&s[1].split(/,? (?:pas|sauf)\b/)[0].includes(x)).map(x=>x[1]); if(js.length)o.jours=js; const hr=s&&/\b(\d{1,2})\s*h\s*(\d{2})?\b/.exec(s[1]); if(hr&&+hr[1]<24)o.heure=hr[1].padStart(2,'0')+':'+(hr[2]||'00'); const mn=n(/(\d{2})\s*min\b/.exec(t)); if([15,20,30,45,60].includes(mn))o.minutes=mn;
   const kb=/kettlebells?\s*\(([^)]*)\)/.exec(t); o.maison=['corps']; if(/kettlebell/.test(t))o.maison.push('kettlebell'); if(/rameur/.test(t))o.maison.push('rameur'); if(kb)o.kb=kb[1].replace(/\s*kg/g,''); if(s)o.lieu='machines'; if(/perte|seche|maigrir/.test(t))o.objectif='perte'; return o; }
 const coLigne=()=>CO_LIGNES.lignes.filter(x=>x.description).sort((a,b)=>a.date.localeCompare(b.date)).pop();
 function coProfilRendre(){
@@ -29686,7 +29695,7 @@ function coProfilRendre(){
   el.innerHTML=`${dev?'<div class="co-carte"><div><b>Prérempli depuis ta ligne directrice et tes objectifs</b><span>Relis, complète, puis enregistre.</span></div></div>':''}
     <div class="fit-section-lbl">Toi</div><div class="co-gr">${sel('objectif','Objectif',[['perte','Perdre du gras'],['maintien','Me maintenir'],['prise','Prendre du muscle']])}${num('cible','Poids visé (kg)','facultatif')}${sel('rythme','Rythme de perte',[[0.25,'Doux, 0,25 kg par semaine'],[0.5,'Normal, 0,5 kg par semaine'],[0.75,'Soutenu, 0,75 kg par semaine']])}${num('taille','Taille (cm)','175')}${ch('naissance','Année de naissance',`<input class="fit-input" id="coP_naissance" type="text" inputmode="numeric" value="${p.naissance||''}" placeholder="1990">`)}${sel('sexe','Sexe (pour la formule)',[['','à choisir'],['h','Homme'],['f','Femme']])}</div>
     <div class="fit-section-lbl">Tes séances</div><div class="clo-h" id="coP_jours">${J.map(d=>`<label class="jv-c"><input type="checkbox" value="${d}"${p.jours.includes(d)?' checked':''}> ${JV_JOURS[d]}</label>`).join('')}</div>
-    <div class="co-gr">${sel('minutes','Durée maximum',[[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min']])}${sel('lieu','Où',[['machines','En salle, machines'],['maison','À la maison']])}${txt('kb','Kettlebells (kg)','8, 12')}${txt('eviter','Mouvements à éviter','fentes, développé épaules')}</div>
+    <div class="co-gr">${sel('minutes','Durée maximum',[[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min']])}<div class="field"><label for="coP_heure">Heure habituelle</label><input type="time" id="coP_heure" value="${tdEsc(p.heure||'')}"></div>${sel('lieu','Où',[['machines','En salle, machines'],['maison','À la maison']])}${txt('kb','Kettlebells (kg)','8, 12')}${txt('eviter','Mouvements à éviter','fentes, développé épaules')}</div>
     <div class="clo-h" id="coP_maison">${[['kettlebell','Kettlebell à la maison'],['rameur','Rameur à la maison']].map(([v,n])=>`<label class="jv-c"><input type="checkbox" value="${v}"${p.maison.includes(v)?' checked':''}> ${n}</label>`).join('')}</div>
     <div class="fit-section-lbl">Ton assiette</div><div class="co-gr">${txt('exclus','Aliments exclus, allergies','aucun')}${txt('gouts','Ce que tu aimes','poulet, riz, skyr')}${txt('cuisine','Tes contraintes','cantine le midi, 20 min le soir')}</div>
     <div class="fit-section-lbl">Habitudes cochées toutes seules</div><div class="co-gr">${sel('habSeance','Quand la séance est notée',hs)}${sel('habProt','Quand les protéines sont atteintes',hs)}</div>
@@ -29699,7 +29708,7 @@ function coProfilRendre(){
     <p class="clo-p co-note">Ces calculs situent, ils ne remplacent pas un avis médical. Douleur qui dure, malaise, maladie ou traitement : parles-en d'abord à un médecin.</p>`; }
 async function coProfilGarder(){ const v=k=>document.getElementById('coP_'+k).value.trim(), n=k=>nbFr(v(k),0), coches=k=>[...document.querySelectorAll(`#coP_${k} input:checked`)].map(x=>x.value), an=Math.round(n('naissance')), cm=n('taille');
   if(an&&(an<1920||an>+td().slice(0,4)-10))return toast('Vérifie l\'année de naissance','err'); if(cm&&(cm<120||cm>230))return toast('La taille s\'écrit en centimètres, par exemple 175','err'); const jours=coches('jours').map(Number); if(!jours.length)return toast('Choisis au moins un jour de séance','err');
-  const c={objectif:v('objectif'),sexe:v('sexe'),naissance:an,taille:cm,cible:n('cible'),rythme:+v('rythme')||0.5,jours,minutes:+v('minutes')||30,lieu:v('lieu'),maison:['corps',...coches('maison')],kb:v('kb'),eviter:v('eviter'),gouts:v('gouts'),exclus:v('exclus'),cuisine:v('cuisine'),habSeance:v('habSeance'),habProt:v('habProt')};
+  const c={objectif:v('objectif'),sexe:v('sexe'),naissance:an,taille:cm,cible:n('cible'),rythme:+v('rythme')||0.5,jours,heure:v('heure'),minutes:+v('minutes')||30,lieu:v('lieu'),maison:['corps',...coches('maison')],kb:v('kb'),eviter:v('eviter'),gouts:v('gouts'),exclus:v('exclus'),cuisine:v('cuisine'),habSeance:v('habSeance'),habProt:v('habProt')};
   sportWeekGoal=jours.length; try{ localStorage.setItem(SPORT_GOAL_KEY,String(jours.length)); }catch(e){}
   if(document.activeElement)document.activeElement.blur(); const ok=await jvRegler({coach:c}); toast(ok?'Profil enregistré':'Profil gardé ici, pas encore envoyé',ok||!accessToken?'ok':'err'); renderSportPage(); }
 async function coLigneGarder(){ const e=document.getElementById('coLigneIn'), v=e.value.trim(), li=coLigne(); if(!v||(li&&li.description===v))return toast('Rien de changé','info'); e.blur(); const ok=await CO_LIGNES.mettre({date:td(),description:v}); toast(ok?'Ligne directrice enregistrée':'Gardée ici, pas encore envoyée',ok?'ok':'info'); renderSportPage(); }
@@ -29713,9 +29722,9 @@ async function coPoserQuestion(e){ e.preventDefault(); const i=document.getEleme
 const coSport=async()=>{ if(!sportLoaded)await loadSportData(); };
 Object.assign(JV_OPS,{
   async seances(o,d){ await coSport(); const l=(d.seances||[]).filter(s=>s&&s.date&&!coFait(sportLogFor(s.date)||{})).map(s=>({date:s.date,type:s.type||'Mixte',duration:+s.duration||0,title:s.title||'',content:s.content||'',bonus:s.bonus||''})); if(!l.length)return ''; await coEcrireSeances(l); return 'programme mis à jour'; },
-  async seance(o,d){ await coSport(); const l=sportLogFor(d.date), p=sportPlanFor(d.date); if(l&&l.status===d.statut)return '';
-    const ex=l&&l.exercises?l.exercises:d.statut==='done'&&p?JSON.stringify(sportParseProgram(p.content).filter(x=>x.type==='ex').map(x=>({ex:x.text.replace(/\*\*/g,''),status:'done',weight:x.sugg||''}))):'';
-    const n={date:d.date,status:d.statut,exercises:ex==='[]'?'':ex,feeling:l?l.feeling:0,weight:l?l.weight:0,comment:(l&&l.comment)||d.note||'',bonusDone:!!(l&&l.bonusDone)}; await sportUpsertLog(n); await coApres(n); return 'séance notée'; },
+  async seance(o,d){ await coSport(); const l=sportLogFor(d.date), p=sportPlanFor(d.date); if(l&&l.status===d.statut&&!d.ex&&(!d.ressenti||l.feeling===d.ressenti))return '';
+    const ex=Array.isArray(d.ex)?JSON.stringify(d.ex):l&&l.exercises?l.exercises:d.statut==='done'&&p?JSON.stringify(sportParseProgram(p.content).filter(x=>x.type==='ex').map(x=>({ex:x.text.replace(/\*\*/g,''),status:'done',weight:x.sugg||''}))):'';
+    const n={date:d.date,status:d.statut,exercises:ex==='[]'?'':ex,feeling:+d.ressenti||(l?l.feeling:0),weight:l?l.weight:0,comment:(l&&l.comment)||d.note||'',bonusDone:!!(l&&l.bonusDone)}; await sportUpsertLog(n); await coApres(n); return 'séance notée'; },
   async repas(o,d){ const id='j'+o.id; if(REPAS.trouver(id))return ''; await REPAS.mettre({id,date:d.date||o.date,moment:d.moment||'midi',texte:d.texte||'Repas',kcal:String(d.kcal||0),prot:String(d.prot||0),statut:'mange'}); coSuivre(d.date||o.date); return 'repas noté'; },
   async menu(o,d){ const l=d.repas||[], pris=new Set(l.map(r=>r.date+r.moment)); for(const r of REPAS.lignes.filter(r=>r.statut==='prevu'&&pris.has(r.date+r.moment)))await REPAS.retirer(r.id); await REPAS.mettre(...l.map((r,i)=>({id:`p${o.id}-${i}`,date:r.date,moment:r.moment,texte:r.texte,kcal:String(r.kcal||0),prot:String(r.prot||0),statut:'prevu'}))); return 'menu ajouté'; },
   courses(o,d){ if(jvTache(o.id))return ''; const due=jvJourSem(td())===0?td():plusDays(1); allTasks.push({id:Number(o.id),title:'Courses de la semaine',column:taskColumnFromDate(due),importance:3,due_date:due,created_at:o.date,completed_at:'',notes:'',project:PROJ_FIN,recurrence:'',checklist:JSON.stringify((d.articles||[]).map(t=>({t,d:false}))),snoozes:0,blocked_by:'',quand:'',ou:''}); return 'tâche ajoutée'; },

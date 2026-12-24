@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -205,7 +205,7 @@ const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();
 // Tout ce qui suit marche sans l'assistant : une séance complète, des charges
 // qui suivent ce qui a été tenu, des besoins, un repas estimé. L'assistant part
 // de ces résultats et les améliore ; s'il se tait, rien ne manque.
-const CO_PROFIL={objectif:'perte',sexe:'',naissance:0,taille:0,cible:0,rythme:0.5,jours:[1,3,5],minutes:30,lieu:'machines',maison:['corps'],kb:'',eviter:'',gouts:'',exclus:'',cuisine:'',habSeance:'',habProt:''};
+const CO_PROFIL={objectif:'perte',sexe:'',naissance:0,taille:0,cible:0,rythme:0.5,jours:[1,3,5],heure:'',minutes:30,lieu:'machines',maison:['corps'],kb:'',eviter:'',gouts:'',exclus:'',cuisine:'',habSeance:'',habProt:''};
 const coProfil=c=>Object.assign({},CO_PROFIL,c||{});
 // Nom, matériel, répétitions (ou secondes), pas en kg (0 : poids du corps).
 const CO_EXOS={
@@ -256,12 +256,20 @@ function coCharge(x,hist,auj,o){
   if(!plus)return {kg:d.kg,reps:Math.min(20,R+2),note:'kettlebell la plus lourde : on monte les répétitions'};
   if((plus-d.kg)/d.kg<=0.1||R>=base+4)return {kg:plus,reps:base,note:`+${coFr(plus-d.kg)} kg : ${R} répétitions tenues la dernière fois`};
   return {kg:d.kg,reps:R+2,note:'deux répétitions de plus avant de monter la charge'}; }
+// Revenir après quatre semaines sans rien : trois semaines à deux séances de vingt
+// minutes. Reprendre au rythme d'avant est ce qui fait lâcher une deuxième fois.
+function coReprise(logs,auj){ const f=logs.filter(l=>coFait(l)&&l.date<auj).map(l=>l.date).sort(); let i=f.length-1; if(i<0)return null;
+  if(jvEcart(f[i],auj)>=28)return {trou:jvEcart(f[i],auj),semaine:1}; while(i>0&&jvEcart(f[i-1],f[i])<28)i--;
+  return i&&jvEcart(f[i],auj)<21?{trou:jvEcart(f[i-1],f[i]),semaine:Math.floor(jvEcart(f[i],auj)/7)+1}:null; }
+// Les jours de séance ; pendant la reprise, les deux les plus espacés.
+function coJoursDe(p,logs,auj){ const l=p.jours.slice().sort(); if(l.length<3||!coReprise(logs,auj))return l; let b=[l[0],l[1]], m=0;
+  l.forEach((x,i)=>l.slice(i+1).forEach(y=>{ const e=Math.min(y-x,7-y+x); if(e>m){ m=e; b=[x,y]; } })); return b; }
 // Dans quel état on arrive : le sommeil, le dernier ressenti, la régularité.
 function coForme(o){
   const auj=o.auj, f=o.logs.filter(l=>coFait(l)&&l.date<auj).sort((a,b)=>a.date.localeCompare(b.date)), der=f[f.length-1], trou=der?jvEcart(der.date,auj):null, r=[];
   const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
-  const reprise=!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
-  if(reprise)r.push(!der?'Première séance : on pose les charges.':!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
+  const rep=coReprise(o.logs,auj), reprise=!!rep||!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
+  if(reprise)r.push(!der?'Première séance : on pose les charges.':rep&&trou>=28?`${trou} jours sans séance : trois semaines à deux séances de vingt minutes, puis on remonte.`:rep?`Reprise, semaine ${rep.semaine} sur 3 : vingt minutes, deux séries.`:!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
   const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
   if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
   else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
@@ -269,7 +277,7 @@ function coForme(o){
   const prevues=(o.plans||[]).filter(p=>!/repos/i.test(p.type)&&p.date<auj&&jvEcart(p.date,auj)<=21).sort((a,b)=>a.date.localeCompare(b.date)).slice(-2);
   const lachees=prevues.length===2&&prevues.every(p=>!o.logs.some(l=>l.date===p.date&&l.status==='done'));
   if(lachees)r.push('Deux séances de suite pas terminées : format court, vingt minutes.');
-  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees?20:0,raisons:r}; }
+  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees||rep?20:0,raisons:r}; }
 // Combien de mouvements et de séries tiennent dans le temps donné : 90 s pour
 // s'installer et faire une série légère, puis 80 s par série, enchaînées par deux.
 const coDuree=(n,s)=>n*(90+80*s)/60;
@@ -295,7 +303,7 @@ function coBonus(date,p,pas){ const j=jvJourSem(date), but=pas?Math.min(9000,Mat
 // Les jours vides d'une semaine. Ce qui est déjà prévu ne bouge pas.
 function coSemaine(o){ const p=coProfil(o.p), out=[], pris=(o.plans||[]).slice(), forme=o.forme||coForme(o);
   for(let i=0;i<(o.n||7);i++){ const date=jvPlus(o.de||o.auj,i); if(pris.some(x=>x.date===date))continue;
-    const s=p.jours.indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
+    const s=coJoursDe(p,o.logs,date).indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
     pris.push(s); out.push(s); } return out; }
 // Une séance vient d'être notée : les suivantes reprennent les bonnes charges.
 function coReviser(contenu,logs,date,o){ const h=coHisto(logs);

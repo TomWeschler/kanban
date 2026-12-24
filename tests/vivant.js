@@ -68,6 +68,11 @@ chk('deux objectifs parents l\'un de l\'autre ne bouclent pas',v.every(x=>x>=0&&
 // Deux erreurs de date corrigées au passage : le relevé Google Health repart du dernier passage, le coach recule de plusieurs jours.
 chk('reculer deux fois dans le coach recule de deux jours',await p.evaluate(()=>{ const r=renderSportPage; window.renderSportPage=()=>{}; coDate=''; coChanger(-1); coChanger(-1); const d=coDate; coDate=''; window.renderSportPage=r; return d; })===jour(-2));
 
+// Une séance suivie dans Telegram arrive entière : charges, gêne, puis le ressenti sans rien effacer.
+v=await p.evaluate(async j=>{ sportLogs=[]; sportPlans=[]; sportLoaded=true; const ex=[{ex:'Presse horizontale 3×10',status:'done',weight:'82.5'},{ex:'Leg curl machine 3×12',status:'partial',weight:'30',gene:true}];
+  await JV_OPS.seance({id:'1'},{date:j,statut:'partial',ex}); await JV_OPS.seance({id:'2'},{date:j,statut:'partial',ressenti:4}); const re=await JV_OPS.seance({id:'3'},{date:j,statut:'partial',ressenti:4}); return [sportLogFor(j),re]; },jour(0));
+chk('la séance du bot est notée avec ses charges et son ressenti',v[0]&&/82\.5/.test(v[0].exercises)&&/"gene":true/.test(v[0].exercises)&&v[0].feeling===4&&v[0].status==='partial'&&v[1]==='',v);
+
 // 4. Le formulaire garde les nouvelles sources
 await p.evaluate(()=>loadGoals()); for(const [t,rempli,att] of [['seances',async()=>p.fill('#gfSrcN','2'),/"t":"seances","n":2/],['epargne',async()=>{ await p.fill('#gfSrcAn',String(an)); await p.fill('#gfSrcA','5000'); },/"t":"epargne".*"a":5000/],['jlpt',async()=>p.selectOption('#gfSrcK','N3'),/"t":"jlpt","k":"N3"/],['enfants',async()=>{},/"t":"enfants"/]]){
   await p.evaluate(()=>openGoalModal('main')); await attendre(p,120); await p.selectOption('#gfSrc',t); await rempli(); await p.evaluate(()=>saveGoal()); await attendre(p,400); chk('formulaire : '+t,att.test(g('main')[14]),g('main')[14]); }
