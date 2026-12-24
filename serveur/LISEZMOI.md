@@ -76,8 +76,9 @@ environnement existent. Reprends au point 3. Ils restent décrits pour pouvoir l
    contenu de [`assistant.md`](https://raw.githubusercontent.com/TomWeschler/kanban/main/serveur/assistant.md).
 2. **Son environnement.** Réseau limité à deux adresses : `script.google.com` et
    `script.googleusercontent.com`. L'assistant ne peut alors écrire nulle part ailleurs.
-3. **Le déclencheur.** Dans la tâche, ajoute un déclencheur **API** et génère un
-   jeton. Il ne s'affiche qu'une fois.
+3. **Le déclencheur.** Ouvre la tâche, menu à côté de son nom → **Edit**. Ligne
+   **Trigger** : **+** → **API**. Copie la **Fire URL**, puis **Generate token** et
+   copie le jeton : il ne s'affiche qu'une fois. Rien d'autre à enregistrer.
 4. **Relier.** Propriétés du script : `CLAUDE_URL` (l'adresse donnée avec le jeton,
    qui finit par `/fire`) et `CLAUDE_JETON`. Relance **installer**.
 
