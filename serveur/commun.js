@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
@@ -350,6 +350,8 @@ function coAliments(texte){
 const coMoment=h=>h<11?'matin':h<15?'midi':h<18?'gouter':'soir';
 function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach(r=>{ const x=j[r.date]=j[r.date]||{kcal:0,prot:0,n:0}; x.kcal+=coNb(r.kcal); x.prot+=coNb(r.prot); x.n++; }); return j; }
 // Une question de sport ou d'assiette va au coach, les autres à Jarvis.
+// Une question d'argent : elle va au conseiller, si l'accès aux finances est ouvert.
+const fcParle=t=>/\b(argent|budget|finances?|depenses?|depenser|economis\w*|epargn\w*|abonnements?|placements?|placer|investi\w*|impots?|paie|salaire|decouvert|euros?|acheter|achats?|banque|livret|patrimoine|me permettre)\b|€/.test(jvPlat(t));
 const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/.test(jvPlat(t));
 // De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);

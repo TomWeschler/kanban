@@ -13,7 +13,7 @@
 //
 // Les projets professionnels n'en sortent pas : seules les tâches des projets
 // cochés dans l'appli (« Perso » au départ) passent le filtre `partageable`.
-const SV_VERSION='2';     // 2 : le coach
+const SV_VERSION='3';     // 2 : le coach ; 3 : le conseiller financier
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -238,7 +238,7 @@ function ranger(r,auj,c){
   if(r.type==='note'){ const id=noterOp('note',{texte:r.titre}); return dire(`📝 Noté dans le journal du jour.`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='mesure'){ const id=noterOp('mesure',{cle:r.cle,valeur:r.valeur,date:auj}); return dire(`📈 ${html(r.titre)} : ${String(r.valeur).replace('.',',')}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='repas')return noterRepas(r,auj);
-  if(r.type==='question')return demander(coParle(r.titre)?'coach_question':'question',r.titre,'telegram');
+  if(r.type==='question')return demander(coParle(r.titre)?'coach_question':fcParle(r.titre)&&c.finances!=='rien'?'fin_question':'question',r.titre,'telegram');
   if(r.type==='fait'){ const mots=jvPlat(r.titre).split(/[^a-z0-9]+/).filter(x=>x.length>2);
     const l=donnees().taches.filter(t=>!t.completed_at&&mots.length&&mots.every(w=>jvPlat(t.title).indexOf(w)>=0));
     if(l.length===1){ const id=noterOp('fait',{id:l[0].id}); return dire(`✓ ${html(l[0].title)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
@@ -384,12 +384,17 @@ Object.assign(SV_CONSIGNES,{
   coach_bilan:SV_COACH_TXT+'Fais le point sur ses dix dernières semaines, puis revois sa ligne directrice. Remplis « contenu » : {"bilan":"Markdown, 250 mots au plus, trois titres de niveau 3 : « Ce que disent les chiffres » (régularité, charges, poids, sommeil, assiette), « Ce qui freine » (une hypothèse par point), « Ce qu\'on change » (deux choses au plus). Dis franchement si le poids visé est tenable à la date de l\'objectif, et donne la date réaliste sinon.","ligne":"la ligne directrice complète et à jour, 2 500 caractères au plus : objectif, contraintes, format, progression, garde-fous. Reprends l\'actuelle et ne change que ce que le bilan justifie. Vide si rien ne doit changer."}. Dans « resume » : trois lignes.',
   coach_question:SV_COACH_TXT+'Réponds à « demande » en six phrases au plus, à partir de ses données ; commence par la réponse. S\'il veut changer une ou plusieurs séances, ajoute dans « actions » {"type":"seances","seances":[…]} avec les jours à remplacer, complets, et dis en une phrase ce que tu proposes.'+SV_FORMAT,
   coach_repas:SV_COACH_TXT+'« demande » est un repas qu\'il vient de manger. Estime-le pour une portion adulte courante, sauf quantité donnée. Remplis « contenu » : {"kcal":entier,"prot":grammes de protéines,"mot":"une phrase courte : ce que tu as supposé"}. Aucune action, aucune morale.'});
+SV_CONSIGNES.fin_question='Tu es son comptable et son conseiller financier. Tout est dans donnees.finances, déjà calculé par son appli : reprends ces montants sans en inventer. Réponds à « demande » en six phrases au plus, la réponse d\'abord, avec le chiffre qui la justifie. L\'ordre des priorités : sortir du découvert, remplir la réserve, servir les projets datés, puis placer. Parle en familles (disponible, placé, risqué) et en montants : ne conseille jamais un titre, un fonds, une crypto ni une plateforme, à l\'achat comme à la vente. Si niveau vaut « totaux », tu n\'as ni compte, ni marchand, ni ligne : ne les devine pas, dis que le détail n\'est pas partagé. Si vide vaut vrai, dis-lui d\'ouvrir la page Finances une fois. Si a_jour a plus de sept jours, donne la date. Impôts : ce que disent les données, puis impots.gouv.fr pour vérifier ; ce n\'est pas un avis fiscal. Si le découvert dure ou si le jeu pèse, dis-le une fois, simplement, et donne une aide gratuite : un Point conseil budget, ou Joueurs Info Service au 09 74 75 13 13. Dans « actions », au plus deux tâches, sans montant dans le titre.';
+// Ce que l'appli a bien voulu écrire, au niveau choisi, relu à l'instant : couper l'accès agit tout de suite.
+function finances(){ const n=reglages(true).finances; if(n!=='totaux'&&n!=='tout')return null; const r={}; lire('fin_resume').forEach(o=>{ r[o.cle]=jsonDe(o.valeur,null); });
+  return r.totaux?Object.assign({niveau:n},r.totaux,n==='tout'&&r.detail?{detail:r.detail}:{}):{niveau:n,vide:true}; }
 const octets=t=>Utilities.newBlob(t).getBytes().length;
 function contexte(d,auj,type){
   const il30=jvPlus(auj,-30), t=x=>({id:x.id,titre:x.title,echeance:x.due_date,quand:x.quand||'',importance:+x.importance||3,reports:+x.snoozes||0,projet:x.project||'',repete:x.recurrence||''});
   const base={aujourdhui:auj,jour:JV_JOURS[jvJourSem(auj)],fiche:d.cfg.fiche||''};
   if(/^jp/.test(type))return Object.assign(base,{japonais:japonais(auj)});
   if(/^coach/.test(type))return Object.assign(base,{coach:coach(d,auj,type)});
+  if(type==='fin_question')return Object.assign(base,{finances:finances(),taches:d.taches.filter(x=>!x.completed_at).slice(0,60).map(t)});
   return Object.assign(base,{taches:d.taches.filter(x=>!x.completed_at).slice(0,150).map(t),terminees:d.taches.filter(x=>x.completed_at>=jvPlus(auj,-14)).slice(-80).map(x=>({titre:x.title,le:x.completed_at})),
     priorites:jvPriorites(d.taches,auj,d.priorites).liste.map(x=>x.title),
     habitudes:d.habitudes.map(h=>{ let du=0; for(let i=0;i<30;i++)if(seulementLe(h.frequency,jvPlus(auj,-i)))du++; return {titre:h.title,categorie:h.category,faites30j:d.coches.filter(c=>c.habit_id===h.id&&c.date>il30).length,prevues30j:du}; }),
@@ -402,6 +407,7 @@ function japonais(auj){ const l=(n,c,f)=>lire(n).filter(f||(()=>true)).slice(-c)
     erreurs:l('jp_erreurs',50,x=>x.statut==='ouverte').map(x=>({point:x.point,question:x.question,faux:x.faux,juste:x.juste,palier:x.palier})),
     lecons:l('jp_lecons',40).map(x=>({date:x.date,type:x.type,titre:x.titre,section:x.section,score:x.bons+'/'+x.total})),journal:l('jp_journal',31).map(x=>({date:x.date,minutes:x.minutes,blocs:x.blocs,ressenti:x.ressenti})),anki:l('jp_anki',8),compteurs:l('jp_mesures',12)}; }
 function demander(type,texte,source,ligne){
+  if(type==='fin_question'&&reglages(true).finances==='rien')type='question';
   const url=prop('CLAUDE_URL'), jeton=prop('CLAUDE_JETON'), retour=prop('URL'), auj=aujourdhui(), c=reglages(), muet=source==='app'||source==='auto';
   const refuser=m=>{ if(ligne)majLigne('jarvis_demandes',ligne,{etat:'echec',reponse:m}); if(!muet)dire(html(m)); return false; };
   if(!url||!jeton||!retour)return refuser('L\'assistant n\'est pas encore branché (voir l\'étape 2 de l\'installation).');
@@ -409,7 +415,7 @@ function demander(type,texte,source,ligne){
   const id=ligne?ligne.id:nouvelId(), cle=Utilities.getUuid(), d=donnees();
   if(!ligne)ajouter('jarvis_demandes',[[id,auj,source,type,texte,'partie','','',auj]]); else majLigne('jarvis_demandes',ligne,{etat:'partie'});
   const x=contexte(d,auj,type), corps=()=>JSON.stringify({type,demande:texte,consigne:SV_CONSIGNES[type]||SV_CONSIGNES.question,id,cle,retour,donnees:x});
-  let ctx=corps(); if(octets(ctx)>60000){ delete x.terminees; if(x.taches)x.taches=x.taches.slice(0,60); if(x.coach)['fait','repas'].forEach(k=>{ if(x.coach[k])x.coach[k]=x.coach[k].slice(-12); }); if(x.japonais)Object.keys(x.japonais).forEach(k=>{ x.japonais[k]=x.japonais[k].slice(-12); }); ctx=corps(); }
+  let ctx=corps(); if(octets(ctx)>60000){ delete x.terminees; if(x.taches)x.taches=x.taches.slice(0,60); if(x.finances&&x.finances.detail)x.finances.detail.lignes=(x.finances.detail.lignes||[]).slice(-60); if(x.coach)['fait','repas'].forEach(k=>{ if(x.coach[k])x.coach[k]=x.coach[k].slice(-12); }); if(x.japonais)Object.keys(x.japonais).forEach(k=>{ x.japonais[k]=x.japonais[k].slice(-12); }); ctx=corps(); }
   const r=UrlFetchApp.fetch(url,{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+jeton,'anthropic-beta':'experimental-cc-routine-2026-04-01','anthropic-version':'2023-06-01'},payload:JSON.stringify({text:ctx}),muteHttpExceptions:true});
   if(r.getResponseCode()>=300){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(l)majLigne('jarvis_demandes',l,{etat:'echec',reponse:'Claude a refusé la demande ('+r.getResponseCode()+')'}); if(!muet)dire('Claude a refusé la demande ('+r.getResponseCode()+').'); return false; }
   poser('demandes',JSON.stringify({jour:auj,n:n+1}));
@@ -511,7 +517,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
@@ -859,6 +865,8 @@ function coAliments(texte){
 const coMoment=h=>h<11?'matin':h<15?'midi':h<18?'gouter':'soir';
 function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach(r=>{ const x=j[r.date]=j[r.date]||{kcal:0,prot:0,n:0}; x.kcal+=coNb(r.kcal); x.prot+=coNb(r.prot); x.n++; }); return j; }
 // Une question de sport ou d'assiette va au coach, les autres à Jarvis.
+// Une question d'argent : elle va au conseiller, si l'accès aux finances est ouvert.
+const fcParle=t=>/\b(argent|budget|finances?|depenses?|depenser|economis\w*|epargn\w*|abonnements?|placements?|placer|investi\w*|impots?|paie|salaire|decouvert|euros?|acheter|achats?|banque|livret|patrimoine|me permettre)\b|€/.test(jvPlat(t));
 const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/.test(jvPlat(t));
 // De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);

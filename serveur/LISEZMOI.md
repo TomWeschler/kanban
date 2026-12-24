@@ -90,8 +90,8 @@ la réponse arrive. Dans l'appli, c'est la page **Jarvis** (G puis J).
 (90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière
 nouvelle), ta fiche, et ton japonais pour les demandes de japonais. Pour les demandes de
 sport ou de repas, seulement le coach : ton profil (taille, année de naissance, objectif…),
-tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil. **Jamais** :
-l'ADP, les notes, les finances, les décisions.
+tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil. Tes finances :
+seulement si tu l'as choisi, voir plus bas. **Jamais** : l'ADP, les notes, les décisions.
 
 **Ce qu'il peut faire** : proposer. Une tâche, un report, une note ne s'appliquent
 qu'après ton « Valider », dans l'appli ou sur Telegram.
@@ -113,6 +113,25 @@ courses si tu l'as coché (⋯ → Jarvis). Rien ne s'écrit sans ton « Valider
 
 Les besoins viennent d'une formule (Mifflin-St Jeor), puis de tes propres chiffres après
 deux semaines de repas et de pesées. Ce sont des repères, pas un avis médical.
+
+## Le conseiller financier
+
+Par défaut, Jarvis ne sait **rien** de ton argent. Tu choisis dans l'appli, ⋯ → **Jarvis** → **Mes finances** :
+
+| Réglage | Ce qui part, et seulement pour une question d'argent |
+|---|---|
+| **Rien** | rien |
+| **Les totaux** | argent disponible, placé, risqué ; dépenses et épargne par mois ; plan de la paie. Ni compte, ni marchand, ni ligne |
+| **Tout** | en plus : tes comptes, tes abonnements, tes projets, tes simulations, et tes lignes des 90 derniers jours |
+
+Ensuite, demande : « je peux me permettre 800 € de voyage en mars ? », sur Telegram, sur la page
+Jarvis ou dans **Finances** → **Ce mois**. Une question posée sur Telegram reçoit sa réponse sur Telegram.
+
+L'appli écrit ce résumé dans l'onglet `fin_resume` quand tu ouvres la page Finances ; le serveur ne lit que
+lui pour répondre. Le nom de ton employeur en est retiré. Revenir à **Rien** vide l'onglet et coupe l'accès
+tout de suite. Ce qui est déjà parti dans une question ne se reprend pas.
+
+Il raisonne en familles et en montants. Il ne conseille aucun titre, et ce n'est pas un avis fiscal.
 
 ## Étape 3 — Google Health (facultatif, sans serveur)
 

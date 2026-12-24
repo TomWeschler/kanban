@@ -2851,7 +2851,7 @@ textarea.clo-in{line-height:1.5;resize:vertical;margin-top:0.4rem}
 .jv-projs{display:flex;flex-wrap:wrap;gap:0.3rem 1rem}
 .jv-c{display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--text-mid);cursor:pointer;padding:0.25rem 0;flex-wrap:wrap;text-transform:none;letter-spacing:0}
 .jv-c em{font-style:normal;font-size:0.68rem;color:var(--text-dim)}
-.jv-e{display:flex;align-items:center;justify-content:space-between;gap:0.7rem}
+.jv-f{display:flex;flex-wrap:nowrap;align-items:flex-start;padding:0.4rem 0}.jv-f em{display:block;font-style:normal;font-size:0.72rem;color:var(--text-dim);line-height:1.45}.jv-f input{margin-top:0.2rem}.jv-e{display:flex;align-items:center;justify-content:space-between;gap:0.7rem}
 .jv-lien a{color:var(--accent);font-size:0.72rem}
 .jv-e input[type=time]{width:6.6rem;color-scheme:dark;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.3rem 0.4rem;font:inherit;font-size:0.8rem}
 .sig-f{display:flex;align-items:center;gap:0.7rem;margin-bottom:0.45rem}
@@ -5117,7 +5117,7 @@ function stopHandsFree(){
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
@@ -5465,6 +5465,8 @@ function coAliments(texte){
 const coMoment=h=>h<11?'matin':h<15?'midi':h<18?'gouter':'soir';
 function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach(r=>{ const x=j[r.date]=j[r.date]||{kcal:0,prot:0,n:0}; x.kcal+=coNb(r.kcal); x.prot+=coNb(r.prot); x.n++; }); return j; }
 // Une question de sport ou d'assiette va au coach, les autres à Jarvis.
+// Une question d'argent : elle va au conseiller, si l'accès aux finances est ouvert.
+const fcParle=t=>/\b(argent|budget|finances?|depenses?|depenser|economis\w*|epargn\w*|abonnements?|placements?|placer|investi\w*|impots?|paie|salaire|decouvert|euros?|acheter|achats?|banque|livret|patrimoine|me permettre)\b|€/.test(jvPlat(t));
 const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/.test(jvPlat(t));
 // De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
@@ -5689,7 +5691,7 @@ function initTokenClient() {
       // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
       loadAdp().then(()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
                .catch(()=>{});
-      tableauxCharger([...Object.keys(FICHES),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); fcRedessiner(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
+      tableauxCharger([...Object.keys(FICHES),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); fcRedessiner(); fcPartager(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
       loadMetrics().then(async()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='metrics')renderMetricsPage(); if(!goalsLoaded)await loadGoals(); await goalSourcesMaj(); santeAuto(); })
                    .catch(()=>{});
     }
@@ -11838,7 +11840,7 @@ function cmdSearch(q){
   if(!n)return out.filter(o=>o.kind==='Action'||o.kind==='Page');
   // La phrase tapée peut aussi se ranger telle quelle : en premier si rien ne correspond, sinon en dernier.
   const l=out.slice(0,40); if(n.length>3)l.push({kind:'Ajouter',label:capResume(capLire(q.trim())),meta:'',go:()=>capturer(q.trim())});
-  if(n.length>3&&jvBranche())l.push({kind:'Demander à Jarvis',label:q.trim(),meta:'',go:()=>{ switchPage('jarvis'); jvDemander('question',q.trim()); }}); return l;
+  if(n.length>3&&jvBranche())l.push({kind:'Demander à Jarvis',label:q.trim(),meta:'',go:()=>{ switchPage('jarvis'); jvDemander(jvType(q),q.trim()); }}); return l;
 }
 function renderCmdResults(){
   cmdItems=cmdSearch(document.getElementById('cmdInput').value);
@@ -12180,7 +12182,7 @@ async function jvSync(premier){
     if(la.includes('jarvis_config'))JV_CONFIG.lire(de('jarvis_config'));
     jvEtat={}; de('jarvis_etat').slice(1).forEach(x=>{ jvEtat[String(x[0])]=jvJson(x[1],null); }); cacheSet('jarvis_etat',jvEtat);
     if(la.includes('jarvis_demandes')){ const avant=new Set(JV_DEM.lignes.filter(x=>x.etat==='nouvelle'||x.etat==='partie').map(x=>x.id));
-      JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); if(avant.size)coRedessiner(); jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); }
+      JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); if(avant.size){ coRedessiner(); if(curPage==='finances')fcRedessiner(); } jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); }
     await jvAppliquer(de('jarvis_ops'),premier);
     if(document.getElementById('jvModal').classList.contains('open'))jvRendreEtat();
     return true;
@@ -12195,7 +12197,7 @@ setInterval(jvPasse,180000);
 // ── Une phrase, rangée au bon endroit ──
 const capLire=txt=>jvPhrase(txt,{auj:td(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
 function capResume(r){
-  if(r.type==='question'&&jvBranche())return `💬 Demander ${coIA()&&coParle(r.texte)?'au coach':'à Jarvis'} : ${r.texte}`;
+  if(r.type==='question'&&jvBranche())return `💬 Demander ${coIA()&&coParle(r.texte)?'au coach':jvType(r.texte)==='fin_question'?'au conseiller':'à Jarvis'} : ${r.texte}`;
   if(r.type==='repas'){ const x=coAliments(r.titre); return `🍽 ${r.titre}${x.items.length?` : ≈ ${x.kcal} kcal, ${x.prot} g de protéines`:' : aliment inconnu'}${x.inconnus.length&&x.items.length?` (pas compté : ${x.inconnus.join(', ')})`:''}`; }
   if(r.type==='note')return `📝 Journal du jour : ${r.titre}`;
   if(r.type==='mesure')return `📈 ${r.titre} : ${mesFmt(r.valeur,mesDefs.find(d=>d.key===r.cle))}`;
@@ -12206,7 +12208,7 @@ const capFaites=r=>{ const mots=voNorm(r.titre).split(/[^a-z0-9]+/).filter(x=>x.
 // « o » : ce qu'un lien a fixé lui-même (projet, importance, date) l'emporte sur la phrase.
 async function capturer(txt,o={}){
   const r=capLire(txt);
-  if(r.type==='question'&&jvBranche()){ const co=coIA()&&coParle(r.texte), x=await jvDemander(co?'coach_question':'question',r.texte); if(x&&co)coVue='semaine'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
+  if(r.type==='question'&&jvBranche()){ const co=coIA()&&coParle(r.texte), x=await jvDemander(co?'coach_question':jvType(r.texte),r.texte); if(x&&co)coVue='semaine'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
   if(r.type==='repas'){ const moment=r.moment||coMomentNow(), x=coAliments(r.titre); if(x.inconnus.length&&coIA())return await jvDemander('coach_repas',JSON.stringify({date:td(),moment,texte:r.titre}))&&{type:'repas'};
     if(!await coNoter(r.titre,{moment})){ toast('Aliment inconnu : note-le sur la page Coach','info'); return null; } toast(capResume(r),'ok'); return {type:'repas'}; }
   if(r.type==='note'){ await captureToDaily(r.titre); toast('Ajouté au journal','ok'); return {type:'note',texte:r.titre}; }
@@ -12233,7 +12235,7 @@ function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
   if(!b)return [['','Serveur','pas encore installé']];
   const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000;
-  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche${Number(b.version)>=2?'':', à mettre à jour pour le coach : voir la fin du guide'}`:`silencieux depuis le ${b.le}`]);
+  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche${Number(b.version)>=3?'':`, à mettre à jour pour ${Number(b.version)>=2?'le conseiller financier':'le coach et le conseiller financier'} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
   L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
   L.push([b.assistant?'ok':'','Assistant',b.assistant?'branché sur ton abonnement Claude':'pas encore branché (étape 2 du guide)']);
   L.push([!s?'':s.ok&&dayDiff(s.date)>=-2?'ok':'ko','Sauvegarde',!s?'pas encore faite':s.ok?`${jvDateFr(s.date,td())} à ${heureFr(s.heure)} — ${s.detail||''}`:`échec : ${s.erreur}`]);
@@ -12250,6 +12252,9 @@ function openJarvis(){
     <div class="jv-projs">${tags.map(p=>`<label class="jv-c"><input type="checkbox" data-jvp="${tdEsc(p)}"${c.projets.includes(p)?' checked':''} onchange="jvCompte()"> ${tdEsc(p)}</label>`).join('')}
       <label class="jv-c"><input type="checkbox" id="jvSans"${c.sansProjet?' checked':''} onchange="jvCompte()"> Tâches sans projet</label></div>
     <div class="fld-hint" id="jvCompte"></div>
+    <div class="mh-sec">Mes finances</div>
+    <div role="radiogroup" aria-label="Ce que Jarvis voit de mes finances">${FC_ACCES.map(([k,l,h])=>`<label class="jv-c jv-f"><input type="radio" name="jvFin" value="${k}"${c.finances===k?' checked':''}> <span>${l}<em>${h}</em></span></label>`).join('')}</div>
+    <div class="fld-hint">${jvBranche()&&Number(jvEtat.battement.version)<3?'Il faut d\'abord remettre le serveur à jour. ':''}Le nom de ton employeur est toujours retiré. Une question posée sur Telegram reçoit sa réponse sur Telegram.</div>
     <div class="mh-sec">Les trois envois</div>
     ${JV_ENVOIS.map(([k,l,h])=>`<div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_${k}"${c.actifs[k]?' checked':''}> ${l}<em>${h}</em></label><input type="time" id="jvH_${k}" value="${tdEsc(c.envois[k])}" aria-label="Heure : ${l}"></div>`).join('')}
     <div class="mh-sec">Ce que l'assistant prépare seul</div>
@@ -12267,8 +12272,9 @@ async function saveJarvis(){
   JV_ENVOIS.forEach(([k])=>{ envois[k]=document.getElementById('jvH_'+k).value||c.envois[k]; actifs[k]=document.getElementById('jvA_'+k).checked; });
   const preparer={}; JV_PREPARE.forEach(([k])=>{ preparer[k]=document.getElementById('jvP_'+k).checked; });
   const demandesJour=Math.min(50,Math.max(1,Math.round(nbFr(document.getElementById('jvMax').value,15))));
-  const ch=jvChoix(); closeJarvis();
-  toast(await jvRegler({...ch,envois,actifs,preparer,demandesJour})?'Réglages de Jarvis enregistrés':'Réglages gardés ici, pas encore envoyés',accessToken?'ok':'info');
+  const ch=jvChoix(), fin=(document.querySelector('[name=jvFin]:checked')||{}).value||'rien', bouge=fin!==c.finances||fin==='rien'; closeJarvis();
+  toast(await jvRegler({...ch,envois,actifs,preparer,demandesJour,finances:fin})?'Réglages de Jarvis enregistrés':'Réglages gardés ici, pas encore envoyés',accessToken?'ok':'info');
+  if(bouge&&accessToken)await fcAcces(fin); if(curPage==='finances')fcRedessiner();
 }
 
 // ════════════════════════════════════════════════════
@@ -12292,7 +12298,7 @@ async function jvDemander(type,texte){
   jvSonner(); jvGuetter(); if(curPage==='jarvis')renderJarvis(); else toast('Question envoyée à Jarvis','ok'); return x;
 }
 async function jvPoser(e){ if(e)e.preventDefault(); const i=document.getElementById('jvQ'), v=i.value.trim(); if(!v)return; i.value='';
-  if(!await jvDemander('question',v)){ const j=document.getElementById('jvQ'); if(j&&!j.value)j.value=v; } }
+  if(!await jvDemander(jvType(v),v)){ const j=document.getElementById('jvQ'); if(j&&!j.value)j.value=v; } }
 
 // ── Ses propositions ──
 const jvActions=x=>{ const a=jvJson(x.actions,[]); return Array.isArray(a)?a.filter(y=>y&&y.d&&JV_OPS[y.type]):[]; };
@@ -26820,7 +26826,7 @@ async function loadFinancesData() {
     } else {
       finComptes = cacheGet('finComptes', []); finDepenses = cacheGet('finDepenses', []);
     }
-    finLoaded = true;
+    finLoaded = true; setTimeout(fcPartager,0);
   } catch(e) {
     finComptes = cacheGet('finComptes', []); finDepenses = cacheGet('finDepenses', []);
     finDebugInfo.error = String(e);
@@ -27266,7 +27272,7 @@ async function renderFinancesPage() {
     ]);
     showLoad(false);
   }
-  fcRendre(); if(fcVue!=='tableau')return;
+  if(fcVue!=='tableau')return fcRedessiner(); fcRendre();
   const annees=finAnnees();
   if(!annees.includes(finAnnee))finAnnee=finAnneeCourante();
   const enCours=finAnnee===finAnneeCourante();
@@ -28293,12 +28299,66 @@ function fcImpotsHtml(){
 }
 
 // ════════════════════════════════════════════════════
+// CE QUE JARVIS VOIT DES FINANCES
+// ════════════════════════════════════════════════════
+// Rien, par défaut. Sinon l'appli écrit un résumé dans l'onglet « fin_resume »,
+// et le serveur ne lit que lui : il n'ouvre jamais le classeur des finances pour
+// répondre. « Les totaux » ne nomment ni compte, ni marchand, ni projet. Revenir à
+// « rien » vide l'onglet. Le nom de l'employeur est retiré partout.
+const FC_PART='fin_resume', FC_ACCES=[['rien','Rien','Jarvis ne sait rien de ton argent.'],['totaux','Les totaux','Argent disponible, placé, risqué ; dépenses et épargne par mois. Ni compte, ni marchand, ni ligne.'],['tout','Tout','En plus : tes comptes, tes abonnements, tes projets, et tes lignes des 90 derniers jours.']];
+const fcSansAdp=t=>String(t).replace(/(groupe\s+)?\ba\.?d\.?p\b\.?|(groupe\s+)?a[ée]roports? de paris|paris a[ée]roport/gi,'').replace(/\s{2,}/g,' ').trim();
+const fcPropre=x=>JSON.parse(JSON.stringify(x),(k,v)=>typeof v==='string'?fcSansAdp(v):v);
+const fcIA=()=>jvBranche()&&Number(jvEtat.battement.version)>=3&&jvCfg().finances!=='rien';
+const jvType=t=>fcIA()&&!coParle(t)&&fcParle(t)?'fin_question':'question';
+function fcResume(niveau){
+  const j=td(), m0=j.slice(0,7), tx=fcTx(), rd=v=>v==null?null:Math.round(v), rep=fcRepartition(), si=fcEtSi(), pl=fcPlanLu(), ac=fcActifs(fcAbos()), R=fcReg(), D=fcImpots(fcImpDef()), p=k=>rep.parts.find(x=>x.k===k), c=fcCourant(), dm=finMoisMoins(m0,1), z=c?fcSousZero(c,dm):null, fin=a=>{ const x=si.P.pts.find(q=>q.m===a+'-12'); return x?rd(x.sans):null; }, an=+m0.slice(0,4);
+  const totaux={a_jour:j,lignes_jusquau:tx.reduce((x,d)=>d.date<=j&&d.date>x?d.date:x,''),argent:{disponible:rd(p('dispo').v),place:rd(p('place').v),risque:rd(p('risque').v),dont_bloque:rd(rep.bloque)},cible_en_pour_cent:rep.cib,
+    reserve:{mois_couverts:si.depMois>0?Math.max(0,Math.round(p('dispo').v/si.depMois*10)/10):null,mois_vises:R.precaution},par_mois:{depenses:rd(si.depMois),mis_de_cote:si.o.parMois,abonnements:rd(fcParMois(ac.filter(r=>r.genre==='abo'))),charges_fixes:rd(fcParMois(ac.filter(r=>r.genre==='charge')))},
+    derniers_mois:fcMoisPleins(tx,m0,6).map(m=>{ const s=fcStats(tx,m); return {mois:m,entrees:rd(s.rent),depenses:rd(s.dep),reste:rd(s.net)}; }),decouvert_mois_dernier:z?{jours:z.jours,au_plus_bas:rd(z.bas)}:null,
+    plan:pl&&{jusquau:pl.fin,reste_apres_charges:rd(pl.dispo),a_mettre_de_cote:pl.lignes.map(x=>({pour:x.g,montant:rd(x.montant)}))},si_rien_ne_change:{[`fin_${an+1}`]:fin(an+1),[`fin_${an+2}`]:fin(an+2)},impots:{annee:D.an,a_declarer:D.S.filter(s=>s.e==='faire').length,a_completer:D.S.filter(s=>s.e==='voir').length}};
+  if(niveau!=='tout')return {totaux:fcPropre(totaux),detail:null};
+  const b=fcBilanDe(dm), d90=jvPlus(j,-90), detail={comptes:rep.S.map(x=>({nom:x.nom,solde:rd(x.v),famille:x.k,bloque:x.bloque})),depenses_par_poste:fcMoisPleins(tx,m0,4).map(m=>({mois:m,postes:Object.entries(fcStats(tx,m).parCat).sort((x,y)=>y[1]-x[1]).map(([k,v])=>[k,rd(v)])})),
+    qui_reviennent:ac.map(r=>({nom:r.nom,genre:r.genre,montant:r.montant,rythme:FC_PERIODES[r.periode].lib,par_an:rd(r.parAn),decision:r.decision||''})),bilan:b&&{mois:dm,constats:b.constats.map(x=>`${x.titre}. ${x.d}`),action:b.action.texte},projets:R.projets.map(x=>({nom:x.nom,montant:x.montant,deja:x.deja,pour:x.le})),simulations:si.sce.map(s=>({nom:s.nom,genre:s.type,montant:s.montant,debut:s.debut,fin:s.fin})),
+    impots:D.S.map(s=>({sujet:s.nom,valeur:s.val,etat:fcEtatDe(s)})),lignes:tx.filter(x=>x.date>d90&&x.date<=j).sort((x,y)=>x.date.localeCompare(y.date)).slice(-250).map(x=>[x.date,x.desc,x.amount,x.cat,x.compte])};
+  // Une cellule du classeur tient 50 000 caractères : les lignes les plus vieilles partent d'abord.
+  const net=fcPropre(detail); while(JSON.stringify(net).length>45000&&net.lignes.length)net.lignes=net.lignes.slice(Math.ceil(net.lignes.length/4)); return {totaux:fcPropre(totaux),detail:net};
+}
+let fcPartSig='', fcPartCours=null;
+async function fcPartagerVrai(n){
+  const r=fcResume(n), v=[['cle','valeur','updated_at'],['totaux',JSON.stringify(r.totaux),td()],['detail',r.detail?JSON.stringify(r.detail):'',td()]], sig=JSON.stringify(v); if(sig===fcPartSig)return true;
+  const t=await sheetTitres(); if(!t.length)return false;
+  if(!t.includes(FC_PART)){ sheetTitresOublie(); await authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${cfg.spreadsheetId}:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:[{addSheet:{properties:{title:FC_PART}}}]})}); }
+  if(jvCfg().finances!==n)return false;                 // changé d'avis entre-temps
+  const ok=await sheetPut(`${FC_PART}!A1:C3`,v); if(ok&&ok.ok!==false){ fcPartSig=sig; return true; } return false;
+}
+async function fcPartager(){
+  const n=jvCfg().finances; if((n!=='totaux'&&n!=='tout')||!finLoaded||!finDepenses.length||!finComptes.length||!accessToken||!navigator.onLine)return false;
+  if(fcPartCours)await fcPartCours; fcPartCours=fcPartagerVrai(n).catch(()=>false); const ok=await fcPartCours; fcPartCours=null; return ok;
+}
+async function fcEffacer(){
+  if(fcPartCours)await fcPartCours; fcPartSig=''; try{ sheetTitresOublie(); const t=await sheetTitres(); if(!t.length)return false; if(!t.includes(FC_PART))return true; const r=await sheetClear(`${FC_PART}!A1:C10`); return !!r&&r.ok!==false; }catch(e){ return false; } }
+// Le changement d'accès, depuis les réglages de Jarvis.
+async function fcAcces(n){
+  if(n==='rien'){ const ok=await fcEffacer(); if(!ok)toast('Accès coupé, mais le résumé n\'a pas pu être effacé : enregistre encore une fois avec du réseau','err'); return ok; }
+  if(!finLoaded&&accessToken)await loadFinancesData(); const ok=await fcPartager(); if(!ok)toast('Le résumé partira à ta prochaine visite de la page Finances','info'); return ok;
+}
+
+// ── Poser une question d'argent ──
+function fcQuestionHtml(){
+  if(!jvBranche())return ''; const boite=x=>`<div class="fin-box" id="fcQ"><div class="fin-box-hdr"><span class="fin-box-ttl">Demander au conseiller</span></div>${x}</div>`;
+  if(Number(jvEtat.battement.version)<3)return boite(`<div class="clo-p">Pour que Jarvis réponde ici, mets d'abord le serveur à jour. <a href="${JV_GUIDE}#mettre-à-jour" target="_blank" rel="noopener">Comment faire</a></div>`);
+  if(jvCfg().finances==='rien')return boite('<div class="clo-p">Jarvis ne voit rien de tes finances. C\'est toi qui choisis ce qu\'il peut lire.</div><button class="clo-b" onclick="openJarvis()">Choisir</button>');
+  return boite(`<form class="cap" onsubmit="fcPoser(event)"><input type="text" id="fcQi" placeholder="Je peux me permettre 800 € de voyage en mars ?" autocomplete="off" aria-label="Question au conseiller"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>${coEnAttente('fin_question')?'<div class="clo-p">Il réfléchit, compte une à trois minutes.</div>':''}${coPropositions(['fin_question'],2)}`);
+}
+async function fcPoser(e){ e.preventDefault(); const i=document.getElementById('fcQi'), v=i.value.trim(); if(!v)return; i.value=''; await fcPartager(); const ok=await jvDemander('fin_question',v); fcRedessiner(); if(!ok){ const q=document.getElementById('fcQi'); if(q)q.value=v; } }
+
+// ════════════════════════════════════════════════════
 // LES VUES DE LA PAGE
 // ════════════════════════════════════════════════════
 const fcJs=s=>MD_ATT(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
 const fcOuv={};                                        // les volets ouverts, tant que l'appli l'est
 const fcOuvert=(k,def)=>` data-fcd="${k}"${(k in fcOuv?fcOuv[k]:def)?' open':''}`;
-const FC_HTML={abos:fcAbosHtml,mois:()=>fcPlanHtml()+fcBilanHtml()+fcClotureHtml(),projets:()=>fcEtSiHtml()+fcRepartHtml(),impots:fcImpotsHtml};
+const FC_HTML={abos:fcAbosHtml,mois:()=>fcPlanHtml()+fcBilanHtml()+fcQuestionHtml()+fcClotureHtml(),projets:()=>fcEtSiHtml()+fcRepartHtml(),impots:fcImpotsHtml};
 // Une pastille sur un onglet : quelque chose y attend une décision, pas une information.
 function fcAlertes(){ const m=finMoisMoins(td().slice(0,7),1);
   return {abos:FC_ABO.lignes.length?fcAbos().filter(x=>x.encore).length:0,mois:FC_CLO.lignes.length&&+td().slice(8,10)>=3&&fcCloEtat(m).etat!=='ok'?1:0}; }
