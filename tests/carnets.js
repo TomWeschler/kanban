@@ -13,7 +13,7 @@ const ctx=await b.newContext({viewport:{width:1400,height:950},locale:'fr-FR',ti
 const maint=new Date(), le=jour(0)+' '+String(maint.getHours()).padStart(2,'0')+':'+String(maint.getMinutes()).padStart(2,'0');
 const C=classeur({tasks:[T,['1','Payer la cantine','x','4',jour(0),jour(-5),'','','Perso','','','0','']],habits:[['id','title','frequency','reward_eur','category','active']],habits_log:[['id','habit_id','date','reward_eur','category','niveau']],
   jarvis_config:[['cle','valeur','updated_at']],jarvis_ops:[OPS],jarvis_demandes:[['id','date','source','type','texte','etat','reponse','actions','updated_at']],
-  jarvis_etat:[['cle','valeur','updated_at'],['battement',JSON.stringify({le,version:'6',web:'6',telegram:true,assistant:true,mode:'instantane'}),'']]});
+  jarvis_etat:[['cle','valeur','updated_at'],['battement',JSON.stringify({le,version:'7',web:'7',telegram:true,assistant:true,mode:'instantane'}),'']]});
 await C.brancher(ctx);
 const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
 await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p.waitForFunction(()=>typeof crVolet==='function');
@@ -41,7 +41,7 @@ await p.evaluate(async()=>{ const s=jvSync(); JV_CARNET.mettre({id:'t9',date:td(
 
 // La page Jarvis : lire, corriger, effacer
 await p.evaluate(()=>switchPage('jarvis')); await att(300); let x=await p.innerText('#jvPage');
-chk('les carnets se lisent par rôle',/Carnet du coach/.test(x)&&/Carnet du comptable\s+fermé/.test(x)&&/rameur/.test(x)&&/loyer/.test(x)&&/Ta fiche/i.test(x)&&!(await p.$('#jvPage img')),x); chk('ce qui est passé est à part',/Passé, plus personne ne le lit \(1\)/.test(x));
+chk('les carnets se lisent par rôle',/Carnet du coach/.test(x)&&/Carnet du comptable\s+fermé/.test(x)&&/Jarvis les lit tous/.test(x)&&/rameur/.test(x)&&/loyer/.test(x)&&/Ta fiche/i.test(x)&&!(await p.$('#jvPage img')),x); chk('ce qui est passé est à part',/Passé, plus personne ne le lit \(1\)/.test(x));
 await p.click('.fi-m:has-text("rameur")'); await att(300); await p.fill('#fi_c_texte','Pas de rameur ni de vélo'); await p.selectOption('#fi_c_role','tous'); await p.fill('#fi_c_fin',jour(10)); await p.click('#fiModal .btn-primary'); await att(500);
 chk('une ligne se corrige : texte, lecteur, durée',de('vélo')[2]==='tous'&&de('vélo')[4]===jour(10)&&!de('déteste')[0]&&/Pas de rameur/.test(await p.innerText('#jvPage')),N());
 await p.click('.fi-r:has-text("loyer") .clo-b'); await att(400); chk('elle s\'efface',!de('loyer')[0]); await p.click('.toast-undo:has-text("Annuler")'); await att(400); chk('...et revient',!!de('loyer')[0]);

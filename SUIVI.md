@@ -150,3 +150,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Corrigé au passage : le script de changement de version abîmait l'icône du plastron depuis la v2.5.0.
 - Passe complète, tout au vert : cartes 379, systeme 232, serveur 218, nba 213, cartesgestion 119, conseil 108, coach 106, confort 67, finances 65, japonais 52, quotidien 48, coeur 45, jarvis 43, assistant 41, carnets 32, lienweb 29, maj 23, curseur 20, lignesvides 20, financesformat 8. `finances` s'est figée une fois à l'ouverture du navigateur, avant de charger l'appli ; relancée, elle passe.
 - Reste à voir pour de vrai, une fois collé : une ligne que Claude écrit de lui-même.
+
+**v2.10.1** (24/12/2026), serveur en version 7 : à la demande de l'utilisateur, Jarvis lit les carnets de tous les rôles, puisqu'il suit les objectifs. Les autres lisent toujours le leur et le commun.
+- Chaque ligne porte « de » (coach, comptable, commun, toi) ; du professeur, Jarvis reçoit les points encore ouverts (`carnetProf`), pas les exercices.
+- Le carnet du comptable ne part que si l'accès aux finances est ouvert. Une réponse nourrie par l'argent est marquée (`avecArgent`) et ne repart plus dans les échanges une fois l'accès fermé. Une ligne qui parle d'argent se range toujours chez le comptable.
+- Épreuves relancées : serveur 225, plus jarvis, carnets, assistant, coeur et maj. Côté appli, seuls des textes ont changé.

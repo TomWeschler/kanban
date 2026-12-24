@@ -14,7 +14,7 @@
 // De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
 // budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
 // restreint à certains projets.
-const SV_VERSION='6';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets
+const SV_VERSION='7';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -306,13 +306,20 @@ const roleDe=type=>/^coach/.test(type)?'coach':type==='fin_question'?'finances':
 function carnets(ops,auj){ const l=derniers(lire('jarvis_carnets'),'id'), la={}, ote={}; l.forEach(x=>{ la[x.id]=1; }); opsDe(ops,'oubli').forEach(o=>{ ote[o.id]=1; });
   return l.concat(opsDe(ops,'carnet').filter(o=>!la['j'+o._id]).map(o=>({id:'j'+o._id,date:o._le,role:o.role,texte:String(o.texte||''),fin:o.fin||''})))
     .filter(x=>!ote[x.id]&&crActif(x,auj)).map(x=>CR_ROLES[x.role]?x:Object.assign({},x,{role:'jarvis'})).sort((a,b)=>String(a.date).localeCompare(String(b.date))); }
-// Chacun lit le sien et le commun, rien d'autre : l'argent ne sort pas du carnet du comptable.
-function carnetPour(ops,auj,type){ const r=roleDe(type), net=r==='finances'?fcSansAdp:x=>x;
-  return carnets(ops,auj).filter(x=>x.role==='tous'||x.role===r).slice(-40).map(x=>Object.assign({le:x.date,texte:net(x.texte.slice(0,300))},x.fin?{jusquau:x.fin}:{})); }
+// Jarvis suit les objectifs, qui dépendent de tout le reste : il lit tous les carnets, chaque ligne disant qui la
+// tient. Les autres lisent le leur et le commun. Celui du comptable ne sort que si les finances sont ouvertes.
+const SV_DE={tous:'commun',jarvis:'toi',coach:'coach',finances:'comptable'};
+function carnetPour(ops,auj,type){ const r=roleDe(type), chef=r==='jarvis', l=carnets(ops,auj), argent=l.some(x=>x.role==='finances')&&reglages(true).finances!=='rien';
+  return l.filter(x=>x.role==='finances'?argent&&(chef||r==='finances'):chef||x.role==='tous'||x.role===r).slice(chef?-60:-40)
+    .map(x=>{ const t=x.texte.slice(0,300); return Object.assign({le:x.date,texte:x.role==='finances'?fcSansAdp(t):t},chef?{de:SV_DE[x.role]}:{},x.fin?{jusquau:x.fin}:{}); }); }
+// Le carnet du professeur : les points qui bloquent encore, sans les exercices.
+function carnetProf(){ const l=lire('jp_erreurs').filter(x=>x.statut==='ouverte'&&x.point).map(x=>x.point).filter((x,i,a)=>a.indexOf(x)===i).slice(-15); if(!l.length)return null; const J=reglages().japonais||{}; return {cible:J.cible,examen:J.examen,a_revoir:l}; }
 // Ce que Claude retient de lui-même : deux lignes au plus, dans le carnet de son rôle, jamais deux fois la même.
 function carnetDe(actions,type,auj,ops){ const la=carnets(ops,auj).map(x=>jvPlat(x.texte)), r=roleDe(type);
   return (Array.isArray(actions)?actions:[]).filter(a=>a&&(a.type==='carnet'||a.type==='fiche')&&String(a.texte||'').trim()).map(a=>{ const texte=String(a.texte).replace(/\s+/g,' ').trim().slice(0,300);
-    return {role:a.tous===true&&r!=='finances'?'tous':r,texte,fin:jourOk(a.fin)&&a.fin>=auj?a.fin:a.fin===''||a.type==='fiche'?'':crFin(texte,null,auj)}; })
+    // Une ligne d'argent va au comptable, d'où qu'elle vienne : ailleurs, elle resterait lisible une fois l'accès fermé.
+    const chez=CR_ARGENT.test(jvPlat(texte))?'finances':a.tous===true&&r!=='finances'?'tous':r==='jarvis'&&CR_ROLES[a.role]?a.role:r;
+    return {role:chez,texte,fin:jourOk(a.fin)&&a.fin>=auj?a.fin:a.fin===''||a.type==='fiche'?'':crFin(texte,null,auj)}; })
     .filter(x=>{ const p=jvPlat(x.texte); if(la.indexOf(p)>=0)return false; la.push(p); return true; }).slice(0,2); }
 const SV_AUPRES={coach:['du coach','coach_question'],finances:['du comptable','fin_question'],jarvis:['de Jarvis','question'],tous:['de Jarvis','question']};
 function direNote(id,r,auj,c){ const ferme=r.role==='finances'&&c.finances==='rien';
@@ -489,9 +496,9 @@ const octets=t=>Utilities.newBlob(t).getBytes().length;
 // qui parlent d'argent ne repartent que si l'accès aux finances est encore ouvert.
 const SV_REPONDU=['partie','repondue','a_valider','validee','refusee'];
 const ageDe=o=>{ const n=Number(o.id); return n>1e12?Date.now()-n:Infinity; };          // l'identifiant d'une demande est l'instant où elle est née
-function echanges(id){ const l=lire('jarvis_demandes').filter(o=>/question$/.test(o.type)&&o.id!==String(id)&&SV_REPONDU.indexOf(o.etat)>=0&&ageDe(o)<86400000), fin=l.some(o=>o.type==='fin_question')&&reglages(true).finances!=='rien';
-  return l.filter(o=>o.type!=='fin_question'||fin).slice(-4).map(o=>{ const x={il_y_a_minutes:Math.round(ageDe(o)/60000),demande:o.texte.slice(0,500),reponse:o.reponse.slice(0,1200)||'(pas encore partie)'};
-    if(o.actions)x.proposition={a_valider:'sans réponse',validee:'acceptée',refusee:'refusée'}[o.etat]||''; return x; }); }
+function echanges(id){ const tu=jsonDe(prop('avecArgent'),[]), sou=o=>o.type==='fin_question'||tu.indexOf(o.id)>=0, l=lire('jarvis_demandes').filter(o=>/question$/.test(o.type)&&o.id!==String(id)&&SV_REPONDU.indexOf(o.etat)>=0&&ageDe(o)<86400000), fin=l.some(sou)&&reglages(true).finances!=='rien';
+  const g=l.filter(o=>fin||!sou(o)).slice(-4); return {argent:g.some(sou),liste:g.map(o=>{ const x={il_y_a_minutes:Math.round(ageDe(o)/60000),demande:o.texte.slice(0,500),reponse:o.reponse.slice(0,1200)||'(pas encore partie)'};
+    if(o.actions)x.proposition={a_valider:'sans réponse',validee:'acceptée',refusee:'refusée'}[o.etat]||''; return x; })}; }
 // « Et si j'en fais deux ? » juste après une question de sport reste une question de sport.
 function suiteDe(t){ const p=jvPlat(t); if(!/^(et|mais|alors|donc|du coup|sinon|ok)\b/.test(p)||/\b(taches?|objectifs?|habitudes?|journee|priorites?|papiers?)\b/.test(p))return 'question';
   const d=lire('jarvis_demandes').filter(o=>o.source==='telegram'&&/question$/.test(o.type)&&ageDe(o)<900000).pop(); return d?d.type:'question'; }
@@ -500,6 +507,8 @@ const SV_REPOS=' Aujourd\'hui est un jour sans travail (donnees.repos) : ne prop
 // Il lit son carnet à chaque demande, la préparation du dimanche comprise, et peut y ajouter une ligne.
 const SV_LIT=' « carnet » (dans donnees) est ce que tu sais déjà de lui, daté : tiens-en compte sans le réciter ; la ligne la plus récente l\'emporte.';
 const SV_NOTE=' Si « demande » ou « echanges » t\'apprend une chose qui comptera encore dans les prochaines semaines et que « carnet » ne dit pas (douleur, contrainte, préférence, décision), ajoute dans « actions », à côté de « contenu » s\'il y en a un, {"type":"carnet","texte":"une phrase courte, qui se comprend seule","fin":"AAAA-MM-JJ si cela passera, sinon vide"}, avec "tous":true si cela touche aussi le reste de sa vie. Deux lignes au plus, souvent aucune ; jamais une supposition, jamais ce que les données disent déjà. C\'est la seule action qui s\'écrit sans son accord : il en est prévenu, n\'en parle pas. Elle remplace « fiche ».';
+const SV_CHEF=' Tu es celui qui relie tout : ses objectifs dépendent de son corps, de son argent et de son japonais. « carnet » réunit les carnets de tous les rôles, et « de » dit qui tient la ligne ; donnees.professeur, s\'il est là, liste ce qui bloque en japonais. Croise-les avec ses objectifs, ses tâches et sa journée quand la demande s\'y prête, et signale ce qui se contredit (un objectif de sport et une douleur, une dépense et un projet). Pour un plan de sport, un calcul d\'argent ou une leçon, dis-lui de poser la question au coach, au comptable ou au professeur.';
+const SV_CHEZ=' Une ligne qui regarde surtout l\'un d\'eux va dans son carnet : ajoute "role":"coach" ou "role":"finances".';
 const SV_SUIVI=' Tu peux aussi y noter ce que tu viens de décider et pourquoi, si cela doit te servir la prochaine fois.';
 const noteAussi=type=>!/^jp|^coach_repas/.test(type);
 // Trop lourd pour Claude : on garde le plus récent, en serrant jusqu'à ce que ça passe.
@@ -511,6 +520,7 @@ function contexte(d,auj,type){
   if(/^jp/.test(type))return Object.assign(base,{japonais:japonais(auj)});
   if(/^coach/.test(type))return Object.assign(base,{coach:coach(d,auj,type)});
   if(type==='fin_question')return Object.assign(base,{finances:finances(),taches:d.taches.filter(x=>!x.completed_at).slice(0,60).map(t)});
+  const prof=carnetProf(); if(prof)base.professeur=prof;
   return Object.assign(base,{taches:d.taches.filter(x=>!x.completed_at).slice(0,150).map(t),terminees:d.taches.filter(x=>x.completed_at>=jvPlus(auj,-14)).slice(-80).map(x=>({titre:x.title,le:x.completed_at})),
     priorites:jvPriorites(d.taches,auj,d.priorites,type==='question'?d.cfg:null).liste.map(x=>x.title),
     habitudes:d.habitudes.map(h=>{ let du=0; for(let i=0;i<30;i++)if(seulementLe(h.frequency,jvPlus(auj,-i)))du++; return {titre:h.title,categorie:h.category,faites30j:d.coches.filter(c=>c.habit_id===h.id&&c.date>il30).length,prevues30j:du}; }),
@@ -529,8 +539,9 @@ function demander(type,texte,source,ligne){
   if(!url||!jeton||!retour)return refuser('L\'assistant n\'est pas encore branché (voir l\'étape 2 de l\'installation).');
   const k=jsonDe(prop('demandes'),{}), n=k.jour===auj?k.n:0; if(n>=(+c.demandesJour||15))return refuser(`Limite de ${c.demandesJour} demandes par jour atteinte : elle protège ton abonnement. Elle se règle dans l'appli.`);
   const id=ligne?ligne.id:nouvelId(), cle=Utilities.getUuid(), x=contexte(donnees(),auj,type), qst=/question$/.test(type);
-  if(qst){ const e=echanges(id); if(e.length)x.echanges=e; if(type==='question'&&jvRepos(auj,c))x.repos={reprise:jvReprise(auj),projets_du_travail:c.pro}; }
-  const corps=()=>JSON.stringify({type,demande:texte,consigne:(SV_CONSIGNES[type]||SV_CONSIGNES.question)+(x.echanges?SV_SUITE:'')+(x.repos?SV_REPOS:'')+(x.carnet?SV_LIT:'')+(noteAussi(type)?SV_NOTE+(qst?'':SV_SUIVI):''),id,cle,retour,donnees:x});
+  const chef=roleDe(type)==='jarvis'; let argent=type==='fin_question'||(x.carnet||[]).some(l=>l.de==='comptable');
+  if(qst){ const e=echanges(id); if(e.liste.length)x.echanges=e.liste; argent=argent||e.argent; if(type==='question'&&jvRepos(auj,c))x.repos={reprise:jvReprise(auj),projets_du_travail:c.pro}; }
+  const corps=()=>JSON.stringify({type,demande:texte,consigne:(SV_CONSIGNES[type]||SV_CONSIGNES.question)+(x.echanges?SV_SUITE:'')+(x.repos?SV_REPOS:'')+(x.carnet?SV_LIT:'')+(chef&&(x.carnet||x.professeur)?SV_CHEF:'')+(noteAussi(type)?SV_NOTE+(chef?SV_CHEZ:'')+(qst?'':SV_SUIVI):''),id,cle,retour,donnees:x});
   let ctx=corps(); [60,12,4].forEach(n=>{ if(octets(ctx)>60000){ alleger(x,n); ctx=corps(); } });
   // Tout est prêt : on l'écrit, puis on l'envoie. Un refus ou une panne de réseau referme la ligne.
   if(!ligne){ ajouter('jarvis_demandes',[[id,auj,source,type,texte,'partie','','',auj]]); svEcrit=true; } else majLigne('jarvis_demandes',ligne,{etat:'partie',reponse:'',actions:''});
@@ -538,6 +549,8 @@ function demander(type,texte,source,ligne){
   if(!code||code>=300){ const m=!code||code>=500?`Claude ne répond pas pour l'instant${code?' ('+code+')':''}.`:code===429?'Claude a refusé la demande (429) : la limite de ton abonnement est atteinte pour l\'instant.':code===401||code===403?`Claude a refusé la demande (${code}) : le jeton de l'étape 2 n'est plus bon.`:`Claude a refusé la demande (${code}).`;
     const l=lire('jarvis_demandes').filter(o=>o.id===String(id))[0]; if(l)majLigne('jarvis_demandes',l,{etat:'echec',reponse:m}); if(!muet)dire(m+(!code||code>=500?' Repose ta question dans quelques minutes.':'')); return false; }
   poser('demandes',JSON.stringify({jour:auj,n:n+1}));
+  // Une réponse nourrie par l'argent ne resservira pas si l'accès se ferme entre-temps.
+  if(argent)poser('avecArgent',JSON.stringify(jsonDe(prop('avecArgent'),[]).concat(String(id)).slice(-60)));
   const att=jsonDe(prop('attentes'),{}); att[id]={cle,le:Date.now(),source}; poser('attentes',JSON.stringify(att));
   if(!muet)dire('🤔 Je regarde. La réponse arrive ici, compte une à trois minutes.'); return true; }
 // La réponse de Claude. Tout est vérifié : le mot de passe unique, le type des
@@ -709,9 +722,10 @@ const CR_DEBUTS=[
 const crConfie=p=>CR_DEBUTS.some(x=>x.test(p))&&!/^je ne dois|\boubli|(?:\b(?:est|sont) a|:) [a-z]+(?:er|ir|re)\b/.test(p)&&!(/\bplus d(?:e |')/.test(p)&&crRole(p)==='jarvis');      // « je n'ai plus de lait » est une course
 const CR_AMORCE=/^(?:(?:et|mais|bon|non|oui|ah|en fait|au fait|d'ailleurs|sinon|desolee?|salut|bonjour|coucou)[\s,:]+)+/;   // « mais j'ai mal au genou »
 const CR_CORPS=/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|douloureu\w*|gene|blesse\w*|blessures?|genoux?|dos|epaules?|chevilles?|poignets?|coudes?|hanches?|nuque|mollets?|cuisses?|tendin\w*|entorse|migraine|fatigue\w*|creve\w*|dormi|dors|sommeil|insomnie\w*|allergi\w*|intoleran\w*|vegeta\w*|courir|rameur|squats?|kettlebells?|entrainer|poids|pese|kilos?|kg)\b/;
+const CR_ARGENT=/€|\b(?:euros?|loyer|salaire|primes?|credit|decouvert|epargn\w*|virements?|impots?)\b/;
 // À qui la note s'adresse. L'argent d'abord : il ne doit pas sortir du carnet du comptable.
 function crRole(t){ const p=jvPlat(t), moi=/\b(?:je|me|moi|mon|ma|mes)\b|\b[jm]'|^(?:mal|pas|plus|fatigue|creve|blesse|courbature)/.test(p);
-  if(/€|\b(?:euros?|loyer|salaire|primes?|credit|decouvert|epargn\w*|virements?|impots?)\b/.test(p))return 'finances';
+  if(CR_ARGENT.test(p))return 'finances';
   if(/\b(?:malade|fievre|grippe|gastro)\b/.test(p))return 'tous';
   if(moi&&(CR_CORPS.test(p)||coParle(p)))return 'coach'; if(fcParle(p))return 'finances';
   return /\b(?:dispo\w*|indispo\w*|absente?|conges?|vacances|deplacement|voyage|teletravail|pars|partirai|rentre|rentrerai|pas la|pourrai (?:pas|plus)|peux (?:pas|plus)|horaires?|travaill\w*|habite|demenag\w*)\b/.test(p)?'tous':'jarvis'; }

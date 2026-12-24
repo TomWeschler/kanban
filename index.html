@@ -5156,9 +5156,10 @@ const CR_DEBUTS=[
 const crConfie=p=>CR_DEBUTS.some(x=>x.test(p))&&!/^je ne dois|\boubli|(?:\b(?:est|sont) a|:) [a-z]+(?:er|ir|re)\b/.test(p)&&!(/\bplus d(?:e |')/.test(p)&&crRole(p)==='jarvis');      // « je n'ai plus de lait » est une course
 const CR_AMORCE=/^(?:(?:et|mais|bon|non|oui|ah|en fait|au fait|d'ailleurs|sinon|desolee?|salut|bonjour|coucou)[\s,:]+)+/;   // « mais j'ai mal au genou »
 const CR_CORPS=/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|douloureu\w*|gene|blesse\w*|blessures?|genoux?|dos|epaules?|chevilles?|poignets?|coudes?|hanches?|nuque|mollets?|cuisses?|tendin\w*|entorse|migraine|fatigue\w*|creve\w*|dormi|dors|sommeil|insomnie\w*|allergi\w*|intoleran\w*|vegeta\w*|courir|rameur|squats?|kettlebells?|entrainer|poids|pese|kilos?|kg)\b/;
+const CR_ARGENT=/€|\b(?:euros?|loyer|salaire|primes?|credit|decouvert|epargn\w*|virements?|impots?)\b/;
 // À qui la note s'adresse. L'argent d'abord : il ne doit pas sortir du carnet du comptable.
 function crRole(t){ const p=jvPlat(t), moi=/\b(?:je|me|moi|mon|ma|mes)\b|\b[jm]'|^(?:mal|pas|plus|fatigue|creve|blesse|courbature)/.test(p);
-  if(/€|\b(?:euros?|loyer|salaire|primes?|credit|decouvert|epargn\w*|virements?|impots?)\b/.test(p))return 'finances';
+  if(CR_ARGENT.test(p))return 'finances';
   if(/\b(?:malade|fievre|grippe|gastro)\b/.test(p))return 'tous';
   if(moi&&(CR_CORPS.test(p)||coParle(p)))return 'coach'; if(fcParle(p))return 'finances';
   return /\b(?:dispo\w*|indispo\w*|absente?|conges?|vacances|deplacement|voyage|teletravail|pars|partirai|rentre|rentrerai|pas la|pourrai (?:pas|plus)|peux (?:pas|plus)|horaires?|travaill\w*|habite|demenag\w*)\b/.test(p)?'tous':'jarvis'; }
@@ -12241,7 +12242,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=6;                                    // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=7;                                    // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -12452,7 +12453,7 @@ function crVolet(role,note=''){ const l=crDe([role,'tous']).filter(x=>crActif(x,
   return `<details class="fc-d cr-v"${crOuv[role]?' open':''} ontoggle="crOuv['${role}']=this.open"><summary>📒 ${CR_ROLES[role]}${l.length?` (${l.length})`:''}</summary>${note?`<div class="clo-p">${note}</div>`:''}${l.length?l.map(x=>crLigne(x,true)).join(''):'<div class="clo-p">Rien pour l\'instant. Une phrase sur toi, ici ou sur Telegram, et il s\'en souvient.</div>'}<div class="clo-h"><button class="clo-b" type="button" onclick="crAjouter('${role}')">＋ Une ligne</button></div></details>`; }
 function crPage(){ const tous=crDe(Object.keys(CR_ROLES)), l=tous.filter(x=>crActif(x,td())), vieux=tous.filter(x=>x.fin&&x.fin<td()&&x.fin>=plusDays(-60));
   return `<div class="mh-sec">Les carnets</div>
-    <div class="clo-p">Ce que tu dis de toi, « j'ai mal au genou », « retiens que… », et ce que chacun retient de vos échanges. Ils relisent leur carnet à chaque réponse ; le commun est lu par tous, celui du comptable par lui seul.${jvBranche()&&jvVersion()<6?' Il faut d\'abord mettre le serveur à jour.':''}</div>
+    <div class="clo-p">Ce que tu dis de toi, « j'ai mal au genou », « retiens que… », et ce que chacun retient de vos échanges. Ils relisent leur carnet à chaque réponse ; Jarvis les lit tous, pour les relier à tes objectifs ; les autres lisent le leur et le commun. Celui du comptable reste fermé tant que tes finances le sont.${jvBranche()&&jvVersion()<7?' Il faut d\'abord mettre le serveur à jour.':''}</div>
     ${Object.keys(CR_ROLES).map(r=>{ const x=l.filter(y=>y.role===r); return x.length?`<div class="cr-t">${CR_ROLES[r]}${r==='finances'&&jvCfg().finances==='rien'?' <em>fermé : l\'accès aux finances est coupé</em>':''}</div>${x.map(y=>crLigne(y)).join('')}`:''; }).join('')}
     ${vieux.length?`<details class="fc-d cr-v"${crOuv.vieux?' open':''} ontoggle="crOuv.vieux=this.open"><summary>Passé, plus personne ne le lit (${vieux.length})</summary>${vieux.map(y=>crLigne(y)).join('')}</details>`:''}
     <div class="clo-h"><button class="clo-b" onclick="crAjouter('tous')">＋ Une ligne</button></div>`; }
@@ -12752,7 +12753,7 @@ const FICHES={
         badge:n&&n.dans<=30?[n.dans<=7?'ko':'att',`🎂 ${n.dans===0?'aujourd\'hui':n.dans===1?'demain':'dans '+n.dans+' j'}${n.age?` · ${n.age} ans`:''}`]:tard?['att','à appeler']:n?['','🎂 '+jvDateFr(n.le,td())]:null,
         gestes:[['✓ Nouvelles prises','vu']]}; }},
   jarvis_carnets:{titre:'Carnets',un:'ligne',genre:'e',vide:'',page:'jarvis',manque:'Écris ce qu\'il faut retenir',T:JV_CARNET,
-    champs:[['texte','À retenir','long','Je préfère m\'entraîner le matin'],['role','Qui le lit','choix',[['tous','Tous'],['jarvis','Jarvis, pour les tâches'],['coach','Le coach'],['finances','Le comptable']],()=>crDefaut],['fin','Jusqu\'au (vide : toujours)','date']],
+    champs:[['texte','À retenir','long','Je préfère m\'entraîner le matin'],['role','Qui le lit','choix',[['tous','Tous'],['jarvis','Jarvis seul'],['coach','Le coach et Jarvis'],['finances','Le comptable et Jarvis']],()=>crDefaut],['fin','Jusqu\'au (vide : toujours)','date']],
     ligne:x=>({titre:x.texte,sous:CR_ROLES[x.role]||CR_ROLES.jarvis})},
   decisions:{titre:'Décisions',un:'décision',genre:'e',vide:'Noter ce qu\'on décide, pourquoi, et ce qu\'on en attend — puis relire plus tard. C\'est la relecture qui apprend quelque chose. Rien d\'ici ne part vers Telegram ni vers l\'assistant.',
     T:tableau('decisions','Décisions',['id','date','titre','contexte','options','choix','attendu','confiance','relire','resultat','lecon','statut','updated_at']),
@@ -28425,7 +28426,7 @@ function fcImpotsHtml(){
 // et le serveur ne lit que lui : il n'ouvre jamais le classeur des finances pour
 // répondre. « Les totaux » ne nomment ni compte, ni marchand, ni projet. Revenir à
 // « rien » vide l'onglet. Le nom de l'employeur est retiré partout.
-const FC_PART='fin_resume', FC_ACCES=[['rien','Rien','Jarvis ne sait rien de ton argent.'],['totaux','Les totaux','Argent disponible, placé, risqué ; dépenses et épargne par mois. Ni compte, ni marchand, ni ligne.'],['tout','Tout','En plus : tes comptes, tes abonnements, tes projets, et tes lignes des 90 derniers jours.']];
+const FC_PART='fin_resume', FC_ACCES=[['rien','Rien','Jarvis ne sait rien de ton argent.'],['totaux','Les totaux','Argent disponible, placé, risqué ; dépenses et épargne par mois. Ni compte, ni marchand, ni ligne. Jarvis lit aussi le carnet du comptable.'],['tout','Tout','En plus : tes comptes, tes abonnements, tes projets, et tes lignes des 90 derniers jours.']];
 const fcPropre=x=>JSON.parse(JSON.stringify(x),(k,v)=>typeof v==='string'?fcSansAdp(v):v);
 const fcIA=()=>jvBranche()&&jvVersion()>=3&&jvCfg().finances!=='rien';
 const jvType=t=>fcIA()&&!coDemande(t)&&fcParle(t)?'fin_question':'question';
@@ -29762,7 +29763,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.10.0';
+const APP_VERSION='v2.10.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

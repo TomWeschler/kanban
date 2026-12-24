@@ -122,16 +122,19 @@ carnet, deux au plus par réponse. Il te la montre, et « Effacer » la retire.
 
 ## Quatre rôles, et leurs carnets
 
-C'est le même Claude, mais chaque rôle a ses consignes et ne reçoit que ses données.
+C'est le même Claude, mais chaque rôle a ses consignes et ne reçoit que ses données. Jarvis relie
+l'ensemble : tes objectifs dépendent du sport, de l'argent et du japonais, il lit donc tous les carnets.
 
 | Rôle | Quand | Ce qu'il lit | Son carnet |
 |---|---|---|---|
-| **Jarvis** | tes tâches, ta journée, la revue du dimanche | tâches, habitudes, objectifs, mesures, papiers, proches | carnet de Jarvis |
+| **Jarvis** | tes tâches, ta journée, la revue du dimanche | tâches, habitudes, objectifs, mesures, papiers, proches, et **les carnets des trois autres** | carnet de Jarvis |
 | **Le coach** | sport, repas, corps, la semaine du dimanche | séances, repas, poids, sommeil, ligne directrice | carnet du coach |
 | **Le comptable** | une question d'argent | tes finances si tu les ouvres, et tes tâches | carnet du comptable |
 | **Le professeur** | le japonais | leçons, erreurs, Anki | son carnet d'erreurs |
 
-Ta fiche et le **carnet commun** sont lus par les quatre.
+Ta fiche et le **carnet commun** sont lus par les quatre. Le carnet du comptable ne parvient à personne,
+Jarvis compris, tant que l'accès à tes finances est fermé. Du professeur, Jarvis reçoit la liste des
+points qui bloquent, pas les exercices.
 
 | Tu écris | Il se passe |
 |---|---|
@@ -168,11 +171,14 @@ deux semaines de repas et de pesées. Ce sont des repères, pas un avis médical
 
 Par défaut, Jarvis ne sait **rien** de ton argent. Tu choisis dans l'appli, ⋯ → **Jarvis** → **Mes finances** :
 
-| Réglage | Ce qui part, et seulement pour une question d'argent |
+| Réglage | Ce qui part pour une question d'argent |
 |---|---|
 | **Rien** | rien |
 | **Les totaux** | argent disponible, placé, risqué ; dépenses et épargne par mois ; plan de la paie. Ni compte, ni marchand, ni ligne |
 | **Tout** | en plus : tes comptes, tes abonnements, tes projets, tes simulations, et tes lignes des 90 derniers jours |
+
+Dès que l'accès est ouvert, le carnet du comptable part aussi avec les questions posées à Jarvis. Les
+montants de ce tableau, eux, ne partent que pour une question d'argent.
 
 Ensuite, demande : « je peux me permettre 800 € de voyage en mars ? », sur Telegram, sur la page
 Jarvis ou dans **Finances** → **Ce mois**. Une question posée sur Telegram reçoit sa réponse sur Telegram.
