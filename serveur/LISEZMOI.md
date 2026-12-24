@@ -9,7 +9,36 @@ Il fait ce que l'appli ne peut pas faire quand elle est fermée :
 - **rappeler** une tâche du jour à son heure (« payer la cantine vendredi 18h ») ;
 - **sauvegarder** chaque nuit les deux classeurs (Kanban et Finances) ;
 - **interroger l'assistant**, sur ton abonnement Claude (étape 2, facultative) ;
-- **tenir le rôle de coach** : la séance du jour, l'assiette, la semaine à venir.
+- **préparer** la revue de la semaine, tes séances, le menu, une leçon de japonais.
+
+## Parler au bot
+
+Écris-lui comme à quelqu'un. Il n'y a qu'un interlocuteur : aucune commande à connaître, et
+personne à désigner. `aide` rappelle tout ce qui suit.
+
+| Tu veux | Tu écris | Il répond |
+|---|---|---|
+| **Noter** | `payer la cantine vendredi 18h` · `rappelle-moi dans 2 h de sortir le linge` · `mangé 3 œufs et du riz` · `poids 82,4` · `note : …` | tout de suite |
+| **Voir** | `bonjour` · `j'ai quoi demain ?` · `et lundi ?` · `ma semaine` · `ma séance` · `mon assiette` · `mes objectifs` · `mes habitudes` | tout de suite |
+| **Changer** | `c'est fait pour la cantine` · `décale le dentiste à jeudi 10h` · `reporte tout à demain` · `supprime le rendez-vous` | tout de suite |
+| **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
+| **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
+| **Raconter** | `j'ai mal au genou` · `pas dispo mardi` · `retiens que je préfère le matin` | tout de suite, et il s'en souvient |
+
+Quelques réflexes :
+
+- **`oui` ou `non`** répond à sa dernière proposition. Les boutons numérotés valident une seule ligne.
+- **`annule`** défait ce qui vient d'être noté ou changé. Supprimer demande toujours confirmation.
+- **Une date ou une heure seule** (`plutôt mardi`, `18h`) corrige la tâche dont vous venez de parler.
+- **S'il te pose une question**, réponds simplement : il garde le fil. Pour revenir sur un ancien
+  message, utilise « Répondre » de Telegram.
+- **S'il a mal compris** : `tâche : …` force une tâche, `? …` force une question, et le bouton « C'était une
+  question » rattrape une tâche créée à tort.
+- **La voix** : prends le micro du clavier, qui écrit ce que tu dis. Un message vocal n'est pas lu.
+- **Le menu « / »** garde les raccourcis : `/jour`, `/taches`, `/semaine`, `/seance`, `/repas`…
+
+Ce qui reste dans l'appli : créer un objectif, remplir ton profil et ta fiche, ouvrir l'accès à tes
+finances, faire les exercices de japonais.
 
 ## Ce qui sort, et ce qui ne sort pas
 
@@ -36,8 +65,7 @@ script », visibles de toi seul. Ne les colle jamais ici, ni dans une conversati
 - **Une panne chez Google.** Ton message est gardé et retenté pendant une heure. S'il ne passe
   toujours pas, le bot te rend le texte. Une préparation ratée est retentée quatre fois,
   toutes les demi-heures.
-- **Les carnets.** Ce que tu dis de toi ne devient plus une tâche : la ligne va au carnet de celui
-  que ça regarde, et y reste. Voir plus bas.
+- **Sa mémoire.** Ce que tu dis de toi ne devient pas une tâche : il le retient. Voir plus bas.
 - **Vos échanges.** Une question part avec les quatre derniers échanges des dernières
   vingt-quatre heures. Ceux qui parlent d'argent n'y sont plus si tu fermes l'accès aux finances.
 
@@ -83,7 +111,8 @@ lisibles : sans le mot de passe que le serveur a tiré au sort, elle ne fait rie
 
 Pas de clé à payer : chaque question ouvre une **tâche planifiée** de ton compte
 Claude, qui répond puis s'arrête. Ça compte dans les limites de ton abonnement,
-d'où un plafond de 15 demandes par jour, réglable dans l'appli.
+d'où un plafond de 15 demandes par jour, réglable dans l'appli. Une fois atteint, le bot propose
+« 5 de plus aujourd'hui ».
 
 Il faut avoir fait l'étape 1, et les points 1 et 2 de l'étape 1 bis (Claude répond
 sur l'adresse de l'application web).
@@ -107,67 +136,53 @@ la réponse arrive. Dans l'appli, c'est la page **Jarvis** (G puis J).
 
 **À quel moment** : à chaque demande, le serveur relit ton classeur, en tire ce qui sert et
 l'envoie avec ta question. Claude ne garde rien d'une demande à l'autre : sa mémoire, ce sont ta
-fiche, les carnets et vos derniers échanges, que le serveur lui remet à chaque fois.
+fiche, ce que le bot a retenu et vos derniers échanges, que le serveur lui remet à chaque fois.
 
-**Ce qu'il reçoit** : tes tâches, habitudes, objectifs, mesures
-(90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière
-nouvelle), ta fiche, son carnet, et ton japonais pour les demandes de japonais. Pour les demandes de
-sport ou de repas, seulement le coach : ton profil (taille, année de naissance, objectif…),
-tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil. Tes finances :
-seulement si tu l'as choisi, voir plus bas. **Jamais** : l'onglet ADP, les notes, les décisions.
+**Ce qu'il reçoit** : ce que ta question touche, et rien de plus.
 
-**Ce qu'il peut faire** : proposer. Une tâche, un report, une note ne s'appliquent
-qu'après ton « Valider », dans l'appli ou sur Telegram. Seule exception : une ligne à son
-carnet, deux au plus par réponse. Il te la montre, et « Effacer » la retire.
-
-## Quatre rôles, et leurs carnets
-
-C'est le même Claude, mais chaque rôle a ses consignes et ne reçoit que ses données. Jarvis relie
-l'ensemble : tes objectifs dépendent du sport, de l'argent et du japonais, il lit donc tous les carnets.
-
-| Rôle | Quand | Ce qu'il lit | Son carnet |
-|---|---|---|---|
-| **Jarvis** | tes tâches, ta journée, la revue du dimanche | tâches, habitudes, objectifs, mesures, papiers, proches, et **les carnets des trois autres** | carnet de Jarvis |
-| **Le coach** | sport, repas, corps, la semaine du dimanche | séances, repas, poids, sommeil, ligne directrice | carnet du coach |
-| **Le comptable** | une question d'argent | tes finances si tu les ouvres, et tes tâches | carnet du comptable |
-| **Le professeur** | le japonais | leçons, erreurs, Anki | son carnet d'erreurs |
-
-Ta fiche et le **carnet commun** sont lus par les quatre. Le carnet du comptable ne parvient à personne,
-Jarvis compris, tant que l'accès à tes finances est fermé. Du professeur, Jarvis reçoit la liste des
-points qui bloquent, pas les exercices.
-
-| Tu écris | Il se passe |
+| Ta question parle de | Ce qui part |
 |---|---|
-| `j'ai mal au genou depuis hier` | carnet du coach, quatre semaines |
-| `pas dispo mardi` | carnet commun, jusqu'à mardi |
-| `retiens que je préfère le matin` | carnet de Jarvis, jusqu'à ce que tu l'effaces |
-| `mon loyer passe à 900 €` | carnet du comptable, lu seulement si tes finances sont ouvertes |
-| `/carnet` | tout ce qui est retenu, avec un bouton pour effacer |
-| `tâche : …` | une tâche, quoi que dise la phrase |
+| ta journée, tes objectifs, un peu de tout | tâches, habitudes, objectifs, mesures (90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière nouvelle) |
+| ton sport, ton corps, tes repas | ton profil, tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil |
+| ton argent | tes finances, seulement si tu les as ouvertes (voir plus bas), et tes tâches |
+| le japonais | tes leçons, tes erreurs, Anki |
+
+Ta fiche part toujours. Une question qui touche plusieurs sujets part avec chacun d'eux. S'il manque
+quand même quelque chose, le serveur renvoie la même question avec le reste, une fois, sans rien te
+demander ; cela compte pour une demande de plus. **Jamais** : l'onglet ADP, les notes, les décisions.
+
+**Ce qu'il peut faire** : proposer. Créer, déplacer, modifier ou supprimer une tâche ne
+s'applique qu'après ton « oui », dans l'appli ou sur Telegram. Seule exception : il retient de lui-même
+deux lignes au plus par réponse. Il te les montre, et « Effacer » les retire.
+
+## Ce qu'il retient de toi
+
+| Tu écris | Il retient |
+|---|---|
+| `j'ai mal au genou depuis hier` | sous « Sport et santé », quatre semaines |
+| `pas dispo mardi` | sous « Toute ta vie », jusqu'à mardi |
+| `retiens que je préfère le matin` | sous « Organisation », jusqu'à ce que tu l'effaces |
+| `mon loyer passe à 900 €` | sous « Argent », relu seulement si tes finances sont ouvertes |
+| `que sais-tu de moi ?` | il te montre tout, avec un bouton pour effacer |
 
 Chaque ligne arrive avec trois boutons : demander un avis tout de suite, « C'est une tâche » s'il
-s'est trompé, « Annuler ». Tout se lit et se corrige dans l'appli, page **Jarvis**, et chez le coach et
-le comptable.
+s'est trompé, « Annuler ». Tout se lit et se corrige dans l'appli, page **Jarvis**.
 
-## Le coach
+## Le sport et les repas
 
-Rien à installer : remplis ton profil dans l'appli (**Sport** → **Coach** → **Profil**).
-Sur Telegram :
+Rien à installer : remplis ton profil dans l'appli (**Sport** → **Coach** → **Profil**). Sans lui, le
+bot ne peut préparer ni séances ni menu, et te le dit.
 
-| Tu écris | Il se passe |
-|---|---|
-| `/seance` | la séance du jour, avec tes charges ; des boutons pour la raccourcir, la faire à la maison ou la noter |
-| `mangé 3 œufs et du riz` | le repas est estimé et noté ; un plat inconnu est estimé par Claude |
-| `/repas` | où tu en es de la journée, et de quoi la finir |
-| `je fais quoi pour mes courbatures ?` | la question va au coach |
+`ma séance` donne celle du jour avec tes charges, et des boutons pour la raccourcir, la faire à la
+maison ou la noter. `mangé …` estime le repas ; un plat inconnu est estimé par Claude.
 
 Le dimanche à 18 h, il propose les séances de la semaine, et le menu avec sa liste de
-courses si tu l'as coché (⋯ → Jarvis). Rien ne s'écrit sans ton « Valider ».
+courses si tu l'as coché (⋯ → Jarvis). Rien ne s'écrit sans ton « oui ».
 
 Les besoins viennent d'une formule (Mifflin-St Jeor), puis de tes propres chiffres après
 deux semaines de repas et de pesées. Ce sont des repères, pas un avis médical.
 
-## Le conseiller financier
+## Ton argent
 
 Par défaut, Jarvis ne sait **rien** de ton argent. Tu choisis dans l'appli, ⋯ → **Jarvis** → **Mes finances** :
 
@@ -177,17 +192,17 @@ Par défaut, Jarvis ne sait **rien** de ton argent. Tu choisis dans l'appli, ⋯
 | **Les totaux** | argent disponible, placé, risqué ; dépenses et épargne par mois ; plan de la paie. Ni compte, ni marchand, ni ligne |
 | **Tout** | en plus : tes comptes, tes abonnements, tes projets, tes simulations, et tes lignes des 90 derniers jours |
 
-Dès que l'accès est ouvert, le carnet du comptable part aussi avec les questions posées à Jarvis. Les
-montants de ce tableau, eux, ne partent que pour une question d'argent.
+Dès que l'accès est ouvert, ce qu'il a retenu de ton argent part aussi avec tes questions générales. Les
+montants de ce tableau, eux, ne partent que pour une question qui touche à l'argent.
 
 Ensuite, demande : « je peux me permettre 800 € de voyage en mars ? », sur Telegram, sur la page
 Jarvis ou dans **Finances** → **Ce mois**. Une question posée sur Telegram reçoit sa réponse sur Telegram.
 
 L'appli écrit ce résumé dans l'onglet `fin_resume` quand tu ouvres la page Finances ; le serveur ne lit que
 lui pour répondre. Le nom de ton employeur en est retiré. Revenir à **Rien** vide l'onglet et coupe l'accès
-tout de suite, carnet du comptable compris. Ce qui est déjà parti dans une question ne se reprend pas.
+tout de suite, ce qu'il a retenu compris. Ce qui est déjà parti dans une question ne se reprend pas.
 
-Il raisonne en familles et en montants. Il ne conseille aucun titre, et ce n'est pas un avis fiscal.
+Il raisonne en familles de dépenses et en montants. Il ne conseille aucun titre, et ce n'est pas un avis fiscal.
 
 ## Étape 3 — Google Health (facultatif, sans serveur)
 

@@ -155,3 +155,13 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Chaque ligne porte « de » (coach, comptable, commun, toi) ; du professeur, Jarvis reçoit les points encore ouverts (`carnetProf`), pas les exercices.
 - Le carnet du comptable ne part que si l'accès aux finances est ouvert. Une réponse nourrie par l'argent est marquée (`avecArgent`) et ne repart plus dans les échanges une fois l'accès fermé. Une ligne qui parle d'argent se range toujours chez le comptable.
 - Épreuves relancées : serveur 225, plus jarvis, carnets, assistant, coeur et maj. Côté appli, seuls des textes ont changé.
+
+**v2.11.0** (24/12/2026), serveur en version 8, à coller à la place de la version en service (les 5, 6 et 7 n'ont pas à l'être). Le bot Telegram devient le point d'entrée, et la séparation des rôles ne se voit plus.
+- Un seul interlocuteur. `aiguiller` (`serveur/commun.js`) choisit le spécialiste pour une question d'un seul sujet, Jarvis avec les données de chacun pour les autres. S'il manque un sujet à Claude, il rend l'action `passer` et le serveur renvoie la même question, une seule fois. Finances fermées : elles ne partent jamais, même réclamées.
+- Le bot comprend sans commande (`entendre` dans `Code.gs`) : voir sa journée ou sa semaine, dire que c'est fait, décaler, supprimer (avec confirmation), annuler, répondre oui ou non, reprendre un numéro de la liste, préparer une semaine de sport, un menu, un bilan, une leçon. Ce qui se lit dans le classeur se répond sans appeler Claude.
+- Nouvelles opérations `modifier` et `supprimer` ; chacune garde ce qu'elle remplace (`av`) pour que l'appli puisse la défaire.
+- Un rappel demandé (« rappelle-moi dans 2 h ») sonne même si les rappels sont réglés sur « jamais ».
+- Les carnets portent le nom de leur sujet : Toute ta vie, Organisation, Sport et santé, Argent. La fatigue s'oublie en trois jours, une douleur en quatre semaines.
+- La limite quotidienne se repousse de cinq demandes depuis le bot. Le menu « / » se pose seul.
+- Passe complète : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, confort 67, finances 65, japonais 52, jarvis 49, quotidien 48, coeur 45, assistant 41, carnets 32, lienweb 29, maj 23, curseur 20, lignesvides 20, financesformat 8, serveur 305. `japonais` avait montré un bouton qui débordait sur téléphone, corrigé ; après cette passe, seules les suites touchées par les dernières retouches ont été rejouées.
+- Pas vérifié pour de vrai : tout est joué sur un Google, un Telegram et un Claude simulés. À regarder après la mise en place : le menu « / », un rappel demandé, une question mixte.

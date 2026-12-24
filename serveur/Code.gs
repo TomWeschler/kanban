@@ -227,6 +227,7 @@ function dire(texte,boutons,md){
   const parts=[]; let t=String(texte); while(t.length>3900){ let k=t.lastIndexOf('\n',3900); if(k<1000)k=3900; parts.push(t.slice(0,k)); t=t.slice(k); } parts.push(t);
   parts.forEach((x,i)=>{ const c={chat_id:chat,text:md===true?mdHtml(x):x,disable_web_page_preview:true,parse_mode:'HTML'};
     if(i===parts.length-1&&boutons&&boutons.length)c.reply_markup={inline_keyboard:boutons};
+    if(c.reply_markup){ const l=boutons.map(k=>/^✓ \d+\. /.test(k[0].text)&&k[0].callback_data.slice(2)).filter(Boolean); if(l.length)poser('liste',JSON.stringify({ids:l,le:Date.now()})); }
     try{ tg('sendMessage',c); }catch(e){ if(!md||!/pars|entit/i.test(e.message))throw e; delete c.parse_mode; c.text=md===2?x.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):mdNu(x); tg('sendMessage',c); } }); }   // mise en forme refusée : le texte nu, plutôt que rien
 const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu parles ni quelle commande utiliser.
 
@@ -318,7 +319,7 @@ function ranger(r,auj,c){
   if(r.type==='fait'){ if(SV_SEANCE.test(jvPlat(r.titre)))return noterSeance('done',auj,true);
     const d=donnees(), l=jvTrouver(r.titre,d.taches.filter(t=>!t.completed_at)); if(l.length===1)return cocher(l[0]);
     const h=l.length?[]:jvTrouver(r.titre,d.habitudes); if(h.length===1){ if(d.coches.some(x=>x.habit_id===h[0].id&&x.date===auj))return dire(`« ${html(h[0].title)} » était déjà cochée.`); const id=noterOp('habitude',{id:h[0].id,date:auj}); return dire(`🔁 ${html(h[0].title)}, cochée`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
-    return l.length?dire('Laquelle ?',l.slice(0,6).map(t=>[{text:t.title.slice(0,40),callback_data:'f:'+t.id}])):dire(`Je ne trouve pas de tâche ouverte avec « ${html(r.titre)} ».`); }
+    return l.length?dire('Laquelle ?',l.slice(0,6).map(t=>[{text:nommer(t,l,auj),callback_data:'f:'+t.id}])):dire(`Je ne trouve pas de tâche ouverte avec « ${html(r.titre)} ».`); }
   // « J'ai payé la cantine » : la tâche existe, elle est faite. Sinon c'est un souvenir, pas une chose à faire.
   const passe=r.type==='tache'&&r.due===null&&SV_PASSE.exec(r.texte.replace(/’/g,"'")); if(passe){ const o=donnees().taches.filter(t=>!t.completed_at), l=jvTrouver(passe[1].replace(/ée?s?$/i,'')+' '+passe[2],o), k=l.length?l:jvTrouver(passe[2],o);
     if(l.length===1)return cocher(l[0]); if(k.length&&k.length<7)return dire('C\'est fait ?',k.map(t=>[{text:'✓ '+t.title.slice(0,40),callback_data:'f:'+t.id}]));
@@ -342,6 +343,14 @@ const SV_POLI=/^(?:merci|parfait|super|top|nickel|genial|cool|bravo|beaucoup|bie
 const vueDe=()=>{ const v=jsonDe(prop('vue'),null); return v&&Date.now()-v.le<900000?v:{}; }, vue=()=>vueDe().id||'';           // la tâche dont on vient de parler
 const voir=(id,o)=>poser('vue',JSON.stringify(Object.assign({id:String(id),le:Date.now()},o)));
 const ouverte=id=>id?donnees().taches.filter(t=>String(t.id)===String(id)&&!t.completed_at)[0]:null;
+// Les numéros de la dernière liste montrée : « la première est faite », « 1 et 3 faits », « décale la 2 à lundi ».
+const SV_RANG="(?:(?:la|le|les) )?(?:premiere?|deuxieme|seconde?|troisieme|quatrieme|cinquieme|\\d{1,2}(?:e|eme|re|ere|er)?)", SV_RANGS={premier:1,premiere:1,deuxieme:2,second:2,seconde:2,troisieme:3,quatrieme:4,cinquieme:5};
+const SV_RANG_FAIT=new RegExp(`^(?:(?:c'est )?(?:fait|fini|termine)(?: pour)? (${SV_RANG}(?:(?:,| et|, et) ${SV_RANG})*)|(${SV_RANG}(?:(?:,| et|, et) ${SV_RANG})*)(?: (?:c'est|est|sont))? (?:faite?s?|finie?s?|terminee?s?|ok))$`);
+const SV_RANG_CHANGE=new RegExp(`^(decale|reporte|repousse|deplace|avance|mets|passe|supprime|efface|enleve) ((?:la|le) ${SV_RANG.replace(/^\(\?:\(\?:la\|le\|les\) \)\?/,'')})( .+)?$`);
+function rangs(x){ const v=jsonDe(prop('liste'),{}); if(!v.ids||Date.now()-v.le>3600000)return []; const n=x.split(/,| et /).map(y=>y.trim().replace(/^(?:la|le|les) /,'')).filter(Boolean).map(y=>SV_RANGS[y]||parseInt(y,10)), o=n.map(k=>v.ids[k-1]&&ouverte(v.ids[k-1])); return o.every(Boolean)?o:[]; }
+function parRang(q,auj){ let m=SV_RANG_FAIT.exec(q), l; if(m&&(l=rangs(m[1]||m[2])).length){ l.forEach(cocher); return true; }
+  if(!(m=SV_RANG_CHANGE.exec(q))||!(l=rangs(m[2])).length)return false; voir(l[0].id); if(/^(?:sup|eff|enl)/.test(m[1])){ dire('Supprimer cette tâche ?',[[{text:'🗑 '+l[0].title.slice(0,40),callback_data:'k:'+l[0].id}],[{text:'Garder',callback_data:'z:Gardée'}]]); return true; }
+  const s='decale'+(m[3]||''); return changer(s,s,auj); }
 function cocher(t){ const id=noterOp('fait',{id:t.id}); return dire(`✓ ${html(t.title)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
 function entendre(t,auj){
   const p=jvPlat(t).replace(/^(?:(?:dis|ok|hey|hello)\s+)?jarvis\s*[,:]?\s+/,'').replace(/[,\s]+(?:s'il te plait|stp|svp|jarvis)(?=[\s?.!]*$)/,'').replace(/[\s.!…]+$/,'').trim(), q=p.replace(/\s*\?+$/,'');
@@ -352,11 +361,16 @@ function entendre(t,auj){
     if(l){ const n=jsonDe(l.actions,[]).filter(Boolean), d=donnees().taches, rep=trancher(l.id,oui); dire(oui?`✓ ${rep} :\n${n.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d))).join('\n')}`:rep+'.'); return true; }
     if(f.attend)return false; dire('👍'); return true; }
   if(SV_POLI.test(p)){ dire('👍'); return true; }
+  // « ? … » : une question, même tournée comme une tâche.
+  let m=/^\s*\?+\s*(\S[\s\S]*)$/.exec(t); if(m){ const v=vers(m[1]); demander(v.type,m[1],'telegram',null,{avec:v.avec}); return true; }
+  // Une valeur sans mesure à ce nom : le dire, plutôt que d'en faire une tâche.
+  m=/^(poids|sommeil|pas|tour de taille|masse grasse|tension|pouls)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:kg|cm|h|%|pas)?$/.exec(q); if(m&&!derniers(lire('metric_defs'),'key').some(x=>jvPlat(x.label)===m[1]||jvPlat(x.key)===m[1])){ dire(`Tu n'as pas de mesure « ${html(m[1])} ». Crée-la dans l'appli, page Mesures, puis renvoie-moi la valeur.`); return true; }
   if(/^(?:bonjour|salut|coucou|hello|hey|re|jarvis)$/.test(q)){ direBrief(auj,'👋 Bonjour.\n\n'); return true; }
   if(/^(?:bonsoir|bonne nuit)$/.test(q)){ const b=cloture(donnees(),auj); dire(b.texte,b.boutons); poser('journal',Date.now()); return true; }
   if(/^(?:aide|help|aide[- ]moi|tu (?:sais|peux) faire quoi|que (?:sais|peux)[- ]tu faire|qu'est[- ]ce que tu (?:sais|peux) faire|comment (?:ca marche|tu marches))$/.test(q)){ dire(SV_AIDE); return true; }
-  if(/^(?:qu'est[- ]ce que|que) tu (?:sais|as retenu|retiens|as note)(?: (?:de|sur) moi)?$|^(?:mes|les|ton|tes) carnets?$/.test(q)){ direCarnets(auj); return true; }
+  if(/^(?:qu'est[- ]ce que|que) tu (?:sais|as retenu|retiens|as note)(?: (?:de|sur) moi)?$|^(?:que|tu) (?:sais|retiens)[- ]?(?:tu )?(?:quoi )?(?:de|sur) moi$|^qu'as[- ]tu retenu(?: (?:de|sur) moi)?$|^(?:mes|les|ton|tes) carnets?$/.test(q)){ direCarnets(auj); return true; }
   if(/^(?:non[, ]+)?(?:annule[rz]?|oups|undo)(?: (?:ca|cela|tout ca|la derniere|le dernier))?$|^(?:efface|supprime|retire|enleve) (?:ca|cela|la derniere|le dernier)$/.test(q)){ dire(annulerDernier()); return true; }
+  if(!f.attend&&parRang(q,auj))return true;
   if(/^(?:(?:voila|ca y est)[, ]+)?(?:c'est )?(?:fait|fini|termine)$/.test(q)){ const x=ouverte(vue()); if(x)cocher(x); else direListe(bornes('',auj),auj,'Laquelle ?'); return true; }
   if(/^(?:ma |la )?(?:seance|sport|muscu)(?: du jour)? (?:faite?|finie?|terminee?)$/.test(q)){ noterSeance('done',auj,true); return true; }
   if(/^j'ai (?:saute|loupe|rate|zappe) (?:ma |la |le )?(?:seance|sport|muscu)$/.test(q)){ noterSeance('skipped',auj,true); return true; }
@@ -407,6 +421,8 @@ function noterSeance(statut,j,parle){ const d=donnees(), s=d.seances.filter(x=>x
   noterOp('seance',{date:j,statut}); const rep=statut==='done'?'✅ Notée. Bravo.':statut==='partial'?'◐ Notée':'Notée, on ajuste la suite'; if(parle)dire(rep); return rep; }
 // Reporter, déplacer, supprimer : en une phrase, sur une tâche nommée ou sur celle dont on vient de parler.
 const SV_DEPLACE=/^(?:tu peux )?(reporter?|decaler?|repousser?|deplacer?|remets|mets|passe|avance)(?:[- ](?:la|le|les|ca|cela|tout))?(?=\s)\s+(.+)$/;
+// Deux tâches du même nom se distinguent par leur date.
+const nommer=(t,l,auj)=>t.title.slice(0,40)+(t.due_date&&l.some(x=>x!==t&&x.title===t.title)?' · '+jvDateFr(t.due_date,auj):'');
 const luTache=(x,auj)=>jvPhrase('tâche : '+x,{auj,projets:[],mesures:[],min:minutesDe(heureQuil())});
 // Rien qu'une date ou une heure (« plutôt mardi », « 18h ») : c'est pour la tâche dont on vient de parler.
 function preciser(p,auj){ const m=/^(?:non[, ]+)?(?:(?:plutot|finalement|disons|mets)\s+)?(.+)$/.exec(p); if(!m||!vue()||fil().attend||/\?/.test(p))return false;
@@ -420,11 +436,11 @@ function changer(p,t,auj){ const lu=x=>luTache(x,auj); let m;
     const l=mots.length?jvTrouver(r.titre,ou):[ouverte(vue())].filter(Boolean);
     if(!l.length){ if(mou)return false; dire(mots.length?`Je ne trouve pas de tâche ouverte avec « ${html(r.titre)} ».`:'Quelle tâche ? Écris « décale le dentiste à jeudi ».'); return true; }
     if(!r.due&&!n){ if(mou)return false; const x=l[0]; if(l.length===1){ voir(x.id); dire(`« ${html(x.title)} » : à quand ?`,[[{text:'Demain',callback_data:'r:'+x.id+':d1'},{text:'Dans 3 jours',callback_data:'r:'+x.id+':d3'},{text:'Semaine proch.',callback_data:'r:'+x.id+':d7'}]]); return true; } }
-    if(l.length>1){ const due=n?jvPlus(auj,n):r.due||jvPlus(auj,1); dire(`Laquelle, pour ${html(jvDateFr(due,auj))} ?`,l.slice(0,6).map(x=>[{text:x.title.slice(0,40),callback_data:'r:'+x.id+':j'+due+(r.quand?':'+r.quand.replace(':','-').slice(0,12):'')}])); return true; }
+    if(l.length>1){ const due=n?jvPlus(auj,n):r.due||jvPlus(auj,1); dire(`Laquelle, pour ${html(jvDateFr(due,auj))} ?`,l.slice(0,6).map(x=>[{text:nommer(x,l,auj),callback_data:'r:'+x.id+':j'+due+(r.quand?':'+r.quand.replace(':','-').slice(0,12):'')}])); return true; }
     if(n)r.due=jvPlus(l[0].due_date>auj?l[0].due_date:auj,n),r.seule=false; dater(l[0],r,auj); return true; }
   if((m=/^(?:tu peux )?(supprimer?|effacer?|enleve|retirer?|annuler?)\s+(.+)$/.exec(p))){ const x=lu(m[2]), l=jvTrouver(x.vide?m[2]:x.titre,donnees().taches.filter(y=>!y.completed_at));
     if(!l.length){ if(/^annul|^retir|^enlev/.test(m[1]))return false; dire(`Je ne trouve pas de tâche ouverte avec « ${html(m[2])} ».`); return true; }
-    dire(l.length>1?'Laquelle supprimer ?':'Supprimer cette tâche ?',l.slice(0,6).map(y=>[{text:'🗑 '+y.title.slice(0,40),callback_data:'k:'+y.id}]).concat([[{text:'Garder',callback_data:'z:Gardée'}]])); return true; }
+    dire(l.length>1?'Laquelle supprimer ?':'Supprimer cette tâche ?',l.slice(0,6).map(y=>[{text:'🗑 '+nommer(y,l,auj),callback_data:'k:'+y.id}]).concat([[{text:'Garder',callback_data:'z:Gardée'}]])); return true; }
   return false; }
 // Une heure seule vise le jour de la tâche ; si ce jour n'était qu'une valeur par défaut, la prochaine fois que cette heure sonne.
 function dater(t,r,auj){ const v=vueDe(), la=v.id===String(t.id)?v:{}, h=r.quand, m=heureDe(h), due=r.seule?(la.defaut&&m!==null?jvPlus(auj,m>minutesDe(heureQuil())?0:1):t.due_date>=auj?t.due_date:auj):r.due||t.due_date||auj, promis=la.rappel||!!jsonDe(prop('promis'),{})[t.id], id=noterChange(h?'modifier':'reporter',Object.assign({id:t.id,due},h?{quand:h}:{})), fin=heureDe(h||t.quand)!==null; if(promis&&fin)promettre(t.id,due,auj); voir(t.id,promis&&!fin?{rappel:true}:{});
@@ -963,6 +979,7 @@ function crFin(t,due,auj,garde){ const p=jvPlat(t); let dit='';
   if(due&&due>=auj&&!/\bdepuis\b/.test(p))dit=/\bsemaine prochaine\b/.test(p)?jvPlus(due,6):/\bmois prochain\b/.test(p)?jvPlus(jvPlusMois(due,1),-1):/\bweek-?end\b/.test(p)?jvPlus(due,1):due;
   else if(/\bcette semaine\b/.test(p))dit=jvPlus(auj,(7-jvJourSem(auj))%7);
   if(garde)return /\bjusqu'(?:a|au|en)\b/.test(p)?dit:'';
+  if(!dit&&/\b(?:dormi|fatigue\w*|creve\w*|epuise\w*|courbature\w*)\b/.test(p)&&!/\b(?:depuis|toujours|en ce moment|mal (?:a|au|aux))\b/.test(p))return jvPlus(auj,3);   // une mauvaise nuit passe vite
   if(/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|gene|malade|fievre|grippe|gastro|rhume|fatigue\w*|creve\w*|courbature\w*|dormi)\b/.test(p))return dit||jvPlus(auj,CR_JOURS);
   if(/\b(?:prefere|deteste|adore|aime|supporte|evite|toujours|jamais|chaque|tous les|toutes les|allergi\w*|intoleran\w*|vegeta\w*|d'habitude|en general|habite|demenage|arrete|decide|change|loyer|salaire|horreur)\b/.test(p)||new RegExp('\\ble (?:'+JV_JOURS.join('|')+')\\b(?!\\s+\\d)').test(p))return '';
   return dit||jvPlus(auj,CR_JOURS); }

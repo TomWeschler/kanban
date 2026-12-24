@@ -68,6 +68,7 @@ function crFin(t,due,auj,garde){ const p=jvPlat(t); let dit='';
   if(due&&due>=auj&&!/\bdepuis\b/.test(p))dit=/\bsemaine prochaine\b/.test(p)?jvPlus(due,6):/\bmois prochain\b/.test(p)?jvPlus(jvPlusMois(due,1),-1):/\bweek-?end\b/.test(p)?jvPlus(due,1):due;
   else if(/\bcette semaine\b/.test(p))dit=jvPlus(auj,(7-jvJourSem(auj))%7);
   if(garde)return /\bjusqu'(?:a|au|en)\b/.test(p)?dit:'';
+  if(!dit&&/\b(?:dormi|fatigue\w*|creve\w*|epuise\w*|courbature\w*)\b/.test(p)&&!/\b(?:depuis|toujours|en ce moment|mal (?:a|au|aux))\b/.test(p))return jvPlus(auj,3);   // une mauvaise nuit passe vite
   if(/\b(?:mal (?:a|au|aux|partout|dormi)|douleurs?|gene|malade|fievre|grippe|gastro|rhume|fatigue\w*|creve\w*|courbature\w*|dormi)\b/.test(p))return dit||jvPlus(auj,CR_JOURS);
   if(/\b(?:prefere|deteste|adore|aime|supporte|evite|toujours|jamais|chaque|tous les|toutes les|allergi\w*|intoleran\w*|vegeta\w*|d'habitude|en general|habite|demenage|arrete|decide|change|loyer|salaire|horreur)\b/.test(p)||new RegExp('\\ble (?:'+JV_JOURS.join('|')+')\\b(?!\\s+\\d)').test(p))return '';
   return dit||jvPlus(auj,CR_JOURS); }

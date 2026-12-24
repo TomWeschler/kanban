@@ -79,7 +79,7 @@ chk('la leçon faite ne se repropose pas',/Leçon faite/.test(await vis('#jpLeco
 
 // 5. La correction et ses propositions
 { const d=F('jarvis_demandes').find(x=>x[3]==='jp_correction'); d[5]='a_valider'; d[6]='**今、本を読んでいます。** 読む → 読んで.'; d[7]=JSON.stringify([{type:'erreurs',d:{erreurs:[{point:'Forme en て',faux:'読んて',juste:'読んで',pourquoi:'む → んで'}]}},{type:'cartes',d:{cartes:[{recto:'本を読む',verso:'lire un livre',note:''}]}}]); }
-await p.evaluate(()=>{ jpAller('prof'); return jvSync(); }); await attendre(300); await p.fill('#jpEcrit','brouillon'); chk('la correction s\'affiche avec ce qu\'on peut garder',/Garder : 📕 1 erreur au carnet, 🗂 1 carte pour Anki/.test(await vis('#jpProf')),(await vis('#jpProf')).slice(0,400));
+await p.evaluate(()=>{ jpAller('prof'); return jvSync(); }); await attendre(300); await p.fill('#jpEcrit','brouillon'); chk('la correction s\'affiche avec ce qu\'on peut garder',/Garder : 📕 1 faute à retravailler, 🗂 1 carte pour Anki/.test(await vis('#jpProf')),(await vis('#jpProf')).slice(0,400));
 await p.click('#jpProf .jv-x .btn-nav'); await attendre(700); chk('garder remplit le carnet et les cartes',F('jp_erreurs').some(x=>x[6]==='読んで')&&F('jp_cartes').some(x=>x[3]==='本を読む')&&(await p.inputValue('#jpEcrit'))==='brouillon');
 await p.evaluate(()=>UNDO()); await attendre(700); chk('annuler les retire',!(await p.evaluate(()=>JP_ERR.lignes.some(x=>x.juste==='読んで')||JP_CAR.lignes.some(x=>x.recto==='本を読む'))));
 
