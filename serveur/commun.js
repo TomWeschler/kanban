@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -449,4 +449,47 @@ const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
   return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]
     .filter(i=>!x.some(m=>i[2].indexOf(m)>=0||m.indexOf(i[2])>=0)).sort((a,b)=>Math.abs(a[1]-manque)-Math.abs(b[1]-manque)).slice(0,4).map(i=>`${i[0]} (${i[1]} g)`); }
+// ── Les cartes Pokémon ──
+// « Dracaufeu 199 à 45 €, bon prix ? », « la cote de Dracaufeu 151 » : le nom, le numéro, le set, le prix. La base des prix est TCGdex, publique.
+const PO_API='https://api.tcgdex.net/v2/fr';
+const PO_AVIS=/\b(?:bon prix|bonne affaire|(?:ca|il|elle|le) (?:les |le |la )?(?:vaut|coup)|vaut le coup|(?:trop )?cher|correcte?|honnete|j'achete|je (?:la |le |l')?(?:prends?|achete)|(?:t'en|tu en) penses quoi|qu'en penses[- ]tu)\b/;
+const PO_COTE=/^(?:(?:c'est )?(?:quoi|quelle?) (?:est )?)?(?:la |le )?(?:cote|prix|valeur) (?:de |du |d'|des )|^(?:combien|ca) (?:vaut|valent|coute|cote)\b|^cote\b|\bcombien (?:ca )?(?:vaut|coute)\b/;
+const PO_CREUX=/^(?:cotes?|prix|bon|bonne|quel(?:le)?|quoi|est|la|le|les|de|du|d|des|une?|cartes?|pokemons?|a|pour|combien|vaut|valent|coute|valeur|affaire|ca|elle|il|coup|je|j|prends?|achete|l|en|penses?|tu|t|qu|trop|cher|correcte?|honnete|ok|ma|mon|mes|c|on|me|m|vend|propose|reverse|japonaise?|jap|jp|jpn|francaise?|anglaise?|numero|n|no|euros?|actuelle?|aujourd|hui|set|extension|serie|et|ou|si|bien|dois|acheter|vendre|faut)$/;
+function poLire(t){ t=String(t||'').normalize('NFC').replace(/\b30 ?ans\b/i,'anniversaire'); const p=jvPlat(t), pr=/(\d+(?:[.,]\d+)?)\s*(?:€|euros?(?![a-z]))/.exec(p), cote=PO_COTE.test(p), sur=/\bpokemons?\b/.test(p)||/\bcartes?\b(?! (?:grises?|bleues?|bancaires?|vitales?|navigo|sim|cadeaux?|avantage|jeunes?|d'|de (?:credit|transport|visite|fidelite|sejour)))/.test(p), seul=pr&&!/^(?:\S+ )?(?:acheter|vendre|payer|rendre|rembourser)\b/.test(p);
+  if(!cote&&!pr)return null;
+  const s=pr?t.slice(0,pr.index)+' '+t.slice(pr.index+pr[0].length):t, o={nom:'',mots:[],nums:[],prix:pr?coNb(pr[1]):0,rev:/\breverse\b/.test(p),jp:/\b(?:japonaise?|jap|jpn?)\b/.test(p),sur};
+  poMots(s,o); if(!o.nom)return null;
+  // Sans question, « Dracaufeu 199 45 € » en est une ; « Dracaufeu 45 € à rendre à Paul » reste une tâche.
+  return cote||PO_AVIS.test(p)||/\?/.test(p)||(seul&&p.indexOf(jvPlat(o.nom))===0&&o.mots.every(m=>/^(?:ex|gx|v|vmax|vstar|holo|obscur)$/.test(m)))?o:null; }
+function poMots(s,o){ s.split(/[\s,;:!?«»"()]+|['’]|\.(?=\s|$)|n°/).filter(Boolean).forEach(w=>{ const x=jvPlat(w).replace(/^#/,''); let m;
+    if((m=/^([a-z]{0,5}\d{1,3})(?:\/([a-z]{0,5}\d{1,3}))?$/.exec(x)))o.nums.push([m[1],m[2]||'']); else if(PO_CREUX.test(x)||!/[a-z0-9]/.test(x))return; else if(!o.nom)o.nom=w; else o.mots.push(x); }); return o; }
+const poNum=n=>jvPlat(n).replace(/^([a-z]*)0+(?=\d)/,'$1'), poSet=id=>String(id).slice(0,String(id).lastIndexOf('-'));
+// Les cartes du jeu mobile (A1, B2a, P-A) n'existent pas en vrai.
+const poVraie=id=>!/^(?:[A-Z]\d+[a-z]?|P-[A-Z])-/.test(id);
+// Parmi les cartes de ce nom, celles que la phrase désigne. sets : code → {name, off} (nombre officiel, le « 102 » de « 4/102 »).
+function poFiltrer(liste,sets,o){ const nom=jvPlat(o.nom), S=c=>sets[poSet(c.id)]||{name:'',off:0}, garde=(l,f)=>{ const n=l.filter(f); return n.length?n:l; };
+  let l=liste.filter(c=>poVraie(c.id)&&jvPlat(c.name).split(/[^a-z0-9]+/).indexOf(nom.split(/[^a-z0-9]+/)[0])>=0);
+  o.mots.forEach(m=>{ l=garde(l,c=>(' '+jvPlat(c.name+' '+S(c).name).replace(/[^a-z0-9]+/g,' ')+' ').indexOf(' '+m+' ')>=0); });
+  o.nums.forEach(([n,sur])=>{ const x=poNum(n); if(sur){ const y=+poNum(sur); l=garde(l,c=>poNum(c.localId)===x&&(!y||S(c).off===y)); return; } const s=l.filter(c=>jvPlat(S(c).name).split(/[^a-z0-9]+/).indexOf(x)>=0); l=s.length?s:garde(l,c=>poNum(c.localId)===x); });
+  return l; }
+// La cote d'une impression : tendance, moyennes, plus basse annonce. La reverse a les siennes.
+function poCote(j,rev){ const c=j&&j.pricing&&j.pricing.cardmarket, ok=x=>Number.isFinite(x)&&x>0?Math.round(x*100)/100:0; if(!c)return null; const s=rev&&ok(c['trend-holo'])?'-holo':'';
+  const o={trend:ok(c['trend'+s]),m30:ok(c['avg30'+s]),m7:ok(c['avg7'+s]),bas:ok(c['low'+s]),rev:!!s}; o.ref=o.trend&&o.m30?Math.round((o.trend+o.m30)*50)/100:o.trend||o.m30; return o.ref?o:null; }
+const poEur=v=>(Math.round(v*100)/100).toFixed(v%1&&v<100?2:0).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+'\u00a0€';
+// Ce que les cartes ont coûté ce mois-ci. Une carte entre dans l'appli bien après son achat, parfois : ce qui était déjà là quand le budget a été posé (base) ne compte pas.
+const poDepense=(cartes,cfg,mois)=>{ const b=(cfg||{}).base||{}; return Math.max(0,cartes.filter(c=>String(c.created_at||'').slice(0,7)===mois).reduce((s,c)=>s+coNb(c.prix),0)-(b.mois===mois?coNb(b.somme):0)); };
+// Un prix demandé, face à la cote. Jamais une prévision : seulement où il se place aujourd'hui.
+function poJuger(prix,c){ const r=prix/c.ref, e=poEur(Math.abs(prix-c.ref));
+  if(r<0.5)return {ton:'doute',txt:`Trop beau : moins de la moitié de la cote. C'est souvent l'état, la langue ou une copie : demande des photos.`};
+  if(r<0.88)return {ton:'bon',txt:`Bon prix : ${e} sous la cote.`}; if(r<=1.1)return {ton:'juste',txt:'Prix du marché.'};
+  if(r<=1.3)return {ton:'cher',txt:`Un peu cher : ${e} au-dessus de la cote.`}; return {ton:'cher',txt:`Cher : ${e} au-dessus de la cote.`}; }
+const poMouv=c=>{ if(!c.m7||!c.m30||c.m30<2)return ''; const p=Math.round((c.m7/c.m30-1)*100); return Math.abs(p)<12?'':`Cette semaine, elle se vend ${Math.abs(p)} % ${p>0?'plus':'moins'} cher que sur le mois.`; };
+// Un code de set TCGdex et celui de pokemontcg.io, ramenés à la même écriture.
+const PO_CODES={lc:'base6',bog:'bp','30th':'me55','30th-c':'me55c','swsh10.5':'pgo','sv10.5b':'zsv10pt5','sv10.5w':'rsv10pt5',cel25cc:'cel25c'};
+const poCle=(set,n)=>(PO_CODES[set]||String(set).toLowerCase().replace(/^(sv|me)0/,'$1').replace(/^((?:sm|swsh)\d+)\./,'$1').replace('.','pt'))+'/'+poNum(n);
+// La clé d'une carte de la collection : sa case, sinon l'adresse de son image.
+function poCleDe(c){ if(c.case)return String(c.case).replace(/:[rh]$/,'').toLowerCase(); const u=String(c.image||''); let m=/images\.pokemontcg\.io\/([a-z0-9]+)\/([a-z0-9]+?)(?:_hires)?\.png/i.exec(u); if(m)return m[1].toLowerCase()+'/'+poNum(m[2]);
+  m=/assets\.tcgdex\.net\/([a-z-]+)\/[^/]+\/([^/]+)\/([a-z0-9]+)(?:\/|$)/i.exec(u); return m?(m[1]==='ja'?'ja:':'')+poCle(m[2],m[3]):''; }
+// Est-ce la même impression ? Par sa clé ; sans image ni case, par son nom et son numéro.
+function poMeme(c,cle,nom,num){ const k=poCleDe(c); if(k)return k===cle; const x=String(num).replace(/^0+(?=\d)/,'').toLowerCase(); return jvPlat(c.nom).indexOf(jvPlat(nom).split(/[^a-z0-9]+/)[0])>=0&&new RegExp('(^|[^0-9a-z])0*'+x.replace(/[^a-z0-9]/g,'')+'($|[^0-9a-z])').test(jvPlat((c.ref||'')+' '+String(c.url||'').split('/').pop().replace(/[?].*$/,'').replace(/([a-z])(\d+)$/i,'$1 $2'))); }
 // ── Fin du bloc commun ──

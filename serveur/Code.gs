@@ -258,6 +258,7 @@ const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu
 <b>Demander</b>, une à trois minutes
 • <i>par quoi je commence ?</i> · <i>je peux me permettre 300 € ?</i>
 • <i>prépare ma semaine de sport</i> · <i>fais-moi un menu</i> · <i>fais le point sur ma semaine</i>
+• <i>Dracaufeu 199 à 45 €, bon prix ?</i> · <i>la cote de Dracaufeu 151</i>
 • <i>explique-moi は et が</i>, ou une phrase en japonais : je la corrige
 
 <b>Me dire ce qui t'arrive</b>, je m'en souviens
@@ -391,6 +392,7 @@ function entendre(t,auj){
     if(l&&!att.autre){ const n=jsonDe(l.actions,[]).filter(Boolean), rep=trancher(l.id,oui); attendre(null); dire(oui?`✓ ${rep} :\n${n.map(x=>html(SV_ACTION_TXT[x.type](x.d,auj,d))).join('\n')}`:rep+'.'); return true; } }
   if(oui||non){ if(f.attend)return false; dire('👍'); return true; }
   if(SV_POLI.test(p)&&(!f.attend||/\bmerci\b/.test(p))){ dire('👍'); return true; }
+  if(pokemon(t,auj))return true;
   // « ? … » : une question, même tournée comme une tâche.
   let m=/^\s*\?+\s*(\S[\s\S]*)$/.exec(t); if(m){ const v=vers(m[1]); demander(v.type,m[1],'telegram',null,{avec:v.avec}); return true; }
   // Une valeur sans mesure à ce nom : le dire, plutôt que d'en faire une tâche.
@@ -578,15 +580,45 @@ function agir(data,auj){ const p=data.split(':'); let rep='';
     else if(p[0]==='m')rep=replacer(p[1],p[2],auj);
     else if(p[0]==='e')rep=poserHeure(p[1].replace('-',':'),auj);
     else if(p[0]==='G')rep=geste(p,auj);
+    else if(p[0]==='P'){ rep=direCarte(p[1],+p[2]||0,p[3]==='r',auj)?'🃏':'Pas de cote pour elle'; }
+    else if(p[0]==='K')rep=acheterCarte(p[1],+p[2]||0,p[3]==='r');
     else if(p[0]==='a'){ const d=donnees(), n=coachSeance(d,auj,p[1]==='maison'?{lieu:'maison'}:{minutes:+p[1]||15},true); if(n){ noterOp('seances',{seances:[n]}); direSeance(donnees(),auj); rep='Séance adaptée'; } }
     else if(p[0]==='v'||p[0]==='n')rep=trancher(p[1],p[0]==='v');
   }catch(e){ rep='Échec : '+sansSecret(e); }
   return rep; }
 // Un bouton utilisé laisse sa trace : ce qui a été fait prend sa place, le reste reste utilisable.
-function marquer(cb,rep){ const m=cb.message||{}, k=(m.reply_markup||{}).inline_keyboard, d=String(cb.data), t=d.split(':')[0]; if(!k||!m.message_id||!rep||t==='w'||t==='a'||rep==='Déjà passé'||/^(?:Échec|Pas envoy)/.test(rep))return false;
+function marquer(cb,rep){ const m=cb.message||{}, k=(m.reply_markup||{}).inline_keyboard, d=String(cb.data), t=d.split(':')[0]; if(!k||!m.message_id||!rep||t==='w'||t==='a'||t==='P'||rep==='Déjà passé'||/^(?:Échec|Pas envoy)/.test(rep))return false;
   const fin=[{text:String(rep).slice(0,60),callback_data:'z:'}], la=l=>l.some(b=>b.callback_data===d), annule=l=>l.filter(b=>/^x:/.test(b.callback_data));
-  const n=/^[ou]$/.test(t)?k.map(l=>l.map(b=>b.callback_data===d?{text:'✓',callback_data:'z:'}:b)):/^[fhspdrqme]$/.test(t)?k.reduce((r,l)=>r.concat(la(l)?[fin].concat(annule(l).length?[annule(l)]:[]):/^c:/.test(l[0].callback_data)?[]:[l]),[]):[fin];
+  const n=/^[ou]$/.test(t)?k.map(l=>l.map(b=>b.callback_data===d?{text:'✓',callback_data:'z:'}:b)):/^[fhspdrqmeK]$/.test(t)?k.reduce((r,l)=>r.concat(la(l)?[fin].concat(annule(l).length?[annule(l)]:[]):/^c:/.test(l[0].callback_data)?[]:[l]),[]):[fin];
   tg('editMessageReplyMarkup',{chat_id:m.chat.id,message_id:m.message_id,reply_markup:{inline_keyboard:n}}); return true; }
+
+
+// ── Les cartes Pokémon ──
+// La question part à TCGdex, la base de prix publique : seulement le nom de la carte, jamais autre chose. Tout le reste se compare ici.
+function poLireWeb(us){ const l=UrlFetchApp.fetchAll(us.map(u=>({url:u,muteHttpExceptions:true}))); return l.map(r=>r.getResponseCode()===200?jsonDe(r.getContentText(),null):null); }
+const mesCartes=()=>{ const h=((reglages().cartes||{}).hors||[]).map(jvPlat); return lire('cartes').filter(c=>c.nom&&c.id&&c.statut!=='vendue'&&!String(c.etiquettes||'').split(',').some(e=>h.indexOf(jvPlat(e).trim())>=0)); }, mesVendues=()=>lire('cartes').filter(c=>c.id&&c.nom&&c.statut==='vendue'), poAdr=id=>PO_API+'/cards/'+encodeURIComponent(id);
+function pokemon(t,auj){ const suite=jsonDe(prop('carteQ'),null), court=/^\s*(?:n°|le |la |#|set |celle (?:de |du )?)?\s*[\wÀ-ÿ]+(?:\/\w+)?(?:[ '-][\wÀ-ÿ]+){0,3}\s*$/;
+  let o=poLire(t), fil2=false; if(!o&&suite&&Date.now()-suite.le<600000&&court.test(t)&&!SV_OUI.test(jvPlat(t))&&!SV_NON.test(jvPlat(t))){ o=poMots(' '+t,JSON.parse(JSON.stringify(suite.o))); fil2=true; }
+  if(!o)return false;
+  // « le resto à 45 €, bon prix ? » n'est pas une carte : il faut le mot, ou un nom que ta collection connaît.
+  const miennes=lire('cartes'), noms={}; miennes.forEach(c=>String(c.nom||'').split(/[^A-Za-zÀ-ÿ]+/).forEach(w=>{ if(w.length>2)noms[jvPlat(w)]=noms[jvPlat(w)]||w; })); const connu=noms[jvPlat(o.nom)];
+  if(!connu&&!o.sur)return false; if(connu)o.nom=connu;
+  if(o.jp){ dire('Les cartes japonaises n\'ont pas de cote dans la base que j\'utilise. Regarde les ventes terminées sur Cardmarket.'); return true; }
+  let l,S={}; try{ const r=poLireWeb([PO_API+'/cards?name='+encodeURIComponent(o.nom),PO_API+'/sets']); if(!r[0])throw new Error('base muette'); (r[1]||[]).forEach(s=>{ S[s.id]={name:s.name,off:(s.cardCount||{}).official||0}; }); const tous=r[0], avant=fil2?poFiltrer(tous,S,suite.o).length:0; l=poFiltrer(tous,S,o); if(fil2&&l.length>=avant)return false; }
+  catch(e){ if(fil2)return false; dire('La base des prix ne répond pas. Redemande-moi dans un moment.'); return true; }
+  if(!l.length){ if(!o.sur&&!PO_COTE.test(jvPlat(t)))return false; dire(`Je ne trouve pas « ${html(o.nom)} ». Écris le nom français, avec ses accents.`); return true; }
+  if(l.length>12){ poser('carteQ',JSON.stringify({le:Date.now(),o})); dire(`J'en connais ${l.length}. Écris son numéro ou son set : « 199 », « 4/102 », « Set de base ».`); return true; }
+  poser('carteQ',null); if(l.length===1){ if(!direCarte(l[0].id,o.prix,o.rev,auj))dire(`Pas de cote pour ${html(l[0].name)} (${html((S[poSet(l[0].id)]||{}).name||'')} ${html(l[0].localId)}).`); return true; }
+  const js=poLireWeb(l.map(c=>poAdr(c.id))), x=l.map((c,i)=>({c,k:poCote(js[i],o.rev)})).sort((a,b)=>o.prix?Math.abs(Math.log((a.k?a.k.ref:1e6)/o.prix))-Math.abs(Math.log((b.k?b.k.ref:1e6)/o.prix)):(b.k?b.k.ref:0)-(a.k?a.k.ref:0)), nomS=c=>`${(S[poSet(c.id)]||{}).name||''} ${c.localId}`.trim();
+  dire(`🃏 Laquelle ?\n${x.map(y=>`• ${html(y.c.name)} · ${html(nomS(y.c))} : ${y.k?poEur(y.k.ref):'sans cote'}`).join('\n')}`,x.filter(y=>y.k).slice(0,8).map(y=>[{text:`${nomS(y.c)} · ${poEur(y.k.ref)}`.slice(0,60),callback_data:`P:${y.c.id}:${o.prix}:${o.rev?'r':''}`}])); return true; }
+// Une carte, face à un prix : la cote, ce que j'en ai, ce qu'il reste du budget.
+function direCarte(id,prix,rev,auj){ const j=poLireWeb([poAdr(id)])[0], c=poCote(j,rev); if(!c)return false;
+  const cle=poCle(j.set.id,j.localId), ops=opsDe(lire('jarvis_ops'),'carte'), les=mesCartes(), ai=les.filter(x=>poMeme(x,cle,j.name,j.localId)), att=ops.filter(x=>x.dex===id).length, n=ai.length+att, paye=ai.filter(x=>coNb(x.prix)>0), moy=paye.length?paye.reduce((s,x)=>s+coNb(x.prix),0)/paye.length:0;
+  const cf=reglages().cartes||{}, B=coNb(cf.budget), mois=auj.slice(0,7), dep=poDepense(les.concat(mesVendues()),cf,mois)+ops.filter(x=>String(x._le).slice(0,7)===mois).reduce((s,x)=>s+coNb(x.prix),0), g=prix?poJuger(prix,c):null;
+  dire([`🃏 <b>${html(j.name)}</b> · ${html(j.set.name)} · n° ${html(j.localId)}${c.rev?' · reverse':''}`,g?`\n<b>À ${poEur(prix)} : ${html(g.txt)}</b>`:'',`Cote ${poEur(c.trend||c.ref)}${c.m30?` · moyenne du mois ${poEur(c.m30)}`:''}${c.bas?` · annonce la plus basse ${poEur(c.bas)}`:''}`,poMouv(c),
+    n?`Tu l'as déjà${n>1?` en ${n} exemplaires`:''}${moy?`, payée ${poEur(moy)}${paye.length>1?' en moyenne':''}`:''}.`:'Tu ne l\'as pas.',B>0?(dep+prix>B?`⚠️ Budget cartes du mois : ${poEur(dep)} sur ${poEur(B)} déjà dépensés${prix?', elle le dépasse':''}.`:`Budget cartes du mois : il te reste ${poEur(B-dep)}${prix?`, ${poEur(B-dep-prix)} après elle`:''}.`):'',
+    '<i>La cote mélange tous les états et toutes les langues : une carte abîmée vaut nettement moins.</i>'].filter(Boolean).join('\n'),prix?[[{text:'Je l\'ai prise, ajoute-la',callback_data:`K:${id}:${prix}:${rev?'r':''}`}]]:null); return true; }
+function acheterCarte(id,prix,rev){ const j=poLireWeb([poAdr(id)])[0]; if(!j)return 'Échec : base des prix muette'; const c=poCote(j,rev); noterOp('carte',{dex:id,nom:j.name,set:j.set.id,ext:j.set.name,num:j.localId,image:j.image||'',prix,cote:c?c.trend||c.ref:0,rev:!!rev,titre:j.name}); return `✓ ${j.name} ajoutée`; }
 
 // ── Le coach ──
 // Les calculs viennent du bloc commun, les mêmes que dans l'appli.
@@ -1030,7 +1062,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -1477,4 +1509,47 @@ const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
   return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]
     .filter(i=>!x.some(m=>i[2].indexOf(m)>=0||m.indexOf(i[2])>=0)).sort((a,b)=>Math.abs(a[1]-manque)-Math.abs(b[1]-manque)).slice(0,4).map(i=>`${i[0]} (${i[1]} g)`); }
+// ── Les cartes Pokémon ──
+// « Dracaufeu 199 à 45 €, bon prix ? », « la cote de Dracaufeu 151 » : le nom, le numéro, le set, le prix. La base des prix est TCGdex, publique.
+const PO_API='https://api.tcgdex.net/v2/fr';
+const PO_AVIS=/\b(?:bon prix|bonne affaire|(?:ca|il|elle|le) (?:les |le |la )?(?:vaut|coup)|vaut le coup|(?:trop )?cher|correcte?|honnete|j'achete|je (?:la |le |l')?(?:prends?|achete)|(?:t'en|tu en) penses quoi|qu'en penses[- ]tu)\b/;
+const PO_COTE=/^(?:(?:c'est )?(?:quoi|quelle?) (?:est )?)?(?:la |le )?(?:cote|prix|valeur) (?:de |du |d'|des )|^(?:combien|ca) (?:vaut|valent|coute|cote)\b|^cote\b|\bcombien (?:ca )?(?:vaut|coute)\b/;
+const PO_CREUX=/^(?:cotes?|prix|bon|bonne|quel(?:le)?|quoi|est|la|le|les|de|du|d|des|une?|cartes?|pokemons?|a|pour|combien|vaut|valent|coute|valeur|affaire|ca|elle|il|coup|je|j|prends?|achete|l|en|penses?|tu|t|qu|trop|cher|correcte?|honnete|ok|ma|mon|mes|c|on|me|m|vend|propose|reverse|japonaise?|jap|jp|jpn|francaise?|anglaise?|numero|n|no|euros?|actuelle?|aujourd|hui|set|extension|serie|et|ou|si|bien|dois|acheter|vendre|faut)$/;
+function poLire(t){ t=String(t||'').normalize('NFC').replace(/\b30 ?ans\b/i,'anniversaire'); const p=jvPlat(t), pr=/(\d+(?:[.,]\d+)?)\s*(?:€|euros?(?![a-z]))/.exec(p), cote=PO_COTE.test(p), sur=/\bpokemons?\b/.test(p)||/\bcartes?\b(?! (?:grises?|bleues?|bancaires?|vitales?|navigo|sim|cadeaux?|avantage|jeunes?|d'|de (?:credit|transport|visite|fidelite|sejour)))/.test(p), seul=pr&&!/^(?:\S+ )?(?:acheter|vendre|payer|rendre|rembourser)\b/.test(p);
+  if(!cote&&!pr)return null;
+  const s=pr?t.slice(0,pr.index)+' '+t.slice(pr.index+pr[0].length):t, o={nom:'',mots:[],nums:[],prix:pr?coNb(pr[1]):0,rev:/\breverse\b/.test(p),jp:/\b(?:japonaise?|jap|jpn?)\b/.test(p),sur};
+  poMots(s,o); if(!o.nom)return null;
+  // Sans question, « Dracaufeu 199 45 € » en est une ; « Dracaufeu 45 € à rendre à Paul » reste une tâche.
+  return cote||PO_AVIS.test(p)||/\?/.test(p)||(seul&&p.indexOf(jvPlat(o.nom))===0&&o.mots.every(m=>/^(?:ex|gx|v|vmax|vstar|holo|obscur)$/.test(m)))?o:null; }
+function poMots(s,o){ s.split(/[\s,;:!?«»"()]+|['’]|\.(?=\s|$)|n°/).filter(Boolean).forEach(w=>{ const x=jvPlat(w).replace(/^#/,''); let m;
+    if((m=/^([a-z]{0,5}\d{1,3})(?:\/([a-z]{0,5}\d{1,3}))?$/.exec(x)))o.nums.push([m[1],m[2]||'']); else if(PO_CREUX.test(x)||!/[a-z0-9]/.test(x))return; else if(!o.nom)o.nom=w; else o.mots.push(x); }); return o; }
+const poNum=n=>jvPlat(n).replace(/^([a-z]*)0+(?=\d)/,'$1'), poSet=id=>String(id).slice(0,String(id).lastIndexOf('-'));
+// Les cartes du jeu mobile (A1, B2a, P-A) n'existent pas en vrai.
+const poVraie=id=>!/^(?:[A-Z]\d+[a-z]?|P-[A-Z])-/.test(id);
+// Parmi les cartes de ce nom, celles que la phrase désigne. sets : code → {name, off} (nombre officiel, le « 102 » de « 4/102 »).
+function poFiltrer(liste,sets,o){ const nom=jvPlat(o.nom), S=c=>sets[poSet(c.id)]||{name:'',off:0}, garde=(l,f)=>{ const n=l.filter(f); return n.length?n:l; };
+  let l=liste.filter(c=>poVraie(c.id)&&jvPlat(c.name).split(/[^a-z0-9]+/).indexOf(nom.split(/[^a-z0-9]+/)[0])>=0);
+  o.mots.forEach(m=>{ l=garde(l,c=>(' '+jvPlat(c.name+' '+S(c).name).replace(/[^a-z0-9]+/g,' ')+' ').indexOf(' '+m+' ')>=0); });
+  o.nums.forEach(([n,sur])=>{ const x=poNum(n); if(sur){ const y=+poNum(sur); l=garde(l,c=>poNum(c.localId)===x&&(!y||S(c).off===y)); return; } const s=l.filter(c=>jvPlat(S(c).name).split(/[^a-z0-9]+/).indexOf(x)>=0); l=s.length?s:garde(l,c=>poNum(c.localId)===x); });
+  return l; }
+// La cote d'une impression : tendance, moyennes, plus basse annonce. La reverse a les siennes.
+function poCote(j,rev){ const c=j&&j.pricing&&j.pricing.cardmarket, ok=x=>Number.isFinite(x)&&x>0?Math.round(x*100)/100:0; if(!c)return null; const s=rev&&ok(c['trend-holo'])?'-holo':'';
+  const o={trend:ok(c['trend'+s]),m30:ok(c['avg30'+s]),m7:ok(c['avg7'+s]),bas:ok(c['low'+s]),rev:!!s}; o.ref=o.trend&&o.m30?Math.round((o.trend+o.m30)*50)/100:o.trend||o.m30; return o.ref?o:null; }
+const poEur=v=>(Math.round(v*100)/100).toFixed(v%1&&v<100?2:0).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+'\u00a0€';
+// Ce que les cartes ont coûté ce mois-ci. Une carte entre dans l'appli bien après son achat, parfois : ce qui était déjà là quand le budget a été posé (base) ne compte pas.
+const poDepense=(cartes,cfg,mois)=>{ const b=(cfg||{}).base||{}; return Math.max(0,cartes.filter(c=>String(c.created_at||'').slice(0,7)===mois).reduce((s,c)=>s+coNb(c.prix),0)-(b.mois===mois?coNb(b.somme):0)); };
+// Un prix demandé, face à la cote. Jamais une prévision : seulement où il se place aujourd'hui.
+function poJuger(prix,c){ const r=prix/c.ref, e=poEur(Math.abs(prix-c.ref));
+  if(r<0.5)return {ton:'doute',txt:`Trop beau : moins de la moitié de la cote. C'est souvent l'état, la langue ou une copie : demande des photos.`};
+  if(r<0.88)return {ton:'bon',txt:`Bon prix : ${e} sous la cote.`}; if(r<=1.1)return {ton:'juste',txt:'Prix du marché.'};
+  if(r<=1.3)return {ton:'cher',txt:`Un peu cher : ${e} au-dessus de la cote.`}; return {ton:'cher',txt:`Cher : ${e} au-dessus de la cote.`}; }
+const poMouv=c=>{ if(!c.m7||!c.m30||c.m30<2)return ''; const p=Math.round((c.m7/c.m30-1)*100); return Math.abs(p)<12?'':`Cette semaine, elle se vend ${Math.abs(p)} % ${p>0?'plus':'moins'} cher que sur le mois.`; };
+// Un code de set TCGdex et celui de pokemontcg.io, ramenés à la même écriture.
+const PO_CODES={lc:'base6',bog:'bp','30th':'me55','30th-c':'me55c','swsh10.5':'pgo','sv10.5b':'zsv10pt5','sv10.5w':'rsv10pt5',cel25cc:'cel25c'};
+const poCle=(set,n)=>(PO_CODES[set]||String(set).toLowerCase().replace(/^(sv|me)0/,'$1').replace(/^((?:sm|swsh)\d+)\./,'$1').replace('.','pt'))+'/'+poNum(n);
+// La clé d'une carte de la collection : sa case, sinon l'adresse de son image.
+function poCleDe(c){ if(c.case)return String(c.case).replace(/:[rh]$/,'').toLowerCase(); const u=String(c.image||''); let m=/images\.pokemontcg\.io\/([a-z0-9]+)\/([a-z0-9]+?)(?:_hires)?\.png/i.exec(u); if(m)return m[1].toLowerCase()+'/'+poNum(m[2]);
+  m=/assets\.tcgdex\.net\/([a-z-]+)\/[^/]+\/([^/]+)\/([a-z0-9]+)(?:\/|$)/i.exec(u); return m?(m[1]==='ja'?'ja:':'')+poCle(m[2],m[3]):''; }
+// Est-ce la même impression ? Par sa clé ; sans image ni case, par son nom et son numéro.
+function poMeme(c,cle,nom,num){ const k=poCleDe(c); if(k)return k===cle; const x=String(num).replace(/^0+(?=\d)/,'').toLowerCase(); return jvPlat(c.nom).indexOf(jvPlat(nom).split(/[^a-z0-9]+/)[0])>=0&&new RegExp('(^|[^0-9a-z])0*'+x.replace(/[^a-z0-9]/g,'')+'($|[^0-9a-z])').test(jvPlat((c.ref||'')+' '+String(c.url||'').split('/').pop().replace(/[?].*$/,'').replace(/([a-z])(\d+)$/i,'$1 $2'))); }
 // ── Fin du bloc commun ──
