@@ -29,20 +29,20 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 - [x] 12. « Quand et où » sur les tâches importantes
 - [x] 13. Clôture du soir en 2 minutes
 - [x] 14. Objectifs alimentés par mesures, habitudes, épargne
-- [ ] 15. Obstacle prévu et parade par objectif
-- [ ] 16. Mode focus avec minuteur
+- [x] 15. Obstacle prévu et parade par objectif
+- [x] 16. Mode focus avec minuteur
 - [x] 17. Journal de décisions avec date de relecture
 
 ## D. Pans de vie absents
 - [x] 18. Papiers et échéances
 - [x] 19. Relations personnelles
-- [ ] 20. Prévision de fin de mois
-- [ ] 22. Santé automatique (Google Health) — accès individuel à vérifier d'abord
+- [x] 20. Prévision de fin de mois
+- [x] 22. Santé automatique (Google Health) — accès individuel à vérifier d'abord
 
 ## E. À modifier
-- [ ] 23. Accueil sur « Aujourd'hui » + mode discret
-- [ ] 24. Menu en cinq espaces : Jour, Pro, Perso, Argent, Savoir
-- [ ] 26. Le Système : ne plus l'enrichir (décision, rien à coder)
+- [x] 23. Accueil sur « Aujourd'hui » + mode discret
+- [x] 24. Menu en cinq espaces : Jour, Pro, Perso, Argent, Savoir
+- [x] 26. Le Système : ne plus l'enrichir (décision, rien à coder)
 
 ## F. Japonais et langues
 - [x] 27. Remettre 日本語 au menu
@@ -80,7 +80,11 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - 41 : chaque ligne porte sa langue ; une autre langue = une entrée dans `JP_LANGUES` et une banque de questions. Seul le japonais existe.
 - Dates du JLPT de juillet 2028 : premier dimanche du mois, à confirmer à l'ouverture des inscriptions.
 
-**Reste : 15, 16, 20, 22, 23, 24, 26**
+**Publié en v2.5.0** : parades (15), focus (16), prévision de fin de mois (20), santé (22), accueil et mode discret (23), cinq espaces (24). `tests/confort.js` : 55 sur 55.
+- 22 : l'appli lit Google Health elle-même, en lecture seule. Accès d'un particulier possible sans audit : application non vérifiée, usage personnel. Pas essayé avec le vrai compte : étape 3 de `serveur/LISEZMOI.md`.
+- 23 : le mode discret ne garde que Board, Aujourd'hui et ADP, sans les tâches « Perso ». Il s'arrête à minuit.
+- 24 : ADP est revenu au menu, sous « Pro ». Pour le masquer : l'ajouter à `PAGES_MASQUEES`.
+- 26 : décision, rien à coder.
 
 **Pour la grande passe de non-régression, à la fin**
 - `systeme.js` : 231 sur 232. « La quête accomplie » attend 305 XP et en trouve 405, à cause des 100 XP du monstre de la semaine vaincu. Même résultat sur la v2.0.0 : l'épreuve dépend du jour, à corriger.

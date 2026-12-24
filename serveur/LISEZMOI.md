@@ -89,6 +89,30 @@ l'ADP, les notes, les finances, les décisions.
 **Ce qu'il peut faire** : proposer. Une tâche, un report, une note ne s'appliquent
 qu'après ton « Valider », dans l'appli ou sur Telegram.
 
+## Étape 3 — Google Health (facultatif, sans serveur)
+
+Pas, sommeil et poids arrivent seuls dans la page **Mesures**. C'est l'appli qui les
+lit, en lecture seule ; les étapes 1 et 2 ne sont pas nécessaires.
+
+1. **Activer l'API.** Dans la console Google Cloud, choisis le projet de l'appli
+   (numéro `43084703914`), puis **API et services** → **Bibliothèque** →
+   « Google Health API » → **Activer**.
+2. **Déclarer les droits.** **Google Auth Platform** → **Accès aux données** →
+   ajoute ces trois-là, et eux seuls :
+   `googlehealth.activity_and_fitness.readonly`, `googlehealth.sleep.readonly`,
+   `googlehealth.health_metrics_and_measurements.readonly`.
+3. **Relier.** Dans l'appli : **Perso** → **Mesures** → **Relier**. Google prévient
+   que l'application n'est pas validée : c'est normal, elle n'est qu'à toi. Continue
+   par les paramètres avancés.
+
+La validation payante de Google ne concerne que les applications publiques ; un usage
+personnel, à moins de cent comptes, s'en passe. Si l'accord est à redonner chaque
+semaine, l'application est en mode « Test » : passe-la « En production » dans
+**Google Auth Platform** → **Audience**.
+
+Une valeur saisie à la main n'est jamais remplacée. Ces points sont des mesures comme
+les autres : si l'assistant est branché, il les reçoit aussi.
+
 ## Mettre à jour
 
 Recolle `Code.gs` et enregistre. Si tu as déployé l'application web :
