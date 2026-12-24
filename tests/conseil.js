@@ -61,6 +61,15 @@ chk('Un paiement annuel est reconnu à sa deuxième année',x.an[0]&&x.an[0][2]=
 chk('Deux abonnements chez le même marchand restent deux',x.deux.length===2&&x.deux.map(y=>y[1]).sort().join()==='-1.99,-9.99',JSON.stringify(x.deux));
 chk('Vu une seule fois : montré, sans certitude',x.seul[0]===false,JSON.stringify(x.seul));
 
+x=await p.evaluate(()=>{ const d=(date,desc,amount,cat='Divers')=>({date,desc,amount,cat,compte:'Compte Courant',mois:''}), h=(l,j='2026-12-24')=>fcRecurrents(l,j).map(r=>[r.nom,r.periode,r.parAn,r.genre,r.n,r.prochaine]);
+  return {sem4:h(['08-19','09-16','10-14','11-11','12-09'].map(j=>d('2026-'+j,'Danse',-40))),trou:h(['07-24','08-25','10-26','11-25'].map(j=>d('2026-'+j,'Voiture',-300,'Voiture'))),fois:h(['09-01','10-02','11-02','12-01'].map(j=>d('2026-'+j,'Vélo',-100,'Shopping'))),
+    impot:h(['08-25','09-25','10-26','11-25'].map((j,i)=>d('2026-'+j,'Impôts',-(400+i*60),'Impôts'))),libelle:h([d('2026-11-03','Abonnement Boutique',-9),d('2026-11-10','Abonnement Boutique',-13),d('2026-12-03','Abonnement Boutique',-9),d('2026-12-10','Abonnement Boutique',-13)]),
+    hasard:h([d('2026-10-02','Bricolage',-40),d('2026-10-28','Bricolage',-40),d('2026-12-04','Bricolage',-40)])}; });
+chk('Toutes les quatre semaines : treize fois par an',x.sem4[0]&&x.sem4[0][1]==='sem4'&&x.sem4[0][2]===520&&x.sem4[0][5]==='2027-01-06',JSON.stringify(x.sem4));
+chk('Une mensualité qui saute un mois reste une charge',x.trou[0]&&x.trou[0][1]==='mois'&&x.trou[0][3]==='charge',JSON.stringify(x.trou));
+chk('Un achat en plusieurs fois n\'est pas un abonnement',x.fois[0]&&x.fois[0][3]==='fois'&&x.fois[0][4]===4,JSON.stringify(x.fois)); chk('Un impôt mensuel varie, et reste une charge',x.impot[0]&&x.impot[0][3]==='charge',JSON.stringify(x.impot));
+chk('« Abonnement » dans le libellé suffit, dès deux fois',x.libelle.length===2&&x.libelle.every(y=>y[3]==='abo'),JSON.stringify(x.libelle)); chk('Trois achats au hasard ne font pas une charge',!x.hasard.length,JSON.stringify(x.hasard));
+
 // ── Garder, résilier ──
 x=await p.evaluate(async()=>{ const r=fcAbos().find(a=>a.nom==='Netflix'); await fcAboDecider(r.cle,'resilie'); const t=allTasks.find(t=>/Résilier/.test(t.title));
   return {t:t&&{n:t.title,d:t.due_date,p:t.project,c:t.notes},k:[...document.querySelectorAll('.fc-k .fin-an-kpi-v')].map(e=>e.textContent),r:document.querySelector('.fc-r.res b').textContent}; });
@@ -105,9 +114,35 @@ chk('La ligne oubliée une fois là, la clôture est juste',x.join()==='ecart,ok
 x=await p.evaluate(async()=>{ await fcCloNoter('PEA','4312,5'); await new Promise(r=>setTimeout(r,40)); document.querySelector('[data-fcd=places]').open=true; const b=[...document.querySelectorAll('[data-fcd=places] .fc-pistes .clo-b')][0]; b.click(); const t=document.getElementById('finImpTxt').value; finImpFermer(); return t; });
 chk('Un placement : l\'écart devient une ligne « Plus-value » à placer',x==='30/11/2026 | Plus-value PEA | 312,5 | Plus-value | PEA |',x);
 
+// ── Le plan de la paie ──
+x=await p.evaluate(()=>{ const o=(ch={})=>({jour:'2026-12-24',solde:1000,paie:{montant:2000,prochaine:'2026-12-27'},recs:[{nom:'Loyer',montant:-700,periode:'mois',derniere:'2026-12-03',prochaine:'2027-01-03',dates:[1]},{nom:'Musique',montant:-10,periode:'mois',derniere:'2026-12-12',prochaine:'2027-01-12',dates:[1]}],courant:608,matelas:300,precaution:{a:0,mois:3,parMois:1400},projets:[],...ch}), P=[{nom:'Vélo',montant:600,deja:0,le:'2027-06-20'}], f=r=>r.lignes.map(l=>l.g+':'+l.montant).join();
+  const a=fcPlan(o()); return {a:[a.fin,a.du,a.courant,a.entrees,a.dispo,f(a)],b:f(fcPlan(o({projets:P}))),c:f(fcPlan(o({projets:P,precaution:{a:4200,mois:3,parMois:1400}}))),d:f(fcPlan(o({solde:-1200}))),loin:(r=>[r.fin,r.entrees,r.attend])(fcPlan(o({paie:{montant:2000,prochaine:'2027-01-20'}}))),retard:fcPlan(o({recs:[{nom:'Loyer',montant:-700,periode:'mois',derniere:'2026-11-20',prochaine:'2026-12-20',dates:[1]}]})).du,peu:f(fcPlan(o({projets:P,precaution:{a:4195,mois:3,parMois:1400}})))}; });
+chk('Le plan : solde, paie, charges jusqu\'à la paie d\'après, vie courante, matelas',JSON.stringify(x.a)==='["2027-01-27",710,680,2000,1310,"precaution:1310"]',JSON.stringify(x.a));
+chk('Un projet daté prend sa part, la précaution le reste',x.b==='precaution:1210,projet:100',x.b); chk('Précaution pleine : les projets, puis les placements',x.c==='projet:100,placer:1210',x.c); chk('Rien à placer quand il manque',x.d==='',x.d);
+chk('Loin de la paie, on ne la compte pas',x.loin.join()==='2027-01-20,0,false',x.loin.join()); chk('Une charge en retard reste due, et la suivante aussi',x.retard===1400,String(x.retard)); chk('Précaution presque pleine : juste ce qui manque',/^precaution:10,projet:100,placer:/.test(x.peu),x.peu);
+await vue(p,'mois');
+x=await p.evaluate(()=>{ const q=fcPlanLu(), v=document.getElementById('fcPlan'); return {p:q.paie,s:q.sorties.map(y=>y.nom),t:v.textContent,l:q.lignes.map(l=>l.g)}; });
+chk('La paie est reconnue, et sa prochaine date',x.p.montant===2100&&x.p.prochaine==='2026-12-27',JSON.stringify(x.p)); chk('Le plan compte les charges et les abonnements',['Loyer','EDF','Netflix','Salle de sport'].every(n=>x.s.includes(n)),x.s.join()); chk('Aucun nom de titre dans le conseil',!/\b(ETF|MSCI|bitcoin|action)\b/i.test(x.t),'');
+x=await p.evaluate(async()=>{ const r=fcAbos().find(a=>a.nom==='Netflix'); await FC_ABO.mettre({id:r.cle,nom:'Netflix',decision:'resilie',le:'2026-12-20'}); const s=fcPlanLu().sorties.map(y=>y.nom); await FC_ABO.retirer(r.cle); return s; }); chk('Un abonnement résilié sort du plan',!x.includes('Netflix'),x.join());
+await p.evaluate(()=>{ fcOuv.calcul=true; fcRendre(); }); await p.fill('#fcPlS','500'); await p.press('#fcPlS','Tab'); await p.waitForTimeout(60);
+x=await p.evaluate(async()=>{ const s=fcPlanLu(fcSoldeDit).solde, f=document.activeElement.id; fcSoldeDit=null; await fcPlanTache(); const t=allTasks.find(t=>/virements/.test(t.title)); await runUndo(); return {s,f,d:t.due_date,n:t.title,reste:allTasks.length}; });
+chk('Un autre solde se tape pour voir',x.s===500,JSON.stringify(x)); chk('La tâche tombe le jour de la paie, sans montant, et se défait',x.d==='2026-12-27'&&!/\d/.test(x.n)&&x.reste===0,JSON.stringify(x));
+await p.evaluate(()=>{ document.querySelector('#fcPlan form').closest('details').open=true; }); await p.fill('#fcPN','Vélo'); await p.fill('#fcPM','600'); await p.fill('#fcPL','2027-06-20'); await p.evaluate(()=>document.querySelector('#fcPlan form').requestSubmit()); await p.waitForTimeout(60);
+x=await p.evaluate(()=>({r:fcReg().projets.map(q=>q.nom),l:fcPlanLu().lignes.map(l=>l.nom)})); chk('Un projet ajouté entre dans le plan',x.r.join()==='Vélo'&&x.l.includes('Vélo'),JSON.stringify(x));
+
+// ── Le bilan ──
+x=await p.evaluate(()=>{ const b=fcBilanDe('2026-11'); return {c:b.constats.map(c=>c.t+' '+c.titre+' '+c.d),a:b.action,n:document.querySelectorAll('#fcBil .fc-c').length}; });
+chk('Le bilan : trois constats',x.c.length===3&&x.n===3,JSON.stringify(x.c)); chk('Le poste qui dérape est nommé, avec son écart',x.c.some(c=>/^mal Sortie : 210/.test(c)),x.c.join(' | ')); 
+await p.evaluate(async()=>{ for(const y of FC_CLO.lignes.slice())await FC_CLO.retirer(y.id); fcRedessiner(); });
+x=await p.evaluate(()=>fcBilanDe('2026-11').action); chk('Une seule action : revenir au niveau habituel',x.g==='plafond'&&x.cible==='Sortie'&&x.montant===100,JSON.stringify(x));
+x=await p.evaluate(async()=>{ await fcBilPrendre(); clearUndo(); const v=fcPlafond('2026-12'), t=document.getElementById('fcPage').textContent, s=[]; fcSignaux((i,c,m)=>s.push(m)); return {v,t:/c'est noté/.test(t),d:/Dépassé de 2/.test(t),s}; });
+chk('Le plafond accepté se suit',x.v&&x.v.cat==='Sortie'&&x.v.v===102&&x.v.plafond===100&&x.t&&x.d,JSON.stringify(x)); chk('Dépassé : un signal qui ne nomme rien',x.s.join()==='Le plafond du mois est dépassé',x.s.join());
+x=await p.evaluate(()=>{ const s=finDepenses; finDepenses=s.concat([['06/11/2026','Vieux canapé','-13000','Maison','Compte Courant','26 11 NOV']]); const b=fcBilanDe('2026-11'); finDepenses=s; return {c:b.constats.map(c=>c.titre),a:b.action}; });
+chk('Compte à découvert : dit, avec le nombre de jours',x.c.some(c=>/sous zéro \d+ jours/.test(c))&&/de plus que tes rentrées/.test(x.c[0]),JSON.stringify(x)); chk('On ne propose jamais de plafonner une charge',!/loyer|logement|assurance/i.test(x.a.cible||''),JSON.stringify(x.a));
+
 chk('Aucune erreur dans la page',errs.every(e=>!e.length),errs.flat().join(' | '));
-if(process.env.CAPTURE){ for(const v of ['mois','abos']){ await vue(p,v); await p.screenshot({path:`${process.env.CAPTURE}fc_${v}_pc.png`}); }
-  const t=await ouvrir(b,{vue:{width:390,height:844},tel:true}); for(const v of ['mois','abos']){ await vue(t.p,v); if(v==='mois'){ await t.p.evaluate(()=>fcCloNoter('Compte Courant',String(fcSoldes(fcCloDate)[0].solde-60).replace('.',','))); await t.p.waitForTimeout(80); } await t.p.screenshot({path:`${process.env.CAPTURE}fc_${v}_tel.png`}); } }
+if(process.env.CAPTURE){ for(const v of ['mois','abos']){ await vue(p,v); await p.setViewportSize({width:1300,height:v==='mois'?1700:1000}); await p.waitForTimeout(80); await p.screenshot({path:`${process.env.CAPTURE}fc_${v}_pc.png`}); }
+  const t=await ouvrir(b,{vue:{width:390,height:844},tel:true}); for(const v of ['mois','abos']){ await vue(t.p,v); if(v==='mois'){ await t.p.evaluate(()=>fcCloNoter('Compte Courant',String(fcSoldes(fcCloDate)[0].solde-60).replace('.',','))); await t.p.waitForTimeout(80); } await t.p.setViewportSize({width:390,height:v==='mois'?2300:1300}); await t.p.waitForTimeout(80); await t.p.screenshot({path:`${process.env.CAPTURE}fc_${v}_tel.png`}); } }
 await b.close();
 let ko=0; R.forEach(([n,ok,d])=>{ console.log((ok?'✅':'❌')+' '+n+(ok?'':'  → '+d)); if(!ok)ko++; }); console.log(`\n${R.length-ko}/${R.length}`); process.exit(ko?1:0);
 })().catch(e=>{ console.log('❌ '+(e.stack||e)); process.exit(1); });
