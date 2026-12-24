@@ -136,6 +136,8 @@ chk('Changer de quête ne réécrit pas le passé',qc.xpInchange===195,String(qc
 console.log('=== 4. ACCOMPLIR LA QUÊTE, MONTER DE NIVEAU ===');
 const ac=await p.evaluate(async()=>{
   const out={};
+  // Le monstre de la semaine ne doit pas tomber ici : sa prime dépendrait du jour où l'on joue l'épreuve.
+  const lun=sysLundi(td()); if(sysChasses[lun])sysChasses={...sysChasses,[lun]:{...sysChasses[lun],pv:1e9,vaincu:false}};
   const ligne=t=>[...document.querySelectorAll('.sys-ligne')].find(x=>x.textContent.includes(t));
   ligne('Pompes').click(); await new Promise(r=>setTimeout(r,80));
   out.unFait=(document.querySelector('.sys-pied')||{textContent:''}).textContent.replace(/\s+/g,' ');
@@ -384,14 +386,14 @@ chk('...le titre porté s\'affiche sous le niveau, écrit dans le classeur',/Pou
 chk('...la sauvegarde emporte donjons, urgences et titres',p2.bk==='quete,stats,reset,calibrage,donjons,urgences,titres,chasses,inventaire,boutique,classes,familiers,pacte',p2.bk);
 
 console.log('=== 11. PHASE 3 : ACCUEIL, THÈME, CHASSE, COFFRES, ÉQUIPEMENT, BOUTIQUE ===');
-// Une page neuve : l'accueil est le board, le thème Éveil s'applique.
+// Une page neuve : l'accueil est la journée, le thème Éveil s'applique.
 const pn=await ctx.newPage(); pn.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
 await pn.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await pn.waitForFunction(()=>typeof renderSysteme==='function');
 const acc=await pn.evaluate(()=>({page:curPage,actif:document.querySelector('.page.active').id,onglet:document.querySelector('.nav-tab').dataset.page,
   ongletActif:document.querySelector('.nav-tab.active').dataset.page,theme:document.documentElement.getAttribute('data-theme'),
   menu:!!document.querySelector('#omThemes [data-theme-id="eveil"]')}));
 await pn.close();
-chk('L\'accueil est le board : premier onglet, page ouverte au chargement',acc.page==='board'&&acc.actif==='pageboard'&&acc.onglet==='board'&&acc.ongletActif==='board',JSON.stringify(acc));
+chk('L\'accueil est la journée : premier espace, page ouverte au chargement',acc.page==='today'&&acc.actif==='pagetoday'&&acc.onglet==='jour'&&acc.ongletActif==='jour',JSON.stringify(acc));
 chk('Le thème Éveil (néon bleu et violet) s\'applique, et figure au menu',acc.theme==='eveil'&&acc.menu,JSON.stringify(acc));
 const p3=await p.evaluate(async()=>{
   const out={}, L=(h,d)=>({id:'y'+Math.random(),habit_id:h,date:d,reward_eur:0.5,category:'Santé'}), aujd=td(), lundi=sysLundi(aujd);
@@ -1013,11 +1015,10 @@ const p13=await p.evaluate(async()=>{
   out.editer=document.getElementById('sportPlanModal').classList.contains('open'); modalFerme('sportPlanModal');
   // Sans séance : programmer.
   sportPlans=[]; renderTodayPage(); out.vide=/Programmer la séance/.test(c().textContent);
-  // L'onglet SÉANCE dans le menu principal, plus dans OMEGA ; la touche 3.
-  const tab=document.querySelector('.nav-tabs .nav-tab[data-page="sport"]'); out.onglet=!!tab&&tab.textContent.trim()==='SÉANCE'&&getComputedStyle(tab).display!=='none';
-  out.omega=!OMEGA.some(([v])=>v==='sport');
+  // Séance est dans l'espace Perso, que la touche 3 rouvre sur la dernière page consultée.
+  switchPage('sport'); out.onglet=[...document.querySelectorAll('#subTabs .subtab.active')].map(x=>x.textContent).join()==='Séance'; switchPage('today');
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'3',bubbles:true})); await new Promise(r=>setTimeout(r,120));
-  out.touche=curPage==='sport'&&document.querySelector('.nav-tab.active').dataset.page==='sport';
+  out.touche=curPage==='sport'&&document.querySelector('.nav-tab.active').dataset.page==='perso';
   switchPage('today'); await new Promise(r=>setTimeout(r,80));
   return out;
 });
@@ -1029,7 +1030,7 @@ chk('...Enregistrer : statuts, charges, ressenti écrits ; le statut de la séan
 chk('...le statut de la séance en un clic, sans perdre les charges',p13.partiel===true);
 chk('...le bonus se coche ici',p13.bonus===true);
 chk('...« Éditer » ouvre le programme du jour ; sans séance, « Programmer »',p13.editer&&p13.vide,JSON.stringify([p13.editer,p13.vide]));
-chk('L\'onglet « SÉANCE » dans le menu principal (plus dans OMEGA), touche 3',p13.onglet&&p13.omega&&p13.touche,JSON.stringify([p13.onglet,p13.omega,p13.touche]));
+chk('« Séance » dans l\'espace Perso, rouverte par la touche 3',p13.onglet&&p13.touche,JSON.stringify([p13.onglet,p13.touche]));
 
 console.log('=== 22. POUR S\'Y TENIR : QUAND, BOUCLIER, OMBRE, RAPPORT, PACTE, RITUEL ===');
 const p14=await p.evaluate(async()=>{

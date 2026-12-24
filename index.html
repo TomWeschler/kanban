@@ -8345,7 +8345,7 @@ async function renderTodayPage(){
   const pills=document.getElementById('tdPills');
   if(pills)pills.innerHTML=[['jour',"Aujourd'hui"],['semaine','7 prochains jours']].map(([v,l])=>
     `<button class="gl-pill${todayView===v?' active':''}"${todayView===v?' style="background:var(--accent);border-color:var(--accent)"':''} onclick="setTodayView('${v}')">${l}</button>`).join('');
-  if(todayView==='semaine'){ renderSignals(); return renderWeekPage(); }
+  if(todayView==='semaine'&&!discretOn){ renderSignals(); return renderWeekPage(); }   // la semaine montre habitudes et séances
   // La semaine remplace le contenu de la grille : revenir au jour doit donc
   // reconstruire les cartes, elles n'existent plus dans le DOM.
   if(!document.getElementById('tdTasks')){

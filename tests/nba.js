@@ -84,12 +84,11 @@ console.log('=== 1. LES MENUS ===');
 const menus=await p.evaluate(async()=>{
   switchPage('objectifs'); await new Promise(r=>setTimeout(r,100));
   const vis=sel=>{ const e=document.querySelector(sel); return !!e&&getComputedStyle(e).display!=='none'; };
-  return {adp:vis('.nav-tab[data-page="adp"]'),revue:vis('.nav-tab[data-page="review"]'),omega:vis('.nav-tab[data-page="omega"]'),nba:vis('.nav-tab[data-page="nba"]'),
-    sous:[...document.querySelectorAll('#subTabs .subtab')].map(b=>b.textContent)};
+  const sous=e=>{ switchPage(e); return [...document.querySelectorAll('#subTabs .subtab')].map(b=>b.textContent); };
+  return {espaces:[...document.querySelectorAll('.nav-tab')].map(b=>b.textContent).join(' '),argent:sous('argent'),pro:sous('pro'),tout:['jour','pro','perso','argent','savoir'].flatMap(sous)};
 });
-chk('ADP et Revue ne sont plus dans le menu',!menus.adp&&!menus.revue&&menus.omega,JSON.stringify(menus));
-chk('Dans OMEGA, plus de japonais ni de NBA',!menus.sous.includes('日本語')&&!menus.sous.includes('NBA'),menus.sous.join('|'));
-chk('NBA a son onglet dans le menu principal',menus.nba===true,JSON.stringify(menus));
+chk('Le menu a cinq espaces, et Revue reste masquée',menus.espaces==='JOUR PRO PERSO ARGENT SAVOIR'&&!menus.tout.includes('Revue'),JSON.stringify(menus));
+chk('NBA est dans Argent, ADP dans Pro',menus.argent.includes('NBA')&&menus.pro.includes('ADP'),JSON.stringify(menus));
 
 console.log('=== 2. LA SAISON ===');
 const sa=await p.evaluate(async()=>{
