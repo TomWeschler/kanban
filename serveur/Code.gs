@@ -272,6 +272,7 @@ function traiterTexte(t,auj){
   if(cmd==='sauvegarde'){ const s=sauvegarder(); return dire(s.ok?`Sauvegarde faite et relue : ${html(s.detail)}`:`Échec : ${html(s.erreur)}${s.garde?`\nLa copie de ${html(heureFr(s.garde))} est toujours là.`:''}`); }
   if(cmd==='etat')return dire(etatTexte());
   if(cmd)return dire('Commande inconnue.\n\n'+SV_AIDE);
+  if(/^(ok|merci|parfait|super|top|d'accord|c'est bon|\s|[!.,])+$/.test(jvPlat(t)))return dire('👍');      // une politesse n'est pas une tâche
   const c=reglages(), mesures=derniers(lire('metric_defs'),'key'), projets=c.projets.concat(derniers(lire('tasks'),'id').map(x=>x.project)).filter((x,i,a)=>x&&a.indexOf(x)===i);
   const lues=grouper(t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(l=>jvPhrase(l,{auj,projets,mesures}))), reste=[]; let panne=null;
   lues.slice(0,30).forEach(r=>{ svEcrit=false; try{ ranger(r,auj,c); }catch(e){ if(svEcrit)noterErreur('message',e); else{ panne=e; reste.push(r.texte); } } });
@@ -367,7 +368,7 @@ function rappels(auj,min){
   const c=reglages(), avance=c.rappel===null||c.rappel===''?-1:Number(c.rappel); if(!(avance>=0))return 0;
   const r=rappelsDuJour(auj); let n=0;
   tachesVues(c,lire('jarvis_ops')).forEach(t=>{ if(n>=8||t.completed_at||t.blocked_by)return;
-    const plus=r.plus[t.id], h=heureDe(t.quand), le=plus!==undefined?plus:t.due_date===auj&&h!==null?Math.max(0,h-avance):null;
+    const plus=r.plus[t.id], h=heureDe(t.quand), le=plus!==undefined&&(!t.due_date||t.due_date<=auj)?plus:t.due_date===auj&&h!==null?Math.max(0,h-avance):null;
     if(le===null||le>min+4||le<min-60||r.dits[t.id]===le)return;
     dire(`⏰ <b>${html(t.title)}</b>\n${h!==null&&t.due_date===auj?heureTxt(h):'Tu voulais que je te le redise'}${t.ou?' · '+html(t.ou):''}${t.project?' · '+html(t.project):''}`,
       [[{text:'✓ Fait',callback_data:'f:'+t.id},{text:'Dans 1 h',callback_data:'d:'+t.id},{text:'→ demain',callback_data:'r:'+t.id+':1'}]]);
@@ -543,10 +544,9 @@ function preparations(auj,h){
    ['coach_semaine',p.coach&&c.coach&&jvJourSem(auj)===0&&m>=18*60,'Prépare ma semaine de sport.'],['coach_menu',p.menu&&c.coach&&jvJourSem(auj)===0&&m>=18*60,'Prépare mon menu de la semaine.']]
     .forEach(x=>{ const k=x[0]; if(!x[1]||fait[k]===auj)return;
       const es=fait.essais&&fait.essais.jour===auj?fait.essais:{jour:auj}, v=es[k]||{n:0,m:-99}; if(v.n>=4||m-v.m<30)return;
-      es[k]={n:v.n+1,m}; fait.essais=es; fait[k]=auj; poser('prepare',JSON.stringify(fait));       // noté avant : une exécution coupée compte pour un essai
+      es[k]={n:v.n+1,m}; fait.essais=es; poser('prepare',JSON.stringify(fait));       // noté avant : une exécution coupée compte pour un essai
       let ok=false; try{ ok=demander(k,x[2],'auto',lire('jarvis_demandes').filter(o=>o.type===k&&o.source==='auto'&&o.date===auj&&o.etat==='echec').pop()); }catch(e){ noterErreur('préparation',e); }
-      if(ok)return; delete fait[k]; poser('prepare',JSON.stringify(fait));
-      if(v.n===3)renoncer(k); }); }
+      if(ok){ fait[k]=auj; poser('prepare',JSON.stringify(fait)); } else if(v.n===3)renoncer(k); }); }
 
 // ── Le battement ──
 // Chaque minute quand c'est à nous d'aller chercher les messages ; toutes les cinq
