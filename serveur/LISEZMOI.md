@@ -68,6 +68,9 @@ d'où un plafond de 15 demandes par jour, réglable dans l'appli.
 Il faut avoir fait l'étape 1, et les points 1 et 2 de l'étape 1 bis (Claude répond
 sur l'adresse de l'application web).
 
+**Les points 1 et 2 sont faits** (24 décembre 2026) : la tâche « Jarvis » et son
+environnement existent. Reprends au point 3. Ils restent décrits pour pouvoir les refaire.
+
 1. **La tâche.** Sur <https://claude.ai/code/routines>, crée une tâche « Jarvis »
    sans horaire, sans dépôt et sans connecteur. Comme instructions, colle le
    contenu de [`assistant.md`](https://raw.githubusercontent.com/TomWeschler/kanban/main/serveur/assistant.md).

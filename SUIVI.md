@@ -80,13 +80,15 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - 41 : chaque ligne porte sa langue ; une autre langue = une entrée dans `JP_LANGUES` et une banque de questions. Seul le japonais existe.
 - Dates du JLPT de juillet 2028 : premier dimanche du mois, à confirmer à l'ouverture des inscriptions.
 
-**Publié en v2.5.0** : parades (15), focus (16), prévision de fin de mois (20), santé (22), accueil et mode discret (23), cinq espaces (24). `tests/confort.js` : 55 sur 55.
+**Publié en v2.5.0** : parades (15), focus (16), prévision de fin de mois (20), santé (22), accueil et mode discret (23), cinq espaces (24). `tests/confort.js` : 56 sur 56.
 - 22 : l'appli lit Google Health elle-même, en lecture seule. Accès d'un particulier possible sans audit : application non vérifiée, usage personnel. Pas essayé avec le vrai compte : étape 3 de `serveur/LISEZMOI.md`.
 - 23 : le mode discret ne garde que Board, Aujourd'hui et ADP, sans les tâches « Perso ». Il s'arrête à minuit.
 - 24 : ADP est revenu au menu, sous « Pro ». Pour le masquer : l'ajouter à `PAGES_MASQUEES`.
 - 26 : décision, rien à coder.
 
-**Pour la grande passe de non-régression, à la fin**
-- `systeme.js` : 231 sur 232. « La quête accomplie » attend 305 XP et en trouve 405, à cause des 100 XP du monstre de la semaine vaincu. Même résultat sur la v2.0.0 : l'épreuve dépend du jour, à corriger.
-- `finances.js` : le navigateur s'est fermé en route sur la v2.1.0, sans résultat. À rejouer.
-- `cartes.js` et `cartesgestion.js` : pas rejouées sur la v2.1.0.
+**Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Jamais lancée : elle attend le jeton et le serveur (étape 2, points 3 et 4 de `serveur/LISEZMOI.md`). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
+
+**Grande passe de non-régression, sur la v2.5.0**
+- Au vert : coeur 44, quotidien 37, jarvis 37, assistant 23, serveur 70, maj 23, lignesvides 20, curseur 20, lienweb 29, financesformat 8, finances 65, confort 56, systeme 232.
+- En cours : nba, japonais, cartes, cartesgestion.
+- `systeme.js` ne dépend plus du jour : le monstre de la semaine ne peut plus tomber pendant l'épreuve de la quête. `finances.js`, qui s'était coupée sur la v2.1.0, va au bout.
