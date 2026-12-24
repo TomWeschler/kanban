@@ -2439,9 +2439,11 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .jp-c.on{background:var(--accent)}
 .jp-codes{font-family:var(--font-mono);font-size:0.66rem}
 .jp-tabs{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.9rem 0}.jp-tabs .gl-pill{font-size:0.7rem;padding:0.45rem 0.9rem}.jp-tabs .active{background:var(--accent);border-color:var(--accent);color:#fff}
+.jp-sous{line-height:1.6}.jp-kanji{white-space:nowrap}
 .jp-lec{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);padding:0.8rem 1rem;margin-bottom:0.9rem}
 .jp-lec>div:first-child{flex:1 1 14rem;min-width:0}.jp-lec b{display:block;font-size:0.92rem;overflow-wrap:anywhere}.jp-lec span{font-size:0.74rem;color:var(--text-dim)}
 .jp-prof{display:flex;flex-direction:column;gap:1.4rem;max-width:860px;padding-bottom:1.2rem}.jp-prof .clo-h{padding-top:0.5rem}
+.jp-prof .clo-l{border:none;flex-wrap:nowrap}.jp-prof .clo-l .clo-in{flex:1;min-width:0}
 .jp-prof select.fi-q{width:auto;max-width:100%}.jp-prof details{padding-top:0.5rem;font-size:0.78rem;color:var(--text-mid)}
 .jp-niv{display:flex;flex-direction:column;gap:0.45rem;padding:0.5rem 0;max-width:560px}
 .jp-niv>div{display:grid;grid-template-columns:9.5rem 1fr 9.5rem;gap:0.7rem;align-items:center;font-size:0.76rem}.jp-niv i{height:7px;background:var(--surface2);display:block}.jp-niv i b{display:block;height:100%;background:var(--accent)}.jp-niv em{font-style:normal;color:var(--text-dim);font-size:0.7rem}
@@ -17265,7 +17267,7 @@ function jpJoursSansRien(){
   // Un démarrage n'est pas une reprise. Sans aucune journée derrière soi, il
   // n'y a rien à reprendre — et accueillir quelqu'un le premier jour par
   // « soixante jours sans rien » serait absurde autant que décourageant.
-  if(!jpJournal.some(x=>String(x.blocs||'').length))return 0;
+  if(!jpJournal.some(x=>String(x.blocs||'').length&&x.date<td()))return 0;
   let n=0;
   for(let i=1;i<=60;i++){
     const d=plusDaysFrom(td(),-i);
@@ -17579,6 +17581,7 @@ function exBanque(comp,niv){ return (jpL().banque[niv]||{})[comp].map((x,i)=>{ c
 function exLancer(o){
   const items=(o.items||[]).map(exPropre).filter(Boolean); if(!items.length){ toast('Aucun exercice utilisable','info'); return false; }
   ex={...o,items,i:0,rep:[],debut:Date.now(),etat:'question',choisis:[]}; clearInterval(exMinuteur); exMinuteur=o.minutes?setInterval(exTemps,1000):null;
+  document.getElementById('exTps').textContent=''; if(o.minutes)exTemps();
   modalOuvre('exModal'); exDessiner(); return true; }
 let exMinuteur=null;
 const exReste=()=>Math.max(0,Math.round(ex.minutes*60-(Date.now()-ex.debut)/1000));
@@ -17831,7 +17834,7 @@ function renderJpProf(){
   // Le carnet
   const er=jpDe(JP_ERR), ouv=er.filter(x=>x.statut==='ouverte').sort((a,b)=>a.prochaine.localeCompare(b.prochaine)), dues=jpErrDues().length;
   document.getElementById('jpErr').innerHTML=`<div class="jp-lec"><div><b>${dues?`${dues} à revoir aujourd'hui`:'Rien à revoir aujourd\'hui'}</b><span>${ouv.length} ouverte${ouv.length>1?'s':''} · ${er.length-ouv.length} acquise${er.length-ouv.length>1?'s':''}</span></div>${dues?'<button class="btn-nav" onclick="jpReviser()">Réviser</button>':ouv.length?'<button class="clo-b" onclick="jpReviser(true)">Réviser quand même</button>':''}</div>
-    ${ouv.length?ouv.slice(0,60).map(x=>`<div class="fi-r"><div class="fi-m"><b lang="ja">${E(x.juste)}</b><span>${x.point?E(x.point)+' · ':''}<span lang="ja">${E(x.question)}</span>${x.faux&&x.faux!==x.question?` · <s lang="ja">${E(x.faux)}</s>`:''}</span></div><span class="fi-b">${x.prochaine<=td()?'aujourd\'hui':jvDateFr(x.prochaine,td())}</span><button class="clo-b" title="En faire une carte Anki" onclick="jpErrCarte('${E(x.id)}')">Anki</button><button class="clo-b" title="Retirer du carnet" aria-label="Retirer du carnet" onclick="jpErrRetirer('${E(x.id)}')">✕</button></div>`).join(''):'<div class="fi-t">Chaque réponse fausse arrive ici, puis revient après 1, 3, 7, 21 et 60 jours.</div>'}`;
+    ${ouv.length?ouv.slice(0,60).map(x=>`<div class="fi-r"><div class="fi-m"><b lang="ja">${E(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.juste:x.question)}</b><span>${x.point?E(x.point)+' · ':''}<span lang="ja">${E(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.question:x.juste)}</span>${x.faux&&x.faux!==x.question?` · <s lang="ja">${E(x.faux)}</s>`:''}</span></div><span class="fi-b">${x.prochaine<=td()?'aujourd\'hui':jvDateFr(x.prochaine,td())}</span><button class="clo-b" title="En faire une carte Anki" onclick="jpErrCarte('${E(x.id)}')">Anki</button><button class="clo-b" title="Retirer du carnet" aria-label="Retirer du carnet" onclick="jpErrRetirer('${E(x.id)}')">✕</button></div>`).join(''):'<div class="fi-t">Chaque réponse fausse arrive ici, puis revient après 1, 3, 7, 21 et 60 jours.</div>'}`;
   // Les progrès
   const h=jpDe(JP_NIV).slice().sort((a,b)=>a.date.localeCompare(b.date)), an=jpDe(JP_ANK).slice().sort((a,b)=>a.date.localeCompare(b.date)), der=an[an.length-1], att=jpDe(JP_CAR).filter(x=>x.statut==='attente').length, bil=jpRecues('jp_bilan')[0], ak=ankiCfg(), mobile=matchMedia('(pointer:coarse)').matches;
   const sec=JP_COMP.map(([k,l])=>{ const s=jpDe(JP_LEC).filter(x=>x.type==='examen'&&x.section===k&&+x.total).slice(-1)[0]; return s?`${l} ${Math.round(100*s.bons/s.total)} %`:''; }).filter(Boolean);
@@ -17871,14 +17874,14 @@ function renderJp(){
   el.innerHTML=`
     <div class="jp-hdr">
       <div class="jp-titre"><span class="jp-kanji">日本語</span>
-        <span class="jp-sous">JLPT N3 · ${E(p?p.titre:'plan non chargé')}</span></div>
+        <span class="jp-sous">JLPT ${JP_CIBLE} · J-${jExam} · ${serie?`série de ${serie} j · `:''}${E(p?p.titre:'plan non chargé')}</span></div>
       <div style="flex:1"></div>
       <button class="gl-pill" onclick="openJpMesures()">✎ Mes compteurs</button>
       <button class="gl-pill" onclick="openJpCheck()">◈ Checkpoint</button>
       <button class="gl-pill" onclick="openJpPlan()">▤ Le plan</button>
       <button class="gl-pill" onclick="jpExporter()" title="Écrire les fichiers de suivi sur Google Drive">⬆ Drive</button>
     </div>
-    <div class="jp-kpis">
+    <div class="jp-kpis" data-jv="progres">
       ${jpKpi('Série',serie+' j',serie>=7?'var(--green)':serie>0?'':'var(--text-dim)',
               'Record : '+jpRecord()+' j')}
       ${jpKpi('Niveau',jpNivTxt(jpNivVal()),'','Dernier test de niveau')}
@@ -17915,7 +17918,7 @@ function renderJpSeance(){
   const restant=soir.filter(b=>!faits.has(b.code)).reduce((t,b)=>t+b.min,0);
   el.innerHTML=`
     <div class="jp-sec">今日 · La séance du jour
-      <span class="jp-sec-r">${s.minutes} min · ${faits.size}/${s.blocs.length}</span></div>
+      <span class="jp-sec-r">${s.minutes} min · ${s.blocs.filter(b=>faits.has(b.code)).length}/${s.blocs.length}</span></div>
     ${jpAvantDebut()?`<div class="jp-avant">La phase démarre le <b>${E(s.phase.debut)}</b>
       — dans ${jpJ(s.phase.debut)} jours. Rien n'empêche de commencer avant : ce qui est fait
       compte pour la série.</div>`:''}
@@ -28060,7 +28063,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.3.0';
+const APP_VERSION='v2.4.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

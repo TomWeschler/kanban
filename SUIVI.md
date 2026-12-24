@@ -45,21 +45,21 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 - [ ] 26. Le Système : ne plus l'enrichir (décision, rien à coder)
 
 ## F. Japonais et langues
-- [ ] 27. Remettre 日本語 au menu
-- [ ] 28. Test de niveau de 20 minutes
-- [ ] 29. Plan recalculé jusqu'à l'examen (juillet 2028)
-- [ ] 30. Leçon du jour, 10 minutes
-- [ ] 31. Correction de phrases
-- [ ] 32. Conversation écrite puis orale
-- [ ] 33. Carnet d'erreurs
-- [ ] 34. Écoute en voiture
-- [ ] 35. Lecture guidée
-- [ ] 36. Examens blancs par section
-- [ ] 37. Lire les statistiques Anki
-- [ ] 38. Envoyer des cartes à Anki
-- [ ] 39. Progression mesurée
-- [ ] 40. Bilan mensuel du professeur
-- [ ] 41. Base multi-langues
+- [x] 27. Remettre 日本語 au menu
+- [x] 28. Test de niveau de 20 minutes
+- [x] 29. Plan recalculé jusqu'à l'examen (juillet 2028)
+- [x] 30. Leçon du jour, 10 minutes
+- [x] 31. Correction de phrases
+- [x] 32. Conversation écrite puis orale
+- [x] 33. Carnet d'erreurs
+- [x] 34. Écoute en voiture
+- [x] 35. Lecture guidée
+- [x] 36. Examens blancs par section
+- [x] 37. Lire les statistiques Anki
+- [x] 38. Envoyer des cartes à Anki
+- [x] 39. Progression mesurée
+- [x] 40. Bilan mensuel du professeur
+- [x] 41. Base multi-langues
 
 ## Reprise
 Les étapes en cours sont poussées sur la branche au fur et à mesure ; `main` (le site) ne reçoit que les étapes finies.
@@ -73,7 +73,14 @@ Vérifié avec un Google et un Telegram imités ; l'essai en vrai attend l'insta
 Les consignes par type de demande vivent dans `SV_CONSIGNES` (`serveur/Code.gs`) ; la tâche planifiée ne contient que `serveur/assistant.md`.
 Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `serveur/LISEZMOI.md`.
 
-**En cours : 27, 28, 29, 30, 33, 37, 38** — le japonais
+**Publié en v2.4.0** : tout le japonais (27 à 41). `tests/japonais.js` : 52 sur 52, `tests/serveur.js` : 70 sur 70.
+- Fonctionnent dès maintenant : test de niveau, plan, entraînement, carnet d'erreurs, conversation dans Claude, Anki sur l'ordinateur.
+- Attendent l'assistant (étape 2 du guide) : leçon du jour, correction, lecture, examen blanc, bilan du mois.
+- 32 : la conversation se tient dans l'appli Claude (écrit ou voix), pas dans la page : une réponse par tâche planifiée prend une minute ou plus.
+- 41 : chaque ligne porte sa langue ; une autre langue = une entrée dans `JP_LANGUES` et une banque de questions. Seul le japonais existe.
+- Dates du JLPT de juillet 2028 : premier dimanche du mois, à confirmer à l'ouverture des inscriptions.
+
+**Reste : 15, 16, 20, 22, 23, 24, 26**
 
 **Pour la grande passe de non-régression, à la fin**
 - `systeme.js` : 231 sur 232. « La quête accomplie » attend 305 XP et en trouve 405, à cause des 100 XP du monstre de la semaine vaincu. Même résultat sur la v2.0.0 : l'épreuve dépend du jour, à corriger.

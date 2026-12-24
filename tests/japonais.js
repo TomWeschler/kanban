@@ -74,6 +74,7 @@ await p.evaluate(()=>{ ['テレビを','見て','います'].forEach(m=>exMot(ex
 t=await vis('#exCorps'); chk('le bilan de la leçon',/3 \/ 4/.test(t)&&/1 au carnet/.test(t)&&/1 carte prête/.test(t),t.slice(0,200));
 chk('la leçon est notée, la journée aussi',L('jp_lecons','9000000000001')[7]==='3'&&/lecon/.test(L('jp_journal',jour(0))[2]),[F('jp_lecons'),F('jp_journal')]);
 await p.fill('#lePhrase','今、本を読んています。'); await p.click('#exCorps .clo-b'); await attendre(400); chk('la phrase écrite part en correction',F('jarvis_demandes').some(x=>x[3]==='jp_correction'&&/読んて/.test(x[4])&&x[5]==='nouvelle')); await p.evaluate(()=>exFermer()); await attendre(100);
+chk('un premier jour n\'est pas une reprise, et le compte de la séance tient',!/Reprise/.test(await vis('#jpSeance'))&&/ [01]\/\d/.test(await vis('#jpSeance')),(await vis('#jpSeance')).slice(0,80));
 chk('la leçon faite ne se repropose pas',/Leçon faite/.test(await vis('#jpLecon')),await vis('#jpLecon'));
 
 // 5. La correction et ses propositions
