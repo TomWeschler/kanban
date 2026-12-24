@@ -67,7 +67,7 @@ Les étapes en cours sont poussées sur la branche au fur et à mesure ; `main` 
 **En cours : 1, 2, 3 — le serveur**
 - [x] Compréhension d'une phrase (`serveur/commun.js`)
 - [x] Serveur Apps Script : Telegram, sauvegarde de nuit, trois envois, assistant (`serveur/Code.gs`)
-- [ ] Épreuves du serveur (`tests/serveur.js`) : 59 sur 62
-- [ ] Guide d'installation (`serveur/LISEZMOI.md`)
+- [x] Épreuves du serveur (`tests/serveur.js`) : 61 sur 62, la dernière attend le côté appli
+- [x] Guide d'installation (`serveur/LISEZMOI.md`)
 - [ ] Côté appli : réglages « Jarvis », lecture de ce que le serveur a noté
 - [ ] Installation par Tom, puis essai en vrai (Telegram et retour de l'assistant)

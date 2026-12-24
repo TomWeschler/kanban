@@ -11,7 +11,7 @@ const tache=(id,titre,due,o={})=>[id,titre,'',o.imp||3,due,'2026-12-01',o.fait||
 function monde(o={}){
   const M={maintenant:o.le||'2026-12-24T07:31',props:Object.assign({TELEGRAM_JETON:'123:SECRETBOT',TELEGRAM_CHAT:'42'},o.props),envois:[],appels:[],maj:[],fichiers:{},decl:[],casse:{}};
   const L={}; M.classeurs=L;
-  L[MAIN]=Object.assign({tasks:[TH],habits:[['id','title','description','frequency','category','color','icon','created_at','active']],habits_log:[['id','habit_id','date']]},o.onglets);
+  L[MAIN]=Object.assign({tasks:[TH],habits:[['id','title','frequency','reward_eur','category','active']],habits_log:[['id','habit_id','date']]},o.onglets);
   L[FIN]={'2026':[['Date','Montant'],['01/01/2026','1']]};
   const feuille=(id,n)=>{ const t=()=>L[id][n]; return {getName:()=>n,getLastRow:()=>{ let k=t().length; while(k&&!t()[k-1].some(x=>x!==''))k--; return k; },
     getDataRange:()=>({getDisplayValues:()=>{ const w=Math.max(1,...t().map(l=>l.length)); return t().map(l=>Array.from({length:w},(_,i)=>l[i]==null?'':String(l[i]))); }}),
@@ -81,7 +81,7 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
   const e=M.dit('fait payer'); ok('la tâche cochée ne revient plus dans la recherche',M.ops().length===2&&M.ops()[1].d.id==='2',e);
   ok('cocher deux fois ne double rien',M.clic('f:1')==='Déjà faite'&&M.ops().length===2);
   ok('repousser au lendemain',/demain/.test((M.t('tasks').push(tache('4','Vélo','2026-12-24')),M.clic('r:4:1')))&&M.ops()[2].d.due==='2026-12-25');
-  ok('une tâche pro ne se coche pas d\'ici',M.clic('f:3')==='Tâche introuvable'&&!/contrat/.test(JSON.stringify(M.dit('fait contrat'))));
+  ok('une tâche pro ne se coche pas d\'ici',M.clic('f:3')==='Tâche introuvable'&&!/Réviser/.test(JSON.stringify(M.dit('fait contrat'))));
 }
 
 // 3. Aucune donnée professionnelle ne sort

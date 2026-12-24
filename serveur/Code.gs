@@ -23,7 +23,14 @@ const SV_ENTETES={
   jarvis_etat:['cle','valeur','updated_at'],
   jarvis_ops:['id','date','source','type','donnees','etat','updated_at'],
   jarvis_demandes:['id','date','source','type','texte','etat','reponse','actions','updated_at']};
-const SV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null};
+// Les onglets de l'appli se lisent par position, comme elle le fait : un en-tête retouché à la main ne trompe personne.
+const SV_COLONNES={
+  tasks:['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by','quand','ou'],
+  habits:['id','title','frequency','reward_eur','category','active'],
+  habits_log:['id','habit_id','date'],
+  goals:['id','parent_id','horizon','category','title','description','progress','reward','status','target_date','icon','checkpoints','level','reward_eur'],
+  sport_plan:['date','type','duration_min','title'],sport_log:['date','status'],
+  metric_defs:['key','label','unit','color','target','direction','cadence','icon','active'],metrics:['id','date','key','value','note','updated_at']};
 
 // ── Petits outils ──
 const props=()=>PropertiesService.getScriptProperties();
@@ -51,8 +58,8 @@ function onglet(nom,creer){ const c=classeurOuvert(); let f=c.getSheetByName(nom
 // Une date retouchée à la main dans Sheets revient en 24/12/2026 : on la remet à plat.
 const celluleDate=s=>{ const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); return m?jvIso(+m[3],+m[2],+m[1]):s; };
 function lire(nom){ const f=onglet(nom); if(!f)return []; const v=f.getDataRange().getDisplayValues(); if(v.length<2)return [];
-  const h=v[0].map(x=>String(x).trim());
-  return v.slice(1).map((l,i)=>{ const o={_l:i+2}; h.forEach((k,j)=>{ if(k)o[k]=celluleDate(String(l[j]).trim()); }); return o; }).filter(o=>o[h[0]]); }
+  const h=SV_COLONNES[nom]||v[0].map(x=>String(x).trim());
+  return v.slice(1).map((l,i)=>{ const o={_l:i+2}; h.forEach((k,j)=>{ if(k)o[k]=celluleDate(String(l[j]==null?'':l[j]).trim()); }); return o; }).filter(o=>o[h[0]]); }
 // La dernière ligne d'une même clé fait foi, comme dans l'appli.
 const derniers=(l,cle)=>{ const m={}; l.forEach(o=>{ m[o[cle]]=o; }); return Object.keys(m).map(k=>m[k]); };
 function ajouter(nom,lignes){ const f=onglet(nom,true); if(!lignes.length)return;
@@ -67,8 +74,8 @@ function etat(cle,valeur){ const l=lire('jarvis_etat').filter(o=>o.cle===cle)[0]
 // ── Les réglages, écrits par l'appli ──
 function reglages(frais){
   const vu=+prop('cfgLu')||0; if(!frais&&Date.now()-vu<600000){ const c=jsonDe(prop('cfg'),null); if(c)return c; }
-  const c=JSON.parse(JSON.stringify(SV_DEFAUTS));
-  lire('jarvis_config').forEach(o=>{ const v=jsonDe(o.valeur,undefined); if(v!==undefined&&o.cle in SV_DEFAUTS)c[o.cle]=v; });
+  const c=JSON.parse(JSON.stringify(JV_DEFAUTS));
+  lire('jarvis_config').forEach(o=>{ const v=jsonDe(o.valeur,undefined); if(v!==undefined&&o.cle in JV_DEFAUTS)c[o.cle]=v; });
   poser('cfg',JSON.stringify(c).slice(0,8500)); poser('cfgLu',Date.now()); return c; }
 const partageable=(t,c)=>t.project?c.projets.indexOf(t.project)>=0:!!c.sansProjet;
 
@@ -401,6 +408,8 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // ── Bloc commun à l'appli et au serveur (copié tel quel dans les deux ; tests/serveur.js vérifie qu'ils sont identiques) ──
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
+// Les réglages, tels que l'appli les écrit et que le serveur les lit.
+const JV_DEFAUTS={projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00'},actifs:{matin:true,midi:true,soir:true},demandesJour:15,fiche:'',priorites:null,preparer:{revue:false,lecon:false,bilan:false}};
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
