@@ -956,7 +956,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 /* ═══════════════════════════════
    SPORT / FITNESS PAGE
 ═══════════════════════════════ */
-#pagesport{overflow-y:auto;padding:1.25rem 1.5rem 3rem;gap:1rem;flex-direction:column}
+#pagesport,#pageseance{overflow-y:auto;padding:1.25rem 1.5rem 3rem;gap:1rem;flex-direction:column}
 .fit-section{margin-top:0}
 .fit-banner{display:grid;grid-template-columns:repeat(4,1fr);gap:0.85rem}
 .fit-kpi{background:var(--surface);border:1px solid var(--border);padding:1rem 1.2rem}
@@ -1025,13 +1025,11 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 /* Activité bonus du jour */
 .sp-bonus{display:flex;align-items:center;gap:0.9rem;background:linear-gradient(135deg,rgba(252,211,77,0.1) 0%,transparent 75%);border:1px solid rgba(252,211,77,0.3);border-left:3px solid var(--gld);padding:0.7rem 1rem;border-radius:10px}
 .sp-bonus.done{filter:none;border-color:rgba(74,222,128,0.35);border-left-color:var(--green);background:linear-gradient(135deg,rgba(74,222,128,0.1) 0%,transparent 75%)}
-.sp-bonus.empty{border-style:dashed;border-color:var(--border2);border-left-color:var(--border2);background:none}
 .sp-bonus-ico{font-size:1.3rem;line-height:1;flex-shrink:0}
 .sp-bonus-body{flex:1;min-width:0}
 .sp-bonus-lbl{font-family:var(--font-mono);font-size:0.5rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gld);margin-bottom:0.15rem}
 .sp-bonus.done .sp-bonus-lbl{color:var(--green)}
 .sp-bonus-txt{font-family:var(--font-body);font-size:0.92rem;font-weight:600;color:var(--text)}
-.sp-bonus.empty .sp-bonus-txt{font-weight:400;font-size:0.72rem;color:var(--text-dim)}
 .sp-bonus-btn{flex-shrink:0;font-family:var(--font-mono);font-size:0.56rem;font-weight:700;letter-spacing:0.06em;padding:0.42rem 0.9rem;border-radius:8px;border:1px solid var(--gld);background:transparent;color:var(--gld);cursor:pointer;transition:all 0.13s}
 .sp-bonus-btn:hover{background:rgba(252,211,77,0.14)}
 .sp-bonus-btn.done{border-color:var(--green);color:var(--green);background:rgba(74,222,128,0.14)}
@@ -1058,7 +1056,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .co-carte{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem 1rem;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:0.9rem 1.1rem;margin-bottom:0.6rem}
 .co-carte>div:first-child{flex:1 1 15rem}.co-carte b{display:block;font-size:0.95rem;color:var(--text)}.co-carte span{display:block;font-size:0.8rem;color:var(--text-mid);line-height:1.5;padding-top:0.15rem}.co-carte.appel{border-color:var(--accent)}
 .co-large{flex:1 1 100%;padding-top:0}.co-pt{display:inline-block;width:0.55rem;height:0.55rem;border-radius:50%;background:var(--text-dim);margin-right:0.5rem}.co-pt.ok{background:var(--green)}.co-pt.doux{background:var(--warn)}
-#pagesport .clo-b.on,#coGuide .clo-b.on{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}#pagesport .clo-b:disabled{opacity:0.45;cursor:default}
+#pagesport .clo-b.on,#pageseance .clo-b.on,#coGuide .clo-b.on{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}#pagesport .clo-b:disabled{opacity:0.45;cursor:default}
 .co-long{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .co-cons{display:block;font-size:0.68rem;color:var(--text-dim);line-height:1.4}
 .co-barre{position:relative;height:6px;border-radius:99px;background:var(--surface3);overflow:hidden}.co-barre i{display:block;height:100%;border-radius:99px;background:var(--accent)}.co-barre i.ok{background:var(--green)}.co-barre u{position:absolute;top:0;bottom:0;width:2px;background:var(--text-mid)}
@@ -1079,6 +1077,21 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .co-g-kg{display:flex;align-items:center;gap:1rem}.co-g-kg label{display:flex;align-items:baseline;gap:0.4rem;font-size:1rem;color:var(--text-mid)}.co-g-kg input{width:5.5rem;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font:inherit;font-size:1.4rem;font-weight:700;padding:0.35rem 0.3rem}.co-g-kg button{width:3rem;height:3rem;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1.4rem;cursor:pointer}
 #coGuide .co-g-ok{width:100%;max-width:24rem;padding:1.05rem;font-size:1.05rem}.co-g-b{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem}.co-g-b .clo-b{padding:0.55rem 0.8rem;font-size:0.76rem}.co-g-b .btn-nav{padding:0.55rem 1.4rem}.co-g-c .sp-feeling{width:100%;max-width:24rem}
 @media(max-width:700px){.co-jaus{grid-template-columns:1fr;gap:0.7rem}#pagesport .clo-b{padding:0.45rem 0.65rem}#coTete .fi-h h2{flex-basis:100%}#coTete .co-ong{width:100%;justify-content:space-between;gap:0}#coTete .co-ong button{font-size:0.75rem;padding:0.45rem 0.55rem}}
+/* La séance du jour : faite pour le pouce. Cases et champs de 44 px, le bouton
+   d'enregistrement toujours en bas de l'écran. */
+#pageseance{padding-bottom:0}#pageseance>*{flex-shrink:0}#pageseance>.sp-grid{flex:1 0 auto;align-content:start}#coMot:empty,#sportBonus:empty,#seBarre:empty{display:none}#coMot .co-carte:last-child{margin-bottom:0}
+.se-et{font-size:0.82rem;color:var(--text-mid);line-height:1.5}#pageseance .se-go{display:block;width:100%;min-height:48px;padding:0.7rem 1rem;font-size:0.95rem;margin-top:0.8rem}
+.se-ad{margin-top:0.7rem;font-size:0.8rem;color:var(--text-mid)}.se-ad summary{cursor:pointer;padding:0.45rem 0;min-height:1.6rem}.se-ad summary:hover{color:var(--text)}.se-ad .clo-b{padding:0.6rem 0.75rem;font-size:0.78rem}
+#pageseance .sp-today-title{margin:0.55rem 0 0.35rem}#pageseance .sp-content{margin-top:0.6rem}
+#pageseance .sp-ex-row{display:grid;grid-template-columns:44px minmax(0,1fr) 76px;gap:0.3rem 0.75rem;align-items:center;padding:0.7rem 0}
+#pageseance .sp-ex-status{grid-row:1/3;width:44px;height:44px;font-size:1.15rem;border-radius:10px}#pageseance .sp-ex-txt{grid-row:1/3;font-size:0.92rem;color:var(--text)}
+#pageseance .sp-ex-w{width:76px;height:44px;font-size:1rem;border-radius:8px}#pageseance .sp-ex-gene{justify-self:end;font-size:0.68rem;padding:0.3rem 0.5rem;margin:0}#pageseance .co-cons{font-size:0.74rem}
+#pageseance .sp-ex-prev{display:block;margin:0.1rem 0 0;font-size:0.68rem}#pageseance .sp-feel-btn{min-height:44px;font-size:1.2rem}#pageseance .sp-status-btn{min-height:44px;font-size:0.68rem}#pageseance .fit-input{font-size:1rem}
+#pageseance #sportBonus{margin-top:0.85rem}#pageseance .sp-field{margin-bottom:0.7rem}
+#seBarre{position:sticky;bottom:0;z-index:5;display:flex;justify-content:flex-end;gap:0.6rem;margin:0 -1.5rem;padding:0.7rem 1.5rem calc(0.7rem + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border)}
+#seBarre button{min-height:46px;font-size:0.9rem;padding:0.5rem 1.3rem}
+@media(max-width:700px){#seBarre{margin:0 -0.7rem;padding-left:0.7rem;padding-right:0.7rem}#seBarre button{flex:1}#seBarre .btn-nav{flex:1.6}#pageseance .sp-log{padding:0.9rem 1.05rem}}
+html:has(#pageseance.active #seBarre:not(:empty)) .toasts{bottom:5.2rem}
 @media(max-width:370px){#coTete .co-ong button{font-size:0.7rem;padding:0.45rem 0.35rem}}
 .sp-wrap{position:relative;height:160px}
 .fit-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -3277,6 +3290,7 @@ body,body *{font-family:var(--font-body)}
 
   /* Page SPORT */
   #pagesport{padding:0.8rem 0.7rem 4rem;gap:0.85rem}
+  #pageseance{padding:0.8rem 0.7rem 0;gap:0.7rem}
   .fit-banner{grid-template-columns:1fr 1fr;gap:0.55rem}
   .fit-kpi{padding:0.7rem 0.85rem}
   .fit-kpi-val{font-size:1.4rem !important}
@@ -3373,10 +3387,11 @@ body,body *{font-family:var(--font-body)}
   <div class="nav-sep"></div>
   <nav class="nav-tabs">
     <button class="nav-tab active" data-page="jour" onclick="switchPage('jour')">JOUR</button>
-    <button class="nav-tab" data-page="pro" onclick="switchPage('pro')">PRO</button>
+    <button class="nav-tab" data-page="forme" onclick="switchPage('forme')">SPORT</button>
     <button class="nav-tab" data-page="perso" onclick="switchPage('perso')">PERSO</button>
     <button class="nav-tab" data-page="argent" onclick="switchPage('argent')">ARGENT</button>
     <button class="nav-tab" data-page="savoir" onclick="switchPage('savoir')">SAVOIR</button>
+    <button class="nav-tab nav-masque" data-page="pro" onclick="switchPage('pro')">PRO</button>
   </nav>
   <div class="nav-sep"></div>
   <div class="proj-shortcuts" id="projShortcuts"></div>
@@ -3420,7 +3435,7 @@ body,body *{font-family:var(--font-body)}
 <!-- BOARD PAGE -->
 <div class="subtabs" id="subTabs"></div>
 
-<div class="page active" id="pagetoday">
+<div class="page" id="pagetoday">
   <div class="pg-bg" id="todayBg"></div>
   <div class="td-wrap">
     <div class="td-hdr" id="tdDate"></div>
@@ -3431,7 +3446,7 @@ body,body *{font-family:var(--font-body)}
     <div id="tdGrid">
     <div class="td-grid">
       <section class="td-col" id="tdTasks"></section>
-      <section class="td-col" id="tdAdp"></section>
+      <section class="td-col" id="tdAdp" hidden></section>
       <section class="td-col" id="tdHabits"></section>
       <section class="td-col" id="tdSport"></section>
     </div>
@@ -3534,7 +3549,7 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 
-<div class="page" id="pageboard">
+<div class="page active" id="pageboard">
   <div class="pg-bg" id="boardBg"></div>
   <div class="board-filters" id="boardFilters">
     <span id="bfTags"></span>
@@ -3834,18 +3849,19 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 
+<div class="page" id="pageseance">
+  <div id="coMot"></div>
+  <div class="sp-grid">
+    <div id="sportToday"></div>
+    <div><div id="sportLogger"></div><div id="sportBonus"></div></div>
+  </div>
+  <div id="seBarre"></div>
+</div>
+
 <div class="page" id="pagesport">
   <div id="coTete"></div>
-  <section data-co="jour">
-    <div id="coMot"></div>
-    <div class="sp-grid">
-      <div id="sportToday"></div>
-      <div id="sportLogger"></div>
-    </div>
-    <div id="sportBonus"></div>
+  <section data-co="semaine">
     <div id="coQuestion"></div>
-  </section>
-  <section data-co="semaine" hidden>
     <div id="coSemaine"></div>
     <div id="sportWeek"></div>
     <div id="coVenir"></div>
@@ -4782,10 +4798,10 @@ let accessToken = null;
 let allTasks = [], tasks = [];
 let habits = [], habitsLog = [];
 let selImp = 3, selCat = 'Finance';
-// L'accueil, c'est la journée. Pour montrer l'écran à quelqu'un, le mode
-// discret (touche D) ne laisse que le Board, Aujourd'hui et ADP.
-let dragSrcId = null, charts = {}, curPage = 'today';
-const LS_DISCRET='kanban_discret', DISCRET_PAGES=['today','board','adp'];
+// L'accueil, c'est le Board. Pour montrer l'écran à quelqu'un, le mode
+// discret (touche D) ne laisse que le Board et Aujourd'hui.
+let dragSrcId = null, charts = {}, curPage = 'board';
+const LS_DISCRET='kanban_discret', DISCRET_PAGES=['board','today','adp'];
 let discretOn=localStorage.getItem(LS_DISCRET)===td();
 document.documentElement.classList.toggle('discret',discretOn);
 const discretCache=t=>discretOn&&(t.project||PROJ_FIN)===PROJ_FIN;
@@ -5516,7 +5532,7 @@ function applyStartIntent(){
 }
 
 // render() ne dessine que le board. Sans ce dispatcheur, la page affichee au
-// chargement (AUJOURD'HUI par defaut) restait vide jusqu'au premier changement
+// chargement restait vide jusqu'au premier changement
 // d'onglet, seul switchPage() sachant la redessiner.
 function renderCurrentPage(){
   if(curPage==='today')renderTodayPage();
@@ -5530,7 +5546,7 @@ function renderCurrentPage(){
   else if(curPage==='jarvis')renderJarvis();
   else if(curPage==='jp')renderJp();
   else if(curPage==='nba')renderNba();
-  else if(curPage==='sport')coRedessiner();
+  else if(surSport())coRedessiner();
 }
 
 function init() {
@@ -6760,7 +6776,7 @@ const SYS_GI={
   'katana':'<path d="M482.403 42.826c-10.537-8.76-24.84-4.167-43.264 11.643c-76.1 65.307-202.78 179.14-282.432 269.103l21.07 21.07c82.21-87.285 203.37-205.524 304.625-301.817zm-338.477 293.42l-17.17 17.028l22.302 22.303a2547 2547 0 0 1 16.41-17.79zm-56.796.03l-12.728 12.728l79.196 79.196l12.728-12.728zm2.942 54.185l-60.475 60.475c.372 11.49 10.708 22.336 22.628 22.627l60.474-60.474l-8.137-8.136c2.657 4.264 2.84 8.705.457 11.097c-3.124 3.123-9.554 1.758-14.363-3.05c4.808 4.808 6.174 11.24 3.05 14.363c-3.125 3.124-9.555 1.76-14.364-3.05c4.81 4.81 6.174 11.24 3.05 14.363c-3.124 3.125-9.555 1.76-14.363-3.05c4.808 4.81 6.173 11.24 3.05 14.364c-3.125 3.124-9.556 1.76-14.364-3.05c4.808 4.81 6.174 11.24 3.05 14.364s-9.555 1.76-14.364-3.05c-4.808-4.808-6.173-11.24-3.05-14.363c3.125-3.123 9.556-1.758 14.364 3.05c-4.808-4.808-6.173-11.238-3.05-14.362c3.125-3.125 9.555-1.76 14.364 3.05c-4.81-4.81-6.174-11.24-3.05-14.364s9.555-1.76 14.363 3.05c-4.808-4.81-6.173-11.24-3.05-14.364c3.125-3.124 9.556-1.76 14.364 3.05c-4.808-4.81-6.173-11.24-3.05-14.364c2.39-2.383 6.828-2.202 11.09.45z"/>',
   'leather-vest':'<path d="M260.375 19.656c-38.78 0-73.995 3.935-100.5 12.407c-13.253 4.235-24.39 9.556-32.813 16.78c-8.42 7.226-14.124 17.087-14.124 28.094c0 4.472.917 8.784 2.53 12.876c3.433 52.216-35.145 118.26-77.28 151.406c9.894 50.565 32.645 102.465 66.53 149.81c39.964 32.405 91.668 49.857 144.282 52.314v-33.75c-16.175-.15-31.88-.668-44.5-1.594l1.375-18.625c11.96.878 27.288 1.356 43.125 1.5V350.97c-15.294.57-29.984 2.542-41.063 5.936l-5.5-17.875c13.523-4.142 29.83-6.512 46.563-7.155v-33.5c-4.892.263-9.767.762-14.594 1.438c-28.855 1.45-53.472 5.125-75.906 10.593l-.22-.28c28.03-20.89 64.05-31.314 100.064-31.313c36.015 0 72.034 10.425 100.062 31.312l-.125.188c-22.516-5.463-47.247-9.113-76.25-10.532c-4.746-.656-9.533-1.148-14.342-1.405v33.5c16.734.643 33.04 3.013 46.562 7.156l-5.47 17.876c-11.084-3.396-25.787-5.366-41.092-5.937v39.905c15.843-.144 31.16-.622 43.125-1.5L312.188 408c-12.627.927-28.317 1.445-44.5 1.594v34c54.5-1.12 108.566-18.29 150.187-51.47c35.375-47.383 58.567-98.53 68.5-148.405c-43.943-32.66-85.096-102.138-80.344-156c1.132-3.463 1.75-7.065 1.75-10.782c0-11.008-5.67-20.87-14.092-28.094s-19.59-12.546-32.844-16.782c-26.506-8.47-61.687-12.406-100.47-12.406zm0 18.688c37.48 0 71.312 4.03 94.78 11.53c11.736 3.752 20.793 8.394 26.345 13.157c5.552 4.765 7.594 8.92 7.594 13.907c0 2.495-.582 5.05-1.875 7.688c-36.805-16.793-82.838-25.218-128.876-25.22c-44.633 0-89.28 7.903-125.5 23.69c-.83-2.1-1.22-4.145-1.22-6.157c0-4.99 2.042-9.143 7.595-13.907c5.55-4.762 14.608-9.404 26.343-13.155c23.47-7.5 57.334-11.53 94.812-11.53zm-2.03 40.468c41.273 0 82.56 6.716 115.186 20.188c-5.193 3.626-11.645 7.13-19.155 10.28c-23.424 9.827-56.93 16.22-94 16.22s-70.607-6.393-94.03-16.22c-8.22-3.446-15.152-7.322-20.564-11.31c32.202-12.77 72.385-19.16 112.563-19.158m-35.908 63.25a319 319 0 0 0 19.22 1.625c.814 5.004 1.705 10.514 2.624 16.688c2.72 18.253 5.47 39.27 5.47 52.875c0 15.196-5.87 28.974-16.03 39.594c-10.163 10.62-24.316 18.284-41.25 23.28c-18.763 5.537-41.102 7.852-66.032 6.72c-23.82-3.486-42.194-13.06-59.97-27.656c48.897 11.737 91.53 11.613 120.72 3c14.638-4.32 25.797-10.72 33.03-18.282c7.235-7.56 10.845-16.048 10.845-26.656c0-10.86-2.608-32.175-5.282-50.125a1238 1238 0 0 0-3.343-21.063zm71.688.47c-.946 5.705-2.108 12.72-3.28 20.593c-2.675 17.95-5.283 39.265-5.283 50.125c0 10.608 3.61 19.096 10.844 26.656s18.393 13.962 33.03 18.28c29.11 8.59 71.588 8.735 120.314-2.905c-17.762 14.562-36.125 24.13-59.938 27.595c-24.778 1.092-46.988-1.242-65.656-6.75c-16.935-4.997-31.088-12.66-41.25-23.28s-16.03-24.4-16.03-39.595c0-13.606 2.78-34.622 5.5-52.875c.905-6.08 1.788-11.517 2.593-16.47a324 324 0 0 0 19.155-1.374zm121.25 274.655c-88.88 60.702-217.204 60.827-306.25.375l-2.375 39.188c6.073 8.603 23.877 18.598 49.406 25.094c27.31 6.95 62.423 10.798 98.313 11.125c35.888.326 72.623-2.834 103.374-9.47c28.162-6.078 51.078-15.495 63.47-26.03l-5.94-40.283z"/>',
   'chain-mail':'<path d="M174.688 61.094L144.125 78.75L43.53 136.813l-10.124 5.843l-10.718 6.188l-5.47 3.156l65.407 113.375l2.03-1.156l4.97-2.876l9.188-5.313V256l55.874-32.438l-8.625 195.938l-.156 3.22l-1.125 24.03h222.126l-.125-2.688l-.31-7.343l-.783-17.22l-8.593-195.53l55.22 32.06l-.033.033l13.283 7.656l.843.5l2.063 1.186L493.874 152l-5.47-3.156l-10.717-6.188l-94.438-54.5l-16.28-9.406l-22.408-12.938l-8.156-4.687c-11.456 23.492-43.573 40.594-81.156 40.594c-37.564 0-69.075-17.103-80.53-40.595zm-17.313 31.562c38.33 35.412 91.103 46.482 137.03 34.563l-7.717 14.25l13.125 24.25l13.125-24.25l-9.22-17.032c18.97-6.366 36.472-16.805 50.876-31.25l113.75 65.656l-46.72 81L392 222.624l12.156-22.468l-13.125-24.25l-13.124 24.25L389.186 221l-19.31-11.22l-33.563-19.874l.5 8.5l-12.938-23.906l-13.156 24.25L323.874 223l12.97-23.97l1.467 24.626h.032l2.187 49.406l-10.655-19.656l-13.125 24.25L326.688 296h-60.22l9-16.625l-13.124-24.25l-13.125 24.25l9 16.625h-88l3.405-77.25h-.03l1.155-28.875l-33.53 19.875l-51.75 30.063l-46.72-80.97l114.625-66.187zm4.563 16.78l-13.125 24.25l13.125 24.25l13.125-24.25zm270.093 39.626l-13.124 24.25l13.125 24.25l13.126-24.25l-13.125-24.25zM128.69 166.72l-13.125 24.25l13.124 24.25l13.125-24.25l-13.125-24.25zm113.843 38.186l-13.124 24.25l13.125 24.25l13.126-24.25l-13.125-24.25zm55.876 19.813l-13.125 24.25l13.126 24.25l13.125-24.25l-13.124-24.25zm-99.72 9.186l-13.124 24.25l13.125 24.25l13.157-24.25l-13.156-24.25zm142.22 47.625l.625 14.47h-8.467l7.843-14.47zM169.47 312.97h172.81l.876 19.967H168.594l.875-19.968zm-1.626 36.936H207l-10.844 19.97l13.156 24.25l13.125-24.25l-10.812-19.97h120.563l-11.563 21.375l13.125 24.25L345 374.75l1.97 44.75h-53.44l8.095-14.97l-13.125-24.25l-13.125 24.25l8.094 14.97H164.78zm167.47 0h8.592l.75 17.28l-9.344-17.28z"/>',
-  'breastplate':'<path d="M324.344 67.25c-44.475 19.314-91.03 25.953-136.656 1.938v39.53c45.86 22.493 90.487 21.026 136.656-.28zM133.72 74.22c-6.81.035-13.448.378-19.876 1c-3.125 24.06 6.117 52.095 24.625 73.78a161 161 0 0 0 19.53-15.72c-6.15-19.57-10.293-38.917-11.625-58.718c-2.14-.095-4.324-.27-6.438-.312c-2.082-.04-4.165-.042-6.218-.03zm245.343 0a249 249 0 0 0-6.22.03c-2.107.042-4.27.218-6.406.313c-1.33 19.8-5.475 39.148-11.625 58.718a161 161 0 0 0 19.532 15.72c18.507-21.685 27.75-49.72 24.625-73.78a218 218 0 0 0-19.908-1zM94.75 78.062c-13.698 2.862-26.024 7.367-36.406 13.593c-.193 29.268 13.016 59.952 33.156 77.22l-1.22 1.405c11.587-2.66 22.214-6.694 31.876-11.624c-19.18-23.47-29.492-52.762-27.406-80.594m323.313 0c2.086 27.83-8.227 57.123-27.407 80.593c9.663 4.93 20.29 8.964 31.875 11.625l-1.217-1.405c20.146-17.273 33.33-47.973 33.125-77.25c-10.376-6.215-22.686-10.704-36.375-13.563zm-377.657 28c-13.318 14.436-20.88 34.407-20.53 62.406c17.887 4.688 34.462 6.026 49.686 4.936c-16.07-18.11-26.396-42.29-29.156-67.344zm432 0c-2.76 25.052-13.084 49.234-29.156 67.343c15.225 1.09 31.8-.248 49.688-4.937c.35-28-7.214-47.97-20.532-62.407zm-133.72 16.406l-.873.436c-24.024 11.837-48.424 18.767-72.907 20.28v2.6.095c73.59-26.01 122.813-81.045 122.813-144.25c0-13.11-2.14-25.886-6.158-38.155c-17.663-9.017-32.466-20.5-44-32.063l-4.093-4.093l1.842-5.47a340 340 0 0 0 3.375-10.78zm-164.436.436a338 338 0 0 0 3.25 10.344l1.813 5.47l-4.063 4.093c-12.424 12.456-28.62 24.84-48.125 34.125c-3.644 11.637-5.563 23.723-5.563 36.093c0 63.404 50.45 118.71 124.657 144.595V143.28c-24.095-1.254-48.185-7.88-71.97-20.374zM157 326.72a202 202 0 0 0-16.5 15c22.033 17.485 50.57 35.567 79.5 43.374a153 153 0 0 1 16.78-16.313zm197.906 0l-79.78 42.06a153.4 153.4 0 0 1 17.218 16.814c29.006-7.38 57.734-25.302 80.062-42.844c-5.387-5.534-11.177-10.898-17.5-16.03m-226.97 28.905c-6.25 7.537-11.945 15.36-17.25 23.375c23.228 18.444 53.698 37.554 84.25 44.594c3.68-7.79 7.9-15.355 12.783-22.594c-30.46-9.71-58.2-28.08-79.782-45.375zm256.97 1.094c-21.83 17.33-49.757 35.53-80.312 44.874c4.804 7.193 8.967 14.706 12.594 22.437c30.588-6.498 61.223-25.386 84.78-43.874c-5.26-8.024-10.874-15.883-17.062-23.437M100.72 394.936c-5.853 9.823-11.394 19.87-16.97 30.032c28.236 27.185 59.256 42.295 95.28 45.78c2.33-10.074 5.165-19.994 8.657-29.656c-33.072-8.298-63.446-27.63-86.968-46.156zm311.186 1.22c-23.8 18.54-54.345 37.583-87.5 45.406c3.415 9.513 6.18 19.277 8.47 29.187c36.024-3.485 67.044-18.595 95.28-45.78c-5.346-9.746-10.664-19.378-16.25-28.814z"/>',
+  'breastplate':'<path d="M324.344 67.25c-44.475 19.314-91.03 25.953-136.656 1.938v39.53c45.86 22.493 90.487 21.026 136.656-.28zM133.72 74.22c-6.81.035-13.448.378-19.876 1c-3.125 24.06 6.117 52.095 24.625 73.78a161 161 0 0 0 19.53-15.72c-6.15-19.57-10.293-38.917-11.625-58.718c-2.14-.095-4.324-.27-6.438-.312c-2.082-.04-4.165-.042-6.218-.03zm245.343 0a249 249 0 0 0-6.22.03c-2.107.042-4.27.218-6.406.313c-1.33 19.8-5.475 39.148-11.625 58.718a161 161 0 0 0 19.532 15.72c18.507-21.685 27.75-49.72 24.625-73.78a218 218 0 0 0-19.908-1zM94.75 78.062c-13.698 2.862-26.024 7.367-36.406 13.593c-.193 29.268 13.016 59.952 33.156 77.22l-1.22 1.405c11.587-2.66 22.214-6.694 31.876-11.624c-19.18-23.47-29.492-52.762-27.406-80.594m323.313 0c2.086 27.83-8.227 57.123-27.407 80.593c9.663 4.93 20.29 8.964 31.875 11.625l-1.217-1.405c20.146-17.273 33.33-47.973 33.125-77.25c-10.376-6.215-22.686-10.704-36.375-13.563zm-377.657 28c-13.318 14.436-20.88 34.407-20.53 62.406c17.887 4.688 34.462 6.026 49.686 4.936c-16.07-18.11-26.396-42.29-29.156-67.344zm432 0c-2.76 25.052-13.084 49.234-29.156 67.343c15.225 1.09 31.8-.248 49.688-4.937c.35-28-7.214-47.97-20.532-62.407zm-133.72 16.406l-.873.436c-24.024 11.837-48.424 18.767-72.907 20.28v2.7.095c73.59-26.01 122.813-81.045 122.813-144.25c0-13.11-2.14-25.886-6.158-38.155c-17.663-9.017-32.466-20.5-44-32.063l-4.093-4.093l1.842-5.47a340 340 0 0 0 3.375-10.78zm-164.436.436a338 338 0 0 0 3.25 10.344l1.813 5.47l-4.063 4.093c-12.424 12.456-28.62 24.84-48.125 34.125c-3.644 11.637-5.563 23.723-5.563 36.093c0 63.404 50.45 118.71 124.657 144.595V143.28c-24.095-1.254-48.185-7.88-71.97-20.374zM157 326.72a202 202 0 0 0-16.5 15c22.033 17.485 50.57 35.567 79.5 43.374a153 153 0 0 1 16.78-16.313zm197.906 0l-79.78 42.06a153.4 153.4 0 0 1 17.218 16.814c29.006-7.38 57.734-25.302 80.062-42.844c-5.387-5.534-11.177-10.898-17.5-16.03m-226.97 28.905c-6.25 7.537-11.945 15.36-17.25 23.375c23.228 18.444 53.698 37.554 84.25 44.594c3.68-7.79 7.9-15.355 12.783-22.594c-30.46-9.71-58.2-28.08-79.782-45.375zm256.97 1.094c-21.83 17.33-49.757 35.53-80.312 44.874c4.804 7.193 8.967 14.706 12.594 22.437c30.588-6.498 61.223-25.386 84.78-43.874c-5.26-8.024-10.874-15.883-17.062-23.437M100.72 394.936c-5.853 9.823-11.394 19.87-16.97 30.032c28.236 27.185 59.256 42.295 95.28 45.78c2.33-10.074 5.165-19.994 8.657-29.656c-33.072-8.298-63.446-27.63-86.968-46.156zm311.186 1.22c-23.8 18.54-54.345 37.583-87.5 45.406c3.415 9.513 6.18 19.277 8.47 29.187c36.024-3.485 67.044-18.595 95.28-45.78c-5.346-9.746-10.664-19.378-16.25-28.814z"/>',
   'cloak':'<path d="M256 23.316c-27.177 0-58.578 5.75-79.525 17.967c-20.688 13.774-43.22 60.756-43.22 60.756a333 333 0 0 0-9.16 16.376c-36.372 69.627-61.496 175.763-62.4 317.686c46.593 26.853 97.436 44.53 142.05 52.582c-21.736-14.917-40.667-38.325-55.18-67.618c36.913-4.56 78.545-9.817 107.314-9.818c29.802 0 73.456 5.63 111.32 10.29c-14.484 29.072-33.326 52.308-54.946 67.144c44.615-8.052 91.458-25.727 138.05-52.58c-.903-141.923-26.027-248.06-62.4-317.686a331 331 0 0 0-9.16-16.375v-.003s-22.53-46.98-43.22-60.754c-23.52-11.95-52.347-17.967-79.524-17.967zm-.045 16.22c30.187 3.09 57.525 4.198 76.307 24.67c-18.46 21.81-45.975 49.5-76.29 49.503c-30.302.002-66.432-30.935-76.27-49.468c17.72-19.566 53.18-24.537 76.253-24.707zM170.57 80c5.43 12.588 52.522 49.167 85.375 49.25C289.09 129.333 336 91.16 342.32 80c0 0 12.28 18.68 18.594 31.057l4.55 10.906c20.518 45.148 32.614 92.753 32.614 158.1c0 45.65-8.408 88.144-22.873 123.724c-32.45-4.387-73.958-7.39-119.205-7.39c-43.513 0-83.54 2.78-115.408 6.896c-14.34-35.48-22.67-77.792-22.67-123.23c0-65.347 8.096-112.952 28.613-158.1l4.55-10.906C157.378 98.725 170.57 80 170.57 80"/>',
   'leather-boot':'<path d="M230.313 18.22c-38.374 0-65.98 2.768-85.032 8.5c-19.05 5.73-29.247 13.7-35.874 25.468c-12.14 21.562-10.572 61.474-8.375 120.593c19.884-8.89 47.444-11.333 78.19-10.905c35.384.493 74.694 5.72 109.31 14.375c18.682-46.793 28.3-91.058 38-135.344c.553 43.798.98 87.61-9.655 131.406c26.36 9.144 45.587 23.717 56.53 39.438c11.877-31.154 20.094-58.353 23.626-81.094c4.292-27.623 1.972-48.605-6.874-64.406c-8.846-15.8-24.57-27.567-50.656-35.75c-26.087-8.183-62.19-12.28-109.188-12.28zM171.97 180.53c-9.123.087-17.842.61-25.94 1.47c-9.856 77.77-11.774 156.56-4.468 254.563c26.544 23.08 66.735 31.19 105.47 40.906c-32.55 1.308-65.25.195-98.5-9.595c8.33 17.868 23.528 25.03 44 25.03H450.5c37.102 0 22.515-40.208 3.094-66.936c-22.223-30.585-65.654-34.498-101.22-58.533l.126.22c-38.968-15.458-77.94.41-116.906 31.562c20.12-29.928 48.293-56.017 80.187-56.47c3.742-.053 7.544.276 11.376.97a242 242 0 0 1-7.656-24.376c-33.092-22.49-73.682-16.99-118 2.5c22.384-19.514 49.346-35.1 75.438-35.625c13.233-.267 26.238 3.352 38.312 12.28c-5.426-35.452-1.14-68.74 9.438-102.47a118 118 0 0 0-14.782-6.31l-12.375-2.126l-2.717 9.656c-35.354-9.928-78.42-16.166-115.875-16.688a301 301 0 0 0-6.97-.03z"/>',
   'greaves':'<path d="M144 37.28c-25.883 0-63.05 25.96-65.22 82.845l65.345 28.47l71.625-28.626C213.124 63.69 169.852 37.28 144 37.28m224 0c-25.852 0-69.124 26.412-71.75 82.69l71.625 28.624l65.344-28.47c-2.17-56.883-39.337-82.843-65.22-82.843zM76.594 136.626c-10.887 40.29-12.11 90.026-9.844 141.03c46.136 10.675 93.357 7.68 141.406.44c8.464-50.25 12.923-99.296 3.625-139.314l-64.81 25.907l-3.095 1.25l-3.063-1.343l-64.218-27.97zm358.812 0l-64.22 27.97l-3.06 1.343l-3.095-1.25l-64.81-25.907c-9.3 40.02-4.84 89.064 3.624 139.314c48.05 7.242 95.27 10.236 141.406-.438c2.266-51.005 1.043-100.74-9.844-141.03zm-250.25 160.72c-31.678 3.654-63.5 4.865-95.25.75c12.238 12.217 23.424 24.845 35.47 36.217a250 250 0 0 0 6.686 6.094c18.086-12.095 35.813-26.27 53.094-43.062zm141.688 0c17.28 16.792 35.008 30.966 53.094 43.06a254 254 0 0 0 6.687-6.092c12.045-11.373 23.23-24 35.47-36.22c-31.752 4.117-63.573 2.906-95.25-.75zm-258.97 1.842c1.515 24.774 3.633 49.29 5.69 73.188c15.054-6.598 29.912-14.187 44.53-23.03a281 281 0 0 1-3.688-3.408c-16.52-15.597-30.655-32.307-46.53-46.75zm376.25 0c-15.875 14.443-30.01 31.153-46.53 46.75a268 268 0 0 1-3.688 3.407c14.618 8.844 29.476 16.433 44.53 23.03c2.057-23.897 4.175-48.413 5.69-73.187zm-240.093 1.844c-19.095 19.538-38.774 35.968-58.936 49.845c12.672 9.234 27 16.825 44.78 21.625c4.59-23.255 9.642-47.365 14.157-71.47zm103.94 0c4.514 24.105 9.566 48.215 14.155 71.47c17.78-4.8 32.11-12.39 44.78-21.625c-20.16-13.877-39.84-30.307-58.936-49.844zM130.936 360.19c-15.606 9.753-31.47 18.076-47.5 25.28c11.79 18.345 27.05 33.88 44.282 47.97c18.94-13.89 36.69-28.745 51.124-47.532c-18.94-6.09-34.415-15.227-47.906-25.72zm250.125 0c-13.49 10.49-28.966 19.628-47.906 25.718c14.435 18.787 32.183 33.642 51.125 47.53c17.234-14.087 32.494-29.623 44.283-47.967c-16.03-7.206-31.894-15.53-47.5-25.283zM76.125 403.125c1.866 23.033 3.352 44.754 3.75 64.22c11.39-8.415 22.977-16.29 34.313-24.25c-14.114-11.857-27.09-24.923-38.063-39.97m359.75 0c-10.973 15.047-23.95 28.113-38.063 39.97c11.336 7.96 22.924 15.835 34.313 24.25c.398-19.466 1.884-41.187 3.75-64.22m-252.156 2.063c-12.975 14.874-27.61 27.23-42.75 38.53c11.24 8.348 23.104 16.282 35.218 24.126c.75-19.013 3.624-40.192 7.53-62.656zm144.56 0c3.908 22.464 6.783 43.643 7.533 62.656c12.113-7.844 23.977-15.778 35.218-24.125c-15.14-11.303-29.775-23.658-42.75-38.533zm-200.967 48.375c-13.318 9.394-26.726 18.344-39.47 27.812c26.524 12.555 53.04 11.06 79.563-.156c-13.63-8.813-27.194-17.85-40.094-27.658zm257.375 0c-12.9 9.808-26.464 18.844-40.094 27.656c26.523 11.214 53.04 12.71 79.562.155c-12.743-9.468-26.15-18.418-39.47-27.813z"/>',
@@ -8647,7 +8663,7 @@ async function renderTodayPage(){
   if(!document.getElementById('tdTasks')){
     document.getElementById('tdGrid').innerHTML=`<div class="td-grid">
       <section class="td-col" id="tdTasks"></section>
-      <section class="td-col" id="tdAdp"></section>
+      <section class="td-col" id="tdAdp" hidden></section>
       <section class="td-col" id="tdHabits"></section>
       <section class="td-col" id="tdSport"></section></div>`;
   }
@@ -8695,7 +8711,7 @@ async function renderTodayPage(){
     (P.liste.length||autres.length?'':'<div class="td-empty">Rien pour aujourd\'hui.</div>')+
     // Ce qui attend quelqu'un d'autre ne se fait pas ici : on rappelle juste
     // qu'il y en a, et on renvoie là où on relance.
-    (attente?`<button class="td-go quiet" onclick="switchPage('adp');setAdpView('suivi');setSuiviFiltre('attente')">⏸ ${attente} en attente de quelqu'un →</button>`:'');
+    (attente?`<button class="td-go quiet" onclick="${auMenu('adp')?"switchPage('adp');setAdpView('suivi');setSuiviFiltre('attente')":"switchPage('board')"}">⏸ ${attente} en attente de quelqu'un →</button>`:'');
   document.getElementById('tdClo').innerHTML=cloAProposer()?'<button class="td-clo" onclick="openCloture()">🌙 Clôturer la journée : ce qui reste, les trois de demain, une ligne au journal →</button>':'';
 
   // ── habitudes du jour : celles de la quête sont dans la fenêtre du Système,
@@ -8732,16 +8748,16 @@ async function renderTodayPage(){
   renderSignals();
 }
 // ── La séance du jour, sur la page Aujourd'hui ──
-// Toute la séance, comme sur la page Coach : chaque exercice avec son statut
+// Toute la séance, comme sur la page Séance : chaque exercice avec son statut
 // (✓ ~ ✗), la dernière charge tenue, la gêne et le poids du jour ; l'activité
 // bonus, le ressenti, et les raccourcis (éditer le programme, ouvrir la page).
-// Les saisies sont les mêmes brouillons que la page Coach : on peut commencer
+// Les saisies sont les mêmes brouillons que la page Séance : on peut commencer
 // ici et finir là-bas.
 const SP_RESSENTIS=['😵','😕','😐','🙂','💪'];
 function renderTodaySport(){
   const el=document.getElementById('tdSport'); if(!el)return;
   const today=td(), plan=sportPlanFor(today), log=sportLogFor(today), st=log?(log.status||''):'';
-  const ouvrir=`<button class="td-sp-r" onclick="switchPage('sport')" title="Ouvrir la page Coach">↗ Coach</button>`;
+  const ouvrir=`<button class="td-sp-r" onclick="switchPage('seance')" title="Ouvrir la page Séance">↗ Séance</button>`;
   if(!plan){ el.innerHTML=`<div class="td-t">Séance</div><div class="td-empty">Aucune séance programmée.</div>
     ${coPret()&&coJourSeance(today)?`<div class="td-sp-p">Le coach propose : <b>${tdEsc(coFaire(today).title)}</b></div>`:''}<div class="td-sp-rs">${coPret()&&coJourSeance(today)?'<button class="td-sp-r" onclick="coCommencer()">▶ Commencer</button>':''}<button class="td-sp-r" onclick="openSportPlanModal('${today}')">＋ Programmer la séance</button>${ouvrir}</div>${coLigneAssiette()}`; return; }
   const repos=/repos/i.test(plan.type||''), col=sportTypeColor(plan.type), existing=sportExisting(), items=sportParseProgram(plan.content);
@@ -8774,7 +8790,7 @@ function renderTodaySport(){
       `<button class="td-sp-b${st===v?' on '+v:''}" onclick="sportTdStatut('${v}')">${l}</button>`).join('')}
       <button class="td-sp-b save" onclick="sportTdEnregistrer()" title="Enregistrer les statuts, les charges et le ressenti">💾 Enregistrer</button></div>`}${coLigneAssiette()}`;
 }
-function sportTdRessenti(f){ sportCaptureExInputs(); sportDraft.feeling=f; renderTodaySport(); }
+function sportTdRessenti(f){ sportCaptureExInputs(); sportDraft.feeling=f; spNoter(); renderTodaySport(); }
 async function sportTdStatut(v){ sportCaptureExInputs(); sportDraft.status=v; await saveSportLog(); renderTodayPage(); updateHStats(); }
 async function sportTdEnregistrer(){ sportCaptureExInputs(); await saveSportLog(); renderTodayPage(); updateHStats(); }
 // La saisie des mesures vivait ici ; elle est restee sur la page Mesures, ou
@@ -8793,6 +8809,7 @@ let tdAdpActs=[];
 function tdAdpRun(i){ const f=tdAdpActs[i]; if(f)f(); }
 function renderTodayAdp(){
   const el=document.getElementById('tdAdp'); if(!el)return;
+  el.hidden=!auMenu('adp'); if(el.hidden){ el.innerHTML=''; return; }
   if(!adpLoaded&&!adpProjects.length&&!adpContacts.length){
     el.innerHTML=`<div class="td-t">Projets</div>`+
       `<div class="td-empty">Rien de chargé.</div>`+
@@ -9701,21 +9718,26 @@ function setNoteOrder(o){
 
 // ── Navigation : cinq espaces ─────────────────────────────────────────────
 // Une quinzaine de pages, rangées par moment de la vie plutôt qu'en vrac. Chaque
-// espace rouvre la dernière page qu'on y a consultée.
-const ESPACES=[['jour','Jour',[['today',"Aujourd'hui"],['board','Board'],['habits','Habitudes'],['jarvis','Jarvis'],['review','Revue']]],
-  ['pro','Pro',[['adp','ADP'],['decisions','Décisions']]],
-  ['perso','Perso',[['objectifs','Objectifs'],['sport','Coach'],['metrics','Mesures'],['papiers','Papiers'],['proches','Proches']]],
+// espace rouvre la dernière page qu'on y a consultée, sauf Sport, qui s'ouvre
+// toujours sur la séance du jour. Pro, en dernier, n'a plus de page au menu.
+const ESPACES=[['jour','Jour',[['board','Board'],['today',"Aujourd'hui"],['habits','Habitudes'],['jarvis','Jarvis'],['review','Revue']]],
+  ['forme','Sport',[['seance','Séance'],['sport','Coach']]],
+  ['perso','Perso',[['objectifs','Objectifs'],['metrics','Mesures'],['papiers','Papiers'],['proches','Proches']]],
   ['argent','Argent',[['finances','Finances'],['crypto','Cryptobot'],['cartes','Cartes'],['nba','NBA']]],
-  ['savoir','Savoir',[['brain','Notes'],['jp','日本語']]]];
-// Masquées du menu, pas supprimées : la palette y mène toujours, et retirer le
-// nom d'ici suffit à les faire revenir.
-const PAGES_MASQUEES=['review'];
+  ['savoir','Savoir',[['brain','Notes'],['jp','日本語']]],
+  ['pro','Pro',[['adp','ADP'],['decisions','Décisions']]]];
+// Masquées, pas supprimées : ni au menu, ni dans les cartes et les signaux du
+// jour. Une recherche (Ctrl+K) y mène toujours, et retirer le nom d'ici suffit à
+// les faire revenir.
+const PAGES_MASQUEES=['review','adp','decisions'];
+const auMenu=p=>!PAGES_MASQUEES.includes(p);
 const LS_ESPACES='kanban_espaces';
 let espVus={}; try{ espVus=JSON.parse(localStorage.getItem(LS_ESPACES)||'{}')||{}; }catch(e){}
+espVus.jour='board';   // à l'ouverture, Jour mène à l'accueil
 const espaceDe=n=>ESPACES.find(([,,l])=>l.some(([v])=>v===n))||ESPACES[0];
-const espPages=e=>e[2].filter(([v])=>discretOn?DISCRET_PAGES.includes(v):!PAGES_MASQUEES.includes(v)||v===curPage);
+const espPages=e=>e[2].filter(([v])=>(auMenu(v)||v===curPage)&&(!discretOn||DISCRET_PAGES.includes(v)));
 // Le nom d'un espace mène à une page ; un nom de page reste ce qu'il est.
-function espPage(n){ if(n==='omega')n='perso'; const e=ESPACES.find(x=>x[0]===n); if(!e)return n; const l=espPages(e); return (l.find(([v])=>v===espVus[n])||l[0]||['today'])[0]; }
+function espPage(n){ if(n==='omega')n='perso'; const e=ESPACES.find(x=>x[0]===n); if(!e)return n; const l=espPages(e); return (n!=='forme'&&l.find(([v])=>v===espVus[n])||l[0]||['board'])[0]; }
 function renderSubTabs(){
   const el=document.getElementById('subTabs'); if(!el)return;
   const e=espaceDe(curPage), l=espPages(e);
@@ -9740,7 +9762,7 @@ function updateAppBadge(){
       .filter(x=>!habitsLog.some(l=>String(l.habit_id)===String(x.id)&&l.date===day)).length;
     const plan=sportPlanFor(day);
     const s=(plan&&!/repos/i.test(plan.type)&&!((sportLogFor(day)||{}).status))?1:0;
-    const a=adpDueContacts().length+adpSoonMiles(0).length;   // relances dues, jalons echus
+    const a=auMenu('adp')?adpDueContacts().length+adpSoonMiles(0).length:0;   // relances dues, jalons echus
     const n=t+h+s+a;
     if(n)navigator.setAppBadge(n); else navigator.clearAppBadge();
   }catch(e){}
@@ -9770,7 +9792,7 @@ function updateHStats(){
     h=kpi('NOTES',notes.length,'',"switchPage('brain')",'Ouvrir les notes')
      +(orph?kpi('ORPHELINES',orph,'var(--warn)',"showOrphans()",'Voir le graphe des notes non reliées'):'')
      +kpi('TAGS',allNoteTags().length,'var(--accent)');
-  } else if(!['review','sport','nba','adp'].includes(curPage)){
+  } else if(!['review','seance','sport','nba','adp'].includes(curPage)){
     const atteints=goals.filter(g=>g.status==='done'||goalProgress(g)>=100).length;
     const c=cagnotte();
     h=(goals.length?kpi('OBJECTIFS',`${atteints}/${goals.length}`,'var(--green)',"switchPage('objectifs')",'Ouvrir les objectifs'):'')
@@ -11622,7 +11644,7 @@ document.addEventListener('click',e=>{
 const SHORTCUTS=()=>[
   ['Partout',[['?','Cette fiche'],
               ['Ctrl + K','Palette : chercher partout, ou lancer une action'],
-              ['1 … 5',ESPACES.map(e=>e[1]).join(' · ')],
+              ['1 … 5',ESPACES.slice(0,5).map(e=>e[1]).join(' · ')],
               ['[ et ]','Page précédente / suivante dans l\'espace'],
               ['D','Mode discret : l\'écran qu\'on peut montrer'],
               ['N','Nouvel élément selon la page (tâche, note, objectif)'],
@@ -11655,12 +11677,12 @@ function openShortcuts(){
 }
 function closeShortcuts(){ modalFerme('scModal'); }
 // ── G puis une lettre : chaque page à deux touches ──
-// Les chiffres 1 à 6 ne mènent qu'aux entrées du menu ; les pages d'Omega
-// demandaient encore des clics. Après G, un petit panneau rappelle les
+// Les chiffres ne mènent qu'aux espaces du menu ; leurs pages demandaient encore
+// des clics. Après G, un petit panneau rappelle les
 // lettres, et s'efface au bout de deux secondes (ou à la touche suivante).
-const NAV_G=[['b','board','Board'],['a','today',"Aujourd'hui"],['s','sport','Coach'],['n','brain','Notes'],
+const NAV_G=[['b','board','Board'],['a','today',"Aujourd'hui"],['s','seance','Séance'],['t','sport','Coach'],['n','brain','Notes'],
   ['o','objectifs','Objectifs'],['h','habits','Habitudes'],['c','cartes','Cartes'],['m','metrics','Mesures'],
-  ['f','finances','Finances'],['k','crypto','Cryptobot'],['p','nba','NBA'],['e','papiers','Papiers'],['r','proches','Proches'],['d','decisions','Décisions'],['j','jarvis','Jarvis'],['w','adp','ADP'],['i','jp','日本語']];
+  ['f','finances','Finances'],['k','crypto','Cryptobot'],['p','nba','NBA'],['e','papiers','Papiers'],['r','proches','Proches'],['d','decisions','Décisions'],['j','jarvis','Jarvis'],['w','adp','ADP'],['i','jp','日本語']].filter(x=>auMenu(x[1]));
 let gAttente=null;
 function gDebut(){
   gFin();
@@ -11693,7 +11715,7 @@ document.addEventListener('keydown',e=>{
 // quelque chose il fallait deja savoir ou c'etait.
 let cmdItems=[], cmdSel=0;
 const PAGES=[['board','Board'],['today',"Aujourd'hui"],['brain','Notes'],['adp','ADP'],['jp','日本語 Japonais'],['review','Revue'],['metrics','Mesures'],
-             ['objectifs','Objectifs'],['habits','Habitudes'],['sport','Coach'],['finances','Finances'],['crypto','Cryptobot'],
+             ['objectifs','Objectifs'],['habits','Habitudes'],['seance','Séance du jour'],['sport','Coach'],['finances','Finances'],['crypto','Cryptobot'],
              ['cartes','Cartes'],['nba','NBA'],['papiers','Papiers'],['proches','Proches'],['decisions','Décisions'],['jarvis','Jarvis']];
 
 function openCmd(){
@@ -11707,20 +11729,21 @@ function closeCmd(){ modalFerme('cmdModal'); }
 // La palette ne savait que CHERCHER : taper « nouvelle tâche » ne donnait rien.
 // Les gestes les plus frequents n'avaient aucun equivalent clavier. Le second
 // champ liste les mots-cles supplementaires, sans accent — la normalisation
-// ci-dessous les rend atteignables quelle que soit la frappe.
+// ci-dessous les rend atteignables quelle que soit la frappe. Le quatrième nomme
+// une page qui peut être masquée : l'action ne sort alors que si on la cherche.
 const CMD_ACTIONS=[
   ['+ Nouvelle tâche',        'creer ajouter nouveau todo',      ()=>{switchPage('board');openModal(null);}],
   ['+ Nouvelle note',         'creer ajouter nouveau brain',     ()=>{switchPage('brain');newNote(null);}],
   ['Journal du jour',         'note quotidien capture aujourd',  ()=>openDailyNote()],
   ['Revue de la semaine',     'note hebdo semaine revue bilan planification', ()=>openWeeklyNote()],
   ['Revue du mois',           'note mensuel mois revue bilan projets jalons', ()=>openMonthlyNote()],
-  ['+ Nouveau projet',        'adp creer chantier',              ()=>{switchPage('adp');setAdpView('projets');openAdpProjModal(null);}],
-  ['+ Nouveau contact',       'adp crm carnet annuaire',         ()=>{switchPage('adp');setAdpView('suivi');openAdpContModal(null);}],
-  ['Relances du jour',        'adp contacts relancer suivi',     ()=>{switchPage('adp');setAdpView('suivi');}],
-  ['Gabarits de projet',      'adp gabarit modele nouveau projet',()=>{switchPage('adp');setAdpView('gabarits');}],
-  ['Automatismes',            'regle auto automatique declencheur',()=>{switchPage('adp');setAdpView('auto');}],
-  ['Exécuter les automatismes','auto lancer regles maintenant',   ()=>{switchPage('adp');setAdpView('auto');autoLancer();}],
-  ['Exporter un rapport',     'adp pdf excel xlsx projet bilan',  ()=>{switchPage('adp');openRapport();}],
+  ['+ Nouveau projet',        'adp creer chantier',              ()=>{switchPage('adp');setAdpView('projets');openAdpProjModal(null);},'adp'],
+  ['+ Nouveau contact',       'adp crm carnet annuaire',         ()=>{switchPage('adp');setAdpView('suivi');openAdpContModal(null);},'adp'],
+  ['Relances du jour',        'adp contacts relancer suivi',     ()=>{switchPage('adp');setAdpView('suivi');},'adp'],
+  ['Gabarits de projet',      'adp gabarit modele nouveau projet',()=>{switchPage('adp');setAdpView('gabarits');},'adp'],
+  ['Automatismes',            'regle auto automatique declencheur',()=>{switchPage('adp');setAdpView('auto');},'adp'],
+  ['Exécuter les automatismes','auto lancer regles maintenant',   ()=>{switchPage('adp');setAdpView('auto');autoLancer();},'adp'],
+  ['Exporter un rapport',     'adp pdf excel xlsx projet bilan',  ()=>{switchPage('adp');openRapport();},'adp'],
   ['Dicter une tâche',        'micro voix vocal mains libres',   ()=>{hfTarget='task';startHandsFree();}],
   ['Tâches terminées',        'historique archive fait done',    ()=>openDoneModal()],
   ['Exporter la sauvegarde',  'backup export json donnees',      ()=>exportBackup()],
@@ -11728,7 +11751,7 @@ const CMD_ACTIONS=[
   ['Clôturer la journée','soir bilan fin journee demain priorites', ()=>openCloture()],
   ['+ Nouveau papier','echeance contrat assurance passeport garantie', ()=>{switchPage('papiers');openFiche('papiers');}],
   ['+ Nouveau proche','anniversaire cadeau famille ami', ()=>{switchPage('proches');openFiche('proches');}],
-  ['+ Nouvelle décision','choix journal relire', ()=>{switchPage('decisions');openFiche('decisions');}],
+  ['+ Nouvelle décision','choix journal relire', ()=>{switchPage('decisions');openFiche('decisions');},'decisions'],
   ['Jarvis : réglages et état','serveur telegram brief sauvegarde assistant', ()=>openJarvis()],
   ['Mode discret','cacher montrer ecran masquer prive partage',()=>discretBasculer()],
   ['Lancer un focus','minuteur chrono concentration pomodoro',()=>{ const t=prioDu().liste.find(x=>!x.completed_at)||tasks[0]; t?openFocus(t.id):toast('Aucune tâche ouverte','info'); }],
@@ -11741,9 +11764,9 @@ function cmdSearch(q){
   const n=voNorm(q.trim());
   const hit=t=>!n||voNorm(t).includes(n);
   const out=[];
-  CMD_ACTIONS.filter(([l,kw])=>hit(l)||hit(kw)).forEach(([l,,go])=>
+  CMD_ACTIONS.filter(([l,kw,,pg])=>(hit(l)||hit(kw))&&(n||!pg||auMenu(pg))).forEach(([l,,go])=>
     out.push({kind:'Action',label:l,meta:'',go}));
-  PAGES.filter(([,l])=>hit(l)).forEach(([id,l])=>out.push({kind:'Page',label:l,meta:'',go:()=>switchPage(id)}));
+  PAGES.filter(([id,l])=>hit(l)&&(n||auMenu(id))).forEach(([id,l])=>out.push({kind:'Page',label:l,meta:'',go:()=>switchPage(id)}));
   tasks.filter(t=>hit(t.title)||hit(t.notes)||hit(t.project)).slice(0,20).forEach(t=>
     out.push({kind:'Tâche',label:t.title,meta:t.project||taskColumnFromDate(t.due_date),
               go:()=>{switchPage('board');openModal(t.id);}}));
@@ -12159,7 +12182,7 @@ const capFaites=r=>{ const mots=voNorm(r.titre).split(/[^a-z0-9]+/).filter(x=>x.
 // « o » : ce qu'un lien a fixé lui-même (projet, importance, date) l'emporte sur la phrase.
 async function capturer(txt,o={}){
   const r=capLire(txt);
-  if(r.type==='question'&&jvBranche()){ const co=coIA()&&coParle(r.texte), x=await jvDemander(co?'coach_question':'question',r.texte); if(x&&co)coVue='jour'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
+  if(r.type==='question'&&jvBranche()){ const co=coIA()&&coParle(r.texte), x=await jvDemander(co?'coach_question':'question',r.texte); if(x&&co)coVue='semaine'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
   if(r.type==='repas'){ const moment=r.moment||coMomentNow(), x=coAliments(r.titre); if(x.inconnus.length&&coIA())return await jvDemander('coach_repas',JSON.stringify({date:td(),moment,texte:r.titre}))&&{type:'repas'};
     if(!await coNoter(r.titre,{moment})){ toast('Aliment inconnu : note-le sur la page Coach','info'); return null; } toast(capResume(r),'ok'); return {type:'repas'}; }
   if(r.type==='note'){ await captureToDaily(r.titre); toast('Ajouté au journal','ok'); return {type:'note',texte:r.titre}; }
@@ -12321,7 +12344,7 @@ function jvArrivees(avant){
 // ════════════════════════════════════════════════════
 // MODE DISCRET — l'écran qu'on peut montrer
 // ════════════════════════════════════════════════════
-// Il ne reste que le Board, Aujourd'hui et ADP, sans les tâches « Perso », les
+// Il ne reste que le Board et Aujourd'hui, sans les tâches « Perso », les
 // habitudes, le sport, les montants ni les signaux. Il tient jusqu'au soir : un
 // oubli ne cache pas les tâches du lendemain.
 function discretAppliquer(){
@@ -12332,7 +12355,7 @@ function discretAppliquer(){
 function discretBasculer(){
   try{ discretOn?localStorage.removeItem(LS_DISCRET):localStorage.setItem(LS_DISCRET,td()); }catch(e){}
   discretAppliquer(); refreshActive(); render();
-  switchPage(discretOn&&!DISCRET_PAGES.includes(curPage)?'today':curPage);
+  switchPage(discretOn&&!DISCRET_PAGES.includes(curPage)?'board':curPage);
   toast(discretOn?'Mode discret jusqu\'à ce soir — D pour en sortir':'Mode discret quitté','info');
 }
 
@@ -12659,7 +12682,7 @@ function ficheSignaux(push){
   FICHES.proches.T.lignes.forEach(x=>{ const n=anniversaireProchain(x.anniversaire); if(n&&n.dans<=7){ const i=x.idees.split('\n').filter(Boolean)[0];
       push('ann.'+x.id,n.dans<=1?'rouge':'orange',`🎂 ${x.nom} : ${n.dans===0?'aujourd\'hui':n.dans===1?'demain':'dans '+n.dans+' jours'}${n.age?` (${n.age} ans)`:''}`,i?`Idée notée : ${i}`:'',()=>{ switchPage('proches'); openFiche('proches',x.id); }); }
     const d=x.dernier&&+x.cadence?-dayDiff(x.dernier):-1; if(d>=0&&d>=+x.cadence)push('pro.'+x.id,'bleu',`${x.nom} : pas de nouvelles depuis ${d} jours`,'',()=>switchPage('proches')); });
-  FICHES.decisions.T.lignes.filter(x=>x.relire&&!x.resultat&&dayDiff(x.relire)<=0).slice(0,3).forEach(x=>push('dec.'+x.id,'bleu',`Décision à relire : « ${x.titre} »`,x.attendu?`Tu attendais : ${x.attendu.slice(0,120)}`:'',()=>{ switchPage('decisions'); openFiche('decisions',x.id); }));
+  if(auMenu('decisions'))FICHES.decisions.T.lignes.filter(x=>x.relire&&!x.resultat&&dayDiff(x.relire)<=0).slice(0,3).forEach(x=>push('dec.'+x.id,'bleu',`Décision à relire : « ${x.titre} »`,x.attendu?`Tu attendais : ${x.attendu.slice(0,120)}`:'',()=>{ switchPage('decisions'); openFiche('decisions',x.id); }));
 }
 
 // ════════════════════════════════════════════════════
@@ -13263,7 +13286,7 @@ async function mesPoidsVersSport(date,kg){
   const log=Object.assign({date,status:'',exercises:'',feeling:0,weight:0,comment:'',bonusDone:false},
                           ex||{},{weight:kg});
   const ok=await sportUpsertLog(log);
-  if(ok&&curPage==='sport')renderSportPage();
+  if(ok&&surSport())renderSportPage();
   return ok;
 }
 async function mesRemove(id){
@@ -14898,7 +14921,7 @@ function computeSignals(){
   // ── Intégrité des données ──
   // Un total de portefeuille faux ne se voit pas : il faut le dire.
   const orph=adpOrphelins();
-  if(orph.n)push('adp.orphelins','orange',
+  if(orph.n&&auMenu('adp'))push('adp.orphelins','orange',
     `${orph.n} objet${orph.n>1?'s':''} rattaché${orph.n>1?'s':''} à un projet supprimé`,
     orph.eur?`${budFmt(orph.eur)} manquent au total du portefeuille.`
             :'Ils encombrent le Suivi sans pouvoir être atteints.',
@@ -14960,7 +14983,7 @@ function computeSignals(){
   if(planifiees.length>=sigCfg.sport&&honorees.length===0)push('sp.zero','orange',
     `${planifiees.length} séances programmées et aucune faite`,
     'Le programme ne colle plus à la réalité : revois-le plutôt que de le subir.',
-    ()=>switchPage('sport'));
+    ()=>coAller('semaine'));
 
   // ── Objectifs ──
   if(goalsLoaded){
@@ -14973,6 +14996,7 @@ function computeSignals(){
   }
 
   // ── ADP ──
+  if(auMenu('adp')){
   const jalonsLate=adpMilestones.filter(m=>m.status!=='done'&&m.due_date&&dayDiff(m.due_date)<0);
   jalonsLate.slice(0,3).forEach(m=>{
     const p=adpProjById(m.project_id);
@@ -15010,6 +15034,7 @@ function computeSignals(){
       'Un projet sans trace est un projet dont personne ne pourra rendre compte.',
       ()=>{ switchPage('adp'); setAdpView('projets'); openAdpProject(p.id); });
   });
+  }
 
   // ── Mesures ──
   mesActive().forEach(d=>{
@@ -16353,6 +16378,7 @@ function weekItems(jour){
   // Les tâches en attente ne se planifient pas : elles attendent quelqu'un.
   tasks.filter(t=>t.due_date===jour&&!taskBlocked(t)).forEach(t=>out.push({t:'Tâche',ic:'✅',lbl:t.title,
     sub:t.project||'',imp:t.importance,go:()=>{switchPage('board');openModal(t.id);}}));
+  if(auMenu('adp')){
   adpMilestones.filter(m=>m.status!=='done'&&m.due_date===jour).forEach(m=>{
     const p=adpProjById(m.project_id);
     out.push({t:'Jalon',ic:'⛳',lbl:m.title,sub:p?p.name:'',
@@ -16364,9 +16390,10 @@ function weekItems(jour){
     (r.steps||[]).forEach((s,i)=>{ if(state[s.key]==='active'&&s.due===jour)
       out.push({t:'Étape',ic:runTypeMeta(s.type)[2],lbl:s.label,sub:r.title.split(' — ')[0],
         go:()=>{switchPage('adp');setAdpView('procedures');openRun(r.id);}}); });});
+  }
   const pl=sportPlanFor(jour);
   if(pl&&!/repos/i.test(pl.type))out.push({t:'Séance',ic:'💪',lbl:pl.title||pl.type,
-    sub:pl.duration?pl.duration+' min':'',go:()=>switchPage('sport')});
+    sub:pl.duration?pl.duration+' min':'',go:()=>jour===td()?switchPage('seance'):coAller('semaine')});
   goals.filter(g=>g.status!=='done'&&g.target_date===jour).forEach(g=>out.push({t:'Objectif',ic:'🎯',
     lbl:g.title,sub:g.category||'',go:()=>{switchPage('objectifs');openGoalModal(g.id);}}));
   return out.sort((a,b)=>(b.imp||0)-(a.imp||0));
@@ -16788,7 +16815,7 @@ async function autoAuJour(){
   let dernier=''; try{ dernier=localStorage.getItem(LS_AUTO_RUN)||''; }catch(e){}
   if(dernier===td())return;
   const {n}=await autoRun(false);
-  if(n)toast(`${n} action${n>1?'s':''} automatique${n>1?'s':''} · voir ADP › Automatismes`,'info');
+  if(n)toast(`${n} action${n>1?'s':''} automatique${n>1?'s':''}${auMenu('adp')?' · voir ADP › Automatismes':''}`,'info');
 }
 // Retire du journal la ligne écrite par une action, reconstruite depuis le
 // libellé de la trace — que nous produisons nous-mêmes, donc analysable :
@@ -20725,7 +20752,7 @@ window.addEventListener('popstate',ev=>{
     }else{
       // Etat inconnu (arrivee directe, ou etat pousse par une autre page) :
       // on retombe sur l'accueil plutot que de laisser l'ecran incoherent.
-      switchPage('today');
+      switchPage('board');
     }
   }finally{ navSilence=false; }
 });
@@ -20748,7 +20775,7 @@ async function nouveauJour(){
   render();
   updateHStats();      // le badge « a faire » compte a partir d'aujourd'hui
   renderCurrentPage(); // re-rendre la page ouverte, sans en changer
-  if(curPage==='sport'&&typeof renderSportPage==='function')renderSportPage();
+  if(surSport())renderSportPage();
   // La passe d'automatismes est datee par LS_AUTO_RUN : un jour neuf la relance.
   try{ await autoAuJour(); }catch(e){}
   return true;
@@ -20785,7 +20812,7 @@ function switchPage(name){
   // Chaque ouverture des Finances revient sur l'année en cours ; un onglet
   // d'année choisi vaut tant qu'on reste sur la page.
   if(name==='finances'){ finAnnee=finAnneeCourante(); renderFinancesPage(); }
-  if(name==='sport')renderSportPage();
+  if(name==='sport'||name==='seance')renderSportPage();
   if(name==='jp'){applyPageWallpaper('jpBg',randomWallpaper());renderJp();jpOuvrir();jvSync();jvGuetter();}
   if(name==='cartes')renderCartes();
   if(name==='nba')renderNba();
@@ -27855,7 +27882,7 @@ async function loadSportData(){
   }));
   sportPlans=sportDedupLast(plans).filter(p=>p.type!==SPORT_DELETED);
   sportLogs=sportDedupLast(logs);
-  sportLoaded=true;
+  sportLoaded=true; spReprendre();
   if(!pr.length&&!lr.length){ sportPlans=cacheGet('sportPlans',[]);sportLogs=cacheGet('sportLogs',[]); return; }
   cacheSet('sportPlans',sportPlans);cacheSet('sportLogs',sportLogs);
 }
@@ -27908,6 +27935,7 @@ async function renderSportPage(){
   renderSportBonus();
   renderSportToday();
   renderSportLogger();
+  seBarre();
   renderSportTomorrow();
   renderSportProgress();
   renderSportHistory();
@@ -27979,10 +28007,7 @@ function renderSportBonus(){
   const log=sportLogFor(today);
   const bonus=p&&p.bonus?p.bonus:'';
   const done=!!(log&&log.bonusDone);
-  if(!bonus){
-    el.innerHTML=`<div class="sp-bonus empty"><span class="sp-bonus-ico">✨</span><span class="sp-bonus-txt">Pas d'activité bonus aujourd'hui.</span></div>`;
-    return;
-  }
+  if(!bonus){ el.innerHTML=''; return; }
   el.innerHTML=`<div class="sp-bonus${done?' done':''}">
     <span class="sp-bonus-ico">✨</span>
     <div class="sp-bonus-body">
@@ -28169,17 +28194,27 @@ function sportExBold(s){
 const SP_EX_CYCLE=['','done','partial','skipped'];
 const SP_EX_ICON={'':'•',done:'✓',partial:'~',skipped:'✗'};
 
+// Un jour prévu où rien n'est écrit, le coach propose. La proposition se remplit
+// comme une vraie séance : le premier geste la programme.
+let coPropo=null;
+function seDuJour(){ const j=td(), p=sportPlanFor(j); coPropo=!p&&coJourSeance(j)&&!((sportLogFor(j)||{}).status)?coFaire(j):null; return p||coPropo; }
+const seOuvert={adapter:false,mot:false,autre:false};
+const seVolet=(k,titre,corps)=>`<details class="se-ad"${seOuvert[k]?' open':''} ontoggle="seOuvert.${k}=this.open"><summary>${titre}</summary>${corps}</details>`;
+function seAdapter(p,fait){
+  const j=td(), repos=!p||coRepos(p), o=coOpts.date===j?coOpts:{}, ch=(k,v,t)=>`<button class="clo-b${o[k]===v?' on':''}" onclick="coAdapter('${k}',${typeof v==='string'?`'${v}'`:v})">${t}</button>`;
+  const autre=coP().lieu==='machines'?ch('lieu','maison','🏠 À la maison'):ch('lieu','machines','🏋 En salle');
+  return seVolet('adapter',fait?'Modifier le programme':repos?'Choisir une séance':'Adapter la séance',`<div class="clo-h co-large">${fait?'':ch('minutes',15,'⏱ 15 min')+ch('minutes',20,'⏱ 20 min')+autre+(repos?'':ch('leger',true,'🪶 Plus léger')+'<button class="clo-b" onclick="coAutre()">↻ Une autre</button>')}
+    <button class="clo-b" onclick="openSportPlanModal('${j}')">✎ ${p&&!coPropo?'Modifier':'L\'écrire moi-même'}</button>${p&&!coPropo?`<button class="clo-b" onclick="sportDeletePlan('${j}')">🗑 Supprimer</button>`:''}</div>`); }
 function renderSportToday(){
-  const today=sportYmd(new Date());
-  const p=sportPlanFor(today);
-  const el=document.getElementById('sportToday');
-  if(!p){
-    el.innerHTML=coJourSeance(today)?coApercu(today):`<div class="sp-today"><div class="fit-empty">Rien de prévu aujourd'hui.<br><br><button class="fit-btn" onclick="openSportPlanModal('${today}')">Écrire une séance</button></div></div>`;
+  const el=document.getElementById('sportToday'); if(!el)return;
+  const today=td(), p=seDuJour(), fait=!!((sportLogFor(today)||{}).status), f=coEtat(today), E=CO_ETATS[f.niveau];
+  if(!p&&fait){ el.innerHTML=''; return; }   // une activité notée hors programme
+  if(!p||(coRepos(p)&&!String(p.content||'').trim())){ const s=coProchaine();
+    el.innerHTML=`<div class="sp-today"><div class="sp-today-title">Repos aujourd'hui</div><div class="se-et">Récupérer fait partie du plan.${s?` Prochaine séance : ${jvDateFr(s.date,today)}, ${tdEsc(s.title)}.`:''}</div>
+      ${fait?'':'<button class="clo-b se-go" onclick="coGarder()">Faire une séance quand même</button>'}${seAdapter(p,fait)}</div>`;
     return;
   }
-  const col=sportTypeColor(p.type);
-  const existing=sportExisting();
-  const items=sportParseProgram(p.content);
+  const col=sportTypeColor(p.type), existing=sportExisting(), items=sportParseProgram(p.content), aEx=items.some(it=>it.type==='ex');
   const conseil=t=>{ const c=coPret()?coConseil(t,today):''; return c?`<span class="co-cons">${tdEsc(c)}</span>`:''; };
   const body=items.length?items.map(it=>{
     if(it.type==='head') return `<h4>${sportExBold(it.text)}</h4>`;
@@ -28191,29 +28226,50 @@ function renderSportToday(){
     const gene=sportExDraft[i]?.gene ?? existing[i]?.gene ?? false;
     // Le chiffre à battre : la dernière charge tenue sur ce mouvement. À la
     // salle, c'est la seule information qui manque vraiment.
-    const prec=sportExDernier(it.text,today);
+    const prec=sportExDernier(it.text,today), nom=sportEsc(sportExName(it.text));
     return `<div class="sp-ex-row${gene?' gene':''}">
-      <button class="sp-ex-status st-${status||'none'}" onclick="sportCycleEx(${i})" title="Statut : fait → partiel → pas fait">${SP_EX_ICON[status]}</button>
+      <button class="sp-ex-status st-${status||'none'}" onclick="sportCycleEx(${i})" title="Fait, puis partiel, puis pas fait" aria-label="${nom} : ${sportStatusLabel(status)||'à faire'}">${SP_EX_ICON[status]}</button>
       <div class="sp-ex-txt">${sportExBold(it.text)}
-        ${prec?`<span class="sp-ex-prev" title="Dernière charge tenue, le ${sportEsc(prec.date)}">dernier : ${prec.kg} kg</span>`:''}${conseil(it.text)}</div>
-      <button class="sp-ex-gene${gene?' on':''}" onclick="sportToggleGene(${i})" title="Signaler une gêne ou une douleur sur ce mouvement">⚠</button>
-      <input class="sp-ex-w" data-spexw="${i}" type="text" inputmode="decimal" placeholder="kg" value="${sportEsc(weight)}">
+        ${prec?`<span class="sp-ex-prev" title="Dernière charge tenue, le ${sportEsc(prec.date)}">dernier : ${coFr(prec.kg)} kg</span>`:''}${conseil(it.text)}</div>
+      <input class="sp-ex-w" data-spexw="${i}" type="text" inputmode="decimal" placeholder="kg" aria-label="${nom}, charge en kilos" value="${sportEsc(String(weight).replace('.',','))}" onfocus="this.select()">
+      <button class="sp-ex-gene${gene?' on':''}" onclick="sportToggleGene(${i})" aria-pressed="${gene}" title="Signaler une gêne ou une douleur sur ce mouvement">⚠ gêne</button>
     </div>`;
   }).join(''):'<p style="opacity:0.5">Aucun détail fourni.</p>';
   el.innerHTML=`<div class="sp-today">
-    <div style="position:absolute;top:0.9rem;right:0.9rem;display:flex;gap:0.35rem">
-      <button class="fit-btn" style="font-size:0.46rem;padding:0.25rem 0.5rem" onclick="openSportPlanModal('${today}')" title="Éditer">✎</button>
-      <button class="fit-btn" style="font-size:0.46rem;padding:0.25rem 0.5rem" onclick="sportDeletePlan('${today}')" title="Supprimer le programme du jour">🗑</button>
-    </div>
     <div class="sp-today-hdr">
-      <span class="sp-type-badge" style="color:${col};background:${col}22;border:1px solid ${col}55">${tdEsc(p.type)}</span>
+      <span class="sp-type-badge" style="color:${col};background:${col}22;border:1px solid ${col}55">${coPropo?'Proposée':tdEsc(p.type)}</span>
       ${p.duration?`<span class="sp-dur">⏱ ${p.duration} min</span>`:''}
     </div>
     <div class="sp-today-title">${tdEsc(p.title)||'Séance du jour'}</div>
-    ${items.some(it=>it.type==='ex')?`<div class="sp-ex-hint">Coche le statut ✓ ~ ✗ et note le poids sur chaque ligne</div>`:''}
+    ${fait||coRepos(p)?'':`<div class="se-et"><i class="co-pt ${E[1]}"></i>${E[0]}${f.raisons.length?'. '+f.raisons.map(tdEsc).join(' '):''}</div>
+    ${aEx?`<button class="btn-nav se-go" onclick="coCommencer()">${coGuideLu()?'▶ Reprendre la séance':'▶ Commencer'}</button>`:''}`}
+    ${seAdapter(p,fait)}
     <div class="sp-content">${body}</div>
   </div>`;
 }
+// Le bas de l'écran : tout cocher, enregistrer. Toujours sous le pouce.
+function seBarre(){
+  const el=document.getElementById('seBarre'), p=sportPlanFor(td())||coPropo; if(!el)return;
+  const ex=p?sportParseProgram(p.content).filter(x=>x.type==='ex'):[], log=sportLogFor(td()), deja=sportExisting();
+  if(!p||(coRepos(p)&&!ex.length)){ el.innerHTML=''; return; }
+  const reste=ex.some(x=>!(sportExDraft[x.idx]?.status ?? deja[x.idx]?.status));
+  el.innerHTML=`${reste?'<button class="clo-b" onclick="seTout()">✓ Tout cocher</button>':''}<button class="btn-nav" onclick="seEnregistrer()">${log&&log.status?'Mettre à jour':'Enregistrer'}</button>`; }
+function seTout(){ sportCaptureExInputs(); const deja=sportExisting(), p=sportPlanFor(td())||coPropo; if(!p)return;
+  sportParseProgram(p.content).filter(x=>x.type==='ex').forEach(x=>{ if(!(sportExDraft[x.idx]?.status ?? deja[x.idx]?.status))sportExDraft[x.idx]={...(sportExDraft[x.idx]||{}),status:'done'}; });
+  spNoter(); renderSportToday(); seBarre(); }
+async function seEnregistrer(){ if(await saveSportLog()){ updateHStats(); const e=document.getElementById('pageseance'); if(e)e.scrollTop=0; } }
+async function sePasFaite(){ sportDraft.status='skipped'; await seEnregistrer(); }
+
+// ── Le brouillon de la séance ──
+// Entre deux séries le téléphone se verrouille et l'appli peut être fermée : ce
+// qui est coché se garde à chaque geste, jusqu'à l'enregistrement.
+const LS_SEANCE='kanban_seance_brouillon';
+function spNoter(){ const j=td(); if(!sportPlanFor(j)&&coPropo&&curPage==='seance')sportUpsertPlan(coPropo); const p=sportPlanFor(j);
+  try{ localStorage.setItem(LS_SEANCE,JSON.stringify({date:j,c:p?p.content:'',ex:sportExDraft,d:sportDraft})); }catch(e){} }
+function spOublier(){ try{ localStorage.removeItem(LS_SEANCE); }catch(e){} }
+function spReprendre(){ if(Object.keys(sportExDraft).length)return; try{ const b=JSON.parse(localStorage.getItem(LS_SEANCE)||'null'), p=sportPlanFor(td());
+  if(b&&b.date===td()&&b.c===(p?p.content:'')){ sportExDraft=b.ex||{}; sportDraft={...sportDraft,...b.d}; } }catch(e){} }
+document.addEventListener('input',e=>{ if(!e.target.matches||!e.target.matches('.page.active [data-spexw],#spWeight,#spComment'))return; sportCaptureExInputs(); if(curPage==='seance')sportCaptureInputs(); spNoter(); });
 
 function sportCaptureExInputs(){
   // Les deux pages (SÉANCE et Aujourd'hui) portent les mêmes champs : on ne lit
@@ -28229,7 +28285,7 @@ function sportCycleEx(i){
   const cur=sportExDraft[i]?.status ?? existing[i]?.status ?? '';
   const next=SP_EX_CYCLE[(SP_EX_CYCLE.indexOf(cur)+1)%SP_EX_CYCLE.length];
   sportExDraft[i]={...(sportExDraft[i]||{}),status:next};
-  renderSportToday(); if(curPage==='today')renderTodaySport();
+  spNoter(); renderSportToday(); seBarre(); if(curPage==='today')renderTodaySport();
 }
 // Une gêne se signale sur LE mouvement concerné, pas sur la séance entière :
 // c'est ce qui permet à la stratégie de lever le pied sur un exercice précis
@@ -28239,7 +28295,7 @@ function sportToggleGene(i){
   const existing=sportExisting();
   const cur=sportExDraft[i]?.gene ?? existing[i]?.gene ?? false;
   sportExDraft[i]={...(sportExDraft[i]||{}),gene:!cur};
-  renderSportToday(); if(curPage==='today')renderTodaySport();
+  spNoter(); renderSportToday(); if(curPage==='today')renderTodaySport();
   if(!cur)toast('Gêne signalée — précise-la dans le commentaire','info');
 }
 
@@ -28247,33 +28303,32 @@ function sportCaptureInputs(){
   const c=document.getElementById('spComment'); if(c)sportDraft.comment=c.value;
   const w=document.getElementById('spWeight');  if(w)sportDraft.weight=w.value;
 }
-function sportPickStatus(s){sportCaptureInputs();sportDraft.status=s;renderSportLogger();}
-function sportPickFeeling(f){sportCaptureInputs();sportDraft.feeling=f;renderSportLogger();}
+function sportPickStatus(s){sportCaptureInputs();sportDraft.status=s;spNoter();renderSportLogger();}
+function sportPickFeeling(f){sportCaptureInputs();sportDraft.feeling=f;spNoter();renderSportLogger();}
 
+// Avec des mouvements à cocher, le statut de la séance s'en déduit : on ne le
+// demande que s'il n'y a rien à cocher.
 function renderSportLogger(){
+  const el=document.getElementById('sportLogger'); if(!el)return;
   const today=sportYmd(new Date());
-  const ex=sportLogFor(today);
+  const ex=sportLogFor(today), note=ex&&ex.status, p=sportPlanFor(today)||coPropo, repos=!p||coRepos(p);
+  const aEx=!!p&&sportParseProgram(p.content).some(x=>x.type==='ex');
   const st=sportDraft.status??ex?.status??'';
   const feel=sportDraft.feeling??ex?.feeling??0;
   const comment=(sportDraft.comment??ex?.comment)||'';
   const weight=(sportDraft.weight??(ex&&ex.weight?ex.weight:''))||'';
-  const FEELINGS=['😵','😕','😐','🙂','💪'];
-  document.getElementById('sportLogger').innerHTML=`<div class="sp-log">
-    <div class="fit-box-ttl" style="margin-bottom:0.9rem">Ton retour — aujourd'hui</div>
-    ${ex?`<div class="sp-log-done">✓ Enregistré : <b>${sportStatusLabel(ex.status)||'—'}</b>. Tu peux corriger ci-dessous.</div>`:''}
-    <div class="sp-field"><label class="fit-form-lbl">Séance globale (sinon déduit des exercices)</label>
-      <div class="sp-status-btns">
+  const champs=`${aEx?'':`<div class="sp-field"><div class="sp-status-btns">
         <button class="sp-status-btn${st==='done'?' sel-done':''}" onclick="sportPickStatus('done')">✅ Fait</button>
         <button class="sp-status-btn${st==='partial'?' sel-partial':''}" onclick="sportPickStatus('partial')">🟡 Partiel</button>
         <button class="sp-status-btn${st==='skipped'?' sel-skipped':''}" onclick="sportPickStatus('skipped')">❌ Pas fait</button>
-      </div></div>
+      </div></div>`}
     <div class="sp-field"><label class="fit-form-lbl">Ressenti</label>
-      <div class="sp-feeling">${FEELINGS.map((e,i)=>`<button class="sp-feel-btn${feel===i+1?' sel':''}" onclick="sportPickFeeling(${i+1})">${e}</button>`).join('')}</div></div>
-    <div class="sp-field"><label class="fit-form-lbl">Poids corporel (kg)</label>
-      <input class="fit-input" id="spWeight" ${CHAMP_DEC} style="width:100%" placeholder="opt." value="${sportEsc(weight)}"></div>
-    <div class="sp-field"><label class="fit-form-lbl">Commentaire global de la séance</label>
-      <textarea class="fit-input" id="spComment" rows="3" style="width:100%" placeholder="Comment ça s'est passé ? énergie, douleurs, contexte...">${sportEsc(comment)}</textarea></div>
-    <button class="fit-btn" style="margin-top:0.4rem;width:100%;color:var(--accent);border-color:var(--accent);padding:0.55rem" onclick="saveSportLog()">${ex?'Mettre à jour':'Enregistrer mon retour'}</button>
+      <div class="sp-feeling">${SP_RESSENTIS.map((e,i)=>`<button class="sp-feel-btn${feel===i+1?' sel':''}" onclick="sportPickFeeling(${i+1})" aria-label="Ressenti ${i+1} sur 5">${e}</button>`).join('')}</div></div>
+    ${seVolet('mot','Un commentaire, ton poids',`<div class="sp-field"><textarea class="fit-input" id="spComment" rows="3" style="width:100%" placeholder="Énergie, douleurs, contexte" aria-label="Commentaire">${sportEsc(comment)}</textarea></div>
+      <div class="sp-field"><input class="fit-input" id="spWeight" ${CHAMP_DEC} style="width:100%" placeholder="Poids du jour, en kg" aria-label="Poids du jour en kilos" value="${sportEsc(weight)}"></div>`)}`;
+  el.innerHTML=repos&&!aEx?`<div class="sp-log">${seVolet('autre',note?`Noté : ${sportStatusLabel(ex.status)}. Corriger`:'Noter une activité',`<div style="padding-top:0.5rem">${champs}<button class="btn-nav se-go" onclick="seEnregistrer()">Enregistrer</button></div>`)}</div>`
+    :`<div class="sp-log">${note?`<div class="sp-log-done">✓ Enregistré : <b>${sportStatusLabel(ex.status)||'—'}</b>. Tu peux corriger.</div>`:''}
+    ${champs}${note||!aEx?'':'<button class="clo-b" style="margin-top:0.6rem;padding:0.6rem 0.75rem;font-size:0.78rem" onclick="sePasFaite()">Pas de séance aujourd\'hui</button>'}
   </div>`;
 }
 
@@ -28281,6 +28336,7 @@ async function saveSportLog(){
   sportCaptureInputs();
   sportCaptureExInputs();
   const today=sportYmd(new Date());
+  if(!sportPlanFor(today)&&coPropo&&coPropo.date===today&&curPage==='seance')sportUpsertPlan(coPropo);
   const ex=sportLogFor(today);
   const p=sportPlanFor(today);
   const existing=sportExisting();
@@ -28298,7 +28354,9 @@ async function saveSportLog(){
   });
   // Overall status: explicit session choice wins, else derive from per-exercise
   const marked=exercises.map(e=>e.status).filter(Boolean);
-  let status=sportDraft.status??ex?.status??'';
+  // Des lignes cochées depuis le dernier enregistrement : le statut se recalcule.
+  const coche=Object.values(sportExDraft).some(x=>x&&x.status!==undefined);
+  let status=sportDraft.status??(coche&&marked.length?'':ex?.status)??'';
   if(!status && marked.length){
     status=marked.every(s=>s==='done')?'done':marked.every(s=>s==='skipped')?'skipped':'partial';
   }
@@ -28319,8 +28377,8 @@ async function saveSportLog(){
   if(!okL)toast("ÉCHEC de l'enregistrement — réessaie",'err');
   else if(okP===false)toast('Séance enregistrée, mais le poids n\'est pas parti dans Mesures','err');
   sportDraft={status:null,feeling:null,weight:null,comment:null};
-  sportExDraft={};
-  if(okL)toast('Retour enregistré ✓','ok');
+  sportExDraft={}; spOublier();
+  if(okL)toast('Séance enregistrée ✓','ok');
   if(okL)await coApres(log);
   renderSportPage(); return !!okL;
 }
@@ -28487,9 +28545,9 @@ async function saveSportPlan(){
 const REPAS=tableau('repas','Coach, repas',['id','date','moment','texte','kcal','prot','statut','updated_at']);
 const CO_LIGNES=tableau('sport_program','Coach, ligne directrice',['date','description']);
 const CO_MOMENTS=[['matin','Matin','🌅'],['midi','Midi','☀️'],['gouter','Goûter','🍏'],['soir','Soir','🌙']];
-const CO_VUES=[['jour','Aujourd\'hui'],['semaine','Semaine'],['assiette','Assiette'],['progres','Progrès'],['profil','Profil']];
+const CO_VUES=[['semaine','Semaine'],['assiette','Assiette'],['progres','Progrès'],['profil','Profil']];
 const LS_COACH='kanban_coach_vue', LS_GUIDE='kanban_coach_guide', LS_VUES_SANTE='kanban_sante_seances';
-let coVue=(()=>{ try{ const v=localStorage.getItem(LS_COACH); return CO_VUES.some(x=>x[0]===v)?v:'jour'; }catch(e){ return 'jour'; } })();
+let coVue=(()=>{ try{ const v=localStorage.getItem(LS_COACH); return CO_VUES.some(x=>x[0]===v)?v:'semaine'; }catch(e){ return 'semaine'; } })();
 let coOpts={}, coDate='', coEdit='', coMesures=false;
 // Les demandes du coach existent depuis la version 2 du serveur.
 const coIA=()=>jvBranche()&&Number(jvEtat.battement.version)>=2;
@@ -28506,39 +28564,31 @@ function coFaire(date,o){ const s=coSeance({auj:date,p:coP(),logs:sportLogs,plan
 const coJourSeance=date=>coP().jours.includes(jvJourSem(date));
 const coRepos=p=>/repos/i.test((p||{}).type||'');
 
-function coAller(v){ coVue=v; try{ localStorage.setItem(LS_COACH,v); }catch(e){} renderSportPage(); const e=document.getElementById('pagesport'); if(e)e.scrollTop=0; }
+const surSport=()=>curPage==='sport'||curPage==='seance';
+function coAller(v){ coVue=v; try{ localStorage.setItem(LS_COACH,v); }catch(e){} curPage==='sport'?renderSportPage():switchPage('sport'); const e=document.getElementById('pagesport'); if(e)e.scrollTop=0; }
 function coTete(){
   document.getElementById('coTete').innerHTML=`<div class="fi-h"><h2>Coach</h2><div class="co-ong" role="tablist">${CO_VUES.map(([k,l])=>`<button role="tab" aria-selected="${k===coVue}" class="${k===coVue?'on':''}" onclick="coAller('${k}')">${l}</button>`).join('')}</div></div>`;
   document.querySelectorAll('#pagesport [data-co]').forEach(s=>{ s.hidden=s.dataset.co!==coVue; }); }
 // Redessiner sans rien perdre de ce qui s'écrit : la saisie, le champ, le curseur.
-function coRedessiner(){ if(curPage!=='sport')return; const a=document.activeElement, dans=a&&a.closest&&a.closest('#pagesport')&&isTyping(a), q=!dans?'':a.id?'#'+a.id:a.dataset.spexw!=null?`#pagesport [data-spexw="${a.dataset.spexw}"]`:'', v=dans?a.value:'', k=dans?a.selectionStart:null;
+function coRedessiner(){ if(!surSport())return; const a=document.activeElement, dans=a&&a.closest&&a.closest('#pagesport,#pageseance')&&isTyping(a), q=!dans?'':a.id?'#'+a.id:a.dataset.spexw!=null?`#pageseance [data-spexw="${a.dataset.spexw}"]`:'', v=dans?a.value:'', k=dans?a.selectionStart:null;
   sportCaptureExInputs(); renderSportPage(); const e=q&&document.querySelector(q); if(!e||e===a)return; if(e.value!==v)e.value=v; e.focus({preventScroll:true}); try{ if(k!=null)e.setSelectionRange(k,k); }catch(x){} }
 
-// ── Aujourd'hui ──
+// ── La séance du jour ──
 const CO_ETATS={pleine:['En forme','ok'],legere:['Séance allégée','doux'],reprise:['Reprise en douceur','doux']};
 function coMot(){
-  const el=document.getElementById('coMot'); if(!el)return; const j=td(), p=sportPlanFor(j), l=sportLogFor(j), fait=l&&l.status, f=coEtat(j), E=CO_ETATS[f.niveau];
-  const vu=coVueSante(), H=[];
+  const el=document.getElementById('coMot'); if(!el)return; const j=td(), l=sportLogFor(j), fait=l&&l.status, vu=coVueSante(), H=[];
   if(!coPret())H.push(`<div class="co-carte appel"><div><b>Fais connaissance avec ton coach</b><span>Une minute : tes jours, ton matériel, ta taille, ton objectif. ${CO_LIGNES.lignes.length?'Ta ligne directrice remplit déjà une partie des cases.':'Sans cela, il propose une séance type.'}</span></div><button class="btn-nav" onclick="coAller('profil')">Remplir mon profil</button></div>`);
   if(vu)H.push(`<div class="co-carte"><div><b>Google Health a vu ${vu.min} min${vu.nom?` (${tdEsc(vu.nom)})`:''}, ${jvDateFr(vu.date,j)} à ${heureFr(vu.heure)}${vu.fc?`, pouls moyen ${vu.fc}`:''}</b><span>C'était ta séance ?</span></div><div class="clo-g"><button class="btn-nav" onclick="coSanteOui()">Oui, la noter</button><button class="clo-b" onclick="coSanteNon()">Non</button></div></div>`);
   if(fait){ const s=coProchaine(); H.push(`<div class="co-carte"><div><b>${fait==='skipped'?'Séance notée, sans drame.':'Séance notée ✓'}</b><span>${s?`Prochaine : ${jvDateFr(s.date,j)}, ${tdEsc(s.title)}.`:'La suite n\'est pas encore programmée.'}</span></div>${s?'':'<button class="clo-b" onclick="coRemplir()">Remplir la semaine</button>'}</div>`); }
-  else{ const repos=p?coRepos(p):!coJourSeance(j), o=coOpts.date===j?coOpts:{}, ch=(k,v,t)=>`<button class="clo-b${o[k]===v?' on':''}" onclick="coAdapter('${k}',${typeof v==='string'?`'${v}'`:v})">${t}</button>`, autre=coP().lieu==='machines'?ch('lieu','maison','🏠 À la maison'):ch('lieu','machines','🏋 En salle');
-    H.push(`<div class="co-carte"><div><b><i class="co-pt ${repos?'':E[1]}"></i>${repos?'Repos aujourd\'hui':E[0]}</b><span>${repos?'Récupérer fait partie du plan. Une petite séance reste possible.':f.raisons.length?f.raisons.map(tdEsc).join(' '):'Rien ne freine : séance normale.'}</span></div>
-      ${repos?'':`<button class="btn-nav" onclick="coCommencer()">${coGuideLu()?'▶ Reprendre la séance':'▶ Commencer'}</button>`}
-      <div class="clo-h co-large">${ch('minutes',15,'⏱ 15 min')}${ch('minutes',20,'⏱ 20 min')}${autre}${repos?'':ch('leger',true,'🪶 Plus léger')+'<button class="clo-b" onclick="coAutre()">↻ Une autre</button>'}</div></div>`); }
   el.innerHTML=H.join(''); }
 const coProchaine=()=>sportPlans.filter(x=>x.date>td()&&!coRepos(x)).sort((a,b)=>a.date.localeCompare(b.date))[0];
-async function coPoser(s,msg){ const av=sportPlanFor(s.date), copie=av?{...av}:null; sportExDraft={}; coGuideFin();
+async function coPoser(s,msg){ const av=sportPlanFor(s.date), copie=av?{...av}:null; sportExDraft={}; spOublier(); coGuideFin();
   const ok=await sportUpsertPlan(s); renderCurrentPage(); if(!ok&&accessToken)toast('Séance gardée ici, pas encore envoyée','err');
   if(msg)offerUndo(msg,async()=>{ if(copie)await sportUpsertPlan(copie); else{ sportPlans=sportPlans.filter(x=>x.date!==s.date); await sheetUpsertByKey('sport_plan',s.date,[s.date,SPORT_DELETED,'','','','']); } coOpts={}; renderCurrentPage(); }); return ok; }
 const coLettreDe=p=>(/^Séance ([ABC])\b/.exec((p||{}).title||'')||[])[1];
 async function coAdapter(k,v){ const j=td(), o=coOpts.date===j?{...coOpts}:{date:j}; if(o[k]===v)delete o[k]; else o[k]=v; coOpts=o; const {date,...reste}=o, l=coLettreDe(sportPlanFor(j)); await coPoser(coFaire(j,{...reste,...(l?{lettre:l}:{})}),'Séance adaptée'); }
 async function coAutre(){ const j=td(), l=coLettreDe(sportPlanFor(j)||coFaire(j)), {date,...reste}=coOpts.date===j?coOpts:{}; await coPoser(coFaire(j,{...reste,lettre:'ABC'[('ABC'.indexOf(l)+1)%3]}),'Autre séance'); }
 async function coGarder(){ await coPoser(coFaire(td()),'Séance programmée'); }
-// Ce que la page montre quand rien n'est encore programmé.
-function coApercu(date){ const s=coFaire(date), E=sportParseProgram(s.content).filter(x=>x.type==='ex');
-  return `<div class="sp-today"><div class="sp-today-hdr"><span class="sp-type-badge" style="color:var(--accent);border:1px solid var(--accent)">Proposée</span><span class="sp-dur">⏱ ${s.duration} min</span></div><div class="sp-today-title">${tdEsc(s.title)}</div>
-    <div class="sp-content"><ul>${E.map(x=>`<li>${sportExBold(x.text)}${x.sugg?` · ${coFr(+x.sugg)} kg`:''}</li>`).join('')}</ul></div><div class="clo-h"><button class="clo-b" onclick="coGarder()">Garder cette séance</button><button class="clo-b" onclick="openSportPlanModal('${date}')">L'écrire moi-même</button></div></div>`; }
 // Le conseil sous chaque mouvement : pourquoi cette charge.
 function coConseil(txt,date){ const c=coCle(txt), k=Object.keys(CO_EXOS).find(i=>coCle(CO_EXOS[i][0])===c), h=coHisto(sportLogs); if(!k&&!h.some(e=>e.cle===c&&e.kg))return ''; const s=coSchema(txt); return coCharge(k?CO_EXOS[k]:[coNom(txt),'machines',s.reps||10,2.5],h,date,{leger:coEtat(date).leger,kb:coP().kb}).note||''; }
 // Après une séance notée : les suivantes prennent les nouvelles charges, l'habitude se coche.
@@ -28872,7 +28922,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.key==='d'||e.key==='D'){ e.preventDefault(); discretBasculer(); return; }
-  // 1-5 : les cinq espaces du menu, partout dans l'app
+  // 1-5 : les cinq premiers espaces, ceux du menu, partout dans l'app
   if(/^[1-5]$/.test(e.key)){
     e.preventDefault();
     switchPage(ESPACES[parseInt(e.key,10)-1][0]);
@@ -28928,7 +28978,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.6.0';
+const APP_VERSION='v2.7.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

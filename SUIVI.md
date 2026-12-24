@@ -90,8 +90,8 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - 22 : l'appli lit Google Health elle-même, en lecture seule. Accès d'un particulier possible sans audit : application non vérifiée, usage personnel. Pas essayé avec le vrai compte : étape 3 de `serveur/LISEZMOI.md`.
   v2.5.1 : premier essai réel, les trois lectures refusées sans raison visible ; l'appli affiche maintenant la réponse de Google et permet de choisir un autre compte. Cause trouvée : `DISALLOWED_OAUTH_SCOPES`.
   v2.5.2 : Google Health refuse un jeton qui porte aussi l'accès aux feuilles de calcul ; il a maintenant le sien, demandé une fois par jour à l'ouverture. À confirmer avec le vrai compte.
-- 23 : le mode discret ne garde que Board, Aujourd'hui et ADP, sans les tâches « Perso ». Il s'arrête à minuit.
-- 24 : ADP est revenu au menu, sous « Pro ». Pour le masquer : l'ajouter à `PAGES_MASQUEES`.
+- 23 : le mode discret ne garde que Board et Aujourd'hui, sans les tâches « Perso ». Il s'arrête à minuit.
+- 24 : menu revu en v2.7.0, voir plus bas.
 - 26 : décision, rien à coder.
 
 **Publié en v2.6.0** : le coach (G). `tests/coach.js` : 96 sur 96, `tests/serveur.js` : 97 sur 97.
@@ -99,6 +99,12 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - L'appli écrit seule dans `sport_plan`, `sport_log`, `sport_program` et `repas` ; le serveur passe par `jarvis_ops`.
 - Le serveur annonce sa version : sous la 2, l'appli demande de recoller `Code.gs` au lieu d'envoyer des demandes qu'il ne connaît pas.
 - Séances vues par Google Health : lecture écrite d'après la documentation, pas encore essayée avec le vrai compte. Son échec est sans effet.
+
+**Publié en v2.7.0** : le menu revu à la demande de l'utilisateur. `tests/coach.js` : 106 sur 106, `tests/confort.js` : 67 sur 67.
+- Accueil : le Board. Espaces : Jour, Sport, Perso, Argent, Savoir.
+- Sport s'ouvre toujours sur **Séance** (`#pageseance`), puis **Coach** (`#pagesport` : Semaine, Assiette, Progrès, Profil).
+- Séance : une séance proposée se remplit telle quelle, le premier geste la programme. Le brouillon se garde à chaque geste (`kanban_seance_brouillon`) jusqu'à l'enregistrement.
+- ADP et Décisions sont masqués, pas supprimés : ni menu, ni carte, ni signal, ni pastille ; Ctrl+K y mène si on les cherche. Pour les remettre : les retirer de `PAGES_MASQUEES`. Les automatismes tournent toujours.
 
 **Tâche planifiée « Jarvis »** : créée le 24 décembre 2026, sans horaire ni connecteur, dans son propre environnement (deux adresses Google, rien d'autre). Reliée au serveur et lancée une première fois le même jour. Consigne mise à jour pour le coach (v2.6.0). Si `serveur/assistant.md` change, recopier le texte dans la tâche.
 

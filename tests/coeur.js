@@ -140,6 +140,8 @@ await p.evaluate(async()=>{ for(const j of autoJournal.slice())await autoUndo(j.
 chk('Défaire retire la tâche et la ligne du journal',!feuille('tasks').some(l=>/^Préparer «/.test(l[1]))&&!/Cadrage dépassé/.test(await p.evaluate(()=>noteById('n1').content)));
 
 console.log('=== 6. LES SIGNAUX ===');
+chk('ADP hors du menu : ses jalons et ses relances ne font plus de signal',await p.evaluate(()=>!computeSignals().some(s=>/^(m|c)\./.test(s.id))));
+await p.evaluate(()=>PAGES_MASQUEES.splice(0));   // ADP remis au menu, tout revient
 x=await p.evaluate(()=>{ goalsLoaded=true; allTasks.find(t=>t.id===2).title='Relire le contrat'; refreshActive(); return computeSignals().map(s=>s.level+'|'+s.id+'|'+s.text); });
 chk('Une tâche en retard de plus de 14 jours est signalée',x.some(s=>/^orange\|t\.retard\|1 tâche en retard/.test(s)),x);
 chk('Une tâche reportée 6 fois est signalée par son nom',x.some(s=>/t\.snooze\.2\|« Relire le contrat » a été reportée 6 fois/.test(s)),x);

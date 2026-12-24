@@ -386,14 +386,14 @@ chk('...le titre porté s\'affiche sous le niveau, écrit dans le classeur',/Pou
 chk('...la sauvegarde emporte donjons, urgences et titres',p2.bk==='quete,stats,reset,calibrage,donjons,urgences,titres,chasses,inventaire,boutique,classes,familiers,pacte',p2.bk);
 
 console.log('=== 11. PHASE 3 : ACCUEIL, THÈME, CHASSE, COFFRES, ÉQUIPEMENT, BOUTIQUE ===');
-// Une page neuve : l'accueil est la journée, le thème Éveil s'applique.
+// Une page neuve : l'accueil est le Board, le thème Éveil s'applique.
 const pn=await ctx.newPage(); pn.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
 await pn.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await pn.waitForFunction(()=>typeof renderSysteme==='function');
 const acc=await pn.evaluate(()=>({page:curPage,actif:document.querySelector('.page.active').id,onglet:document.querySelector('.nav-tab').dataset.page,
   ongletActif:document.querySelector('.nav-tab.active').dataset.page,theme:document.documentElement.getAttribute('data-theme'),
   menu:!!document.querySelector('#omThemes [data-theme-id="eveil"]')}));
 await pn.close();
-chk('L\'accueil est la journée : premier espace, page ouverte au chargement',acc.page==='today'&&acc.actif==='pagetoday'&&acc.onglet==='jour'&&acc.ongletActif==='jour',JSON.stringify(acc));
+chk('L\'accueil est le Board : premier espace, page ouverte au chargement',acc.page==='board'&&acc.actif==='pageboard'&&acc.onglet==='jour'&&acc.ongletActif==='jour',JSON.stringify(acc));
 chk('Le thème Éveil (néon bleu et violet) s\'applique, et figure au menu',acc.theme==='eveil'&&acc.menu,JSON.stringify(acc));
 const p3=await p.evaluate(async()=>{
   const out={}, L=(h,d)=>({id:'y'+Math.random(),habit_id:h,date:d,reward_eur:0.5,category:'Santé'}), aujd=td(), lundi=sysLundi(aujd);
@@ -993,7 +993,7 @@ const p13=await p.evaluate(async()=>{
   const c=()=>document.getElementById('tdSport');
   out.lignes=c().querySelectorAll('.sp-ex-row').length+'|'+c().querySelectorAll('.td-sp-h').length;
   out.dernier=/dernier : 45 kg/.test(c().textContent)&&c().querySelector('[data-spexw="0"]').value==='47.5';
-  out.raccourcis=!!c().querySelector('[onclick^="openSportPlanModal"]')&&!!c().querySelector('[onclick="switchPage(\'sport\')"]')&&/10 min de marche/.test(c().textContent);
+  out.raccourcis=!!c().querySelector('[onclick^="openSportPlanModal"]')&&!!c().querySelector('[onclick="switchPage(\'seance\')"]')&&/10 min de marche/.test(c().textContent);
   // Cocher un exercice, noter une charge, le ressenti, puis Enregistrer.
   c().querySelector('.sp-ex-row .sp-ex-status').click(); await new Promise(r=>setTimeout(r,20));
   out.cycle=c().querySelector('.sp-ex-row .sp-ex-status').classList.contains('st-done');
@@ -1015,16 +1015,16 @@ const p13=await p.evaluate(async()=>{
   out.editer=document.getElementById('sportPlanModal').classList.contains('open'); modalFerme('sportPlanModal');
   // Sans séance : programmer.
   sportPlans=[]; renderTodayPage(); out.vide=/Programmer la séance/.test(c().textContent);
-  // Coach est dans l'espace Perso, que la touche 3 rouvre sur la dernière page consultée.
+  // Coach est dans l'espace Sport, que la touche 2 rouvre toujours sur la séance.
   switchPage('sport'); out.onglet=[...document.querySelectorAll('#subTabs .subtab.active')].map(x=>x.textContent).join()==='Coach'; switchPage('today');
-  document.dispatchEvent(new KeyboardEvent('keydown',{key:'3',bubbles:true})); await new Promise(r=>setTimeout(r,120));
-  out.touche=curPage==='sport'&&document.querySelector('.nav-tab.active').dataset.page==='perso';
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'2',bubbles:true})); await new Promise(r=>setTimeout(r,120));
+  out.touche=curPage==='seance'&&document.querySelector('.nav-tab.active').dataset.page==='forme';
   switchPage('today'); await new Promise(r=>setTimeout(r,80));
   return out;
 });
 chk('La séance du jour sur la page Aujourd\'hui : les exercices, par blocs',p13.lignes==='2|2',p13.lignes);
 chk('...la dernière charge tenue, la charge suggérée pré-remplie',p13.dernier===true);
-chk('...les raccourcis (éditer, ouvrir la page Coach) et l\'activité bonus',p13.raccourcis===true);
+chk('...les raccourcis (éditer, ouvrir la page Séance) et l\'activité bonus',p13.raccourcis===true);
 chk('...cocher un exercice, noter une charge et le ressenti (la saisie se garde)',p13.cycle&&p13.garde,JSON.stringify([p13.cycle,p13.garde]));
 chk('...Enregistrer : statuts, charges, ressenti écrits ; le statut de la séance affiché',p13.enregistre&&p13.statutAffiche,JSON.stringify([p13.enregistre,p13.statutAffiche]));
 chk('...le statut de la séance en un clic, sans perdre les charges',p13.partiel===true);

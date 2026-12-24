@@ -85,10 +85,10 @@ const menus=await p.evaluate(async()=>{
   switchPage('objectifs'); await new Promise(r=>setTimeout(r,100));
   const vis=sel=>{ const e=document.querySelector(sel); return !!e&&getComputedStyle(e).display!=='none'; };
   const sous=e=>{ switchPage(e); return [...document.querySelectorAll('#subTabs .subtab')].map(b=>b.textContent); };
-  return {espaces:[...document.querySelectorAll('.nav-tab')].map(b=>b.textContent).join(' '),argent:sous('argent'),pro:sous('pro'),tout:['jour','pro','perso','argent','savoir'].flatMap(sous)};
+  return {espaces:[...document.querySelectorAll('.nav-tab')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.textContent).join(' '),argent:sous('argent'),sport:sous('forme'),tout:['jour','forme','perso','argent','savoir'].flatMap(sous)};
 });
-chk('Le menu a cinq espaces, et Revue reste masquée',menus.espaces==='JOUR PRO PERSO ARGENT SAVOIR'&&!menus.tout.includes('Revue'),JSON.stringify(menus));
-chk('NBA est dans Argent, ADP dans Pro',menus.argent.includes('NBA')&&menus.pro.includes('ADP'),JSON.stringify(menus));
+chk('Le menu a cinq espaces ; Revue, ADP et Décisions sont masqués',menus.espaces==='JOUR SPORT PERSO ARGENT SAVOIR'&&!menus.tout.some(x=>/Revue|ADP|Décisions/.test(x)),JSON.stringify(menus));
+chk('NBA est dans Argent, Séance et Coach dans Sport',menus.argent.includes('NBA')&&menus.sport.join()==='Séance,Coach',JSON.stringify(menus));
 
 console.log('=== 2. LA SAISON ===');
 const sa=await p.evaluate(async()=>{

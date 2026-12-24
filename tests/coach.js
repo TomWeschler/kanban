@@ -33,7 +33,7 @@ const photo=async nom=>{ if(!process.env.CAPTURE)return; for(const [t,w,h] of [[
 await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p.waitForFunction(()=>typeof coCommencer==='function');
 await p.evaluate(async()=>{ window.TO=[]; const t0=toast; window.toast=(m,k)=>{ TO.push(m); t0(m,k); }; window.UNDO=null; const u0=offerUndo; window.offerUndo=(m,f,ms)=>{ UNDO=f; TO.push(m); u0(m,f,ms); };
   document.getElementById('authScreen').style.display='none'; window.sysRapportAuto=()=>{}; { const o0=modalOuvre; window.modalOuvre=id=>{ if(!/^sys/.test(id))o0(id); }; } accessToken='T'; cfg.spreadsheetId='S'; try{ sysAnnonce=()=>{}; }catch(e){}
-  await Promise.all([loadFromSheets(),loadHabits(),loadHabitsLog()]); await loadNotes(); await jvSync(true); await loadMetrics(); await loadGoals(); await tableauxCharger(['repas','sport_program']); switchPage('sport'); });
+  await Promise.all([loadFromSheets(),loadHabits(),loadHabitsLog()]); await loadNotes(); await jvSync(true); await loadMetrics(); await loadGoals(); await tableauxCharger(['repas','sport_program']); switchPage('seance'); });
 await attendre(700); await p.evaluate(()=>document.querySelectorAll('.modal-bg.open').forEach(m=>modalFerme(m.id)));
 
 // ── Le moteur ──
@@ -71,10 +71,31 @@ const cfgCo=JSON.parse(L('jarvis_config','coach')[1]||'{}'); chk('le profil s\'e
 await p.fill('#coLigneIn',LIGNE+'\nGarder simple.'); await p.evaluate(()=>coLigneGarder()); await attendre(300); chk('modifier la ligne directrice ajoute une version, sans toucher aux anciennes',F('sport_program').length===4&&/Garder simple/.test(L('sport_program',jour(0))[1])&&L('sport_program',jour(-60))[1]===LIGNE,F('sport_program').map(l=>l[0]));
 
 // ── La séance du jour ──
-await p.evaluate(()=>coAller('jour')); await attendre(200); chk('un jour de séance vide : le coach propose, avec les charges',/Proposée/.test(await vis('#sportToday'))&&/Séance B/.test(await vis('#sportToday'))&&/47,5 kg/.test(await vis('#sportToday')),await vis('#sportToday')); await photo('co_jour0');
-await p.click('#coMot .co-large .clo-b:has-text("15 min")'); await attendre(300); let pl=L('sport_plan',jour(0)); chk('« 15 min » enregistre une séance courte, la même lettre',+pl[2]<=15&&/^Séance B/.test(pl[3]),pl); chk('...la puce reste allumée',await p.$eval('#coMot .clo-b.on',e=>/15 min/.test(e.textContent)));
-await p.click('#coMot .co-large .clo-b:has-text("À la maison")'); await attendre(300); pl=L('sport_plan',jour(0)); chk('les choix se cumulent',+pl[2]<=15&&pl[1]==='Mixte',pl); await p.evaluate(()=>UNDO()); await attendre(300); chk('annuler rend la séance d\'avant',L('sport_plan',jour(0))[1]==='Muscu',L('sport_plan',jour(0)));
-await p.click('#coMot .co-large .clo-b:has-text("Une autre")'); await attendre(300); chk('« Une autre » passe à la lettre suivante',/^Séance C/.test(L('sport_plan',jour(0))[3]),L('sport_plan',jour(0))[3]);
+await p.evaluate(()=>switchPage('forme')); await attendre(200); chk('un jour de séance vide : le coach propose, avec les charges',await p.evaluate(()=>curPage)==='seance'&&/Proposée/.test(await vis('#sportToday'))&&/Séance B/.test(await vis('#sportToday'))&&(await p.$$eval('#pageseance [data-spexw]',l=>l.map(x=>x.value))).includes('47,5'),await vis('#sportToday')); await photo('se_proposee');
+{ // La proposition se remplit telle quelle ; ce qui est coché survit à une fermeture de l'appli.
+  const st=()=>p.$$eval('#pageseance .sp-ex-status',l=>l.map(x=>x.textContent).join('')), n=(await st()).length;
+  chk('rien n\'est écrit tant qu\'on regarde',!L('sport_plan',jour(0)).length); await p.click('#pageseance .sp-ex-status'); await attendre(250);
+  chk('le premier geste la programme',/^Séance B/.test(L('sport_plan',jour(0))[3]||'')&&!/Proposée/.test(await vis('#sportToday'))&&(await st())[0]==='✓',[L('sport_plan',jour(0)),await st()]);
+  await p.fill('#pageseance [data-spexw="0"]','32,5'); await p.click('#sportLogger .sp-feel-btn:nth-child(4)');
+  await p.evaluate(async()=>{ sportExDraft={}; sportDraft={status:null,feeling:null,weight:null,comment:null}; sportLoaded=false; await renderSportPage(); }); await attendre(200);
+  chk('fermée puis rouverte, l\'appli retrouve les cases, la charge et le ressenti',(await st())[0]==='✓'&&await p.inputValue('#pageseance [data-spexw="0"]')==='32,5'&&!!(await p.$('#sportLogger .sp-feel-btn.sel:nth-child(4)')),await st());
+  await p.setViewportSize({width:390,height:844}); await attendre(150);
+  const g=await p.evaluate(()=>{ const R=e=>e.getBoundingClientRect(), b=R(document.querySelector('#seBarre .btn-nav')); return {cases:[...document.querySelectorAll('#pageseance .sp-ex-status,#pageseance .sp-ex-w')].every(e=>R(e).height>=44&&R(e).width>=44),barre:b.bottom<=innerHeight&&b.top>innerHeight-90&&b.height>=44}; });
+  chk('au téléphone : cases de 44 px, « Enregistrer » toujours sous le pouce',g.cases&&g.barre,g); await photo('se_cours');
+  await p.click('#seBarre .clo-b'); await attendre(100); chk('« Tout cocher » remplit le reste, puis s\'efface',await st()==='✓'.repeat(n)&&!(await p.$('#seBarre .clo-b')),await st());
+  await p.click('#seBarre .btn-nav'); await attendre(600); let l=L('sport_log',jour(0)); chk('« Enregistrer » écrit la séance entière',l[1]==='done'&&l[3]==='4'&&JSON.parse(l[2]).length===n&&JSON.parse(l[2])[0].weight==='32,5'&&/Séance notée/.test(await vis('#coMot'))&&await p.evaluate(()=>!localStorage.getItem(LS_SEANCE)),l); await photo('se_notee');
+  await p.click('#pageseance .sp-ex-status'); await p.click('#seBarre .btn-nav'); await attendre(600); chk('corriger une ligne recalcule le statut',L('sport_log',jour(0))[1]==='partial',L('sport_log',jour(0)));
+  // Un jour sans séance, puis on remet la feuille comme avant.
+  const vider=()=>p.evaluate(()=>{ clearUndo(); sportPlans=sportPlans.filter(x=>x.date!==td()); sportLogs=sportLogs.filter(x=>x.date!==td()); sportExDraft={}; renderSportPage(); });
+  await vider(); await attendre(150); await p.click('#sportLogger .clo-b:has-text("Pas de séance")'); await attendre(600); chk('« Pas de séance aujourd\'hui » se note en un geste',L('sport_log',jour(0))[1]==='skipped'&&/sans drame/.test(await vis('#coMot')),L('sport_log',jour(0)));
+  await vider(); await p.evaluate(()=>{ sportPlans.push({date:td(),type:'Repos',duration:0,title:'Repos',content:'',bonus:''}); renderSportPage(); }); await attendre(150);
+  chk('un jour de repos le dit, sans barre à remplir',/Repos aujourd'hui/.test(await vis('#sportToday'))&&/Noter une activité/.test(await vis('#sportLogger'))&&!(await vis('#seBarre')),await vis('#pageseance')); await photo('se_repos');
+  await p.click('#sportToday .se-go'); await attendre(300); chk('...et une séance reste possible',await p.$$eval('#pageseance .sp-ex-row',l=>l.length)>2);
+  await vider(); for(const f of ['sport_plan','sport_log'])C.O[f]=F(f).filter(l=>l[0]!==jour(0)); await p.setViewportSize({width:1400,height:950}); await attendre(150); }
+await p.click('#sportToday .se-ad summary'); await attendre(80);
+await p.click('#sportToday .co-large .clo-b:has-text("15 min")'); await attendre(300); let pl=L('sport_plan',jour(0)); chk('« 15 min » enregistre une séance courte, la même lettre',+pl[2]<=15&&/^Séance B/.test(pl[3]),pl); chk('...la puce reste allumée',await p.$eval('#sportToday .clo-b.on',e=>/15 min/.test(e.textContent)));
+await p.click('#sportToday .co-large .clo-b:has-text("À la maison")'); await attendre(300); pl=L('sport_plan',jour(0)); chk('les choix se cumulent',+pl[2]<=15&&pl[1]==='Mixte',pl); await p.evaluate(()=>UNDO()); await attendre(300); chk('annuler rend la séance d\'avant',L('sport_plan',jour(0))[1]==='Muscu',L('sport_plan',jour(0)));
+await p.click('#sportToday .co-large .clo-b:has-text("Une autre")'); await attendre(300); chk('« Une autre » passe à la lettre suivante',/^Séance C/.test(L('sport_plan',jour(0))[3]),L('sport_plan',jour(0))[3]);
 await p.evaluate(async()=>{ coOpts={}; await coPoser(coFaire(td(),{lettre:'B'})); }); await attendre(200); chk('sous un mouvement, le pourquoi de la charge',/co-cons/.test(await p.innerHTML('#sportToday')),await vis('#sportToday')); await photo('co_jour');
 
 // La semaine
@@ -110,7 +131,7 @@ await p.evaluate(()=>{ coVue='progres'; switchPage('sport'); }); await attendre(
 await p.fill('#coKgIn','89,6'); await p.press('#coKgIn','Enter'); await attendre(400); chk('la pesée se note ici, dans les mesures',F('metrics').some(l=>l[1]===jour(0)&&l[2]==='poids'&&l[3]==='89.6'),F('metrics').slice(-2));
 
 // ── Ce que Google Health a vu ──
-await p.evaluate(()=>{ sportLogs=sportLogs.filter(l=>l.date!==td()); localStorage.setItem(LS_VUES_SANTE,JSON.stringify({l:[{id:'x1',date:td(),heure:'07:10',min:32,nom:'Rameur <b>',fc:128}],non:[]})); coAller('jour'); }); await attendre(200); chk('une séance vue par Google Health se propose, sans interpréter son nom',/32 min \(Rameur <b>\)/.test(await vis('#coMot'))&&/pouls moyen 128/.test(await vis('#coMot')),await vis('#coMot'));
+await p.evaluate(()=>{ sportLogs=sportLogs.filter(l=>l.date!==td()); localStorage.setItem(LS_VUES_SANTE,JSON.stringify({l:[{id:'x1',date:td(),heure:'07:10',min:32,nom:'Rameur <b>',fc:128}],non:[]})); switchPage('seance'); }); await attendre(200); chk('une séance vue par Google Health se propose, sans interpréter son nom',/32 min \(Rameur <b>\)/.test(await vis('#coMot'))&&/pouls moyen 128/.test(await vis('#coMot')),await vis('#coMot'));
 await p.click('#coMot .co-carte .btn-nav:has-text("Oui")'); await attendre(300); chk('...et se note d\'un geste',L('sport_log',jour(0))[1]==='done'&&/32 min/.test(L('sport_log',jour(0))[5]),L('sport_log',jour(0)));
 await p.evaluate(()=>coBonusAuto()); await attendre(200); chk('un bonus « pas » se valide seul quand la mesure arrive',L('sport_log',jour(-4))[6]==='TRUE'||L('sport_log',jour(-4))[6]==='1'||(await p.evaluate(d=>sportLogFor(d).bonusDone,jour(-4)))===true,L('sport_log',jour(-4)));
 
@@ -119,7 +140,7 @@ await p.evaluate(()=>coBonusAuto()); await attendre(200); chk('un bonus « pas �
 // ── Avec l'assistant ──
 chk('sans l\'assistant, aucun bouton Jarvis',!/Jarvis/.test(await vis('#coSemaine'))&&!(await p.$('#coQ')));
 const bat=v=>{ L('jarvis_etat','battement')[1]=JSON.stringify({le,version:v,telegram:true,assistant:true,mode:'releve'}); return p.evaluate(async()=>{ await jvSync(); renderSportPage(); }); };
-await bat('1'); chk('serveur trop ancien : la page le dit au lieu d\'envoyer dans le vide',/mets d'abord le serveur à jour/.test(await vis('#coQuestion'))&&!(await p.$('#coQ')));
+await p.evaluate(()=>coAller('semaine')); await bat('1'); chk('serveur trop ancien : la page le dit au lieu d\'envoyer dans le vide',/mets d'abord le serveur à jour/.test(await vis('#coQuestion'))&&!(await p.$('#coQ')));
 await bat('2'); await attendre(200);
 await p.fill('#coQ','J\'ai mal au genou, je fais quoi ?'); await p.press('#coQ','Enter'); await attendre(400); let d=F('jarvis_demandes')[1]||[]; chk('la question part au coach',d[3]==='coach_question'&&d[5]==='nouvelle'&&/réfléchit/.test(await vis('#coQuestion')),d);
 d[5]='repondue'; d[6]='Remplace la presse par le **pont fessier**.'; await p.evaluate(()=>jvSync()); await attendre(250); chk('la réponse arrive sur la page, sans la recharger',/pont fessier/.test(await vis('#coQuestion')),await vis('#coQuestion')); await photo('co_question');
@@ -138,6 +159,6 @@ F('jarvis_ops').push(['9000000000012',jour(0),'telegram','annuler',JSON.stringif
 await p.evaluate(()=>openJarvis()); await attendre(200); chk('les réglages : semaine du coach et menu',await p.isChecked('#jvP_coach')&&!await p.isChecked('#jvP_menu')); await p.evaluate(()=>closeJarvis());
 
 // ── Écrans ──
-for(const [nom,w] of [['pc',1400],['tel',390],['petit',340]]){ await p.setViewportSize({width:w,height:844}); for(const v of ['jour','semaine','assiette','progres','profil']){ await p.evaluate(v=>{ switchPage('sport'); coAller(v); },v); await attendre(120); const l=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,[...document.querySelectorAll('#pagesport *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1&&!(d=>{ while(d&&d.id!=='pagesport'){ if(/auto|scroll/.test(getComputedStyle(d).overflowX))return true; d=d.parentElement; } return false; })(e)).slice(0,3).map(e=>e.className||e.tagName)]); if(v==='jour')chk(`${nom} : les cinq onglets tiennent à l'écran`,await p.evaluate(()=>[...document.querySelectorAll('#coTete [role=tab]')].every(e=>{ const r=e.getBoundingClientRect(); return r.left>=0&&r.right<=innerWidth; }))); chk(`${nom}, ${v} : rien ne déborde`,l[0]<=l[1]+1&&!l[2].length,l); } }
+for(const [nom,w] of [['pc',1400],['tel',390],['petit',340]]){ await p.setViewportSize({width:w,height:844}); for(const v of ['seance','semaine','assiette','progres','profil']){ await p.evaluate(v=>v==='seance'?switchPage(v):coAller(v),v); await attendre(120); const l=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,[...document.querySelectorAll('.page.active *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1&&!(d=>{ while(d&&!d.classList.contains('page')){ if(/auto|scroll/.test(getComputedStyle(d).overflowX))return true; d=d.parentElement; } return false; })(e)).slice(0,3).map(e=>e.className||e.tagName)]); if(v==='semaine')chk(`${nom} : les quatre onglets tiennent à l'écran`,await p.evaluate(()=>[...document.querySelectorAll('#coTete [role=tab]')].every(e=>{ const r=e.getBoundingClientRect(); return r.left>=0&&r.right<=innerWidth; }))); chk(`${nom}, ${v} : rien ne déborde`,l[0]<=l[1]+1&&!l[2].length,l); } }
 await b.close(); bilan(R,errs);
 })().catch(e=>{ bilan(R,[]); console.log('❌ arrêt : '+e.stack.split('\n').slice(0,14).join(' ')); process.exit(1); });

@@ -98,7 +98,7 @@ qu'après ton « Valider », dans l'appli ou sur Telegram.
 
 ## Le coach
 
-Rien à installer : remplis ton profil dans l'appli (**Perso** → **Coach** → **Profil**).
+Rien à installer : remplis ton profil dans l'appli (**Sport** → **Coach** → **Profil**).
 Sur Telegram :
 
 | Tu écris | Il se passe |
@@ -117,7 +117,7 @@ deux semaines de repas et de pesées. Ce sont des repères, pas un avis médical
 ## Étape 3 — Google Health (facultatif, sans serveur)
 
 Pas, sommeil et poids arrivent seuls dans la page **Mesures**, et une séance vue par ta
-montre se propose sur la page **Coach**. C'est l'appli qui les
+montre se propose sur la page **Séance**. C'est l'appli qui les
 lit, en lecture seule ; les étapes 1 et 2 ne sont pas nécessaires.
 
 1. **Activer l'API.** Dans la console Google Cloud, choisis le projet de l'appli
