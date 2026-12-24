@@ -1,0 +1,165 @@
+// ── Le serveur (serveur/Code.gs) exécuté hors de Google ───────────────────
+// Tout ce qu'Apps Script fournit est imité ici : classeurs, propriétés, Drive,
+// réseau, horloge. Le fichier testé est celui qu'on colle, sans retouche.
+const fs=require('fs'), path=require('path'), vm=require('vm');
+const SRC=fs.readFileSync(path.join(__dirname,'../serveur/Code.gs'),'utf8');
+const R=[], ok=(n,c,d)=>R.push([n,!!c,d===undefined?'':typeof d==='string'?d:JSON.stringify(d)]);
+const MAIN='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA', FIN='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
+const TH=['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by'];
+const tache=(id,titre,due,o={})=>[id,titre,'',o.imp||3,due,'2026-12-01',o.fait||'',o.notes||'',o.proj===undefined?'Perso':o.proj,'','',o.rep||0,o.bloc||''];
+
+function monde(o={}){
+  const M={maintenant:o.le||'2026-12-24T07:31',props:Object.assign({TELEGRAM_JETON:'123:SECRETBOT',TELEGRAM_CHAT:'42'},o.props),envois:[],appels:[],maj:[],fichiers:{},decl:[],casse:{}};
+  const L={}; M.classeurs=L;
+  L[MAIN]=Object.assign({tasks:[TH],habits:[['id','title','description','frequency','category','color','icon','created_at','active']],habits_log:[['id','habit_id','date']]},o.onglets);
+  L[FIN]={'2026':[['Date','Montant'],['01/01/2026','1']]};
+  const feuille=(id,n)=>{ const t=()=>L[id][n]; return {getName:()=>n,getLastRow:()=>{ let k=t().length; while(k&&!t()[k-1].some(x=>x!==''))k--; return k; },
+    getDataRange:()=>({getDisplayValues:()=>{ const w=Math.max(1,...t().map(l=>l.length)); return t().map(l=>Array.from({length:w},(_,i)=>l[i]==null?'':String(l[i]))); }}),
+    deleteRow:k=>t().splice(k-1,1),
+    getRange:(l,c,h,w)=>{ const g={setNumberFormat:()=>g,setValues:v=>{ if(v.length!==h||v.some(x=>x.length!==w))throw new Error('dimensions'); v.forEach((lg,i)=>{ while(t().length<l+i)t().push([]); lg.forEach((x,j)=>{ t()[l-1+i][c-1+j]=x; }); }); return g; }}; return g; }}; };
+  const ouvrir=id=>{ if(!L[id])throw new Error('classeur absent'); return {getSheetByName:n=>L[id][n]?feuille(id,n):null,insertSheet:n=>{ L[id][n]=[]; return feuille(id,n); },getSheets:()=>Object.keys(L[id]).map(n=>feuille(id,n))}; };
+  const iter=l=>{ let i=0; return {hasNext:()=>i<l.length,next:()=>l[i++]}; };
+  const fichier=nom=>({getName:()=>nom,getId:()=>M.fichiers[nom],setTrashed:()=>{ delete M.fichiers[nom]; }});
+  const dossier={getFilesByName:n=>iter(M.fichiers[n]?[fichier(n)]:[]),getFiles:()=>iter(Object.keys(M.fichiers).map(fichier))}; let cree=!!o.dossier, uuid=0;
+  const rep=(c,j)=>({getResponseCode:()=>c,getContentText:()=>JSON.stringify(j)});
+  // Horloge de Paris simulée : on donne l'heure locale, les fonctions du serveur ne lisent qu'elle.
+  class D extends Date{ constructor(...a){ if(a.length)super(...a); else super(M.maintenant+':00Z'); } static now(){ return new Date(M.maintenant+':00Z').getTime()+(M.derive=(M.derive||0)+1); } }
+  const ctx={console:{log(){},error(){}},Date:D,JSON,Math,Object,Array,String,Number,RegExp,Error,parseInt,parseFloat,isNaN,Set,
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in M.props?M.props[k]:null,setProperty:(k,v)=>{ if(String(v).length>9216)throw new Error('propriété trop longue'); M.props[k]=v; },deleteProperty:k=>{ delete M.props[k]; }})},
+    Utilities:{formatDate:(d,tz,f)=>{ const s=d.toISOString(); return f==='HH:mm'?s.slice(11,16):s.slice(0,10); },getUuid:()=>'uuid-'+(++uuid)},
+    SpreadsheetApp:{openById:ouvrir},
+    DriveApp:{getFoldersByName:()=>iter(cree?[dossier]:[]),createFolder:()=>{ cree=true; return dossier; },getFileById:id=>({makeCopy:nom=>{ if(M.casse.copie)throw new Error('quota Drive dépassé, jeton 123:SECRETBOT'); const n='copie '+nom; L[n]=JSON.parse(JSON.stringify(L[id])); if(M.casse.partielle)Object.values(L[n])[0].pop(); M.fichiers[nom]=n; return fichier(nom); }})},
+    LockService:{getScriptLock:()=>({tryLock:()=>!M.casse.verrou,waitLock(){},releaseLock(){}})},
+    ScriptApp:{getProjectTriggers:()=>M.decl.map(f=>({getHandlerFunction:()=>f})),deleteTrigger:()=>{ M.decl.pop(); },newTrigger:f=>({timeBased:()=>({everyMinutes:()=>({create:()=>M.decl.push(f)})})})},
+    ContentService:{MimeType:{JSON:'json'},createTextOutput:t=>({t,setMimeType(){ return this; }})},HtmlService:{createHtmlOutput:t=>({html:t})},
+    UrlFetchApp:{fetch:(u,q)=>{ const c=JSON.parse(q.payload||'{}'); M.appels.push({u,c,h:q.headers});
+      if(/api\.anthropic\.com/.test(u))return rep(M.casse.claude||200,{claude_code_session_id:'s'});
+      const m=u.split('/').pop(); if(M.casse[m])return rep(400,{ok:false,description:M.casse[m]+' bot123:SECRETBOT'});
+      if(m==='getUpdates')return rep(200,{ok:true,result:M.maj.splice(0).filter(x=>x.update_id>=c.offset)});
+      if(m==='getMe')return rep(200,{ok:true,result:{username:'mon_bot'}});
+      if(m==='getWebhookInfo')return rep(200,{ok:true,result:M.crochet||{}});
+      if(m==='sendMessage')M.envois.push(c); return rep(200,{ok:true,result:{}}); }}};
+  vm.createContext(ctx); vm.runInContext(SRC+'\n;globalThis.S={installer,battement,doPost,verifier,modeInstantane,sauvegarder,donnees,contexte,alertes,brief,cloture,lire,nettoyer,aGarder,jvPhrase,demander};',ctx);
+  M.S=ctx.S; M.t=n=>L[MAIN][n]||[]; M.ops=()=>M.t('jarvis_ops').slice(1).map(l=>({id:l[0],type:l[3],d:JSON.parse(l[4]),etat:l[5]}));
+  let u=100; M.dit=(t,chat)=>{ M.maj.push({update_id:++u,message:{chat:{id:chat||42},text:t}}); M.envois.length=0; M.S.battement(); return M.envois; };
+  M.clic=(d,chat)=>{ M.maj.push({update_id:++u,callback_query:{id:'c',data:d,message:{chat:{id:chat||42}}}}); M.envois.length=0; M.appels.length=0; M.S.battement(); return (M.appels.find(a=>/answerCallbackQuery/.test(a.u))||{c:{}}).c.text; };
+  // Les envois du jour déjà faits, pour ne lire que les réponses.
+  if(!o.envois)M.props.envois=JSON.stringify({matin:'2026-12-24',midi:'2026-12-24',soir:'2026-12-24'});
+  M.props.sauvegarde=M.props.sauvegarde||JSON.stringify({date:'2026-12-24',ok:true});
+  return M; }
+const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
+
+// 1. Installation et liaison
+{ const M=monde({props:{TELEGRAM_CHAT:undefined}}); delete M.props.TELEGRAM_CHAT; M.props.CODE&&delete M.props.CODE;
+  const t=M.S.installer(), code=(/\/start (\d{6})/.exec(t)||[])[1];
+  ok('installer crée les quatre onglets',['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes'].every(n=>M.t(n).length));
+  ok('installer pose un seul déclencheur, même relancé',(M.S.installer(),M.decl.length===1),M.decl);
+  const code2=M.props.CODE;
+  ok('un inconnu sans code n\'obtient rien',M.dit('bonjour',99).length===0&&!M.props.TELEGRAM_CHAT);
+  M.dit('/start 000000',99); ok('un mauvais code ne relie pas',!M.props.TELEGRAM_CHAT);
+  M.dit('/start '+code2,42); ok('le bon code relie',M.props.TELEGRAM_CHAT==='42'&&!M.props.CODE&&code);
+  ok('une fois relié, personne d\'autre ne parle au bot',M.dit('/jour',99).length===0&&M.dit('/start '+code2,99).length===0);
+}
+{ const M=monde(); delete M.props.TELEGRAM_CHAT; M.props.CODE='123456'; for(let i=0;i<5;i++)M.dit('/start 11111'+i,99); M.dit('/start 123456',99);
+  ok('cinq mauvais codes ferment la porte',!M.props.TELEGRAM_CHAT); }
+
+// 2. Capture par Telegram
+{ const M=monde({onglets:{metric_defs:[['key','label','unit'],['poids','Poids','kg']]}});
+  let e=M.dit('payer la cantine demain 18h !!'); let o=M.ops();
+  ok('une phrase devient une tâche en attente',o.length===1&&o[0].type==='tache'&&o[0].d.titre==='Payer la cantine'&&o[0].d.due==='2026-12-25'&&o[0].d.quand==='18:00'&&o[0].d.imp===4&&o[0].d.proj==='Perso',o);
+  ok('la réponse confirme la date et l\'heure',/demain/.test(e[0].text)&&/18h/.test(e[0].text),e);
+  ok('l\'onglet des tâches n\'est pas touché',M.t('tasks').length===1);
+  ok('Annuler retire l\'opération',M.clic('x:'+o[0].id)==='Annulé'&&M.ops()[0].etat==='annule');
+  M.dit('note : idée de cadeau'); M.dit('poids 82,4'); o=M.ops();
+  ok('une note et une mesure',o[1].type==='note'&&o[1].d.texte==='idée de cadeau'&&o[2].type==='mesure'&&o[2].d.valeur===82.4,o);
+  M.dit('acheter du pain\nappeler le garage lundi'); ok('deux lignes, deux tâches',M.ops().length===5&&new Set(M.ops().map(x=>x.id)).size===5);
+  e=M.dit('<b>pirate</b> & co'); ok('le texte est échappé',/&lt;b&gt;/i.test(e[0].text),e);
+  M.maj.push({update_id:1,message:{chat:{id:42},text:'vieux'}}); const n=M.ops().length; M.S.battement(); ok('un message déjà lu n\'est pas relu',M.ops().length===n);
+}
+{ const M=monde({onglets:{tasks:[TH,tache('1','Payer la cantine','2026-12-24'),tache('2','Payer le loyer','2026-12-24'),tache('3','Réviser contrat DCB','2026-12-24',{proj:'DCB'})]}});
+  M.dit('fait : cantine'); ok('« fait » coche la seule qui correspond',M.ops()[0].type==='fait'&&M.ops()[0].d.id==='1',M.ops());
+  const e=M.dit('fait payer'); ok('la tâche cochée ne revient plus dans la recherche',M.ops().length===2&&M.ops()[1].d.id==='2',e);
+  ok('cocher deux fois ne double rien',M.clic('f:1')==='Déjà faite'&&M.ops().length===2);
+  ok('repousser au lendemain',/demain/.test((M.t('tasks').push(tache('4','Vélo','2026-12-24')),M.clic('r:4:1')))&&M.ops()[2].d.due==='2026-12-25');
+  ok('une tâche pro ne se coche pas d\'ici',M.clic('f:3')==='Tâche introuvable'&&!/contrat/.test(JSON.stringify(M.dit('fait contrat'))));
+}
+
+// 3. Aucune donnée professionnelle ne sort
+{ const M=monde({le:'2026-12-24T07:31',envois:true,props:{CLAUDE_URL:'https://api.anthropic.com/v1/claude_code/routines/x/fire',CLAUDE_JETON:'tok',URL:'https://script.google.com/macros/s/A/exec'},
+  onglets:{tasks:[TH,tache('1','SECRETPRO audit','2026-12-20',{proj:'DCB',imp:5,rep:9}),tache('2','SECRETPRO sans projet','2026-12-24',{proj:''}),tache('3','Acheter du pain','2026-12-24'),tache('9','SECRETPRO fini','2026-12-20',{proj:'GLD',fait:'2026-12-23'})],
+    adp_projects:[['id','name'],['1','SECRETPRO projet']],adp_contacts:[['id','name'],['1','SECRETPRO contact']],
+    jarvis_config:[['cle','valeur','updated_at'],['preparer','{"revue":true,"lecon":true,"bilan":true}','']]}});
+  M.S.battement(); M.dit('/jour'); M.dit('/taches'); M.dit('/soir'); M.dit('que dois-je faire en premier ?');
+  ok('le brief part à l\'heure',JSON.parse(M.props.envois).matin==='2026-12-24');
+  ok('l\'assistant est appelé',M.appels.some(a=>/anthropic/.test(a.u)));
+  ok('AUCUN mot des projets pro vers Telegram ni vers Claude',!/SECRETPRO/.test(tout(M)),(/.{60}SECRETPRO.{40}/.exec(tout(M))||[''])[0]);
+  ok('la tâche perso, elle, y est',/Acheter du pain/.test(tout(M)));
+}
+
+// 4. Les trois envois, sans doublon
+{ const M=monde({envois:true,le:'2026-12-24T07:31',onglets:{tasks:[TH,tache('1','Impôts','2026-12-20',{imp:5}),tache('2','Vélo','2026-12-24'),tache('3','Lire','2026-12-24',{imp:1}),tache('4','Pain','2026-12-24'),tache('5','Pneus','2026-12-24')],
+    papiers:[['id','titre','type','echeance','preavis','statut'],['p1','Passeport','','2027-01-10','60','actif']],
+    proches:[['id','nom','lien','anniversaire','cadence','dernier','statut'],['a','Mamie','','1950-12-26','30','2026-10-01','actif']]}});
+  M.S.battement(); const b=M.envois[0].text;
+  ok('le brief nomme trois priorités, la plus lourde d\'abord',/1\. Impôts/.test(b)&&/3\. /.test(b)&&!/4\. /.test(b),b);
+  ok('il signale le passeport et l\'anniversaire',/Passeport/.test(b)&&/Mamie : anniversaire dans 2 jours \(76 ans\)/.test(b),b);
+  M.maintenant='2026-12-24T07:32'; M.envois.length=0; M.S.battement(); ok('il ne part qu\'une fois',M.envois.length===0);
+  M.maintenant='2026-12-24T12:31'; M.S.battement(); ok('à midi, rien de neuf : silence',M.envois.length===0,M.envois);
+  M.maintenant='2026-12-24T21:02'; M.S.battement(); ok('le soir, la clôture propose demain',/Clôture/.test(M.envois[0].text)&&/Demain, je propose/.test(M.envois[0].text)&&JSON.stringify(M.envois[0].reply_markup).includes('p:2026-12-25'),M.envois);
+  M.clic('p:2026-12-25:2,3'); M.maintenant='2026-12-25T07:31'; M.props.sauvegarde=JSON.stringify({date:'2026-12-25',ok:true}); M.envois.length=0; M.S.battement();
+  ok('le lendemain, les priorités gardées sont reprises',/Tes priorités/.test(M.envois[0].text)&&/1\. Vélo/.test(M.envois[0].text)&&/2\. Lire/.test(M.envois[0].text),M.envois[0].text);
+  ok('une alerte déjà dite ne revient pas le lendemain',!/Passeport/.test(M.envois[0].text)); }
+{ const M=monde({envois:true,le:'2026-12-24T07:31'}); M.casse.sendMessage='panne'; M.S.battement();
+  ok('un envoi raté est retenté, puis abandonné',!JSON.parse(M.props.envois).matin&&(()=>{ for(let i=0;i<10;i++)M.S.battement(); return JSON.parse(M.props.envois).essais.n===6; })());
+  ok('l\'erreur est notée sans le jeton',/panne/.test(JSON.stringify(M.t('jarvis_etat')))&&!/SECRETBOT/.test(JSON.stringify(M.t('jarvis_etat')))); }
+{ const M=monde({envois:true,le:'2026-12-24T11:45'}); M.S.battement(); ok('un matin manqué de plus de trois heures n\'est pas rattrapé',M.envois.length===0); }
+
+// 5. La sauvegarde
+{ const M=monde({le:'2026-12-25T03:00'}); ['2026-12-24','2026-12-12','2026-12-11','2026-11-02','2026-11-01','2025-11-01'].forEach(j=>{ M.fichiers['kanban '+j]='x'; }); M.fichiers['Photos de famille']='x'; M.fichiers['kanban 2026 notes']='x';
+  M.S.battement(); const f=Object.keys(M.fichiers).sort();
+  ok('les deux classeurs sont copiés',f.includes('kanban 2026-12-25')&&f.includes('finances 2026-12-25'),f);
+  ok('quatorze jours et les premiers du mois restent',f.includes('kanban 2026-12-12')&&!f.includes('kanban 2026-12-11')&&!f.includes('kanban 2026-11-02')&&f.includes('kanban 2026-11-01')&&!f.includes('kanban 2025-11-01'),f);
+  ok('les fichiers qui ne sont pas à nous ne bougent pas',f.includes('Photos de famille')&&f.includes('kanban 2026 notes'));
+  ok('l\'appli peut lire le résultat',/"ok":true/.test(JSON.stringify(M.t('jarvis_etat')).replace(/\\/g,''))); }
+{ const M=monde({le:'2026-12-25T03:00'}); M.casse.partielle=true; const r=M.S.sauvegarder(); ok('une copie incomplète est une erreur, pas une réussite',!r.ok&&/incomplète/.test(r.erreur),r); }
+{ const M=monde({le:'2026-12-25T03:00'}); M.casse.copie=true; M.S.battement(); M.S.battement(); const r=JSON.parse(M.props.sauvegarde); ok('l\'échec est noté, sans secret',!r.ok&&/quota/.test(r.erreur)&&!/SECRETBOT/.test(r.erreur),r);
+  M.casse.copie=false; M.maintenant='2026-12-25T04:00'; M.props.sauvegarde=JSON.stringify(Object.assign(r,{date:'2026-12-24'})); M.S.battement(); ok('et retenté l\'heure d\'après',JSON.parse(M.props.sauvegarde).ok); }
+
+// 6. L'assistant
+{ const M=monde({props:{CLAUDE_URL:'https://api.anthropic.com/v1/claude_code/routines/x/fire',CLAUDE_JETON:'tok',URL:'https://script.google.com/macros/s/A/exec',SECRET:'k'},
+    onglets:{tasks:[TH,tache('1','Vélo','2026-12-24'),tache('8','Audit','2026-12-24',{proj:'DCB'})]}});
+  M.dit('que faire ce soir ?'); const a=M.appels.find(x=>/anthropic/.test(x.u)), q=JSON.parse(a.c.text);
+  ok('la question part avec les données et une clé unique',q.demande==='que faire ce soir ?'&&q.cle&&q.donnees.taches.length===1&&a.h.Authorization==='Bearer tok',q);
+  const poste=b=>JSON.parse(M.S.doPost({postData:{contents:JSON.stringify(b)},parameter:{}}).t);
+  ok('une mauvaise clé est refusée',!poste({type:'reponse',id:q.id,cle:'faux',reponse:'x'}).ok);
+  M.envois.length=0; const r=poste({type:'reponse',id:q.id,cle:q.cle,reponse:'Fais <le> vélo.',actions:[{type:'reporter',id:'1',due:'2026-12-26'},{type:'fait',id:'8'},{type:'effacer',id:'1'},{type:'constructor'},{type:'tache',titre:'Gonfler les pneus',due:'2026-12-25'}]});
+  ok('seules les actions permises passent (ni pro, ni inconnues)',r.ok&&r.actions===2,r);
+  ok('la réponse arrive sur Telegram avec les boutons',M.envois.length===2&&M.envois[0].text==='Fais <le> vélo.'&&/Valider/.test(JSON.stringify(M.envois[1])),M.envois);
+  ok('rien n\'est fait avant validation',M.ops().length===0);
+  ok('la même clé ne sert pas deux fois',!poste({type:'reponse',id:q.id,cle:q.cle,reponse:'encore'}).ok);
+  M.clic('v:'+q.id); ok('valider crée les opérations',M.ops().map(o=>o.type).join()==='reporter,tache'&&M.ops()[1].d.proj==='Perso',M.ops());
+  ok('valider deux fois n\'ajoute rien',M.clic('v:'+q.id)==='Déjà traité'&&M.ops().length===2);
+  M.t('jarvis_demandes').push(['d9','2026-12-24','app','question','depuis l\'appli ?','nouvelle','','','']); M.appels.length=0; M.envois.length=0;
+  M.S.doPost({postData:{contents:JSON.stringify({type:'sonnette',k:'faux'})}}); ok('la sonnette demande le secret',!M.appels.some(x=>/anthropic/.test(x.u)));
+  M.S.doPost({postData:{contents:JSON.stringify({type:'sonnette',k:'k'})}}); ok('la sonnette fait partir la demande de l\'appli',M.appels.some(x=>/anthropic/.test(x.u))&&M.envois.length===0);
+  M.maintenant='2026-12-24T08:05'; M.S.battement(); ok('sans réponse après 30 minutes, la demande est close',M.t('jarvis_demandes').find(l=>l[0]==='d9')[5]==='echec');
+  M.props.demandes=JSON.stringify({jour:'2026-12-24',n:15}); M.appels.length=0; M.dit('encore une ?'); ok('la limite du jour protège l\'abonnement',!M.appels.some(x=>/anthropic/.test(x.u))&&/Limite/.test(M.envois[0].text)); }
+{ const M=monde({le:'2026-12-27T17:05',props:{CLAUDE_URL:'https://api.anthropic.com/f',CLAUDE_JETON:'t',URL:'u'},onglets:{jarvis_config:[['cle','valeur','updated_at'],['preparer','{"revue":true}','']]}});
+  M.S.battement(); M.S.battement(); M.maintenant='2026-12-27T17:10'; M.S.battement(); ok('la revue du dimanche se prépare une seule fois',M.appels.filter(x=>/anthropic/.test(x.u)).length===1); }
+
+// 7. Mode instantané
+{ const M=monde({props:{URL:'https://script.google.com/macros/s/A/exec',SECRET:'k'}}); M.S.modeInstantane(); const poste=(b,k)=>M.S.doPost({postData:{contents:JSON.stringify(b)},parameter:{k}});
+  const u={update_id:500,message:{chat:{id:42},text:'acheter du lait'}};
+  poste(u,'faux'); ok('un appel sans le secret est ignoré',M.ops().length===0);
+  const r=poste(u,'k'); ok('le message est traité et la réponse est en HTML',M.ops().length===1&&r.html==='ok'); poste(u,'k'); ok('un renvoi de Telegram ne double pas',M.ops().length===1);
+  M.crochet={last_error_message:'302 Moved Temporarily',pending_update_count:4}; const t=M.S.verifier(); ok('si Telegram proteste, retour à la relève',!M.props.mode&&/retour à la relève/.test(t),t); }
+
+// 8. Divers
+{ const M=monde({onglets:{jarvis_ops:[['id','date','source','type','donnees','etat','updated_at'],['1','2026-10-01','','note','{}','fait',''],['2','2026-10-01','','note','{}','',''],['3','2026-12-20','','note','{}','fait','']]}});
+  M.S.nettoyer('2026-12-24'); ok('le ménage garde ce qui attend et ce qui est récent',M.ops().map(o=>o.id).join()==='2,3',M.ops());
+  M.casse.verrou=true; M.appels.length=0; M.S.battement(); ok('deux battements ne se chevauchent pas',M.appels.length===0); }
+ok('aucun secret dans le fichier publié',!/\d{8,}:[A-Za-z0-9_-]{30,}|sk-ant-/.test(SRC));
+{ const D='// ── Bloc commun', F='// ── Fin du bloc commun ──', bloc=s=>{ const a=s.indexOf(D), b=s.indexOf(F); return a<0||b<0?null:s.slice(a,b); }, app=bloc(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'));
+  ok('le bloc commun est identique dans l\'appli et le serveur',app&&app===bloc(SRC),app?'différent':'absent de index.html'); }
+R.forEach(([n,o,d])=>{ console.log((o?'✅ ':'❌ ')+n+(o?'':'  → '+d)); });
+const ko=R.filter(r=>!r[1]).length; console.log(`\n${R.length-ko}/${R.length}`); process.exitCode=ko?1:0;
