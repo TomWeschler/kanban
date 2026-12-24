@@ -156,6 +156,17 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Le carnet du comptable ne part que si l'accès aux finances est ouvert. Une réponse nourrie par l'argent est marquée (`avecArgent`) et ne repart plus dans les échanges une fois l'accès fermé. Une ligne qui parle d'argent se range toujours chez le comptable.
 - Épreuves relancées : serveur 225, plus jarvis, carnets, assistant, coeur et maj. Côté appli, seuls des textes ont changé.
 
+**v2.11.1** (24/12/2026), serveur toujours en version 8 : relecture complète avant l'unique collage. La version en service est la 2 ; c'est celle-ci qu'il faut coller, aucune autre.
+- Une panne de Telegram ne fait plus rien deux fois : ce qui est écrit n'est pas rejoué, un envoi raté a une seconde chance, un bouton pressé tard agit quand même et le dit.
+- « Oui » et « non » répondent à la dernière question du bot, quelle qu'elle soit (supprimer, tout reporter, séance faite, priorités de demain, proposition de Claude). Après un détour, la proposition est remontrée avant d'être appliquée.
+- « Annule » défait tout ce qu'un seul « oui » a validé, et décoche aussi une habitude déjà rangée (`JV_OPS.annuler`). Une séance déjà rangée se corrige dans l'appli, et le bot le dit.
+- La question du matin (« à quel moment, et où ? ») attend deux heures et comprend « 10h30, à la maison ». Un rappel demandé suit la tâche quand elle est déplacée.
+- Après une question de Claude, une tâche datée reste une tâche et une liste reste immédiate.
+- Phrases de tous les jours : « faut que je pense à… », « une pizza ce midi », « urgent : … », « finalement non », « stop », « résume ma journée », « toutes mes tâches ».
+- Vérifié : consigne de la tâche planifiée identique à `assistant.md` ; passage de la version 2 à la 8 rejoué avec les deux codes (adresse, mot de passe, mode et liaison gardés, sans relancer `installer`) ; plus de 200 000 messages tirés au hasard sans erreur ; bot joué sur une copie locale du vrai classeur, sans anomalie.
+- Passe complète : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, confort 67, finances 65, japonais 52, jarvis 50, quotidien 48, coeur 45, assistant 41, carnets 32, lienweb 29, maj 23, curseur 20, lignesvides 20, financesformat 8, serveur 345.
+- Pas vérifiable d'ici : la version 8 chez Google, avec le vrai Telegram et le vrai Claude. Trois messages le diront après le collage : `/etat`, `rappelle-moi dans 10 minutes de boire`, `par quoi je commence ?`.
+
 **v2.11.0** (24/12/2026), serveur en version 8, à coller à la place de la version en service (les 5, 6 et 7 n'ont pas à l'être). Le bot Telegram devient le point d'entrée, et la séparation des rôles ne se voit plus.
 - Un seul interlocuteur. `aiguiller` (`serveur/commun.js`) choisit le spécialiste pour une question d'un seul sujet, Jarvis avec les données de chacun pour les autres. S'il manque un sujet à Claude, il rend l'action `passer` et le serveur renvoie la même question, une seule fois. Finances fermées : elles ne partent jamais, même réclamées.
 - Le bot comprend sans commande (`entendre` dans `Code.gs`) : voir sa journée ou sa semaine, dire que c'est fait, décaler, supprimer (avec confirmation), annuler, répondre oui ou non, reprendre un numéro de la liste, préparer une semaine de sport, un menu, un bilan, une leçon. Ce qui se lit dans le classeur se répond sans appeler Claude.
