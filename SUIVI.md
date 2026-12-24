@@ -82,7 +82,8 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 
 **Publié en v2.5.0** : parades (15), focus (16), prévision de fin de mois (20), santé (22), accueil et mode discret (23), cinq espaces (24). `tests/confort.js` : 56 sur 56.
 - 22 : l'appli lit Google Health elle-même, en lecture seule. Accès d'un particulier possible sans audit : application non vérifiée, usage personnel. Pas essayé avec le vrai compte : étape 3 de `serveur/LISEZMOI.md`.
-  v2.5.1 : premier essai réel, les trois lectures refusées sans raison visible ; l'appli affiche maintenant la réponse de Google et permet de choisir un autre compte. Cause réelle à confirmer.
+  v2.5.1 : premier essai réel, les trois lectures refusées sans raison visible ; l'appli affiche maintenant la réponse de Google et permet de choisir un autre compte. Cause trouvée : `DISALLOWED_OAUTH_SCOPES`.
+  v2.5.2 : Google Health refuse un jeton qui porte aussi l'accès aux feuilles de calcul ; il a maintenant le sien, demandé une fois par jour à l'ouverture. À confirmer avec le vrai compte.
 - 23 : le mode discret ne garde que Board, Aujourd'hui et ADP, sans les tâches « Perso ». Il s'arrête à minuit.
 - 24 : ADP est revenu au menu, sous « Pro ». Pour le masquer : l'ajouter à `PAGES_MASQUEES`.
 - 26 : décision, rien à coder.
