@@ -12,6 +12,7 @@ node tests/coeur.js
 node tests/serveur.js
 node tests/jarvis.js
 node tests/quotidien.js
+node tests/vivant.js
 node tests/assistant.js
 node tests/japonais.js
 node tests/confort.js
@@ -40,6 +41,7 @@ node tests/financesformat.js
 | `japonais.js` | Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, écoute, Anki (imité). |
 | `assistant.js` | Page Jarvis : questions, propositions à valider, annulation, fiche, revue de semaine rangée dans sa note. |
 | `quotidien.js` | Trois priorités du jour, clôture du soir, papiers, proches, décisions, objectifs qui suivent une donnée. |
+| `vivant.js` | Objectifs branchés sur les données, dates de poids, habitudes cochées par les pas, le japonais et Anki. |
 | `jarvis.js` | Côté appli : opérations notées par le serveur, capture en une phrase, quand et où, réglages. |
 | `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |
 | `lienweb.js` | Poser et rendre un lien vers une page web. |

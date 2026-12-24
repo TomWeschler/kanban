@@ -2838,6 +2838,7 @@ textarea.clo-in{line-height:1.5;resize:vertical;margin-top:0.4rem}
 .td-prio{color:var(--accent)}.td-prio em{font-style:normal;color:var(--text-dim);letter-spacing:0.05em;text-transform:none;font-weight:400}
 .td-row.faite .td-lbl{text-decoration:line-through;color:var(--text-dim)}
 .td-et{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:0.85rem;padding:0.25rem;flex-shrink:0}.td-et.on{color:var(--accent)}
+.br-r{border-bottom:1px solid var(--border);padding:0.65rem 0}.br-r label{display:flex;gap:0.65rem;align-items:flex-start;cursor:pointer;text-transform:none;letter-spacing:0}.br-r b{display:block;font-size:0.86rem;font-weight:600;color:var(--text)}.br-r small{display:block;font-size:0.74rem;color:var(--text-mid);margin-top:0.1rem}.br-r input{margin-top:0.2rem;flex:none}.br-r .br-d{font-size:0.76rem;color:var(--text-mid);margin:0.4rem 0 0 1.6rem}.gl-br{display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;font-size:0.8rem;color:var(--text-mid);padding:0.2rem 0 0.9rem}
 .gl-src{font-size:0.62rem;color:var(--text-dim);line-height:1.4;padding-top:0.25rem}
 .tk-qo{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
 .card-qo{font-family:var(--font-mono);font-size:0.52rem;color:var(--accent);white-space:nowrap}
@@ -3593,8 +3594,18 @@ body,body *{font-family:var(--font-body)}
   <div class="pg-bg" id="glBg"></div>
   <div class="gl-wrap">
     <div id="glBanner"></div>
+    <div id="glBr"></div>
     <div id="glToolbar"></div>
     <div id="glTree"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="brModal">
+  <div class="modal" style="width:min(600px,94vw)">
+    <div class="modal-hdr">BRANCHER MES OBJECTIFS</div>
+    <button class="modal-close" onclick="modalFerme('brModal')">✕</button>
+    <div id="brCorps"></div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('brModal')">Plus tard</button><button class="btn-primary" id="brOk" onclick="goalBrancherOk()">Brancher</button></div>
   </div>
 </div>
 
@@ -3624,7 +3635,7 @@ body,body *{font-family:var(--font-body)}
     <div class="field"><label>Description</label><input type="text" id="gfDesc" placeholder="Détail / pourquoi..." autocomplete="off"></div>
     <div class="tk-qo"><div class="field"><label>Si… <span style="color:var(--text-dim);font-weight:400">ce qui risque de bloquer</span></label><input type="text" id="gfObstacle" placeholder="Je rentre fatigué du travail" autocomplete="off"></div>
       <div class="field"><label>Alors… <span style="color:var(--text-dim);font-weight:400">ce que je fais à la place</span></label><input type="text" id="gfParade" placeholder="Je mets mes chaussures et je marche dix minutes" autocomplete="off"></div></div>
-    <div class="field"><label>Avance tout seul avec</label><select id="gfSrc" onchange="gfSource()"><option value="">— rien, je le règle moi-même —</option><option value="mesure">une mesure (poids, sommeil…)</option><option value="habitude">une habitude (nombre de fois)</option><option value="compte">un compte (épargne)</option></select></div>
+    <div class="field"><label>Avance tout seul avec</label><select id="gfSrc" onchange="gfSource()"><option value="">— rien, je le règle moi-même —</option><option value="mesure">une mesure (poids, sommeil…)</option><option value="habitude">une habitude (nombre de fois)</option><option value="compte">un compte (épargne)</option><option value="epargne">l'argent mis de côté dans l'année</option><option value="seances">mes séances de sport</option><option value="jlpt">mon niveau de japonais</option><option value="enfants">ses sous-objectifs</option></select></div>
     <div id="gfSrcCh"></div>
     <div class="field"><label>Progression % <span style="color:var(--text-dim);font-weight:400">(ignoré si checkpoints ou suivi automatique)</span></label><input type="text" inputmode="numeric" id="gfProgress" placeholder="0"></div>
     <div class="field"><label>Icône</label><input type="hidden" id="gfIcon"><div class="gl-emoji-grid" id="gfEmojiGrid"></div></div>
@@ -5774,10 +5785,10 @@ function initTokenClient() {
       jvSync(true);
       // ADP alimente la page AUJOURD'HUI et la pastille : il ne peut pas
       // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
-      loadAdp().then(()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
+      loadAdp().then(()=>{ autoHabitudes(); if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
                .catch(()=>{});
       tableauxCharger([...Object.keys(FICHES).filter(k=>k!=='jarvis_carnets'),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); fcRedessiner(); fcPartager(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
-      loadMetrics().then(async()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='metrics')renderMetricsPage(); if(!goalsLoaded)await loadGoals(); await goalSourcesMaj(); santeAuto(); })
+      loadMetrics().then(async()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='metrics')renderMetricsPage(); if(!goalsLoaded)await loadGoals(); await goalSourcesMaj(); autoHabitudes(); santeAuto(); })
                    .catch(()=>{});
     }
   });
@@ -12661,7 +12672,7 @@ async function santeSync(dire){
   if(!santeJeton||santeEnCours)return; santeEnCours=true; santeMsg=santeLien='';
   try{
     if(!mesLoaded)await loadMetrics();
-    const c=santeCfg(), jourJ=td(), min=plusDays(-88), de=c.le&&c.complet?[plusDaysFrom(new Date(c.le+'T12:00'),-3),min].sort()[1]:min, points=[], rates=[]; let cause=null;
+    const c=santeCfg(), jourJ=td(), min=plusDays(-88), de=c.le&&c.complet?[plusDaysFrom(c.le,-3),min].sort()[1]:min, points=[], rates=[]; let cause=null;
     for(const k of Object.keys(SANTE_LIRE)){
       let vu; try{ vu=await SANTE_LIRE[k](de,plusDays(1)); }catch(e){ console.warn('santé',k,e); rates.push(k); cause=cause||e; if(!santeJeton)break; continue; }
       for(const [date,value] of Object.entries(vu)){
@@ -12678,7 +12689,7 @@ async function santeSync(dire){
       santeMsg=(SANTE_RAISONS[cause.raison]||`Pas lu : ${rates.map(k=>SANTE_DEFS[k].label.toLowerCase()).join(', ')}. ${cause.code?`Google répond : « ${String(cause.message).slice(0,240)} »`:'La connexion n\'a pas abouti.'}`)+(cause.code?` (${[cause.code,cause.raison].filter(Boolean).join(' ')})`:'');
       if(/^https:\/\/([\w-]+\.)*google\.com\//.test(cause.lien||''))santeLien=cause.lien; }
     if(rates.length<3)santeNoter({relie:true,le:jourJ,complet:!rates.length&&ok});
-    if(points.length)await goalSourcesMaj();
+    if(points.length){ await goalSourcesMaj(); await autoHabitudes(); }
     if(dire&&!santeMsg)toast(points.length?`Google Health : ${points.length} point${points.length>1?'s':''} ajouté${points.length>1?'s':''}`:'Google Health : rien de nouveau','ok');
   }finally{ santeEnCours=false; }
   if(curPage==='metrics')renderMetricsPage(); if(curPage==='today')renderTodayPage();
@@ -12878,6 +12889,8 @@ function ficheSignaux(push){
 // Un pourcentage saisi à la main se périme. Un objectif peut suivre une mesure,
 // une habitude ou un compte : l'avancement se lit alors dans les données.
 // {t:'mesure',k:'poids',de:85,a:78} · {t:'habitude',k:'12',n:100,le:'2026-12-24'} · {t:'compte',k:'*',de:0,a:10000}
+// {t:'seances',n:3} par semaine · {t:'epargne',an:2027,a:9000} mis de côté dans l'année · {t:'jlpt',k:'N4'} · {t:'enfants'} la moyenne de ses sous-objectifs
+const GOAL_JLPT=['N5','N4','N3','N2','N1'], goalPile=new Set();
 const goalSource=g=>{ const s=g&&g.source?jvJson(g.source,null):null; return s&&s.t?s:null; };
 const pctEntre=(v,de,a)=>a===de?(v>=a?100:0):Math.max(0,Math.min(100,Math.round((v-de)/(a-de)*100)));
 function goalSourceLue(g){
@@ -12885,6 +12898,12 @@ function goalSourceLue(g){
   if(s.t==='mesure'){ const l=mesSeries(s.k).slice(-1)[0], d=mesDefs.find(x=>x.key===s.k); return l&&d?{pct:pctEntre(l.value,+s.de,+s.a),txt:`${d.label} ${mesFmt(l.value,d)} → ${mesFmt(+s.a,d)}`}:null; }
   if(s.t==='habitude'){ const h=habits.find(x=>String(x.id)===String(s.k)); if(!h||!habitsLog.length)return null; const n=habitsLog.filter(l=>String(l.habit_id)===String(s.k)&&l.date>=(s.le||'')).length; return {pct:pctEntre(n,0,+s.n||1),txt:`${h.title} : ${n} fois sur ${s.n}`}; }
   if(s.t==='compte'){ if(!finComptes.length)return null; const l=parseComptes().filter(c=>!FIN_EXCLUS.test(c.name)&&(s.k==='*'||c.name===s.k)); if(!l.length)return null; const v=l.reduce((t,c)=>t+c.current,0); return {pct:pctEntre(v,+s.de,+s.a),txt:`${s.k==='*'?'Tous les comptes':s.k} : ${eur(v)} → ${eur(+s.a)}`}; }
+  if(s.t==='seances'){ if(!sportLoaded)return null; const d=plusDays(-28), n=sportLogs.filter(l=>coFait(l)&&l.date>d&&l.date<=td()).length/4; return {pct:pctEntre(n,0,+s.n||1),txt:`${String(Math.round(n*10)/10).replace('.',',')} séance${n>=2?'s':''} par semaine sur quatre semaines, pour ${s.n}`}; }
+  if(s.t==='epargne'){ if(+s.an>finAnneeCourante())return {pct:0,txt:`Commence le 1er janvier ${s.an}, jusqu'à ${eur(+s.a)}`}; if(!finComptes.length)return null;
+    const v=parseComptes(+s.an).filter(c=>!FIN_EXCLUS.test(c.name)).reduce((t,c)=>t+c.current-c.initial,0); return {pct:pctEntre(v,0,+s.a),txt:`Mis de côté en ${s.an} : ${eur(v)} sur ${eur(+s.a)}`}; }
+  if(s.t==='jlpt'){ const v=jpNivVal(), i=GOAL_JLPT.indexOf(s.k)+1; return v==null||!i?null:{pct:pctEntre(v,0,i),txt:`Test de japonais : ${jpNivTxt(v)}, pour ${s.k}`}; }
+  if(s.t==='enfants'){ if(goalPile.has(g.id))return null; const l=goals.filter(x=>x.parent_id===g.id&&x.id!==g.id); if(!l.length)return null; goalPile.add(g.id);
+    try{ return {pct:Math.round(l.reduce((t,x)=>t+(x.status==='done'?100:goalProgress(x)),0)/l.length),txt:`Moyenne de ${l.length>1?`ses ${l.length} sous-objectifs`:'son sous-objectif'}`}; }finally{ goalPile.delete(g.id); } }
   return null;
 }
 // Le résultat est recopié dans la colonne « progress » : le serveur, lui, ne voit que le classeur.
@@ -12893,12 +12912,16 @@ async function goalSourcesMaj(){
   if(ch.length){ cacheSet('goals',goals); await sheetBatchUpsert('goals',ch.map(goalToRow)); if(curPage==='objectifs')renderObjectifs(); }
   return ch.length;
 }
-async function goalComptesCharger(){ if(!finLoaded&&accessToken&&goals.some(g=>(goalSource(g)||{}).t==='compte')){ await loadFinancesData(); await goalSourcesMaj(); if(curPage==='objectifs')renderObjectifs(); } }
+async function goalComptesCharger(){ if(!finLoaded&&accessToken&&goals.some(g=>['compte','epargne'].includes((goalSource(g)||{}).t))){ await loadFinancesData(); await goalSourcesMaj(); if(curPage==='objectifs')renderObjectifs(); } }
 // Le formulaire : le choix de la source, puis ses bornes.
 function gfSource(s){
   s=s||{}; const t=document.getElementById('gfSrc').value, el=document.getElementById('gfSrcCh'); if(!t){ el.innerHTML=''; return; }
   const num=(id,l,v)=>`<div class="field"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v==null?'':String(v).replace('.',',')}" autocomplete="off"></div>`;
   const opt=(l,v)=>`<select id="gfSrcK" onchange="gfSourceDefaut()">${l.map(([a,b])=>`<option value="${tdEsc(a)}"${String(v)===String(a)?' selected':''}>${tdEsc(b)}</option>`).join('')}</select>`;
+  if(t==='enfants'){ el.innerHTML='<div class="gl-src">Son avancement est la moyenne de ses sous-objectifs.</div>'; return; }
+  if(t==='seances'){ el.innerHTML=num('gfSrcN','Séances par semaine',s.n||3); return; }
+  if(t==='epargne'){ el.innerHTML=`<div class="tk-qo">${num('gfSrcAn','Année',s.an||finAnneeCourante())}${num('gfSrcA','Montant à mettre de côté (€)',s.a)}</div>`; return; }
+  if(t==='jlpt'){ el.innerHTML=`<div class="field"><label for="gfSrcK">Niveau visé</label><select id="gfSrcK">${GOAL_JLPT.map(n=>`<option${n===s.k?' selected':''}>${n}</option>`).join('')}</select></div>`; return; }
   const l=t==='mesure'?mesActive().map(d=>[d.key,d.label]):t==='habitude'?habits.filter(h=>h.active||String(h.id)===String(s.k)).map(h=>[h.id,h.title]):[['*','Tous les comptes'],...parseComptes().filter(c=>!FIN_EXCLUS.test(c.name)).map(c=>[c.name,c.name])];
   el.innerHTML=`<div class="field"><label>${t==='mesure'?'Quelle mesure':t==='habitude'?'Quelle habitude':'Quel compte'}</label>${opt(l,s.k)}</div><div class="tk-qo">${t==='habitude'?num('gfSrcN','Combien de fois',s.n):num('gfSrcDe','Départ',s.de)+num('gfSrcA','Cible',s.a)}</div>`;
   if(s.k==null)gfSourceDefaut();
@@ -12909,7 +12932,80 @@ function gfSourceDefaut(){ const t=document.getElementById('gfSrc').value, k=(do
   else if(finComptes.length)de.value=String(Math.round(parseComptes().filter(c=>!FIN_EXCLUS.test(c.name)&&(k==='*'||c.name===k)).reduce((x,c)=>x+c.current,0))); }
 function gfSourceLire(av){ const t=document.getElementById('gfSrc').value; if(!t)return null; const v=id=>nbFr((document.getElementById(id)||{}).value,NaN), k=(document.getElementById('gfSrcK')||{}).value;
   if(t==='habitude'){ const n=v('gfSrcN'); return n>0?{t,k,n,le:av&&av.t==='habitude'&&String(av.k)===String(k)?av.le:td()}:undefined; }
+  if(t==='enfants')return {t}; if(t==='jlpt')return {t,k};
+  if(t==='seances'){ const n=v('gfSrcN'); return n>0?{t,n}:undefined; }
+  if(t==='epargne'){ const an=v('gfSrcAn'), m=v('gfSrcA'); return an>=2000&&an<2100&&m>0?{t,an,a:m}:undefined; }
   const de=v('gfSrcDe'), a=v('gfSrcA'); return isNaN(de)||isNaN(a)||de===a?undefined:{t,k,de,a}; }
+
+// ── BRANCHER D'UN COUP ──
+// L'appli lit les titres et propose ce qui peut faire avancer chaque objectif.
+// Rien ne change avant « Brancher » : chaque ligne se décoche.
+function goalSuggerer(g){
+  const t=String(g.title||''), sans=tabSansAccent(t).toLowerCase(), kg=/(\d+(?:[.,]\d+)?)\s*kg\b/i.exec(t), poids=mesDefByKey('poids')?mesSeries('poids').slice(-1)[0]:null; let m;
+  if(kg&&poids){ const a=nbFr(kg[1],0); return a>0&&a!==poids.value?{src:{t:'mesure',k:'poids',de:poids.value,a},txt:`ton poids, ${mesFmt(poids.value,mesDefByKey('poids'))} le ${goalJour(poids.date)}`}:null; }
+  if(m=/(\d+)\s*seances?\b.*(?:semaine|sem\b)/.exec(sans))return {src:{t:'seances',n:+m[1]},txt:'tes séances notées'};
+  if(m=/(?:economiser|epargner|mettre de cote)\D*(\d[\d\s]*)\s*(?:€|euros?).*?(20\d\d)/.exec(sans.replace(/[\u00a0\u202f]/g,' ')))return {src:{t:'epargne',an:+m[2],a:+m[1].replace(/\s/g,'')},txt:`tes comptes, argent mis de côté en ${m[2]}`};
+  if(m=/\bj[lt]+p?t?\s*(n[1-5])\b/.exec(sans))return {src:{t:'jlpt',k:m[1].toUpperCase()},txt:'ton test de japonais'};
+  if(!goalCheckpoints(g).length&&goals.some(x=>x.parent_id===g.id))return {src:{t:'enfants'},txt:'ses sous-objectifs'};
+  return null;
+}
+// Des paliers de poids se franchissent dans l'ordre, au rythme choisi : une date
+// intenable, ou un palier daté avant le précédent, est corrigée ; les autres restent.
+function goalDatesPoids(){
+  const p=mesDefByKey('poids')&&mesSeries('poids').slice(-1)[0], o={}; if(!p)return o;
+  const r=Math.max(0.2,Math.min(1,+coP().rythme||0.5)), kg=g=>nbFr((/(\d+(?:[.,]\d+)?)\s*kg\b/i.exec(g.title)||[])[1],0);
+  let v=p.value, d=td(); goals.filter(g=>g.status==='active'&&kg(g)>0&&kg(g)<p.value).sort((a,b)=>kg(b)-kg(a)).forEach(g=>{
+    const tot=plusDaysFrom(d,Math.ceil((v-kg(g))/r*7)); d=g.target_date&&g.target_date>=tot?g.target_date:tot; if(d!==g.target_date)o[g.id]=d; v=kg(g); });
+  return o;
+}
+const goalJour=j=>new Date(j+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const goalABrancher=()=>goals.filter(g=>g.status==='active'&&!goalSource(g)).map(g=>({g,s:goalSuggerer(g)})).filter(x=>x.s);
+async function goalBrancher(){
+  if(!mesLoaded&&accessToken){ showLoad(true); try{ await loadMetrics(); }catch(e){} showLoad(false); }
+  const l=goalABrancher(), dates=goalDatesPoids(), E=tdEsc, seuls=goals.filter(g=>dates[g.id]&&!l.some(x=>x.g.id===g.id));
+  const main=goals.filter(g=>g.status==='active'&&!goalSource(g)&&!l.some(x=>x.g.id===g.id));
+  const date=g=>dates[g.id]?`<label class="br-d"><input type="checkbox" data-date="${E(g.id)}" checked> le ${goalJour(dates[g.id])}${g.target_date?` au lieu du ${goalJour(g.target_date)}`:''}</label>`:'';
+  document.getElementById('brCorps').innerHTML=`${l.length||seuls.length?`<div class="clo-p">Chaque objectif suivra ce que l'appli sait déjà. Décoche ce que tu préfères régler toi-même.</div>`:'<div class="clo-p">Tout ce qui pouvait l\'être est branché.</div>'}
+    ${l.map(({g,s})=>`<div class="br-r"><label><input type="checkbox" data-br="${E(g.id)}" checked><span><b>${E(g.title)}</b><small>suivra ${E(s.txt)}</small></span></label>${date(g)}</div>`).join('')}
+    ${seuls.map(g=>`<div class="br-r"><span><b>${E(g.title)}</b></span>${date(g)}</div>`).join('')}
+    ${Object.keys(dates).length?`<div class="clo-p">Les dates de poids se suivent au rythme de ${String(coP().rythme||0.5).replace('.',',')} kg par semaine, à partir de ta dernière pesée.</div>`:''}
+    ${main.length?`<div class="mh-sec">Restent à ta main</div><div class="clo-p">${main.map(g=>`<button class="clo-b" onclick="modalFerme('brModal');openGoalModal('${E(g.id)}')">${E(g.title)}</button>`).join(' ')}</div>`:''}`;
+  document.getElementById('brOk').style.display=l.length||seuls.length?'':'none'; modalOuvre('brModal');
+}
+async function goalBrancherOk(){
+  const coches=a=>[...document.querySelectorAll(`#brCorps [data-${a}]:checked`)].map(x=>x.dataset[a]), br=coches('br'), da=coches('date'), sug=goalABrancher(), dates=goalDatesPoids();
+  const ch=goals.filter(g=>br.includes(g.id)||(da.includes(g.id)&&dates[g.id])), avant=ch.map(g=>({...g})); if(!ch.length)return modalFerme('brModal');
+  ch.forEach(g=>{ const x=br.includes(g.id)&&sug.find(y=>y.g.id===g.id); if(x)g.source=JSON.stringify(x.s.src); if(da.includes(g.id)&&dates[g.id])g.target_date=dates[g.id]; });
+  ch.forEach(g=>{ const v=goalSourceLue(g); if(v)g.progress=v.pct; });
+  modalFerme('brModal'); cacheSet('goals',goals); const ok=await sheetBatchUpsert('goals',ch.map(goalToRow)); renderObjectifs(); goalSourcesMaj();
+  if(!ok)return toast('Objectifs pas encore enregistrés, ils repartiront seuls','err');
+  offerUndo(`${br.length?`${br.length} objectif${br.length>1?'s branchés':' branché'}`:'Dates corrigées'}`,async()=>{ avant.forEach(a=>{ const g=goals.find(x=>x.id===a.id); if(g)Object.assign(g,a); }); cacheSet('goals',goals); await sheetBatchUpsert('goals',avant.map(goalToRow)); renderObjectifs(); });
+}
+
+// ── LES HABITUDES QUE LES DONNÉES PROUVENT ──
+// Les pas viennent de Google Health, le japonais du professeur, Anki de ses
+// révisions : les cocher à la main serait recopier. Une fois cochée d'office,
+// une habitude décochée ne revient pas d'elle-même.
+const LS_HAB_AUTO='kanban_hab_auto';
+function habPreuve(h,j){
+  const t=tabSansAccent(String(h.title||'')).toLowerCase().replace(/[\u00a0\u202f]/g,' '); let m;
+  if(m=/(\d[\d ]{2,})\s*pas\b/.exec(t)){ const v=mesValOn('pas',j); return !!v&&v.value>=+m[1].replace(/ /g,''); }
+  if(/\banki\b/.test(t))return JP_ANK.lignes.some(x=>x.date===j&&+x.revues>0);
+  if(/japonais/.test(t)){ const x=jpJour(j); m=/(\d+)\s*min/.exec(t); return !!x&&+x.minutes>=(m?+m[1]:1); }
+  return false;
+}
+const habAuto=h=>/\d[\d\s\u00a0\u202f]{2,}pas\b|\banki\b|japonais/i.test(h.title||'');
+async function autoHabitudes(){
+  if(!habits.length||!accessToken)return 0; let vues; try{ vues=JSON.parse(localStorage.getItem(LS_HAB_AUTO)||'[]'); }catch(e){ vues=[]; }
+  const min=plusDays(-4), dep=(typeof sysReset!=='undefined'&&sysReset.depuis)||'', faites=[]; vues=vues.filter(x=>x.split('|')[1]>=min);
+  for(const h of habits.filter(x=>x.active&&habAuto(x)))for(let n=-4;n<=0;n++){ const j=plusDays(n), cle=h.id+'|'+j;
+    if(j<dep||vues.includes(cle)||!isHabitDueOnDate(h.frequency||'daily',new Date(j+'T12:00'))||habitsLog.some(l=>String(l.habit_id)===String(h.id)&&l.date===j)||!habPreuve(h,j))continue;
+    vues.push(cle); const e={id:uid(),habit_id:h.id,date:j,reward_eur:h.reward_eur,category:h.category}; habitsLog.push(e); faites.push([h,e]); }
+  if(!faites.length)return 0; localStorage.setItem(LS_HAB_AUTO,JSON.stringify(vues)); updateHStats(); if(curPage==='habits')renderHabitsPage(); if(curPage==='today')renderTodayPage();
+  for(const [,e] of faites)await appendHabitsLog(e);
+  const noms=[...new Set(faites.map(([h])=>h.title))]; offerUndo(`Cochée${faites.length>1?'s':''} d'après tes données : ${noms.join(', ')}`,async()=>{ const x=new Set(faites.map(f=>f[1])); for(let i=habitsLog.length-1;i>=0;i--)if(x.has(habitsLog[i]))habitsLog.splice(i,1); updateHStats(); renderCurrentPage(); await rewriteHabitsLog(); });
+  return faites.length;
+}
 
 // ── Seuils des signaux ────────────────────────────────────────────────────
 // Ils étaient en dur. Un signal dont le seuil ne colle pas au rythme de
@@ -18175,7 +18271,7 @@ async function jpBasculer(code){
   const ok=await jpSauverJour(j);
   if(!ok)toast("ÉCHEC de l'enregistrement",'err');
   else if(codes.length===1)toast('お疲れさま — la série continue','ok');
-  renderJp(); updateHStats();
+  renderJp(); updateHStats(); autoHabitudes();
 }
 async function jpRessenti(v){
   const d=td();
@@ -18373,7 +18469,7 @@ function jpReviser(toutes){
 
 // ── Marquer une activité ──
 async function jpFait(code,minutes){ const d=td(), j=jpJour(d)||{date:d,minutes:0,blocs:'',ressenti:0,note:''}, l=String(j.blocs||'').split(',').filter(Boolean), b=jpBloc(code);
-  if(l.includes(code))return; l.push(code); j.blocs=l.join(','); j.minutes=(+j.minutes||0)+(minutes||(b?b.min:0)); await jpSauverJour(j); updateHStats(); }
+  if(l.includes(code))return; l.push(code); j.blocs=l.join(','); j.minutes=(+j.minutes||0)+(minutes||(b?b.min:0)); await jpSauverJour(j); updateHStats(); autoHabitudes(); }
 async function jpNoter(type,titre,r,o={}){ await JP_LEC.mettre({id:String(o.id||uid()),date:td(),langue:jpLg,type,titre,section:o.section||'',niveau:o.niveau||'',bons:String(r.bons),total:String(r.total),minutes:String(r.minutes),statut:'fait'}); }
 const exBilan=(r,n)=>`<div class="ex-score">${r.bons} / ${r.total}</div><div class="clo-p">${r.minutes} min${n?` · ${n} au carnet d'erreurs`:''}</div>`;
 
@@ -20489,11 +20585,14 @@ async function goalDelete(id){
 async function renderGoalsPage(){
   if(!goalsLoaded){showLoad(true);try{await loadGoals();}catch(e){}showLoad(false);}
   applyGoalWallpaper();
-  renderGoalsBanner();
+  renderGoalsBanner(); goalBrLigne();
   renderGoalsToolbar();
   renderGoalsTree();
+  if(!goalPret){ goalPret=true; (async()=>{ if(!mesLoaded&&accessToken)await loadMetrics(); if(!sportLoaded&&accessToken&&goals.some(g=>(goalSource(g)||{}).t==='seances'))await loadSportData(); await goalSourcesMaj(); goalBrLigne(); })().catch(()=>{}); }
   goalComptesCharger();
 }
+let goalPret=false;
+function goalBrLigne(){ const n=goalABrancher().length, d=Object.keys(goalDatesPoids()).length, el=document.getElementById('glBr'); if(el)el.innerHTML=n||d?`<div class="gl-br"><span>${n?`${n} objectif${n>1?'s peuvent':' peut'} avancer tout seul${n>1?'s':''}, avec ce que l'appli sait déjà.`:'Tes dates de poids ne se suivent pas.'}</span><button class="btn-primary" onclick="goalBrancher()">Voir</button></div>`:''; }
 
 // ── Cagnotte ──────────────────────────────────────────────────────────────
 // Les habitudes alimentent, les objectifs atteints débitent ou créditent selon
@@ -29555,7 +29654,7 @@ function coAssiette(){
     <p class="clo-p co-note">Les valeurs sont des moyennes pour situer un repas, pas une mesure au gramme.</p>`;
   if(saisie)coLire(); if(focus){ const e=document.getElementById('coIn'); e.focus(); e.setSelectionRange(e.value.length,e.value.length); } }
 function coChoisirMoment(k){ document.querySelectorAll('#coMoment button').forEach(b=>b.classList.toggle('on',b.dataset.m===k)); coAssiette(); }
-function coChanger(n){ const d=plusDaysFrom(new Date((coDate||td())+'T12:00'),n); coDate=d>=td()?'':d; coEdit=''; renderSportPage(); }
+function coChanger(n){ const d=plusDaysFrom(coDate||td(),n); coDate=d>=td()?'':d; coEdit=''; renderSportPage(); }
 async function coRefaire(id){ const r=REPAS.trouver(id); if(r)await coNoter(r.texte,{date:coDate||td(),moment:coMomentChoisi(),kcal:coNb(r.kcal),prot:coNb(r.prot)}); }
 // Une ligne pour la page du jour.
 function coLigneAssiette(){ const b=coBesoin(), t=coJours(REPAS.lignes)[td()]; if(!b&&!t)return ''; return `<button class="co-mini" onclick="coVue='assiette';switchPage('sport')">🍽 ${t?`${Math.round(t.prot)} g de protéines${b?` sur ${b.prot}`:''}, ${nbEsp(Math.round(t.kcal/10)*10)} kcal`:`Rien de noté : écris « mangé … » en haut de la page`}</button>`; }
