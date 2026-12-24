@@ -15,6 +15,7 @@ node tests/quotidien.js
 node tests/assistant.js
 node tests/japonais.js
 node tests/confort.js
+node tests/coach.js
 node tests/lienweb.js
 node tests/curseur.js
 node tests/lignesvides.js
@@ -34,6 +35,7 @@ node tests/financesformat.js
 | `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
 | `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant. |
 | `confort.js` | Les cinq espaces du menu, le mode discret, le focus, les parades, la prévision de fin de mois, Google Health (imité). |
+| `coach.js` | Le coach : le moteur (charges, forme, semaine, besoins, repas), la page et ses cinq vues, la séance guidée, l'assiette, l'assistant (imité). Données inventées. |
 | `japonais.js` | Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, écoute, Anki (imité). |
 | `assistant.js` | Page Jarvis : questions, propositions à valider, annulation, fiche, revue de semaine rangée dans sa note. |
 | `quotidien.js` | Trois priorités du jour, clôture du soir, papiers, proches, décisions, objectifs qui suivent une donnée. |

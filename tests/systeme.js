@@ -1015,8 +1015,8 @@ const p13=await p.evaluate(async()=>{
   out.editer=document.getElementById('sportPlanModal').classList.contains('open'); modalFerme('sportPlanModal');
   // Sans séance : programmer.
   sportPlans=[]; renderTodayPage(); out.vide=/Programmer la séance/.test(c().textContent);
-  // Séance est dans l'espace Perso, que la touche 3 rouvre sur la dernière page consultée.
-  switchPage('sport'); out.onglet=[...document.querySelectorAll('#subTabs .subtab.active')].map(x=>x.textContent).join()==='Séance'; switchPage('today');
+  // Coach est dans l'espace Perso, que la touche 3 rouvre sur la dernière page consultée.
+  switchPage('sport'); out.onglet=[...document.querySelectorAll('#subTabs .subtab.active')].map(x=>x.textContent).join()==='Coach'; switchPage('today');
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'3',bubbles:true})); await new Promise(r=>setTimeout(r,120));
   out.touche=curPage==='sport'&&document.querySelector('.nav-tab.active').dataset.page==='perso';
   switchPage('today'); await new Promise(r=>setTimeout(r,80));
@@ -1024,13 +1024,13 @@ const p13=await p.evaluate(async()=>{
 });
 chk('La séance du jour sur la page Aujourd\'hui : les exercices, par blocs',p13.lignes==='2|2',p13.lignes);
 chk('...la dernière charge tenue, la charge suggérée pré-remplie',p13.dernier===true);
-chk('...les raccourcis (éditer, ouvrir la page Séance) et l\'activité bonus',p13.raccourcis===true);
+chk('...les raccourcis (éditer, ouvrir la page Coach) et l\'activité bonus',p13.raccourcis===true);
 chk('...cocher un exercice, noter une charge et le ressenti (la saisie se garde)',p13.cycle&&p13.garde,JSON.stringify([p13.cycle,p13.garde]));
 chk('...Enregistrer : statuts, charges, ressenti écrits ; le statut de la séance affiché',p13.enregistre&&p13.statutAffiche,JSON.stringify([p13.enregistre,p13.statutAffiche]));
 chk('...le statut de la séance en un clic, sans perdre les charges',p13.partiel===true);
 chk('...le bonus se coche ici',p13.bonus===true);
 chk('...« Éditer » ouvre le programme du jour ; sans séance, « Programmer »',p13.editer&&p13.vide,JSON.stringify([p13.editer,p13.vide]));
-chk('« Séance » dans l\'espace Perso, rouverte par la touche 3',p13.onglet&&p13.touche,JSON.stringify([p13.onglet,p13.touche]));
+chk('« Coach » dans l\'espace Perso, rouverte par la touche 3',p13.onglet&&p13.touche,JSON.stringify([p13.onglet,p13.touche]));
 
 console.log('=== 22. POUR S\'Y TENIR : QUAND, BOUCLIER, OMBRE, RAPPORT, PACTE, RITUEL ===');
 const p14=await p.evaluate(async()=>{

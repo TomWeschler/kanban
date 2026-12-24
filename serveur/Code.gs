@@ -238,7 +238,7 @@ function ranger(r,auj,c){
   if(r.type==='note'){ const id=noterOp('note',{texte:r.titre}); return dire(`📝 Noté dans le journal du jour.`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='mesure'){ const id=noterOp('mesure',{cle:r.cle,valeur:r.valeur,date:auj}); return dire(`📈 ${html(r.titre)} : ${String(r.valeur).replace('.',',')}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='repas')return noterRepas(r,auj);
-  if(r.type==='question')return demander(SV_SPORT.test(jvPlat(r.titre))?'coach_question':'question',r.titre,'telegram');
+  if(r.type==='question')return demander(coParle(r.titre)?'coach_question':'question',r.titre,'telegram');
   if(r.type==='fait'){ const mots=jvPlat(r.titre).split(/[^a-z0-9]+/).filter(x=>x.length>2);
     const l=donnees().taches.filter(t=>!t.completed_at&&mots.length&&mots.every(w=>jvPlat(t.title).indexOf(w)>=0));
     if(l.length===1){ const id=noterOp('fait',{id:l[0].id}); return dire(`✓ ${html(l[0].title)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
@@ -265,14 +265,11 @@ function traiterBouton(cb){
 
 // ── Le coach ──
 // Les calculs viennent du bloc commun, les mêmes que dans l'appli.
-const SV_SPORT=/\b(seances?|muscu\w*|sport|salle|proteines?|calories?|kcal|regime|menu|mange[rz]?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/;
 const SV_MOMENTS={matin:'Matin',midi:'Midi',gouter:'Goûter',soir:'Soir'};
 const pointsDe=(d,cle)=>d.points.filter(p=>p.key===cle&&coNb(p.value)>0).map(p=>[p.date,coNb(p.value)]);
-const pasMoyens=(d,auj)=>{ const l=pointsDe(d,'pas').filter(p=>jvEcart(p[0],auj)>0&&jvEcart(p[0],auj)<=14); return l.length>3?Math.round(l.reduce((t,p)=>t+p[1],0)/l.length):0; };
+const pasMoyens=(d,auj)=>coPasMoyens(pointsDe(d,'pas'),auj);
 const coachForme=(d,auj)=>coForme({auj,logs:d.faites,plans:d.seances,sommeil:pointsDe(d,'sommeil')});
-function coachBesoins(d,auj){ const p=coProfil(d.cfg.coach), pts=pointsDe(d,'poids'), t=coTendance(pts,auj); if(!d.cfg.coach||!t)return null;
-  const s=d.faites.filter(l=>coFait(l)&&jvEcart(l.date,auj)>=0&&jvEcart(l.date,auj)<28).length/4, o={auj,poids:t.poids,pas:pasMoyens(d,auj),seances:s}, b=coBesoins(p,o); if(!b)return null;
-  const m=coDepense(coJours(d.repas),pts,auj,b.repos); return m?coBesoins(p,Object.assign(o,{mesure:m})):b; }
+const coachBesoins=(d,auj)=>d.cfg.coach?coCible({p:coProfil(d.cfg.coach),auj,poids:pointsDe(d,'poids'),pas:pointsDe(d,'pas'),logs:d.faites,repas:d.repas}):null;
 // La séance prévue, ou celle que le coach ferait ce jour-là. « force » : même un jour sans salle.
 function coachSeance(d,date,o,force){ if(!d.cfg.coach&&!force)return null; const p=coProfil(d.cfg.coach); if(!force&&p.jours.indexOf(jvJourSem(date))<0)return null;
   const s=coSeance(Object.assign({auj:date,p,logs:d.faites,plans:d.seances,forme:coForme({auj:date,logs:d.faites,plans:d.seances,sommeil:pointsDe(d,'sommeil')}),pas:pasMoyens(d,date)},o)); return {date:s.date,type:s.type,duration:s.duration,title:s.title,content:s.content,bonus:s.bonus}; }
@@ -727,7 +724,7 @@ function coSemaine(o){ const p=coProfil(o.p), out=[], pris=(o.plans||[]).slice()
     pris.push(s); out.push(s); } return out; }
 // Une séance vient d'être notée : les suivantes reprennent les bonnes charges.
 function coReviser(contenu,logs,date,o){ const h=coHisto(logs);
-  return String(contenu||'').split('\n').map(l=>{ if(!/^\s*[-•*]\s/.test(l))return l; const c=coCle(l.replace(/^\s*[-•*]\s/,'')), d=h.filter(e=>e.cle===c&&e.kg).pop(), sc=coSchema(l); if(!d||!sc.reps)return l;
+  return String(contenu||'').split('\n').map(l=>{ if(!/^\s*[-•*]\s/.test(l))return l; const c=coCle(l.replace(/^\s*[-•*]\s/,'')), d=h.filter(e=>e.cle===c&&e.kg).pop(), sc=coSchema(l); if(!d||!sc.reps||(o&&o.cles&&o.cles.indexOf(c)<0))return l;
     const x=Object.keys(CO_EXOS).map(k=>CO_EXOS[k]).filter(e=>coCle(e[0])===c)[0]||[coNom(l),'machines',sc.reps,2.5], n=coCharge(x,h,date,o); if(!n.kg)return l;
     l=l.replace(/(\d+\s*[x×]\s*)\d+/,'$1'+n.reps); return /@\s*[\d.,]+\s*kg/i.test(l)?l.replace(/@\s*[\d.,]+\s*kg/i,`@${n.kg}kg`):`${l} @${n.kg}kg`; }).join('\n'); }
 // Séries par groupe sur sept jours : quatre au moins, c'est le repère retenu.
@@ -753,6 +750,10 @@ function coBesoins(p,o){
   const veut=perte?Math.min(+p.rythme||0.5,0.75)*1100:p.objectif==='prise'?-250:0, plancher=p.sexe==='h'?1500:1200, kcal=Math.max(plancher,Math.round((dep-veut)/50)*50);
   const ref=Math.min(kg,+p.cible&&+p.cible<kg?Math.max(+p.cible,20*m*m):Math.max(25*m*m,Math.min(kg,27*m*m)));
   return {repos,depense:dep,mesuree:!!o.mesure,kcal,prot:Math.round(ref*1.6/5)*5,imc:Math.round(imc*10)/10,parSemaine:Math.round((dep-kcal)/11)/100,bloque,plancher:kcal===plancher&&dep-veut<plancher}; }
+const coPasMoyens=(pts,auj)=>{ const l=pts.filter(p=>jvEcart(p[0],auj)>0&&jvEcart(p[0],auj)<=14); return l.length>3?Math.round(l.reduce((t,p)=>t+p[1],0)/l.length):0; };
+// Tout réuni : la pesée lissée, l'activité des quatre dernières semaines, la dépense mesurée si elle existe.
+function coCible(o){ const t=coTendance(o.poids,o.auj); if(!t)return null; const s=o.logs.filter(l=>coFait(l)&&jvEcart(l.date,o.auj)>=0&&jvEcart(l.date,o.auj)<28).length/4, x={auj:o.auj,poids:t.poids,pas:coPasMoyens(o.pas,o.auj),seances:s}, b=coBesoins(o.p,x); if(!b)return null;
+  const m=coDepense(coJours(o.repas),o.poids,o.auj,b.repos); return m?coBesoins(o.p,Object.assign(x,{mesure:m})):b; }
 // Ce que ton corps dépense vraiment : ce que tu as mangé, corrigé du poids perdu.
 function coDepense(jours,points,auj,repos){ const v=Object.keys(jours).filter(j=>jvEcart(j,auj)>0&&jvEcart(j,auj)<=28&&jours[j].kcal>=1000), t=coTendance(points,auj,28); if(v.length<14||!t||t.parSemaine===null||t.n<4||!repos)return null;
   const d=v.reduce((s,j)=>s+jours[j].kcal,0)/v.length-t.parSemaine*1100; return d>repos*1.05&&d<repos*2.3?Math.round(d):null; }
@@ -849,6 +850,7 @@ function coAliments(texte){
     else if((m=new RegExp('(?:^|[^a-z0-9])'+qte+'\\s*(?:(?:tranches?|parts?|portions?|bols?|verres?|tasses?|assiettes?|pots?|poignees?|boites?|petite?s?|grande?s?|grosse?s?)\\s*)*(?:de |d\')?(?:[a-z]+ )?$').exec(avant)))g=(mots[m[1]]||coNb(m[1]))*A.part;
     else g=A.part;
     if(!/\d\s*(kg|g|gr|ml|cl)/.test(avant)){ if(/\bpetite?s?\s*$/.test(avant)||/\bpetite?s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=0.7; else if(/\b(gros|grosse|grand|grande)s?\s*$/.test(avant)||/\b(gros|grosse|grand|grande)s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=1.4; }
+    if(A.nom==='Pizza'&&/\b(parts?|tranches?) (de |d')?$/.test(avant))g/=3;                 // une part n'est pas une pizza entière
     g=Math.min(2000,g); out.push({nom:A.nom,g:Math.round(g),kcal:Math.round(A.kcal*g/100),prot:Math.round(A.prot*g/10)/10}); reste.push(avant); fin=v.f; });
   reste.push(t.slice(fin));
   // Un bout de phrase sans aucun aliment connu est signalé, jamais compté pour zéro en silence.
@@ -856,6 +858,8 @@ function coAliments(texte){
   return {items:out,inconnus,kcal:Math.round(out.reduce((s,x)=>s+x.kcal,0)/10)*10,prot:Math.round(out.reduce((s,x)=>s+x.prot,0))}; }
 const coMoment=h=>h<11?'matin':h<15?'midi':h<18?'gouter':'soir';
 function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach(r=>{ const x=j[r.date]=j[r.date]||{kcal:0,prot:0,n:0}; x.kcal+=coNb(r.kcal); x.prot+=coNb(r.prot); x.n++; }); return j; }
+// Une question de sport ou d'assiette va au coach, les autres à Jarvis.
+const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/.test(jvPlat(t));
 // De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
   return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]

@@ -1048,6 +1048,37 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .sp-hist-status.partial{background:rgba(251,191,36,0.14);color:var(--warn)}
 .sp-hist-status.skipped{background:rgba(248,113,113,0.14);color:var(--danger)}
 .sp-hist-status.none{background:rgba(148,163,184,0.1);color:var(--text-dim)}
+/* ── Coach ── */
+#pagesport [data-co]{display:flex;flex-direction:column;gap:1rem}#pagesport [data-co][hidden]{display:none}
+#coTete .fi-h{margin:0}
+#pagesport .fit-box:has(>table){overflow-x:auto}
+.co-ong{display:flex;gap:0.3rem;overflow-x:auto;scrollbar-width:none}.co-ong::-webkit-scrollbar{display:none}
+.co-ong button{background:none;border:1px solid transparent;border-radius:99px;color:var(--text-mid);font:inherit;font-size:0.78rem;padding:0.4rem 0.85rem;cursor:pointer;white-space:nowrap}
+.co-ong button:hover{color:var(--text)}.co-ong button.on{border-color:var(--accent);color:var(--text);background:var(--accent-dim)}.co-ong.petit button{font-size:0.7rem;padding:0.25rem 0.65rem}
+.co-carte{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem 1rem;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:0.9rem 1.1rem;margin-bottom:0.6rem}
+.co-carte>div:first-child{flex:1 1 15rem}.co-carte b{display:block;font-size:0.95rem;color:var(--text)}.co-carte span{display:block;font-size:0.8rem;color:var(--text-mid);line-height:1.5;padding-top:0.15rem}.co-carte.appel{border-color:var(--accent)}
+.co-large{flex:1 1 100%;padding-top:0}.co-pt{display:inline-block;width:0.55rem;height:0.55rem;border-radius:50%;background:var(--text-dim);margin-right:0.5rem}.co-pt.ok{background:var(--green)}.co-pt.doux{background:var(--warn)}
+#pagesport .clo-b.on,#coGuide .clo-b.on{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}#pagesport .clo-b:disabled{opacity:0.45;cursor:default}
+.co-long{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.co-cons{display:block;font-size:0.68rem;color:var(--text-dim);line-height:1.4}
+.co-barre{position:relative;height:6px;border-radius:99px;background:var(--surface3);overflow:hidden}.co-barre i{display:block;height:100%;border-radius:99px;background:var(--accent)}.co-barre i.ok{background:var(--green)}.co-barre u{position:absolute;top:0;bottom:0;width:2px;background:var(--text-mid)}
+.co-mus>div{display:grid;grid-template-columns:minmax(7rem,11rem) 1fr 2.2rem;gap:0.7rem;align-items:center;font-size:0.8rem;color:var(--text-mid);padding:0.25rem 0}.co-mus b{text-align:right;color:var(--text);font-weight:600}
+.co-det{border-bottom:1px solid var(--border);padding:0.35rem 0;font-size:0.82rem}.co-det summary{cursor:pointer;color:var(--text)}
+.co-nav{display:flex;align-items:center;justify-content:center;gap:0.9rem;font-size:0.9rem}.co-nav b{min-width:8rem;text-align:center;font-weight:600}
+.co-jaus{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0.9rem 0}.co-jau>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;flex-wrap:wrap;font-size:0.78rem;color:var(--text-mid);padding-bottom:0.4rem}.co-jau b{font-size:1.25rem;color:var(--text)}.co-jau em{font-style:normal;font-weight:400;font-size:0.72rem;color:var(--text-dim)}
+.co-prevu>span:first-child{color:var(--text-mid);font-style:italic}.fit-input.co-n{width:4.6rem}
+#coAssiette .clo-l>span:first-child{flex:1 1 12rem;overflow-wrap:anywhere}#coAssiette .clo-l .clo-g{align-items:center;flex-wrap:wrap}
+.co-hist{position:relative;display:grid;grid-template-columns:repeat(14,1fr);gap:3px;height:110px;margin:0.4rem 0 1.4rem}.co-hist button{position:relative;display:flex;align-items:flex-end;background:none;border:0;padding:0;cursor:pointer;height:100%}.co-hist i{display:block;width:100%;background:var(--accent);opacity:0.55;border-radius:3px 3px 0 0;min-height:1px}.co-hist .ok i{background:var(--green);opacity:0.85}.co-hist .ici i{opacity:1}.co-hist span{position:absolute;left:0;right:0;bottom:-1.15rem;font-size:0.6rem;color:var(--text-dim);text-align:center}.co-hist .ici span{color:var(--text)}.co-hist u{position:absolute;left:0;right:0;border-top:1px dashed var(--text-mid);z-index:1;pointer-events:none}
+.co-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:0.8rem 1rem}.co-ch{display:flex;flex-direction:column;gap:0.3rem;font-size:0.75rem;color:var(--text-mid)}.co-ch .fit-input{width:100%;font-size:0.85rem;font-family:inherit;padding:0.5rem 0.6rem}
+#coProfil{display:flex;flex-direction:column;gap:0.8rem}#coProfil .fit-section-lbl{margin:0.6rem 0 0}.co-note{font-size:0.7rem;color:var(--text-dim)}
+.co-mini{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);margin-top:0.7rem;padding:0.6rem 0 0;font:inherit;font-size:0.76rem;color:var(--text-mid);cursor:pointer}.co-mini:hover{color:var(--accent)}
+#coGuide{padding:0;background:var(--bg)}#coGuide .co-g{width:min(560px,100vw);height:100dvh;margin:0 auto;padding:1rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto}
+.co-g-h{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:0.8rem;font-size:0.85rem;color:var(--text-mid)}
+#coGuideCorps{flex:1;display:flex;flex-direction:column}.co-g-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.9rem;text-align:center;padding:1rem 0}
+.co-g-p{font-size:0.85rem;color:var(--text-mid)}.co-g-n{font-size:1.5rem;font-weight:700;line-height:1.2;text-wrap:balance}.co-g-t{font-size:6rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}.co-g-s{font-size:0.82rem;color:var(--text-mid);line-height:1.5;max-width:26rem}
+.co-g-kg{display:flex;align-items:center;gap:1rem}.co-g-kg label{display:flex;align-items:baseline;gap:0.4rem;font-size:1rem;color:var(--text-mid)}.co-g-kg input{width:5.5rem;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font:inherit;font-size:1.4rem;font-weight:700;padding:0.35rem 0.3rem}.co-g-kg button{width:3rem;height:3rem;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1.4rem;cursor:pointer}
+#coGuide .co-g-ok{width:100%;max-width:24rem;padding:1.05rem;font-size:1.05rem}.co-g-b{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem}.co-g-b .clo-b{padding:0.55rem 0.8rem;font-size:0.76rem}.co-g-b .btn-nav{padding:0.55rem 1.4rem}.co-g-c .sp-feeling{width:100%;max-width:24rem}
+@media(max-width:700px){.co-jaus{grid-template-columns:1fr;gap:0.7rem}#pagesport .clo-b{padding:0.45rem 0.65rem}#coTete .fi-h h2{flex-basis:100%}}
 .sp-wrap{position:relative;height:160px}
 .fit-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .fit-scroll::-webkit-scrollbar{height:9px}
@@ -3803,17 +3834,40 @@ body,body *{font-family:var(--font-body)}
 </div>
 
 <div class="page" id="pagesport">
-  <div id="sportBanner"></div>
-  <div id="sportWeek"></div>
-  <div id="sportBonus"></div>
-  <div class="sp-grid">
-    <div id="sportToday"></div>
-    <div id="sportLogger"></div>
+  <div id="coTete"></div>
+  <section data-co="jour">
+    <div id="coMot"></div>
+    <div class="sp-grid">
+      <div id="sportToday"></div>
+      <div id="sportLogger"></div>
+    </div>
+    <div id="sportBonus"></div>
+    <div id="coQuestion"></div>
+  </section>
+  <section data-co="semaine" hidden>
+    <div id="coSemaine"></div>
+    <div id="sportWeek"></div>
+    <div id="coVenir"></div>
+    <div id="sportTomorrow" class="fit-section"></div>
+    <div id="coMuscles"></div>
+    <div id="sportHistory" class="fit-section"></div>
+  </section>
+  <section data-co="assiette" hidden><div id="coAssiette"></div></section>
+  <section data-co="progres" hidden>
+    <div id="sportBanner"></div>
+    <div id="coCorps"></div>
+    <div id="sportWeight" class="fit-section"></div>
+    <div id="sportProgress" class="fit-section"></div>
+  </section>
+  <section data-co="profil" hidden><div id="coProfil"></div></section>
+</div>
+
+<!-- COACH : la séance guidée, plein écran -->
+<div class="modal-bg" id="coGuide">
+  <div class="co-g">
+    <div class="co-g-h"><span>Séance guidée</span><button class="clo-b" onclick="coQuitter()">Mettre en pause</button></div>
+    <div id="coGuideCorps"></div>
   </div>
-  <div id="sportTomorrow" class="fit-section"></div>
-  <div id="sportProgress" class="fit-section"></div>
-  <div id="sportHistory" class="fit-section"></div>
-  <div id="sportWeight" class="fit-section"></div>
 </div>
 
 <!-- CARTES : fiche d'une carte -->
@@ -5235,7 +5289,7 @@ function coSemaine(o){ const p=coProfil(o.p), out=[], pris=(o.plans||[]).slice()
     pris.push(s); out.push(s); } return out; }
 // Une séance vient d'être notée : les suivantes reprennent les bonnes charges.
 function coReviser(contenu,logs,date,o){ const h=coHisto(logs);
-  return String(contenu||'').split('\n').map(l=>{ if(!/^\s*[-•*]\s/.test(l))return l; const c=coCle(l.replace(/^\s*[-•*]\s/,'')), d=h.filter(e=>e.cle===c&&e.kg).pop(), sc=coSchema(l); if(!d||!sc.reps)return l;
+  return String(contenu||'').split('\n').map(l=>{ if(!/^\s*[-•*]\s/.test(l))return l; const c=coCle(l.replace(/^\s*[-•*]\s/,'')), d=h.filter(e=>e.cle===c&&e.kg).pop(), sc=coSchema(l); if(!d||!sc.reps||(o&&o.cles&&o.cles.indexOf(c)<0))return l;
     const x=Object.keys(CO_EXOS).map(k=>CO_EXOS[k]).filter(e=>coCle(e[0])===c)[0]||[coNom(l),'machines',sc.reps,2.5], n=coCharge(x,h,date,o); if(!n.kg)return l;
     l=l.replace(/(\d+\s*[x×]\s*)\d+/,'$1'+n.reps); return /@\s*[\d.,]+\s*kg/i.test(l)?l.replace(/@\s*[\d.,]+\s*kg/i,`@${n.kg}kg`):`${l} @${n.kg}kg`; }).join('\n'); }
 // Séries par groupe sur sept jours : quatre au moins, c'est le repère retenu.
@@ -5261,6 +5315,10 @@ function coBesoins(p,o){
   const veut=perte?Math.min(+p.rythme||0.5,0.75)*1100:p.objectif==='prise'?-250:0, plancher=p.sexe==='h'?1500:1200, kcal=Math.max(plancher,Math.round((dep-veut)/50)*50);
   const ref=Math.min(kg,+p.cible&&+p.cible<kg?Math.max(+p.cible,20*m*m):Math.max(25*m*m,Math.min(kg,27*m*m)));
   return {repos,depense:dep,mesuree:!!o.mesure,kcal,prot:Math.round(ref*1.6/5)*5,imc:Math.round(imc*10)/10,parSemaine:Math.round((dep-kcal)/11)/100,bloque,plancher:kcal===plancher&&dep-veut<plancher}; }
+const coPasMoyens=(pts,auj)=>{ const l=pts.filter(p=>jvEcart(p[0],auj)>0&&jvEcart(p[0],auj)<=14); return l.length>3?Math.round(l.reduce((t,p)=>t+p[1],0)/l.length):0; };
+// Tout réuni : la pesée lissée, l'activité des quatre dernières semaines, la dépense mesurée si elle existe.
+function coCible(o){ const t=coTendance(o.poids,o.auj); if(!t)return null; const s=o.logs.filter(l=>coFait(l)&&jvEcart(l.date,o.auj)>=0&&jvEcart(l.date,o.auj)<28).length/4, x={auj:o.auj,poids:t.poids,pas:coPasMoyens(o.pas,o.auj),seances:s}, b=coBesoins(o.p,x); if(!b)return null;
+  const m=coDepense(coJours(o.repas),o.poids,o.auj,b.repos); return m?coBesoins(o.p,Object.assign(x,{mesure:m})):b; }
 // Ce que ton corps dépense vraiment : ce que tu as mangé, corrigé du poids perdu.
 function coDepense(jours,points,auj,repos){ const v=Object.keys(jours).filter(j=>jvEcart(j,auj)>0&&jvEcart(j,auj)<=28&&jours[j].kcal>=1000), t=coTendance(points,auj,28); if(v.length<14||!t||t.parSemaine===null||t.n<4||!repos)return null;
   const d=v.reduce((s,j)=>s+jours[j].kcal,0)/v.length-t.parSemaine*1100; return d>repos*1.05&&d<repos*2.3?Math.round(d):null; }
@@ -5357,6 +5415,7 @@ function coAliments(texte){
     else if((m=new RegExp('(?:^|[^a-z0-9])'+qte+'\\s*(?:(?:tranches?|parts?|portions?|bols?|verres?|tasses?|assiettes?|pots?|poignees?|boites?|petite?s?|grande?s?|grosse?s?)\\s*)*(?:de |d\')?(?:[a-z]+ )?$').exec(avant)))g=(mots[m[1]]||coNb(m[1]))*A.part;
     else g=A.part;
     if(!/\d\s*(kg|g|gr|ml|cl)/.test(avant)){ if(/\bpetite?s?\s*$/.test(avant)||/\bpetite?s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=0.7; else if(/\b(gros|grosse|grand|grande)s?\s*$/.test(avant)||/\b(gros|grosse|grand|grande)s? (bol|assiette|part|portion|verre)s?( de| d')?\s*$/.test(avant))g*=1.4; }
+    if(A.nom==='Pizza'&&/\b(parts?|tranches?) (de |d')?$/.test(avant))g/=3;                 // une part n'est pas une pizza entière
     g=Math.min(2000,g); out.push({nom:A.nom,g:Math.round(g),kcal:Math.round(A.kcal*g/100),prot:Math.round(A.prot*g/10)/10}); reste.push(avant); fin=v.f; });
   reste.push(t.slice(fin));
   // Un bout de phrase sans aucun aliment connu est signalé, jamais compté pour zéro en silence.
@@ -5364,6 +5423,8 @@ function coAliments(texte){
   return {items:out,inconnus,kcal:Math.round(out.reduce((s,x)=>s+x.kcal,0)/10)*10,prot:Math.round(out.reduce((s,x)=>s+x.prot,0))}; }
 const coMoment=h=>h<11?'matin':h<15?'midi':h<18?'gouter':'soir';
 function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach(r=>{ const x=j[r.date]=j[r.date]||{kcal:0,prot:0,n:0}; x.kcal+=coNb(r.kcal); x.prot+=coNb(r.prot); x.n++; }); return j; }
+// Une question de sport ou d'assiette va au coach, les autres à Jarvis.
+const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/.test(jvPlat(t));
 // De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
   return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]
@@ -5468,6 +5529,7 @@ function renderCurrentPage(){
   else if(curPage==='jarvis')renderJarvis();
   else if(curPage==='jp')renderJp();
   else if(curPage==='nba')renderNba();
+  else if(curPage==='sport')coRedessiner();
 }
 
 function init() {
@@ -5586,7 +5648,7 @@ function initTokenClient() {
       // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
       loadAdp().then(()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
                .catch(()=>{});
-      tableauxCharger([...Object.keys(FICHES),...JP_ONGLETS,'focus']).then(()=>{ if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
+      tableauxCharger([...Object.keys(FICHES),...JP_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
       loadMetrics().then(async()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='metrics')renderMetricsPage(); if(!goalsLoaded)await loadGoals(); await goalSourcesMaj(); santeAuto(); })
                    .catch(()=>{});
     }
@@ -8669,18 +8731,18 @@ async function renderTodayPage(){
   renderSignals();
 }
 // ── La séance du jour, sur la page Aujourd'hui ──
-// Toute la séance, comme sur la page SÉANCE : chaque exercice avec son statut
+// Toute la séance, comme sur la page Coach : chaque exercice avec son statut
 // (✓ ~ ✗), la dernière charge tenue, la gêne et le poids du jour ; l'activité
 // bonus, le ressenti, et les raccourcis (éditer le programme, ouvrir la page).
-// Les saisies sont les mêmes brouillons que la page SÉANCE : on peut commencer
+// Les saisies sont les mêmes brouillons que la page Coach : on peut commencer
 // ici et finir là-bas.
 const SP_RESSENTIS=['😵','😕','😐','🙂','💪'];
 function renderTodaySport(){
   const el=document.getElementById('tdSport'); if(!el)return;
   const today=td(), plan=sportPlanFor(today), log=sportLogFor(today), st=log?(log.status||''):'';
-  const ouvrir=`<button class="td-sp-r" onclick="switchPage('sport')" title="Ouvrir la page SÉANCE">↗ Séance</button>`;
+  const ouvrir=`<button class="td-sp-r" onclick="switchPage('sport')" title="Ouvrir la page Coach">↗ Coach</button>`;
   if(!plan){ el.innerHTML=`<div class="td-t">Séance</div><div class="td-empty">Aucune séance programmée.</div>
-    <div class="td-sp-rs"><button class="td-sp-r" onclick="openSportPlanModal('${today}')">＋ Programmer la séance</button>${ouvrir}</div>`; return; }
+    ${coPret()&&coJourSeance(today)?`<div class="td-sp-p">Le coach propose : <b>${tdEsc(coFaire(today).title)}</b></div>`:''}<div class="td-sp-rs">${coPret()&&coJourSeance(today)?'<button class="td-sp-r" onclick="coCommencer()">▶ Commencer</button>':''}<button class="td-sp-r" onclick="openSportPlanModal('${today}')">＋ Programmer la séance</button>${ouvrir}</div>${coLigneAssiette()}`; return; }
   const repos=/repos/i.test(plan.type||''), col=sportTypeColor(plan.type), existing=sportExisting(), items=sportParseProgram(plan.content);
   const feel=sportDraft.feeling??(log&&log.feeling)??0, bonusFait=!!(log&&log.bonusDone);
   const corps=items.map(it=>{
@@ -8699,7 +8761,7 @@ function renderTodaySport(){
     <div class="td-sport">
       <div class="td-sp-tete"><span class="sp-type-badge" style="color:${col};background:${col}22;border:1px solid ${col}55">${tdEsc(plan.type||'')}</span>
         ${plan.duration?`<span class="sp-dur">⏱ ${plan.duration} min</span>`:''}
-        <span class="td-sp-rs mini"><button class="td-sp-r" onclick="openSportPlanModal('${today}')" title="Éditer le programme du jour">✎ Éditer</button>${ouvrir}</span></div>
+        <span class="td-sp-rs mini">${repos||st?'':`<button class="td-sp-r" onclick="coCommencer()" title="Une série à la fois, le repos se décompte tout seul">▶ ${coGuideLu()?'Reprendre':'Commencer'}</button>`}<button class="td-sp-r" onclick="openSportPlanModal('${today}')" title="Éditer le programme du jour">✎ Éditer</button>${ouvrir}</span></div>
       <div class="td-sport-t">${tdEsc(plan.title||'')||'Séance du jour'}</div>
       ${items.some(it=>it.type==='ex')?`<div class="sp-ex-hint">Statut ✓ ~ ✗ et charge sur chaque ligne, puis Enregistrer</div>`:''}
       <div class="td-sp-corps sp-content">${corps||'<div class="td-sp-p">Aucun détail fourni.</div>'}</div>
@@ -8709,7 +8771,7 @@ function renderTodaySport(){
     ${repos?'':`<div class="td-sp-feel"><span>Ressenti</span>${SP_RESSENTIS.map((e,k)=>`<button class="sp-feel-btn${feel===k+1?' sel':''}" onclick="sportTdRessenti(${k+1})">${e}</button>`).join('')}</div>
     <div class="td-sp-act">${[['done','✅ Fait'],['partial','◐ Partiel'],['skipped','✕ Pas fait']].map(([v,l])=>
       `<button class="td-sp-b${st===v?' on '+v:''}" onclick="sportTdStatut('${v}')">${l}</button>`).join('')}
-      <button class="td-sp-b save" onclick="sportTdEnregistrer()" title="Enregistrer les statuts, les charges et le ressenti">💾 Enregistrer</button></div>`}`;
+      <button class="td-sp-b save" onclick="sportTdEnregistrer()" title="Enregistrer les statuts, les charges et le ressenti">💾 Enregistrer</button></div>`}${coLigneAssiette()}`;
 }
 function sportTdRessenti(f){ sportCaptureExInputs(); sportDraft.feeling=f; renderTodaySport(); }
 async function sportTdStatut(v){ sportCaptureExInputs(); sportDraft.status=v; await saveSportLog(); renderTodayPage(); updateHStats(); }
@@ -9641,7 +9703,7 @@ function setNoteOrder(o){
 // espace rouvre la dernière page qu'on y a consultée.
 const ESPACES=[['jour','Jour',[['today',"Aujourd'hui"],['board','Board'],['habits','Habitudes'],['jarvis','Jarvis'],['review','Revue']]],
   ['pro','Pro',[['adp','ADP'],['decisions','Décisions']]],
-  ['perso','Perso',[['objectifs','Objectifs'],['sport','Séance'],['metrics','Mesures'],['papiers','Papiers'],['proches','Proches']]],
+  ['perso','Perso',[['objectifs','Objectifs'],['sport','Coach'],['metrics','Mesures'],['papiers','Papiers'],['proches','Proches']]],
   ['argent','Argent',[['finances','Finances'],['crypto','Cryptobot'],['cartes','Cartes'],['nba','NBA']]],
   ['savoir','Savoir',[['brain','Notes'],['jp','日本語']]]];
 // Masquées du menu, pas supprimées : la palette y mène toujours, et retirer le
@@ -11595,7 +11657,7 @@ function closeShortcuts(){ modalFerme('scModal'); }
 // Les chiffres 1 à 6 ne mènent qu'aux entrées du menu ; les pages d'Omega
 // demandaient encore des clics. Après G, un petit panneau rappelle les
 // lettres, et s'efface au bout de deux secondes (ou à la touche suivante).
-const NAV_G=[['b','board','Board'],['a','today',"Aujourd'hui"],['s','sport','Séance'],['n','brain','Notes'],
+const NAV_G=[['b','board','Board'],['a','today',"Aujourd'hui"],['s','sport','Coach'],['n','brain','Notes'],
   ['o','objectifs','Objectifs'],['h','habits','Habitudes'],['c','cartes','Cartes'],['m','metrics','Mesures'],
   ['f','finances','Finances'],['k','crypto','Cryptobot'],['p','nba','NBA'],['e','papiers','Papiers'],['r','proches','Proches'],['d','decisions','Décisions'],['j','jarvis','Jarvis'],['w','adp','ADP'],['i','jp','日本語']];
 let gAttente=null;
@@ -11630,7 +11692,7 @@ document.addEventListener('keydown',e=>{
 // quelque chose il fallait deja savoir ou c'etait.
 let cmdItems=[], cmdSel=0;
 const PAGES=[['board','Board'],['today',"Aujourd'hui"],['brain','Notes'],['adp','ADP'],['jp','日本語 Japonais'],['review','Revue'],['metrics','Mesures'],
-             ['objectifs','Objectifs'],['habits','Habitudes'],['sport','Séance'],['finances','Finances'],['crypto','Cryptobot'],
+             ['objectifs','Objectifs'],['habits','Habitudes'],['sport','Coach'],['finances','Finances'],['crypto','Cryptobot'],
              ['cartes','Cartes'],['nba','NBA'],['papiers','Papiers'],['proches','Proches'],['decisions','Décisions'],['jarvis','Jarvis']];
 
 function openCmd(){
@@ -12028,6 +12090,7 @@ const JV_OPS={
     if(v.type==='tache'){ const i=allTasks.findIndex(t=>String(t.id)===v.id&&!t.completed_at); if(i<0)return ''; allTasks.splice(i,1); return 'tâche annulée'; }
     if(v.type==='fait'){ const t=jvTache(w.id); if(!t||!t.completed_at)return ''; const s=t.recurrence?allTasks.findIndex(x=>x!==t&&!x.completed_at&&x.title===t.title&&x.created_at===t.completed_at):-1;
       t.completed_at=''; if(s>=0)allTasks.splice(s,1); return 'coche retirée'; }
+    if(v.type==='repas')return REPAS.trouver('j'+v.id)&&await REPAS.retirer('j'+v.id)?'repas retiré':'';
     if(v.type==='mesure'){ if(!mesLoaded)await loadMetrics(); if(!mesVals.some(x=>x.id==='j'+v.id))return ''; await mesDeleteVal('j'+v.id); return 'mesure retirée'; }
     if(v.type==='note'){ const n=await jvNoteDu(v.date), av=n.content||'', ap=av.split('\n').filter(l=>!(l.startsWith('- ')&&l.endsWith(`${jvHeure(v.id)} · ${w.texte}`))).join('\n'); if(ap===av)return ''; n.content=ap; await noteUpsert(n); return 'note retirée'; }
     return ''; }
@@ -12069,7 +12132,7 @@ async function jvSync(premier){
     if(la.includes('jarvis_config'))JV_CONFIG.lire(de('jarvis_config'));
     jvEtat={}; de('jarvis_etat').slice(1).forEach(x=>{ jvEtat[String(x[0])]=jvJson(x[1],null); }); cacheSet('jarvis_etat',jvEtat);
     if(la.includes('jarvis_demandes')){ const avant=new Set(JV_DEM.lignes.filter(x=>x.etat==='nouvelle'||x.etat==='partie').map(x=>x.id));
-      JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); }
+      JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); if(avant.size)coRedessiner(); jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); }
     await jvAppliquer(de('jarvis_ops'),premier);
     if(document.getElementById('jvModal').classList.contains('open'))jvRendreEtat();
     return true;
@@ -12084,7 +12147,8 @@ setInterval(jvPasse,180000);
 // ── Une phrase, rangée au bon endroit ──
 const capLire=txt=>jvPhrase(txt,{auj:td(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
 function capResume(r){
-  if(r.type==='question'&&jvBranche())return `💬 Demander à Jarvis : ${r.texte}`;
+  if(r.type==='question'&&jvBranche())return `💬 Demander ${coParle(r.texte)?'au coach':'à Jarvis'} : ${r.texte}`;
+  if(r.type==='repas'){ const x=coAliments(r.titre); return `🍽 ${r.titre}${x.items.length?` : ≈ ${x.kcal} kcal, ${x.prot} g de protéines`:' : aliment inconnu'}${x.inconnus.length&&x.items.length?` (pas compté : ${x.inconnus.join(', ')})`:''}`; }
   if(r.type==='note')return `📝 Journal du jour : ${r.titre}`;
   if(r.type==='mesure')return `📈 ${r.titre} : ${mesFmt(r.valeur,mesDefs.find(d=>d.key===r.cle))}`;
   if(r.type==='fait'){ const l=capFaites(r); return l.length===1?`✓ Terminer « ${l[0].title} »`:l.length?`✓ ${l.length} tâches correspondent : précise`:'Aucune tâche ouverte ne correspond'; }
@@ -12094,7 +12158,9 @@ const capFaites=r=>{ const mots=voNorm(r.titre).split(/[^a-z0-9]+/).filter(x=>x.
 // « o » : ce qu'un lien a fixé lui-même (projet, importance, date) l'emporte sur la phrase.
 async function capturer(txt,o={}){
   const r=capLire(txt);
-  if(r.type==='question'&&jvBranche()){ const x=await jvDemander('question',r.texte); if(x)switchPage('jarvis'); return x&&{type:'question'}; }
+  if(r.type==='question'&&jvBranche()){ const co=coParle(r.texte), x=await jvDemander(co?'coach_question':'question',r.texte); if(x&&co)coVue='jour'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
+  if(r.type==='repas'){ const moment=r.moment||coMomentNow(), x=coAliments(r.titre); if(x.inconnus.length&&jvBranche())return await jvDemander('coach_repas',JSON.stringify({date:td(),moment,texte:r.titre}))&&{type:'repas'};
+    if(!await coNoter(r.titre,{moment})){ toast('Aliment inconnu : note-le sur la page Coach','info'); return null; } toast(capResume(r),'ok'); return {type:'repas'}; }
   if(r.type==='note'){ await captureToDaily(r.titre); toast('Ajouté au journal','ok'); return {type:'note',texte:r.titre}; }
   if(r.type==='mesure'){ await mesSaveVal({id:'m'+uid(),date:td(),key:r.cle,value:r.valeur,note:''}); toast(capResume(r),'ok'); renderCurrentPage(); return {type:'mesure'}; }
   if(r.type==='fait'){ const l=capFaites(r); if(l.length===1){ await completeTask(l[0].id); return {type:'fait'}; }
@@ -12113,7 +12179,7 @@ async function capValider(e){ if(e)e.preventDefault(); const i=document.getEleme
 
 // ── Le panneau de réglages ──
 const JV_ENVOIS=[['matin','Brief du matin','trois priorités, la journée, ce qui approche'],['midi','Point de midi','seulement s\'il y a du neuf'],['soir','Clôture du soir','ce qui est fait, ce qui reste, les trois de demain']];
-const JV_PREPARE=[['revue','Revue de la semaine','le dimanche à 17 h, un brouillon dans la note de la semaine'],['lecon','Leçon de japonais','chaque matin, dix minutes'],['bilan','Bilan du professeur','le 1er du mois']];
+const JV_PREPARE=[['revue','Revue de la semaine','le dimanche à 17 h, un brouillon dans la note de la semaine'],['coach','Semaine du coach','le dimanche à 18 h, tes séances à valider'],['menu','Menu de la semaine','le dimanche à 18 h, avec la liste de courses'],['lecon','Leçon de japonais','chaque matin, dix minutes'],['bilan','Bilan du professeur','le 1er du mois']];
 const JV_GUIDE='https://github.com/TomWeschler/kanban/blob/main/serveur/LISEZMOI.md';
 function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
@@ -12195,12 +12261,13 @@ async function jvTrancher(id,oui){
   const choix=jvActions(x).filter((a,i)=>garde[i]!==false);
   if(oui&&choix.length){
     if(choix.some(a=>JV_TOUCHE_TACHES.includes(a.type))&&!jvTachesSales()&&!conflictPending)await loadFromSheets();
-    const avT=JSON.stringify(allTasks), avC=jvCfg(), avJ=new Set([...JP_CAR.lignes,...JP_ERR.lignes].map(x=>x.id)), ops=[]; let n=0;
+    if(choix.some(a=>JV_COACH.includes(a.type)))await coSport(); const photo=coPhoto(), avT=JSON.stringify(allTasks), avC=jvCfg(), avJ=new Set([...JP_CAR.lignes,...JP_ERR.lignes].map(x=>x.id)), ops=[]; let n=0;
     for(const a of choix){ const o={id:String(uid()),date:td(),type:a.type,donnees:JSON.stringify(a.d)}; const d=a.type==='tache'&&!a.d.proj?{...a.d,proj:PROJ_FIN}:a.d; if(await JV_OPS[a.type](o,d,[])){ n++; ops.push(o); } }
     refreshActive(); render(); if(ops.some(o=>JV_TOUCHE_TACHES.includes(o.type)))await saveToSheets();
     const neufs=[JP_CAR,JP_ERR].map(T=>[T,T.lignes.filter(x=>!avJ.has(x.id)).map(x=>x.id)]);
     offerUndo(`${n} changement${n>1?'s':''} appliqué${n>1?'s':''}`,async()=>{
       if(ops.some(o=>JV_TOUCHE_TACHES.includes(o.type))){ allTasks=JSON.parse(avT); refreshActive(); render(); await saveToSheets(); }
+      if(ops.some(o=>JV_COACH.includes(o.type)))await coRemettre(photo);
       for(const o of ops)if(o.type==='note')await JV_OPS.annuler({},{ref:o.id},ops);
       if(ops.some(o=>o.type==='fiche'||o.type==='priorites'))await jvRegler({fiche:avC.fiche,priorites:avC.priorites});
       for(const [T,l] of neufs)for(const id of l)await T.retirer(id);
@@ -12217,21 +12284,24 @@ async function jvRevues(){
 }
 
 // ── La page ──
+const JV_NOMS={revue:'Revue de la semaine',coach_semaine:'La semaine du coach',coach_menu:'Le menu de la semaine',coach_bilan:'Le point avec le coach'};
+const jvTitre=x=>JV_NOMS[x.type]||(x.type==='coach_repas'?'Estimer : '+(jvJson(x.texte,{}).texte||'un repas'):x.texte);
+// Une demande, sa réponse et ce qu'il propose. « detail » : de quoi juger avant de valider.
+function jvEchange(x,detail){ const ac=jvActions(x);
+    return `<article class="jv-x"><div class="jv-xq">${tdEsc(jvTitre(x))}<span>${jvDateFr(x.date,td())}${JV_ETATS[x.etat]?' · '+JV_ETATS[x.etat]:''}</span></div>
+      ${x.reponse?`<div class="jv-xr md">${mdRender(x.reponse.replace(/!\[/g,'['))}</div>`:''}
+      ${ac.length?`<div class="jv-xa">${ac.map((a,i)=>x.etat==='a_valider'?`<label class="jv-c"><input type="checkbox"${jvEcartees.has(x.id+':'+i)?'':' checked'} onchange="jvCocher('${tdEsc(x.id)}:${i}',this.checked)"> ${tdEsc(JV_DIRE[a.type](a.d))}</label>`:`<div class="clo-p">${tdEsc(JV_DIRE[a.type](a.d))}</div>`).join('')}${x.etat==='a_valider'&&detail||''}
+        ${x.etat==='a_valider'?`<div class="clo-g"><button class="btn-nav" onclick="jvTrancher('${tdEsc(x.id)}',true)">Valider</button><button class="clo-b" onclick="jvTrancher('${tdEsc(x.id)}',false)">Non merci</button></div>`:''}</div>`:''}</article>`; }
 const JV_ETATS={nouvelle:'envoi…',partie:'il réfléchit…',echec:'sans réponse',a_valider:'à valider',validee:'validé',refusee:'laissé de côté'};
 function renderJarvis(){
   const el=document.getElementById('jvPage'); if(!el)return;
   const q=(document.getElementById('jvQ')||{}).value||'', f=document.getElementById('jvFiche'), saisie=f&&f.dataset.sale?f.value:null, focus=document.activeElement&&document.activeElement.id;
   const l=JV_DEM.lignes.filter(x=>!/^jp_/.test(x.type)).sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,20);
-  const echange=x=>{ const ac=jvActions(x);
-    return `<article class="jv-x"><div class="jv-xq">${tdEsc(x.type==='revue'?'Revue de la semaine':x.texte)}<span>${jvDateFr(x.date,td())}${JV_ETATS[x.etat]?' · '+JV_ETATS[x.etat]:''}</span></div>
-      ${x.reponse?`<div class="jv-xr md">${mdRender(x.reponse.replace(/!\[/g,'['))}</div>`:''}
-      ${ac.length?`<div class="jv-xa">${ac.map((a,i)=>x.etat==='a_valider'?`<label class="jv-c"><input type="checkbox"${jvEcartees.has(x.id+':'+i)?'':' checked'} onchange="jvCocher('${tdEsc(x.id)}:${i}',this.checked)"> ${tdEsc(JV_DIRE[a.type](a.d))}</label>`:`<div class="clo-p">${tdEsc(JV_DIRE[a.type](a.d))}</div>`).join('')}
-        ${x.etat==='a_valider'?`<div class="clo-g"><button class="btn-nav" onclick="jvTrancher('${tdEsc(x.id)}',true)">Valider</button><button class="clo-b" onclick="jvTrancher('${tdEsc(x.id)}',false)">Non merci</button></div>`:''}</div>`:''}</article>`; };
   el.innerHTML=`<div class="fi-h"><h2>Jarvis</h2><button class="clo-b" onclick="openJarvis()">⚙ Réglages et état</button></div>
     <form class="cap" onsubmit="jvPoser(event)"><input type="text" id="jvQ" placeholder="Une question, ou ce que tu veux changer" autocomplete="off" aria-label="Question à Jarvis" value="${tdEsc(q)}"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>
     ${jvBranche()?`<div class="clo-h jv-id">${JV_IDEES.map((t,i)=>`<button class="clo-b" type="button" onclick="jvDemander('question',JV_IDEES[${i}])">${t}</button>`).join('')}</div>`
       :`<div class="fi-t">L'assistant n'est pas encore branché. Il tourne sur ton abonnement Claude, sans clé à payer : c'est l'étape 2 du <a href="${JV_GUIDE}" target="_blank" rel="noopener">guide du serveur</a>.</div>`}
-    ${l.map(echange).join('')}
+    ${l.map(x=>jvEchange(x,jvActions(x).map(coDetail).join(''))).join('')}
     <div class="mh-sec">Ce que Jarvis sait de toi</div>
     <div class="clo-p">Quelques lignes jointes à chaque question : tes contraintes, tes habitudes, ce qui compte. Il peut proposer d'en ajouter ; rien ne s'y écrit sans toi.</div>
     <textarea id="jvFiche" class="clo-in" rows="7" placeholder="- Je travaille du lundi au vendredi, 9 h – 18 h&#10;- Le mercredi soir est pris&#10;- Je préfère une grosse tâche par jour à cinq petites" oninput="this.dataset.sale=1">${tdEsc(saisie==null?jvCfg().fiche:saisie)}</textarea>
@@ -12402,6 +12472,7 @@ async function santeSync(dire){
     let ok=true;
     if(points.length){ points.forEach(v=>{ const i=mesVals.findIndex(x=>x.id===v.id); if(i>=0)mesVals[i]=v; else mesVals.push(v); }); cacheSet('mesVals',mesVals); ok=await sheetBatchUpsert('metrics',points.map(mesValRow)); }
     const p=points.filter(x=>x.key==='poids'&&x.date>=plusDays(-3)).sort((a,b)=>b.date.localeCompare(a.date))[0]; if(p)await mesPoidsVersSport(p.date,p.value);
+    try{ if(santeJeton)await santeSeances(); await coBonusAuto(); }catch(e){ console.warn('santé, séances',e); }     // un plus : son absence ne gêne rien
     if(rates.length){
       santeMsg=(SANTE_RAISONS[cause.raison]||`Pas lu : ${rates.map(k=>SANTE_DEFS[k].label.toLowerCase()).join(', ')}. ${cause.code?`Google répond : « ${String(cause.message).slice(0,240)} »`:'La connexion n\'a pas abouti.'}`)+(cause.code?` (${[cause.code,cause.raison].filter(Boolean).join(' ')})`:'');
       if(/^https:\/\/([\w-]+\.)*google\.com\//.test(cause.lien||''))santeLien=cause.lien; }
@@ -27829,6 +27900,8 @@ function sportLogFor(date){return sportLogs.find(l=>l.date===date)||null;}
 // ── render ──────────────────────────────────────────
 async function renderSportPage(){
   if(!sportLoaded){showLoad(true);try{await loadSportData();}catch(e){}showLoad(false);}
+  if(!mesLoaded&&accessToken&&!coMesures){ coMesures=true; loadMetrics().then(coRedessiner,()=>{}).finally(()=>{ coMesures=false; }); }
+  coTete(); coMot(); coQuestion(); coSemaineRendre(); coAssiette(); coCorps(); coProfilRendre();
   renderSportBanner();
   renderSportWeek();
   renderSportBonus();
@@ -27906,7 +27979,7 @@ function renderSportBonus(){
   const bonus=p&&p.bonus?p.bonus:'';
   const done=!!(log&&log.bonusDone);
   if(!bonus){
-    el.innerHTML=`<div class="sp-bonus empty"><span class="sp-bonus-ico">✨</span><span class="sp-bonus-txt">Pas d'activité bonus aujourd'hui — demande-la à Claude, ou ajoute-la via « Définir le programme ».</span></div>`;
+    el.innerHTML=`<div class="sp-bonus empty"><span class="sp-bonus-ico">✨</span><span class="sp-bonus-txt">Pas d'activité bonus aujourd'hui.</span></div>`;
     return;
   }
   el.innerHTML=`<div class="sp-bonus${done?' done':''}">
@@ -27964,8 +28037,7 @@ function renderSportBanner(){
   const weekDone=sportLogs.filter(l=>weekDates.includes(l.date)&&(l.status==='done'||l.status==='partial')).length;
   const month=today.slice(0,7);
   const monthDone=sportLogs.filter(l=>l.date.startsWith(month)&&(l.status==='done'||l.status==='partial')).length;
-  const weights=sportLogs.filter(l=>l.weight>0).sort((a,b)=>a.date.localeCompare(b.date));
-  const lastW=weights.length?weights[weights.length-1].weight:null;
+  const weights=coPesees(), lastW=weights.length?weights[weights.length-1].weight:null;
   let planned=0,honored=0;
   for(let i=0;i<14;i++){const x=new Date();x.setDate(x.getDate()-i);const ds=sportYmd(x);const p=sportPlanFor(ds);if(p&&!/repos/i.test(p.type)){planned++;const l=sportLogFor(ds);if(l&&(l.status==='done'||l.status==='partial'))honored++;}}
   const adh=planned?Math.round(honored/planned*100):0;
@@ -27976,7 +28048,7 @@ function renderSportBanner(){
         <button class="sp-goal" onclick="sportSetGoal(1)" title="Objectif hebdomadaire +1">+</button></div></div>
       <div class="fit-kpi"><div class="fit-kpi-lbl">Ce mois</div><div class="fit-kpi-val green">${monthDone}</div><div class="fit-kpi-sub">séances réalisées</div></div>
       <div class="fit-kpi"><div class="fit-kpi-lbl">Adhérence 14j</div><div class="fit-kpi-val" style="color:${adh>=70?'var(--green)':adh>=40?'var(--warn)':'var(--danger)'}">${planned?adh+'%':'—'}</div><div class="fit-kpi-sub">${honored}/${planned} prévus honorés</div></div>
-      <div class="fit-kpi"><div class="fit-kpi-lbl">Poids</div><div class="fit-kpi-val">${lastW?lastW+'<span style="font-size:0.7rem;opacity:0.4"> kg</span>':'—'}</div><div class="fit-kpi-sub">${lastW?'dernière pesée':'aucune pesée'}</div></div>
+      <div class="fit-kpi"><div class="fit-kpi-lbl">Poids</div><div class="fit-kpi-val">${lastW?coFr(lastW)+'<span style="font-size:0.7rem;opacity:0.4"> kg</span>':'—'}</div><div class="fit-kpi-sub">${lastW?'dernière pesée':'aucune pesée'}</div></div>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:0.5rem"><button class="fit-btn" style="font-size:0.5rem" onclick="reloadSportData()">↺ Rafraîchir</button></div>`;
 }
@@ -28101,12 +28173,13 @@ function renderSportToday(){
   const p=sportPlanFor(today);
   const el=document.getElementById('sportToday');
   if(!p){
-    el.innerHTML=`<div class="sp-today"><div class="fit-empty">Pas encore de programme pour aujourd'hui.<br><br>Demande à Claude ce soir :<br><b style="color:var(--text-mid)">« fais-moi mon programme de demain »</b><br><br><button class="fit-btn" onclick="openSportPlanModal('${today}')">Définir manuellement</button></div></div>`;
+    el.innerHTML=coJourSeance(today)?coApercu(today):`<div class="sp-today"><div class="fit-empty">Rien de prévu aujourd'hui.<br><br><button class="fit-btn" onclick="openSportPlanModal('${today}')">Écrire une séance</button></div></div>`;
     return;
   }
   const col=sportTypeColor(p.type);
   const existing=sportExisting();
   const items=sportParseProgram(p.content);
+  const conseil=t=>{ const c=coPret()?coConseil(t,today):''; return c?`<span class="co-cons">${tdEsc(c)}</span>`:''; };
   const body=items.length?items.map(it=>{
     if(it.type==='head') return `<h4>${sportExBold(it.text)}</h4>`;
     if(it.type==='p')    return `<p>${sportExBold(it.text)}</p>`;
@@ -28121,7 +28194,7 @@ function renderSportToday(){
     return `<div class="sp-ex-row${gene?' gene':''}">
       <button class="sp-ex-status st-${status||'none'}" onclick="sportCycleEx(${i})" title="Statut : fait → partiel → pas fait">${SP_EX_ICON[status]}</button>
       <div class="sp-ex-txt">${sportExBold(it.text)}
-        ${prec?`<span class="sp-ex-prev" title="Dernière charge tenue, le ${sportEsc(prec.date)}">dernier : ${prec.kg} kg</span>`:''}</div>
+        ${prec?`<span class="sp-ex-prev" title="Dernière charge tenue, le ${sportEsc(prec.date)}">dernier : ${prec.kg} kg</span>`:''}${conseil(it.text)}</div>
       <button class="sp-ex-gene${gene?' on':''}" onclick="sportToggleGene(${i})" title="Signaler une gêne ou une douleur sur ce mouvement">⚠</button>
       <input class="sp-ex-w" data-spexw="${i}" type="text" inputmode="decimal" placeholder="kg" value="${sportEsc(weight)}">
     </div>`;
@@ -28228,7 +28301,7 @@ async function saveSportLog(){
   if(!status && marked.length){
     status=marked.every(s=>s==='done')?'done':marked.every(s=>s==='skipped')?'skipped':'partial';
   }
-  if(!status){alert("Indique le statut de la séance (ou d'au moins un exercice).");return;}
+  if(!status){alert("Indique le statut de la séance (ou d'au moins un exercice).");return false;}
   const log={date:today,status,
     exercises:exercises.length?JSON.stringify(exercises):'',
     feeling:(sportDraft.feeling??ex?.feeling)||0,
@@ -28246,8 +28319,9 @@ async function saveSportLog(){
   else if(okP===false)toast('Séance enregistrée, mais le poids n\'est pas parti dans Mesures','err');
   sportDraft={status:null,feeling:null,weight:null,comment:null};
   sportExDraft={};
-  toast('Retour enregistré ✓','ok');
-  renderSportPage();
+  if(okL)toast('Retour enregistré ✓','ok');
+  if(okL)await coApres(log);
+  renderSportPage(); return !!okL;
 }
 
 function renderSportTomorrow(){
@@ -28270,7 +28344,7 @@ function renderSportTomorrow(){
       </div></div>`;
   }else{
     el.innerHTML=`${hdr}
-      <div class="sp-tom"><div class="sp-tom-info"><div class="sp-tom-title" style="color:var(--text-mid)">Pas encore de programme</div><div class="sp-tom-meta">Demande à Claude « fais-moi mon programme de demain » — ou définis-le toi-même</div></div>
+      <div class="sp-tom"><div class="sp-tom-info"><div class="sp-tom-title" style="color:var(--text-mid)">Pas encore de programme</div><div class="sp-tom-meta">« Remplir les jours vides » s'en charge, ou écris-la toi-même</div></div>
       <button class="fit-btn" onclick="openSportPlanModal('${tom}')">+ Définir</button></div>`;
   }
 }
@@ -28362,7 +28436,7 @@ function sportWeightChart(w,wd,h){
 }
 function renderSportWeight(){
   const el=document.getElementById('sportWeight');
-  const w=sportLogs.filter(l=>l.weight>0).sort((a,b)=>a.date.localeCompare(b.date));
+  const w=coPesees();
   if(w.length<2){el.innerHTML='';return;}
   const d30=w.filter(x=>dayDiff(x.date)>=-30);
   const delta=d30.length>1?d30[d30.length-1].weight-d30[0].weight:null;
@@ -28401,6 +28475,287 @@ async function saveSportPlan(){
   toast(okP?'Programme enregistré ✓':"ÉCHEC de l'enregistrement — réessaie", okP?'ok':'err');
   renderSportPage();
 }
+
+
+// ════════════════════════════════════════════════════
+// COACH — la séance, l'assiette, les progrès
+// ════════════════════════════════════════════════════
+// Les calculs sont dans le bloc commun : l'appli et Telegram donnent donc le
+// même chiffre. Tout marche sans l'assistant ; quand il est branché, il propose
+// et tu valides. Le sport reste dans sport_plan et sport_log, comme avant.
+const REPAS=tableau('repas','Coach, repas',['id','date','moment','texte','kcal','prot','statut','updated_at']);
+const CO_LIGNES=tableau('sport_program','Coach, ligne directrice',['date','description']);
+const CO_MOMENTS=[['matin','Matin','🌅'],['midi','Midi','☀️'],['gouter','Goûter','🍏'],['soir','Soir','🌙']];
+const CO_VUES=[['jour','Aujourd\'hui'],['semaine','Semaine'],['assiette','Assiette'],['progres','Progrès'],['profil','Profil']];
+const LS_COACH='kanban_coach_vue', LS_GUIDE='kanban_coach_guide', LS_VUES_SANTE='kanban_sante_seances';
+let coVue=(()=>{ try{ const v=localStorage.getItem(LS_COACH); return CO_VUES.some(x=>x[0]===v)?v:'jour'; }catch(e){ return 'jour'; } })();
+let coOpts={}, coDate='', coEdit='', coMesures=false;
+const coP=()=>coProfil(jvCfg().coach), coPret=()=>!!jvCfg().coach;
+const coPts=k=>{ const l=mesVals.filter(v=>v.key===k&&v.value>0).map(v=>[v.date,v.value]); return l.length||k!=='poids'?l:sportLogs.filter(x=>x.weight>0).map(x=>[x.date,x.weight]); };
+const coPesees=()=>coPts('poids').map(([date,weight])=>({date,weight})).sort((a,b)=>a.date.localeCompare(b.date));
+const coLe=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const coPasMoy=()=>coPasMoyens(coPts('pas'),td());
+const coBesoin=()=>coPret()?coCible({p:coP(),auj:td(),poids:coPts('poids'),pas:coPts('pas'),logs:sportLogs,repas:REPAS.lignes}):null;
+const coEtat=date=>coForme({auj:date||td(),logs:sportLogs,plans:sportPlans,sommeil:coPts('sommeil')});
+// La séance que le coach ferait ce jour-là.
+function coFaire(date,o){ const s=coSeance({auj:date,p:coP(),logs:sportLogs,plans:sportPlans.filter(x=>x.date<date),forme:coEtat(date),pas:coPasMoy(),...o});
+  return {date:s.date,type:s.type,duration:s.duration,title:s.title,content:s.content,bonus:s.bonus}; }
+const coJourSeance=date=>coP().jours.includes(jvJourSem(date));
+const coRepos=p=>/repos/i.test((p||{}).type||'');
+
+function coAller(v){ coVue=v; try{ localStorage.setItem(LS_COACH,v); }catch(e){} renderSportPage(); const e=document.getElementById('pagesport'); if(e)e.scrollTop=0; }
+function coTete(){
+  document.getElementById('coTete').innerHTML=`<div class="fi-h"><h2>Coach</h2><div class="co-ong" role="tablist">${CO_VUES.map(([k,l])=>`<button role="tab" aria-selected="${k===coVue}" class="${k===coVue?'on':''}" onclick="coAller('${k}')">${l}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('#pagesport [data-co]').forEach(s=>{ s.hidden=s.dataset.co!==coVue; }); }
+// Redessiner sans rien perdre de ce qui s'écrit : la saisie, le champ, le curseur.
+function coRedessiner(){ if(curPage!=='sport')return; const a=document.activeElement, dans=a&&a.closest&&a.closest('#pagesport')&&isTyping(a), q=!dans?'':a.id?'#'+a.id:a.dataset.spexw!=null?`#pagesport [data-spexw="${a.dataset.spexw}"]`:'', v=dans?a.value:'', k=dans?a.selectionStart:null;
+  sportCaptureExInputs(); renderSportPage(); const e=q&&document.querySelector(q); if(!e||e===a)return; if(e.value!==v)e.value=v; e.focus({preventScroll:true}); try{ if(k!=null)e.setSelectionRange(k,k); }catch(x){} }
+
+// ── Aujourd'hui ──
+const CO_ETATS={pleine:['En forme','ok'],legere:['Séance allégée','doux'],reprise:['Reprise en douceur','doux']};
+function coMot(){
+  const el=document.getElementById('coMot'); if(!el)return; const j=td(), p=sportPlanFor(j), l=sportLogFor(j), fait=l&&l.status, f=coEtat(j), E=CO_ETATS[f.niveau];
+  const vu=coVueSante(), H=[];
+  if(!coPret())H.push(`<div class="co-carte appel"><div><b>Fais connaissance avec ton coach</b><span>Une minute : tes jours, ton matériel, ta taille, ton objectif. ${CO_LIGNES.lignes.length?'Ta ligne directrice remplit déjà une partie des cases.':'Sans cela, il propose une séance type.'}</span></div><button class="btn-nav" onclick="coAller('profil')">Remplir mon profil</button></div>`);
+  if(vu)H.push(`<div class="co-carte"><div><b>Google Health a vu ${vu.min} min${vu.nom?` (${tdEsc(vu.nom)})`:''}, ${jvDateFr(vu.date,j)} à ${heureFr(vu.heure)}${vu.fc?`, pouls moyen ${vu.fc}`:''}</b><span>C'était ta séance ?</span></div><div class="clo-g"><button class="btn-nav" onclick="coSanteOui()">Oui, la noter</button><button class="clo-b" onclick="coSanteNon()">Non</button></div></div>`);
+  if(fait){ const s=coProchaine(); H.push(`<div class="co-carte"><div><b>${fait==='skipped'?'Séance notée, sans drame.':'Séance notée ✓'}</b><span>${s?`Prochaine : ${jvDateFr(s.date,j)}, ${tdEsc(s.title)}.`:'La suite n\'est pas encore programmée.'}</span></div>${s?'':'<button class="clo-b" onclick="coRemplir()">Remplir la semaine</button>'}</div>`); }
+  else{ const repos=p?coRepos(p):!coJourSeance(j), o=coOpts.date===j?coOpts:{}, ch=(k,v,t)=>`<button class="clo-b${o[k]===v?' on':''}" onclick="coAdapter('${k}',${typeof v==='string'?`'${v}'`:v})">${t}</button>`, autre=coP().lieu==='machines'?ch('lieu','maison','🏠 À la maison'):ch('lieu','machines','🏋 En salle');
+    H.push(`<div class="co-carte"><div><b><i class="co-pt ${repos?'':E[1]}"></i>${repos?'Repos aujourd\'hui':E[0]}</b><span>${repos?'Récupérer fait partie du plan. Une petite séance reste possible.':f.raisons.length?f.raisons.map(tdEsc).join(' '):'Rien ne freine : séance normale.'}</span></div>
+      ${repos?'':`<button class="btn-nav" onclick="coCommencer()">${coGuideLu()?'▶ Reprendre la séance':'▶ Commencer'}</button>`}
+      <div class="clo-h co-large">${ch('minutes',15,'⏱ 15 min')}${ch('minutes',20,'⏱ 20 min')}${autre}${repos?'':ch('leger',true,'🪶 Plus léger')+'<button class="clo-b" onclick="coAutre()">↻ Une autre</button>'}</div></div>`); }
+  el.innerHTML=H.join(''); }
+const coProchaine=()=>sportPlans.filter(x=>x.date>td()&&!coRepos(x)).sort((a,b)=>a.date.localeCompare(b.date))[0];
+async function coPoser(s,msg){ const av=sportPlanFor(s.date), copie=av?{...av}:null; sportExDraft={}; coGuideFin();
+  const ok=await sportUpsertPlan(s); renderCurrentPage(); if(!ok&&accessToken)toast('Séance gardée ici, pas encore envoyée','err');
+  if(msg)offerUndo(msg,async()=>{ if(copie)await sportUpsertPlan(copie); else{ sportPlans=sportPlans.filter(x=>x.date!==s.date); await sheetUpsertByKey('sport_plan',s.date,[s.date,SPORT_DELETED,'','','','']); } coOpts={}; renderCurrentPage(); }); return ok; }
+const coLettreDe=p=>(/^Séance ([ABC])\b/.exec((p||{}).title||'')||[])[1];
+async function coAdapter(k,v){ const j=td(), o=coOpts.date===j?{...coOpts}:{date:j}; if(o[k]===v)delete o[k]; else o[k]=v; coOpts=o; const {date,...reste}=o, l=coLettreDe(sportPlanFor(j)); await coPoser(coFaire(j,{...reste,...(l?{lettre:l}:{})}),'Séance adaptée'); }
+async function coAutre(){ const j=td(), l=coLettreDe(sportPlanFor(j)||coFaire(j)), {date,...reste}=coOpts.date===j?coOpts:{}; await coPoser(coFaire(j,{...reste,lettre:'ABC'[('ABC'.indexOf(l)+1)%3]}),'Autre séance'); }
+async function coGarder(){ await coPoser(coFaire(td()),'Séance programmée'); }
+// Ce que la page montre quand rien n'est encore programmé.
+function coApercu(date){ const s=coFaire(date), E=sportParseProgram(s.content).filter(x=>x.type==='ex');
+  return `<div class="sp-today"><div class="sp-today-hdr"><span class="sp-type-badge" style="color:var(--accent);border:1px solid var(--accent)">Proposée</span><span class="sp-dur">⏱ ${s.duration} min</span></div><div class="sp-today-title">${tdEsc(s.title)}</div>
+    <div class="sp-content"><ul>${E.map(x=>`<li>${sportExBold(x.text)}${x.sugg?` · ${coFr(+x.sugg)} kg`:''}</li>`).join('')}</ul></div><div class="clo-h"><button class="clo-b" onclick="coGarder()">Garder cette séance</button><button class="clo-b" onclick="openSportPlanModal('${date}')">L'écrire moi-même</button></div></div>`; }
+// Le conseil sous chaque mouvement : pourquoi cette charge.
+function coConseil(txt,date){ const c=coCle(txt), k=Object.keys(CO_EXOS).find(i=>coCle(CO_EXOS[i][0])===c), h=coHisto(sportLogs); if(!k&&!h.some(e=>e.cle===c&&e.kg))return ''; const s=coSchema(txt); return coCharge(k?CO_EXOS[k]:[coNom(txt),'machines',s.reps||10,2.5],h,date,{leger:coEtat(date).leger,kb:coP().kb}).note||''; }
+// Après une séance notée : les suivantes prennent les nouvelles charges, l'habitude se coche.
+async function coApres(log){
+  if(!coPret())return; const p=coP();
+  if(coFait(log)&&p.habSeance)coHabitude(p.habSeance,log.date);
+  const cles=coHisto([log]).map(e=>e.cle); if(!cles.length)return; const maj=[];
+  sportPlans.filter(x=>x.date>log.date&&dayDiff(x.date)<=10&&!coRepos(x)).forEach(x=>{ const n=coReviser(x.content,sportLogs,x.date,{kb:p.kb,cles}); if(n!==x.content){ x.content=n; maj.push(x); } });
+  if(maj.length&&await sheetBatchUpsert('sport_plan',maj.map(x=>[x.date,x.type,String(x.duration||''),x.title,x.content,x.bonus||''])))toast(`Charges ajustées pour ${jvDateFr(maj[0].date,td())}`,'ok'); }
+function coHabitude(id,date){ const h=habits.find(x=>String(x.id)===String(id)); if(!h||habitsLog.some(l=>String(l.habit_id)===String(h.id)&&l.date===date))return; toggleHabit(h.id,date); }
+
+// ── La séance guidée ──
+// Une série à la fois, le repos se décompte tout seul. Tout est gardé à chaque
+// geste : l'écran peut se verrouiller, la page se fermer, on reprend au même endroit.
+let coG=null, coTic=null, coVeille=null, coSon=null;
+function coGuideLu(){ try{ const g=JSON.parse(localStorage.getItem(LS_GUIDE)||'null'); return g&&g.date===td()?g:null; }catch(e){ return null; } }
+function coGuideNote(){ try{ localStorage.setItem(LS_GUIDE,JSON.stringify(coG)); }catch(e){} }
+function coGuideFin(){ coG=null; try{ localStorage.removeItem(LS_GUIDE); }catch(e){} }
+function coEtapes(contenu){
+  const blocs=[]; sportParseProgram(contenu).forEach(it=>{ if(it.type==='head')blocs.push({t:it.text,x:[]}); else if(it.type==='ex'){ if(!blocs.length)blocs.push({t:'',x:[]}); blocs[blocs.length-1].x.push(it); } });
+  const out=[]; blocs.forEach(b=>{ const r=/(\d+)\s*s\s*de\s*repos|repos\s*(?:de\s*)?(\d+)\s*s/i.exec(b.t), repos=r?+(r[1]||r[2]):75, tours=/(\d+)\s*tours/i.exec(b.t), duo=/duo|enchaîne|circuit/i.test(b.t)||!!tours;
+    const x=b.x.map(it=>{ const s=/(\d+)\s*[x×]\s*(\d+)\s*(s|sec|min)?\b/i.exec(it.text.replace(/\*\*/g,'')); return {i:it.idx,nom:coNom(it.text),n:Math.min(10,s?+s[1]:tours?+tours[1]:1),reps:s?+s[2]:0,sec:s&&s[3]?+s[2]*(s[3].toLowerCase()==='min'?60:1):0,texte:it.text.replace(/\*\*/g,'')}; });
+    const e=(y,k,rp)=>out.push({i:y.i,nom:y.nom,k,n:y.n,reps:y.reps,sec:y.sec,texte:y.texte,repos:rp});
+    if(duo){ const m=Math.max(0,...x.map(y=>y.n)); for(let k=1;k<=m;k++){ const la=x.filter(y=>y.n>=k); la.forEach((y,q)=>e(y,k,q===la.length-1?repos:0)); } } else x.forEach(y=>{ for(let k=1;k<=y.n;k++)e(y,k,repos); }); });
+  return out; }
+async function coCommencer(){
+  const j=td(); let p=sportPlanFor(j); if(!p||coRepos(p)){ await coPoser(coFaire(j)); p=sportPlanFor(j); }
+  const g=coGuideLu(); if(g&&g.contenu===p.content)coG=g; else{ const et=coEtapes(p.content); if(!et.length)return toast('Cette séance n\'a pas de mouvement à suivre','info');
+    const kg={}; sportParseProgram(p.content).filter(x=>x.type==='ex').forEach(x=>{ kg[x.idx]=x.sugg||((sportExDernier(x.text,j)||{}).kg||''); }); coG={date:j,contenu:p.content,titre:p.title||'Séance',et,at:0,kg,st:{},gene:{},debut:Date.now(),repos:0,tenue:0}; coGuideNote(); }
+  try{ coSon=coSon||new (window.AudioContext||window.webkitAudioContext)(); coSon.resume(); }catch(e){}
+  modalOuvre('coGuide'); coVeiller(); coDessiner(); clearInterval(coTic); coTic=setInterval(coBattre,250); }
+async function coVeiller(){ try{ if(navigator.wakeLock&&!document.hidden)coVeille=await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&coTic)coVeiller(); });
+function coQuitter(){ clearInterval(coTic); coTic=null; if(coVeille){ coVeille.release().catch(()=>{}); coVeille=null; } modalFerme('coGuide'); renderCurrentPage(); }
+function coBip(){ try{ navigator.vibrate&&navigator.vibrate([180,80,180]); }catch(e){} try{ const o=coSon.createOscillator(), g=coSon.createGain(); o.frequency.value=880; g.gain.setValueAtTime(0.18,coSon.currentTime); g.gain.exponentialRampToValueAtTime(0.001,coSon.currentTime+0.5); o.connect(g); g.connect(coSon.destination); o.start(); o.stop(coSon.currentTime+0.5); }catch(e){} }
+const coReste=t=>Math.max(0,Math.ceil((t-Date.now())/1000)), coMinSec=s=>s<60?String(s):`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function coBattre(){ if(!coG)return; const e=document.getElementById('coChrono');
+  if(coG.repos){ if(Date.now()>=coG.repos){ coG.repos=0; coGuideNote(); coBip(); return coDessiner(); } if(e)e.textContent=coMinSec(coReste(coG.repos)); }
+  else if(coG.tenue){ if(Date.now()>=coG.tenue){ coG.tenue=0; coBip(); return coSerie(true); } if(e)e.textContent=coMinSec(coReste(coG.tenue)); } }
+function coSerie(ok){ const x=coG.et[coG.at]; if(!x)return; coG.tenue=0; const s=coG.st[x.i]=coG.st[x.i]||{ok:0,ko:0}; ok?s.ok++:s.ko++; coG.at++; coG.repos=x.repos&&coG.at<coG.et.length?Date.now()+x.repos*1000:0; coGuideNote(); coDessiner(); }
+function coPasser(){ const x=coG.et[coG.at]; if(!x)return; const s=coG.st[x.i]=coG.st[x.i]||{ok:0,ko:0}; s.ko++; coG.tenue=0; coG.et=coG.et.filter((e,k)=>k<coG.at||e.i!==x.i); coG.repos=0; coGuideNote(); coDessiner(); }
+function coRetour(){ if(coG.repos){ coG.repos=0; coGuideNote(); return coDessiner(); } }
+function coKg(d){ const x=coG.et[coG.at]; const e=Object.values(CO_EXOS).find(y=>coCle(y[0])===coCle(x.nom)), pas=e&&e[3]&&e[3]<2.5?e[3]:2.5; coG.kg[x.i]=String(Math.max(0,Math.round((coNb(coG.kg[x.i])+d*pas)*100)/100)||''); coGuideNote(); coDessiner(); }
+function coDessiner(){
+  const el=document.getElementById('coGuideCorps'), g=coG; if(!el||!g)return; const x=g.et[g.at], fini=!x, tot=g.et.length, barre=`<div class="co-barre"><i style="width:${Math.round(g.at/Math.max(1,tot)*100)}%"></i></div>`;
+  if(fini){ const m=Math.max(1,Math.round((Date.now()-g.debut)/60000)); if(!g.duree){ g.duree=m; coGuideNote(); }
+    el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Terminé, ${g.duree} min</div><div class="co-g-n">Comment tu te sens ?</div><div class="sp-feeling">${SP_RESSENTIS.map((e,k)=>`<button class="sp-feel-btn${g.feel===k+1?' sel':''}" onclick="coG.feel=${k+1};coGuideNote();coDessiner()">${e}</button>`).join('')}</div>
+      <textarea class="clo-in" id="coGCom" rows="2" placeholder="Un mot pour la prochaine fois (facultatif)" oninput="coG.com=this.value;coGuideNote()">${tdEsc(g.com||'')}</textarea><button class="btn-nav co-g-ok" onclick="coEnregistrer()">Enregistrer la séance</button></div>`; return; }
+  if(g.repos){ const s=g.et[g.at]; el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Repos</div><div class="co-g-t" id="coChrono">${coMinSec(coReste(g.repos))}</div><div class="co-g-s">Ensuite : ${tdEsc(s.nom)}, série ${s.k} sur ${s.n}</div><div class="co-g-b"><button class="clo-b" onclick="coG.repos+=15000;coGuideNote();coBattre()">+ 15 s</button><button class="btn-nav" onclick="coRetour()">J'y retourne</button></div></div>`; return; }
+  const kg=coNb(g.kg[x.i]), prec=sportExDernier(x.texte,g.date), leste=kg>0||prec||Object.values(CO_EXOS).some(y=>coCle(y[0])===coCle(x.nom)&&y[3]);
+  el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Série ${x.k} sur ${x.n}${x.repos?'':' · enchaîne ensuite'}</div><div class="co-g-n">${tdEsc(x.nom)}</div>
+    <div class="co-g-t" id="coChrono">${x.sec?coMinSec(g.tenue?coReste(g.tenue):x.sec):x.reps||'✓'}</div><div class="co-g-s">${x.sec?'secondes à tenir':x.reps?'répétitions':tdEsc(x.texte)}</div>
+    ${leste?`<div class="co-g-kg"><button onclick="coKg(-1)" aria-label="Moins lourd">−</button><label><input id="coGKg" ${CHAMP_DEC} value="${kg?coFr(kg):''}" placeholder="?" aria-label="Charge en kilos" oninput="coG.kg[${x.i}]=String(nbFr(this.value,0)||'');coGuideNote()" onfocus="this.select()"> kg</label><button onclick="coKg(1)" aria-label="Plus lourd">+</button></div>`:''}
+    <div class="co-g-s">${prec?`Dernière fois : ${coFr(prec.kg)} kg. `:''}${tdEsc(coConseil(x.texte,g.date))}</div>
+    ${x.sec&&!g.tenue?`<button class="btn-nav co-g-ok" onclick="coG.tenue=Date.now()+${x.sec*1000};coDessiner()">▶ Démarrer</button>`:`<button class="btn-nav co-g-ok" onclick="coSerie(true)">✓ Série faite</button>`}
+    <div class="co-g-b"><button class="clo-b" onclick="coSerie(false)">Pas toutes</button><button class="clo-b" onclick="coPasser()">Passer ce mouvement</button><button class="clo-b${g.gene[x.i]?' on':''}" onclick="coG.gene[${x.i}]=!coG.gene[${x.i}];coGuideNote();coDessiner()">⚠ Gêne</button></div></div>`; }
+async function coEnregistrer(){
+  const g=coG, ex=sportParseProgram(g.contenu).filter(x=>x.type==='ex'); sportExDraft={}; ex.forEach(x=>{ const s=g.st[x.idx]; sportExDraft[x.idx]={status:!s||!s.ok?'skipped':s.ko?'partial':'done',weight:String(g.kg[x.idx]||''),gene:!!g.gene[x.idx]}; });
+  sportDraft={status:null,feeling:g.feel||null,weight:null,comment:g.com||null};
+  // Les champs de la page portent encore les charges prévues : on les remet au vrai avant d'enregistrer.
+  renderSportToday(); renderSportLogger(); if(curPage==='today')renderTodaySport();
+  const ok=await saveSportLog(); if(ok===false)return; coGuideFin(); coQuitter(); if(curPage==='today'){ renderTodayPage(); updateHStats(); } }
+
+// ── Ce que Google Health a vu ──
+const coSanteListe=()=>{ try{ const v=JSON.parse(localStorage.getItem(LS_VUES_SANTE)||'{}'); return {l:Array.isArray(v.l)?v.l:[],non:Array.isArray(v.non)?v.non:[]}; }catch(e){ return {l:[],non:[]}; } };
+function coVueSante(){ const v=coSanteListe(); return v.l.filter(s=>s.date>=plusDays(-3)&&s.date<=td()&&s.min>=10&&!v.non.includes(s.id)&&!(sportLogFor(s.date)||{}).status).sort((a,b)=>b.date.localeCompare(a.date)||b.min-a.min)[0]||null; }
+async function coSanteOui(){ const s=coVueSante(); if(!s)return; await JV_OPS.seance({},{date:s.date,statut:'done',note:`${s.min} min${s.nom?', '+s.nom:''}${s.fc?', pouls moyen '+s.fc:''}`}); toast('Séance notée','ok'); renderSportPage(); }
+function coSanteNon(){ const s=coVueSante(), v=coSanteListe(); if(s)v.non.push(s.id); try{ localStorage.setItem(LS_VUES_SANTE,JSON.stringify({l:v.l,non:v.non.slice(-40)})); }catch(e){} coMot(); }
+async function santeSeances(){ const de=plusDays(-6), r=await santeAppel(`exercise/dataPoints:reconcile?pageSize=25&filter=${encodeURIComponent(`exercise.interval.civil_start_time >= "${de}"`)}`), v=coSanteListe();
+  v.l=(r.dataPoints||[]).map(({exercise:e})=>{ if(!e||/WALK|SLEEP|MEDITAT/.test(e.exerciseType||''))return null; const i=e.interval||{}, c=i.civilStartTime||{}, a=new Date(i.startTime), date=santeDate(c.date)||(isNaN(a)?'':ymd(a)), t=c.time||{}, sec=parseFloat(e.activeDuration)||(new Date(i.endTime)-a)/1000||0;
+    return date&&sec>0?{id:date+'|'+(i.startTime||t.hours),date,heure:`${String(c.time?t.hours||0:a.getHours()||0).padStart(2,'0')}:${String(c.time?t.minutes||0:a.getMinutes()||0).padStart(2,'0')}`,min:Math.round(sec/60),nom:String(e.displayName||'').slice(0,40),fc:+((e.metricsSummary||{}).averageHeartRateBeatsPerMinute)||0}:null; }).filter(Boolean);
+  try{ localStorage.setItem(LS_VUES_SANTE,JSON.stringify(v)); }catch(e){} }
+// « Marche : 5 500 pas » se vérifie toute seule quand les pas arrivent.
+async function coBonusAuto(){ if(!sportLoaded)return; for(const p of sportPlans.filter(x=>x.date<td()&&x.date>=plusDays(-4)&&/pas dans la journée/.test(x.bonus||''))){ const but=coNb((/([\d\s\u00a0\u202f]+) pas/.exec(p.bonus)||[])[1].replace(/\D/g,'')), v=mesValOn('pas',p.date), l=sportLogFor(p.date);
+  if(but&&v&&v.value>=but&&!(l&&l.bonusDone))await sportUpsertLog({date:p.date,status:'',exercises:'',feeling:0,weight:0,comment:'',...(l||{}),bonusDone:true}); } }
+
+// ── La semaine ──
+async function coRemplir(){ const l=coSemaine({auj:td(),de:td(),n:7,p:coP(),logs:sportLogs,plans:sportPlans,forme:coEtat(),pas:coPasMoy()}).map(({date,type,duration,title,content,bonus})=>({date,type,duration,title,content,bonus}));
+  if(!l.length)return toast('Les sept prochains jours sont déjà remplis','info'); await coEcrireSeances(l); renderSportPage();
+  offerUndo(`${l.filter(s=>!coRepos(s)).length} séances programmées`,async()=>{ const d=new Set(l.map(s=>s.date)); sportPlans=sportPlans.filter(p=>!d.has(p.date)); await sheetBatchUpsert('sport_plan',l.map(s=>[s.date,SPORT_DELETED,'','','',''])); renderSportPage(); }); }
+async function coEcrireSeances(l){ l.forEach(s=>{ const i=sportPlans.findIndex(x=>x.date===s.date); if(i>=0)sportPlans[i]=s; else sportPlans.push(s); }); sportPlans.sort((a,b)=>a.date.localeCompare(b.date)); cacheSet('sportPlans',sportPlans);
+  return sheetBatchUpsert('sport_plan',l.map(p=>[p.date,p.type,String(p.duration||''),p.title,p.content,p.bonus||''])); }
+function coSemaineRendre(){
+  const el=document.getElementById('coSemaine'); if(!el)return;
+  el.innerHTML=`<div class="clo-h"><button class="btn-nav" onclick="coRemplir()">Remplir les jours vides</button>${coDemandeBtn('coach_semaine','Prépare ma semaine de sport.','✨ Préparer avec Jarvis')}</div>${coPropositions(['coach_semaine'])}`;
+  const ve=sportPlans.filter(x=>x.date>td()&&!coRepos(x)).sort((a,b)=>a.date.localeCompare(b.date)); document.getElementById('coVenir').innerHTML=ve.length?`<div class="fit-section-lbl">Les prochaines séances</div>${coSeancesDet(ve)}`:'';
+  const c=coCouverture(sportLogs,td()), m=document.getElementById('coMuscles'), r=n=>Math.round(n*10)/10;
+  m.innerHTML=`<div class="fit-section-lbl">Séries par groupe, sept derniers jours</div><div class="fit-box co-mus">${CO_GROUPES.map(g=>`<div><span>${g[0].toUpperCase()+g.slice(1)}</span><div class="co-barre"><i class="${c[g]>=4?'ok':''}" style="width:${Math.min(100,c[g]/8*100)}%"></i><u style="left:50%"></u></div><b>${coFr(r(c[g]))}</b></div>`).join('')}<p class="clo-p">Le trait marque quatre séries, le minimum utile par semaine.</p></div>`; }
+const coDemandeBtn=(type,texte,titre)=>jvBranche()?`<button class="clo-b" onclick="coDemander('${type}','${texte.replace(/'/g,'\\\'')}')"${coEnAttente(type)?' disabled':''}>${coEnAttente(type)?'Jarvis réfléchit…':titre}</button>`:'';
+const coEnAttente=type=>JV_DEM.lignes.some(x=>x.type===type&&(x.etat==='nouvelle'||x.etat==='partie')&&x.date>=plusDays(-1));
+async function coDemander(type,texte){ const x=await jvDemander(type,texte); if(x)renderSportPage(); return x; }
+// Ce que l'assistant propose, avec le détail avant de valider.
+function coPropositions(types,n=1){ const l=JV_DEM.lignes.filter(x=>types.includes(x.type)&&x.date>=plusDays(-8)&&(x.reponse||x.etat==='echec')).sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,n);
+  return l.map(x=>jvEchange(x,jvActions(x).map(a=>coDetail(a)).join(''))).join(''); }
+const coSeancesDet=l=>l.filter(s=>!coRepos(s)).map(s=>`<details class="co-det"><summary>${jvDateFr(s.date,td())} · ${tdEsc(s.title||s.type)}${s.duration?` · ${s.duration} min`:''}</summary>${sportParseProgram(s.content).map(x=>x.type==='ex'?`<div class="clo-p">• ${sportExBold(x.text)}${x.sugg?` · ${coFr(+x.sugg)} kg`:''}</div>`:`<div class="td-sp-h">${sportExBold(x.text)}</div>`).join('')}</details>`).join('');
+function coDetail(a){
+  if(a.type==='seances')return coSeancesDet(a.d.seances);
+  if(a.type==='menu')return [...new Set(a.d.repas.map(r=>r.date))].map(j=>{ const l=a.d.repas.filter(r=>r.date===j), s=k=>Math.round(l.reduce((t,r)=>t+coNb(r[k]),0)); return `<details class="co-det"><summary>${jvDateFr(j,td())} · ${s('kcal')} kcal, ${s('prot')} g</summary>${l.map(r=>`<div class="clo-p">${(CO_MOMENTS.find(m=>m[0]===r.moment)||[,,''])[2]} ${tdEsc(r.texte)}</div>`).join('')}</details>`; }).join('');
+  if(a.type==='courses')return `<details class="co-det"><summary>La liste de courses</summary><div class="clo-p">${a.d.articles.map(tdEsc).join(' · ')}</div></details>`;
+  if(a.type==='ligne')return `<details class="co-det"><summary>La ligne directrice proposée</summary><div class="clo-p" style="white-space:pre-wrap">${tdEsc(a.d.texte)}</div></details>`;
+  return ''; }
+
+// ── L'assiette ──
+const coRepasDu=(date,statut)=>REPAS.lignes.filter(r=>r.date===date&&r.statut===statut).sort((a,b)=>CO_MOMENTS.findIndex(m=>m[0]===a.moment)-CO_MOMENTS.findIndex(m=>m[0]===b.moment)||a.id.localeCompare(b.id));
+const coMomentNow=()=>coMoment(new Date().getHours()+new Date().getMinutes()/60);
+async function coNoter(texte,o={}){
+  const x=o.kcal!=null?{kcal:o.kcal,prot:o.prot,items:[1],inconnus:[]}:coAliments(texte), date=o.date||td(); if(!x.items.length)return false;
+  const r={id:'r'+uid(),date,moment:o.moment||coMomentNow(),texte:String(texte).trim().slice(0,200),kcal:String(x.kcal),prot:String(x.prot),statut:'mange'};
+  const p=REPAS.mettre(r); coSuivre(date); renderCurrentPage(); if(!await p&&accessToken)toast('Repas gardé ici, pas encore envoyé','err'); return r; }
+function coSuivre(date){ const p=coP(), b=coBesoin(), t=coJours(REPAS.lignes)[date]; if(p.habProt&&b&&t&&t.prot>=b.prot)coHabitude(p.habProt,date); }
+function coLire(){ const i=document.getElementById('coIn'), a=document.getElementById('coAp'); if(!i||!a)return; const v=i.value.trim(); if(!v){ a.innerHTML=''; return; } const x=coAliments(v);
+  a.innerHTML=(x.items.length?`≈ ${x.kcal} kcal, ${x.prot} g de protéines : ${x.items.map(y=>`${tdEsc(y.nom)} ${y.g} g`).join(', ')}`:'Aucun aliment reconnu')+(x.inconnus.length?`<br>Pas reconnu : ${tdEsc(x.inconnus.join(', '))}${jvBranche()?' <button type="button" class="clo-b" onclick="coEstimer()">✨ Faire estimer par Jarvis</button>':'. Tu pourras corriger les chiffres après.'}`:''); }
+const coMomentChoisi=()=>(document.querySelector('#coMoment .on')||{dataset:{}}).dataset.m||coMomentNow();
+async function coAjouter(e){ if(e)e.preventDefault(); const i=document.getElementById('coIn'), v=i.value.trim(); if(!v)return; const x=coAliments(v), o={date:coDate||td(),moment:coMomentChoisi()};
+  i.value=''; if(!x.items.length){ const r=await coNoter(v,{...o,kcal:0,prot:0}); coEdit=r.id; renderSportPage(); return toast('Aliment inconnu : indique les chiffres','info'); } await coNoter(v,o); }
+async function coEstimer(){ const i=document.getElementById('coIn'), v=i.value.trim(); if(v&&await jvDemander('coach_repas',JSON.stringify({date:coDate||td(),moment:coMomentChoisi(),texte:v}))){ i.value=''; coLire(); renderSportPage(); } }
+async function coRepasOter(id){ const r=REPAS.trouver(id); if(!r)return; const c={...r}; const p=REPAS.retirer(id); renderCurrentPage(); offerUndo('Repas retiré',async()=>{ await REPAS.mettre(c); renderCurrentPage(); }); await p; }
+async function coRepasGarder(id){ const r=REPAS.trouver(id); if(!r)return; const v=k=>String(Math.max(0,Math.round(nbFr(document.getElementById('coE_'+k).value,0)))); coEdit=''; const p=REPAS.mettre({...r,kcal:v('kcal'),prot:v('prot')}); coSuivre(r.date); renderSportPage(); await p; }
+async function coMange(id){ const r=REPAS.trouver(id); if(!r)return; const p=REPAS.mettre({...r,statut:'mange'}); coSuivre(r.date); renderCurrentPage(); await p; }
+// Les repas qui reviennent se notent d'un geste.
+function coHabituels(moment){ const m=new Map(); REPAS.lignes.filter(r=>r.statut==='mange'&&r.date>=plusDays(-45)&&coNb(r.kcal)>0).forEach(r=>{ const k=jvPlat(r.texte), v=m.get(k)||{r,n:0,ici:0}; v.r=r; v.n++; if(r.moment===moment)v.ici++; m.set(k,v); });
+  return [...m.values()].filter(v=>v.n>1).sort((a,b)=>b.ici-a.ici||b.n-a.n).slice(0,6).map(v=>v.r); }
+const coJauge=(nom,v,but,u)=>`<div class="co-jau"><div><span>${nom}</span><b>${nbEsp(v)}${but?` <em>sur ${nbEsp(but)} ${u}</em>`:` <em>${u}</em>`}</b></div>${but?`<div class="co-barre"><i class="${v>=but*0.95?'ok':''}" style="width:${Math.min(100,v/but*100)}%"></i></div>`:''}</div>`;
+const nbEsp=n=>String(Math.round(n)).replace(/(\d)(\d{3})$/,'$1\u202f$2');
+function coAssiette(){
+  const el=document.getElementById('coAssiette'); if(!el)return; const j=coDate||td(), i0=document.getElementById('coIn'), saisie=i0?i0.value:'', mo=i0?coMomentChoisi():coMomentNow(), focus=document.activeElement===i0&&!!i0;
+  const l=coRepasDu(j,'mange'), prev=coRepasDu(j,'prevu'), J=coJours(REPAS.lignes), t=J[j]||{kcal:0,prot:0}, b=coBesoin(), manque=b?b.prot-t.prot:0, hab=coHabituels(mo), futur=[...new Set(REPAS.lignes.filter(r=>r.statut==='prevu'&&r.date>j).map(r=>r.date))].sort().slice(0,7);
+  const jours=Array.from({length:14},(_,k)=>plusDays(k-13)), max=Math.max(b?b.prot*1.3:100,...jours.map(d=>(J[d]||{}).prot||0));
+  el.innerHTML=`<div class="co-nav"><button class="clo-b" onclick="coChanger(-1)" aria-label="Jour précédent">◀</button><b>${jvDateFr(j,td())}</b><button class="clo-b" onclick="coChanger(1)" aria-label="Jour suivant"${j>=td()?' disabled':''}>▶</button></div>
+    <div class="co-jaus">${coJauge('Protéines',t.prot,b&&b.prot,'g')}${coJauge('Énergie',Math.round(t.kcal/10)*10,b&&b.kcal,'kcal')}</div>
+    ${b?'':`<div class="clo-p">Pour avoir une cible, il manque ${coPret()?'une pesée, ou ta taille, ton sexe et ton année de naissance dans le profil':'ton profil'}. <button class="clo-b" onclick="coAller('${coPret()&&!coPts('poids').length?'progres':'profil'}')">Compléter</button></div>`}
+    <form class="cap" onsubmit="coAjouter(event)"><input type="text" id="coIn" placeholder="3 œufs, 200 g de riz, un yaourt" autocomplete="off" aria-label="Ce que tu as mangé" oninput="coLire()" value="${tdEsc(saisie)}"><button class="cap-b" title="Noter (Entrée)">➤</button><div class="cap-a" id="coAp"></div></form>
+    <div class="co-ong petit" id="coMoment">${CO_MOMENTS.map(([k,n])=>`<button type="button" data-m="${k}" class="${k===mo?'on':''}" onclick="coChoisirMoment('${k}')">${n}</button>`).join('')}</div>
+    ${hab.length?`<div class="mh-sec">D'habitude</div><div class="clo-h">${hab.map(r=>`<button class="clo-b co-long" onclick="coRefaire('${tdEsc(r.id)}')">${tdEsc(r.texte)} · ${Math.round(coNb(r.prot))} g</button>`).join('')}</div>`:''}
+    ${l.length||prev.length?`<div class="mh-sec">${j===td()?'Aujourd\'hui':'Ce jour-là'}</div>`:''}
+    ${l.map(r=>`<div class="clo-l"><span>${(CO_MOMENTS.find(m=>m[0]===r.moment)||[,,''])[2]} ${tdEsc(r.texte)}</span>${coEdit===r.id?`<span class="clo-g"><input class="fit-input co-n" id="coE_kcal" ${CHAMP_DEC} value="${tdEsc(r.kcal)}" aria-label="kcal"> kcal <input class="fit-input co-n" id="coE_prot" ${CHAMP_DEC} value="${tdEsc(r.prot)}" aria-label="Protéines"> g <button class="clo-b" onclick="coRepasGarder('${tdEsc(r.id)}')">OK</button></span>`:`<span class="clo-g"><em>${Math.round(coNb(r.kcal))} kcal, ${Math.round(coNb(r.prot))} g</em><button class="clo-b" onclick="coEdit='${tdEsc(r.id)}';renderSportPage()" aria-label="Corriger">✎</button><button class="clo-b" onclick="coRepasOter('${tdEsc(r.id)}')" aria-label="Retirer">✕</button></span>`}</div>`).join('')}
+    ${prev.map(r=>`<div class="clo-l co-prevu"><span>${(CO_MOMENTS.find(m=>m[0]===r.moment)||[,,''])[2]} ${tdEsc(r.texte)}</span><span class="clo-g"><em>prévu, ${Math.round(coNb(r.prot))} g</em><button class="clo-b" onclick="coMange('${tdEsc(r.id)}')">✓ Mangé</button><button class="clo-b" onclick="coRepasOter('${tdEsc(r.id)}')" aria-label="Retirer">✕</button></span></div>`).join('')}
+    ${JV_DEM.lignes.some(x=>x.type==='coach_repas'&&(x.etat==='nouvelle'||x.etat==='partie')&&x.date>=plusDays(-1))?'<div class="clo-p">Jarvis estime ton repas, il se notera tout seul.</div>':''}
+    ${b&&manque>=10&&j===td()?`<div class="mh-sec">Il manque ${Math.round(manque)} g de protéines</div><div class="clo-h">${coIdees(manque,coP().exclus).map(x=>`<button class="clo-b" onclick="coNoter('${x.replace(/ \(.*/,'').replace(/'/g,'\\\'')}')">${x}</button>`).join('')}</div>`:''}
+    <div class="mh-sec">Protéines, quatorze jours</div><div class="co-hist" role="img" aria-label="Protéines par jour sur quatorze jours">${b?`<u style="bottom:${b.prot/max*100}%"></u>`:''}${jours.map(d=>{ const v=(J[d]||{}).prot||0; return `<button title="${jvDateFr(d,td())} : ${Math.round(v)} g" class="${b&&v>=b.prot*0.95?'ok':''}${d===j?' ici':''}" onclick="coDate='${d}';renderSportPage()"><i style="height:${v/max*100}%"></i><span>${+d.slice(8)}</span></button>`; }).join('')}</div>
+    <div class="mh-sec">Le menu</div>${futur.length?futur.map(d=>`<details class="co-det"><summary>${jvDateFr(d,td())} · ${Math.round(coRepasDu(d,'prevu').reduce((s,r)=>s+coNb(r.prot),0))} g de protéines</summary>${coRepasDu(d,'prevu').map(r=>`<div class="clo-p">${(CO_MOMENTS.find(m=>m[0]===r.moment)||[,,''])[2]} ${tdEsc(r.texte)}</div>`).join('')}</details>`).join(''):`<div class="clo-p">${jvBranche()?'Jarvis peut préparer sept jours de repas à ta cible, avec la liste de courses.':'Rien de prévu.'}</div>`}
+    <div class="clo-h">${coDemandeBtn('coach_menu','Prépare mon menu de la semaine.','✨ Demander un menu')}</div>${coPropositions(['coach_menu'])}
+    <p class="clo-p co-note">Les valeurs sont des moyennes pour situer un repas, pas une mesure au gramme.</p>`;
+  if(saisie)coLire(); if(focus){ const e=document.getElementById('coIn'); e.focus(); e.setSelectionRange(e.value.length,e.value.length); } }
+function coChoisirMoment(k){ document.querySelectorAll('#coMoment button').forEach(b=>b.classList.toggle('on',b.dataset.m===k)); coAssiette(); }
+function coChanger(n){ const d=plusDaysFrom(new Date((coDate||td())+'T12:00'),n); coDate=d>=td()?'':d; coEdit=''; renderSportPage(); }
+async function coRefaire(id){ const r=REPAS.trouver(id); if(r)await coNoter(r.texte,{date:coDate||td(),moment:coMomentChoisi(),kcal:coNb(r.kcal),prot:coNb(r.prot)}); }
+// Une ligne pour la page du jour.
+function coLigneAssiette(){ const b=coBesoin(), t=coJours(REPAS.lignes)[td()]; if(!b&&!t)return ''; return `<button class="co-mini" onclick="coVue='assiette';switchPage('sport')">🍽 ${t?`${Math.round(t.prot)} g de protéines${b?` sur ${b.prot}`:''}, ${nbEsp(Math.round(t.kcal/10)*10)} kcal`:`Rien de noté : écris « mangé … » en haut de la page`}</button>`; }
+
+// ── Les progrès ──
+function coCorps(){
+  const el=document.getElementById('coCorps'); if(!el)return; const p=coP(), t=coTendance(coPts('poids'),td()), b=coBesoin(), a=t&&t.parSemaine!==null?coArrivee(t.poids,t.parSemaine,p.cible,td()):null, sg=n=>(n>0?'+':n<0?'−':'')+coFr(Math.abs(n));
+  const but=goals.filter(g=>g.status==='active'&&g.target_date>td()&&/^\s*(\d{2,3})\s*kg\s*$/i.test(g.title||'')).map(g=>({kg:parseInt(g.title,10),le:g.target_date})).sort((x,y)=>x.le.localeCompare(y.le)).filter(g=>t&&g.kg<t.poids);
+  const L=[]; if(!t)L.push('Aucune pesée. Une par semaine suffit, le matin, à jeun.');
+  else{ L.push(`<b>${coFr(t.poids)} kg</b>${t.parSemaine!==null?`, ${sg(t.parSemaine)} kg par semaine en tendance`:', pas assez de pesées récentes pour une tendance'}.`); if(t.vieux>10)L.push(`Dernière pesée il y a ${t.vieux} jours.`);
+    if(p.cible&&p.cible<t.poids)L.push(a?`${coFr(p.cible)} kg vers le ${coLe(a)} à ce rythme.`:b&&b.parSemaine>0?`${coFr(p.cible)} kg demanderait environ ${Math.ceil((t.poids-p.cible)/b.parSemaine)} semaines au rythme choisi.`:'');
+    but.slice(0,3).forEach(g=>{ const s=jvEcart(td(),g.le)/7, r=(t.poids-g.kg)/Math.max(0.5,s); L.push(`Objectif ${g.kg} kg au ${coLe(g.le)} : ${coFr(Math.round(r*100)/100)} kg par semaine${r>0.75?', trop rapide pour être tenable. Une date plus lointaine t\'aiderait plus.':r>(t.parSemaine===null?0:-t.parSemaine)+0.05?', plus vite que ta tendance.':', tu es dans le rythme.'}`); }); }
+  if(b)L.push(`Tu dépenses environ ${nbEsp(b.depense)} kcal par jour (${b.mesuree?'mesuré sur tes repas et tes pesées':'estimé ; après deux semaines de repas notés, ce sera mesuré'}). Cible : ${nbEsp(b.kcal)} kcal et ${b.prot} g de protéines.`); if(b&&b.bloque)L.push(b.bloque); if(b&&b.plancher)L.push('La cible est relevée au minimum prudent : le rythme sera plus lent que choisi.');
+  el.innerHTML=`<div class="fit-section-lbl">Le corps</div><div class="fit-box">${L.filter(Boolean).map(x=>`<div class="clo-p">${x}</div>`).join('')}<form class="clo-h" onsubmit="coPeser(event)"><input class="fit-input co-n" id="coKgIn" ${CHAMP_DEC} placeholder="kg" aria-label="Poids du jour"><button class="clo-b">Noter ma pesée du jour</button></form></div>`; }
+async function coPeser(e){ e.preventDefault(); const v=nbFr(document.getElementById('coKgIn').value,0); if(!(v>30&&v<300))return toast('Un poids en kilos, par exemple 82,4','info');
+  if(!mesDefByKey('poids'))await mesSaveDef({...SANTE_DEFS.poids}); const ex=mesValOn('poids',td()); const ok=await mesSaveVal(ex?{...ex,value:v}:{id:'m'+uid(),date:td(),key:'poids',value:v,note:''}); await mesPoidsVersSport(td(),v); toast(ok===false?'Pesée gardée ici, pas encore envoyée':'Pesée notée',ok===false?'err':'ok'); renderSportPage(); }
+
+// ── Le profil ──
+// Une ligne directrice déjà écrite dit souvent l'essentiel : on en tire ce qui est sans ambiguïté.
+function coDeviner(txt){ const t=jvPlat(txt), o={}, n=x=>+(x||[])[1]||0; const cm=n(/(\d{3})\s*cm\b/.exec(t)); if(cm>=130&&cm<=220)o.taille=cm;
+  const s=/salle\s+([^.\n]*)/.exec(t), js=JV_JOURS.map((x,i)=>[x,i]).filter(([x])=>s&&s[1].split(/,? (?:pas|sauf)\b/)[0].includes(x)).map(x=>x[1]); if(js.length)o.jours=js; const mn=n(/(\d{2})\s*min\b/.exec(t)); if([15,20,30,45,60].includes(mn))o.minutes=mn;
+  const kb=/kettlebells?\s*\(([^)]*)\)/.exec(t); o.maison=['corps']; if(/kettlebell/.test(t))o.maison.push('kettlebell'); if(/rameur/.test(t))o.maison.push('rameur'); if(kb)o.kb=kb[1].replace(/\s*kg/g,''); if(s)o.lieu='machines'; if(/perte|seche|maigrir/.test(t))o.objectif='perte'; return o; }
+const coLigne=()=>CO_LIGNES.lignes.filter(x=>x.description).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+function coProfilRendre(){
+  const el=document.getElementById('coProfil'); if(!el||(document.activeElement&&el.contains(document.activeElement)&&isTyping(document.activeElement)))return; const li=coLigne(), dev=!coPret()&&li?coDeviner(li.description):null, p={...coP(),...(dev||{})};
+  if(!coPret()&&!p.cible){ const k=goals.filter(g=>g.status==='active'&&g.horizon!=='5y'&&/^\s*\d{2,3}\s*kg\s*$/i.test(g.title||'')).map(g=>parseInt(g.title,10)); if(k.length)p.cible=Math.min(...k); }
+  const ch=(id,nom,html)=>`<label class="co-ch" for="coP_${id}"><span>${nom}</span>${html}</label>`, txt=(id,nom,ph)=>ch(id,nom,`<input class="fit-input" id="coP_${id}" value="${tdEsc(p[id]||'')}" placeholder="${ph}">`), num=(id,nom,ph)=>ch(id,nom,`<input class="fit-input" id="coP_${id}" ${CHAMP_DEC} value="${tdEsc(p[id]?coFr(+p[id]):'')}" placeholder="${ph}">`), sel=(id,nom,l)=>ch(id,nom,`<select class="fit-input" id="coP_${id}">${l.map(([v,t])=>`<option value="${tdEsc(v)}"${String(p[id])===String(v)?' selected':''}>${tdEsc(t)}</option>`).join('')}</select>`);
+  const hs=[['','aucune'],...habits.filter(h=>h.active).map(h=>[String(h.id),h.title])], J=[1,2,3,4,5,6,0], b=coBesoin();
+  el.innerHTML=`${dev?'<div class="co-carte"><div><b>Prérempli depuis ta ligne directrice et tes objectifs</b><span>Relis, complète, puis enregistre.</span></div></div>':''}
+    <div class="fit-section-lbl">Toi</div><div class="co-gr">${sel('objectif','Objectif',[['perte','Perdre du gras'],['maintien','Me maintenir'],['prise','Prendre du muscle']])}${num('cible','Poids visé (kg)','facultatif')}${sel('rythme','Rythme de perte',[[0.25,'Doux, 0,25 kg par semaine'],[0.5,'Normal, 0,5 kg par semaine'],[0.75,'Soutenu, 0,75 kg par semaine']])}${num('taille','Taille (cm)','175')}${ch('naissance','Année de naissance',`<input class="fit-input" id="coP_naissance" type="text" inputmode="numeric" value="${p.naissance||''}" placeholder="1990">`)}${sel('sexe','Sexe (pour la formule)',[['','à choisir'],['h','Homme'],['f','Femme']])}</div>
+    <div class="fit-section-lbl">Tes séances</div><div class="clo-h" id="coP_jours">${J.map(d=>`<label class="jv-c"><input type="checkbox" value="${d}"${p.jours.includes(d)?' checked':''}> ${JV_JOURS[d]}</label>`).join('')}</div>
+    <div class="co-gr">${sel('minutes','Durée maximum',[[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min']])}${sel('lieu','Où',[['machines','En salle, machines'],['maison','À la maison']])}${txt('kb','Kettlebells (kg)','8, 12')}${txt('eviter','Mouvements à éviter','fentes, développé épaules')}</div>
+    <div class="clo-h" id="coP_maison">${[['kettlebell','Kettlebell à la maison'],['rameur','Rameur à la maison']].map(([v,n])=>`<label class="jv-c"><input type="checkbox" value="${v}"${p.maison.includes(v)?' checked':''}> ${n}</label>`).join('')}</div>
+    <div class="fit-section-lbl">Ton assiette</div><div class="co-gr">${txt('exclus','Aliments exclus, allergies','aucun')}${txt('gouts','Ce que tu aimes','poulet, riz, skyr')}${txt('cuisine','Tes contraintes','cantine le midi, 20 min le soir')}</div>
+    <div class="fit-section-lbl">Habitudes cochées toutes seules</div><div class="co-gr">${sel('habSeance','Quand la séance est notée',hs)}${sel('habProt','Quand les protéines sont atteintes',hs)}</div>
+    <div class="clo-h"><button class="btn-nav" onclick="coProfilGarder()">Enregistrer le profil</button></div>
+    ${b?`<div class="clo-p">Au repos, ton corps dépense ${nbEsp(b.repos)} kcal ; avec ton activité, environ ${nbEsp(b.depense)}. Cible : <b>${nbEsp(b.kcal)} kcal et ${b.prot} g de protéines par jour</b>.</div>`:''}
+    <div class="fit-section-lbl">Ta ligne directrice${li?` <span class="co-note">du ${coLe(li.date)}</span>`:''}</div>
+    <div class="clo-p">Le cap et les garde-fous. Le coach et Jarvis la suivent ; chaque version est gardée.</div>
+    <textarea class="clo-in" id="coLigneIn" rows="10" placeholder="Objectif, contraintes, ce qui marche, ce qu'il faut éviter…">${tdEsc(li?li.description:'')}</textarea>
+    <div class="clo-h"><button class="clo-b" onclick="coLigneGarder()">Enregistrer cette version</button>${coDemandeBtn('coach_bilan','Fais le point sur mes dernières semaines.','✨ Faire le point avec Jarvis')}</div>${coPropositions(['coach_bilan'])}
+    <p class="clo-p co-note">Ces calculs situent, ils ne remplacent pas un avis médical. Douleur qui dure, malaise, maladie ou traitement : parles-en d'abord à un médecin.</p>`; }
+async function coProfilGarder(){ const v=k=>document.getElementById('coP_'+k).value.trim(), n=k=>nbFr(v(k),0), coches=k=>[...document.querySelectorAll(`#coP_${k} input:checked`)].map(x=>x.value), an=Math.round(n('naissance')), cm=n('taille');
+  if(an&&(an<1920||an>+td().slice(0,4)-10))return toast('Vérifie l\'année de naissance','err'); if(cm&&(cm<120||cm>230))return toast('La taille s\'écrit en centimètres, par exemple 175','err'); const jours=coches('jours').map(Number); if(!jours.length)return toast('Choisis au moins un jour de séance','err');
+  const c={objectif:v('objectif'),sexe:v('sexe'),naissance:an,taille:cm,cible:n('cible'),rythme:+v('rythme')||0.5,jours,minutes:+v('minutes')||30,lieu:v('lieu'),maison:['corps',...coches('maison')],kb:v('kb'),eviter:v('eviter'),gouts:v('gouts'),exclus:v('exclus'),cuisine:v('cuisine'),habSeance:v('habSeance'),habProt:v('habProt')};
+  sportWeekGoal=jours.length; try{ localStorage.setItem(SPORT_GOAL_KEY,String(jours.length)); }catch(e){}
+  if(document.activeElement)document.activeElement.blur(); const ok=await jvRegler({coach:c}); toast(ok?'Profil enregistré':'Profil gardé ici, pas encore envoyé',ok||!accessToken?'ok':'err'); renderSportPage(); }
+async function coLigneGarder(){ const e=document.getElementById('coLigneIn'), v=e.value.trim(), li=coLigne(); if(!v||(li&&li.description===v))return toast('Rien de changé','info'); e.blur(); const ok=await CO_LIGNES.mettre({date:td(),description:v}); toast(ok?'Ligne directrice enregistrée':'Gardée ici, pas encore envoyée',ok?'ok':'info'); renderSportPage(); }
+
+// ── Poser une question ──
+function coQuestion(){ const el=document.getElementById('coQuestion'); if(!el)return; const i=document.getElementById('coQ'), v=i?i.value:''; if(!jvBranche()){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="fit-section-lbl">Demander au coach</div><form class="cap" onsubmit="coPoserQuestion(event)"><input type="text" id="coQ" placeholder="J'ai mal au genou, je remplace la presse par quoi ?" autocomplete="off" aria-label="Question au coach" value="${tdEsc(v)}"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>${coEnAttente('coach_question')?'<div class="clo-p">Il réfléchit, compte une à trois minutes.</div>':''}${coPropositions(['coach_question'],2)}`; }
+async function coPoserQuestion(e){ e.preventDefault(); const i=document.getElementById('coQ'), v=i.value.trim(); if(!v)return; i.value=''; i.blur(); if(!await coDemander('coach_question',v)){ const q=document.getElementById('coQ'); if(q)q.value=v; } }
+
+// ── Ce que Telegram et l'assistant font faire à l'appli ──
+const coSport=async()=>{ if(!sportLoaded)await loadSportData(); };
+Object.assign(JV_OPS,{
+  async seances(o,d){ await coSport(); const l=(d.seances||[]).filter(s=>s&&s.date&&!coFait(sportLogFor(s.date)||{})).map(s=>({date:s.date,type:s.type||'Mixte',duration:+s.duration||0,title:s.title||'',content:s.content||'',bonus:s.bonus||''})); if(!l.length)return ''; await coEcrireSeances(l); return 'programme mis à jour'; },
+  async seance(o,d){ await coSport(); const l=sportLogFor(d.date), p=sportPlanFor(d.date); if(l&&l.status===d.statut)return '';
+    const ex=l&&l.exercises?l.exercises:d.statut==='done'&&p?JSON.stringify(sportParseProgram(p.content).filter(x=>x.type==='ex').map(x=>({ex:x.text.replace(/\*\*/g,''),status:'done',weight:x.sugg||''}))):'';
+    const n={date:d.date,status:d.statut,exercises:ex==='[]'?'':ex,feeling:l?l.feeling:0,weight:l?l.weight:0,comment:(l&&l.comment)||d.note||'',bonusDone:!!(l&&l.bonusDone)}; await sportUpsertLog(n); await coApres(n); return 'séance notée'; },
+  async repas(o,d){ const id='j'+o.id; if(REPAS.trouver(id))return ''; await REPAS.mettre({id,date:d.date||o.date,moment:d.moment||'midi',texte:d.texte||'Repas',kcal:String(d.kcal||0),prot:String(d.prot||0),statut:'mange'}); coSuivre(d.date||o.date); return 'repas noté'; },
+  async menu(o,d){ const l=d.repas||[], pris=new Set(l.map(r=>r.date+r.moment)); for(const r of REPAS.lignes.filter(r=>r.statut==='prevu'&&pris.has(r.date+r.moment)))await REPAS.retirer(r.id); await REPAS.mettre(...l.map((r,i)=>({id:`p${o.id}-${i}`,date:r.date,moment:r.moment,texte:r.texte,kcal:String(r.kcal||0),prot:String(r.prot||0),statut:'prevu'}))); return 'menu ajouté'; },
+  courses(o,d){ if(jvTache(o.id))return ''; const due=jvJourSem(td())===0?td():plusDays(1); allTasks.push({id:Number(o.id),title:'Courses de la semaine',column:taskColumnFromDate(due),importance:3,due_date:due,created_at:o.date,completed_at:'',notes:'',project:PROJ_FIN,recurrence:'',checklist:JSON.stringify((d.articles||[]).map(t=>({t,d:false}))),snoozes:0,blocked_by:'',quand:'',ou:''}); return 'tâche ajoutée'; },
+  async ligne(o,d){ await CO_LIGNES.mettre({date:td(),description:d.texte}); return 'ligne directrice'; }});
+JV_TOUCHE_TACHES.push('courses');
+Object.assign(JV_DIRE,{seances:d=>{ const l=d.seances.filter(s=>!coRepos(s)); return l.length?`🏃 ${l.length} séance${l.length>1?'s':''} : ${l.map(s=>jvDateFr(s.date,td())).join(', ')}`:'🛋 Des jours de repos'; },seance:d=>`🏃 Séance du ${jvDateFr(d.date,td())}`,repas:d=>`🍽 ${d.texte}`,menu:d=>`🍽 Le menu : ${d.repas.length} repas`,courses:d=>`🛒 Une tâche « Courses de la semaine », ${d.articles.length} article${d.articles.length>1?'s':''}`,ligne:()=>'🧭 Remplacer la ligne directrice'});
+const JV_COACH=['seances','seance','repas','menu','ligne'];
+// De quoi revenir en arrière après un « Valider ».
+const coPhoto=()=>JSON.stringify({p:sportPlans,r:REPAS.lignes,l:CO_LIGNES.lignes});
+async function coRemettre(photo){ const a=JSON.parse(photo), av=new Map(a.p.map(x=>[x.date,x])), ch=sportPlans.filter(x=>JSON.stringify(av.get(x.date))!==JSON.stringify(x)).map(x=>av.get(x.date)||{date:x.date,type:SPORT_DELETED,duration:'',title:'',content:'',bonus:''});
+  sportPlans=a.p; cacheSet('sportPlans',sportPlans); if(ch.length)await sheetBatchUpsert('sport_plan',ch.map(p=>[p.date,p.type,String(p.duration||''),p.title,p.content,p.bonus||'']));
+  const ids=new Set(a.r.map(r=>r.id)), la=new Set(REPAS.lignes.map(r=>r.id)); for(const r of REPAS.lignes.filter(r=>!ids.has(r.id)))await REPAS.retirer(r.id); const rem=a.r.filter(r=>!la.has(r.id)); if(rem.length)await REPAS.mettre(...rem);
+  const L=new Map(a.l.map(x=>[x.date,x])), n=CO_LIGNES.lignes.find(x=>JSON.stringify(L.get(x.date))!==JSON.stringify(x)); if(n){ await CO_LIGNES.mettre(L.get(n.date)||{date:n.date,description:''}); } }
 
 
 // ════════════════════════════════════════════════════
