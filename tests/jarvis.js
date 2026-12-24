@@ -100,6 +100,11 @@ await p.fill('#jvH_matin','06:45'); await p.uncheck('#jvA_midi'); await p.evalua
 chk('les réglages partent au classeur',/06:45/.test(L('jarvis_config','envois')[1])&&/"midi":false/.test(L('jarvis_config','actifs')[1])&&L('jarvis_config','sansProjet')[1]==='true'&&L('jarvis_config','toutes')[1]==='false',F('jarvis_config'));
 chk('et le serveur est prévenu',sonne.length>0&&/"sonnette"/.test(sonne[0])&&/secret/.test(sonne[0]),sonne);
 
+// La version qui répond vraiment
+{ const etat=o=>p.evaluate(o=>{ jvEtat.battement={le:td()+' '+new Date().toTimeString().slice(0,5),telegram:true,assistant:true,...o}; const l=jvEtatLignes().map(x=>x.join(' ')).join('|'); return {l,v:jvVersion(),fin:jvVersion()>=3}; },o); let e=await etat({version:'5',web:'5'});
+  chk('serveur à jour : dit simplement',e.v===5&&/en marche, version 5\|/.test(e.l)&&!/Une étape manque|à mettre à jour/.test(e.l),e); e=await etat({version:'5',web:'0'}); chk('collé sans redéployer : l\'appli le dit et n\'y compte pas',e.v===2&&!e.fin&&/Une étape manque/.test(e.l)&&/Nouvelle version/.test(e.l),e);
+  e=await etat({version:'5',web:'?'}); chk('sans réponse claire, on n\'accuse personne',e.v===5&&!/Une étape manque/.test(e.l),e); e=await etat({version:'2'}); chk('ancien serveur : ce que la mise à jour apporte',e.v===2&&/version 2, à mettre à jour pour le conseiller financier et les rappels/.test(e.l),e); }
+
 // 5. Un lien ?new= se lit comme une phrase
 { const q=await ctx.newPage(); q.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
   await q.goto('http://127.0.0.1:8899/index.html?new=Appeler%20mamie%20demain%2018h&proj=Perso',{waitUntil:'domcontentloaded'}); await q.waitForFunction(()=>typeof jvSync==='function');

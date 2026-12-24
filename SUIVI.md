@@ -135,3 +135,7 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 **Grande passe de non-régression, sur la v2.5.0**
 - Au vert : coeur 44, quotidien 37, jarvis 37, assistant 23, serveur 70, maj 23, lignesvides 20, curseur 20, lienweb 29, financesformat 8, finances 65, confort 56, systeme 232, nba 213, japonais 52, cartes 379, cartesgestion 119. Les dix-sept suites passent.
 - `systeme.js` ne dépend plus du jour : le monstre de la semaine ne peut plus tomber pendant l'épreuve de la quête. `finances.js`, qui s'était coupée sur la v2.1.0, va au bout.
+
+**Publié en v2.9.0** (24/12/2026), serveur en version 5, à coller une seule fois. Relecture complète de `Code.gs` avant sa mise en place, douze points :
+corrigé : message perdu pendant une panne de Google ; préparation ratée jamais relancée ; habitudes et mesures du bot absentes des calculs avant l'ouverture de l'appli ; question sur plusieurs lignes coupée ; `/sauvegarde` qui jetait la copie du jour ; leçon qui plantait sur un gros carnet d'erreurs ; version affichée en retard, et celle de l'application web inconnue. S'y ajoutent une fiche trop longue et un classeur en panne, qui arrêtaient le serveur.
+Ajouté : rappel à l'heure ; suite des échanges ; réponses mises en forme ; week-ends et jours fériés sans les projets du travail (appli et serveur, même règle dans le bloc commun) ; réveil toutes les cinq minutes en mode immédiat.

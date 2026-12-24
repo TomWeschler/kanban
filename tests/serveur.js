@@ -307,6 +307,7 @@ ok('aucun secret dans le fichier publié',!/\d{8,}:[A-Za-z0-9_-]{30,}|sk-ant-/.t
   // Des réglages trop longs pour la mémoire de Google
   M=monde({onglets:{jarvis_config:[C,['fiche',JSON.stringify('é'.repeat(5200)),'']]}}); M.dit('/jour'); ok('une fiche très longue ne bloque pas le serveur',M.envois.length===1&&!M.props.cfg,M.envois.length); }
 { const D='// ── Bloc commun', F='// ── Fin du bloc commun ──', bloc=s=>{ const a=s.indexOf(D), b=s.indexOf(F); return a<0||b<0?null:s.slice(a,b); }, app=bloc(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'));
+  ok('l\'appli attend bien cette version du serveur',new RegExp('const JV_SERVEUR='+VERSION+';').test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')));
   ok('le bloc commun est identique dans l\'appli et le serveur',app&&app===bloc(SRC),app?'différent':'absent de index.html'); }
 R.forEach(([n,o,d])=>{ console.log((o?'✅ ':'❌ ')+n+(o?'':'  → '+d)); });
 const ko=R.filter(r=>!r[1]).length; console.log(`\n${R.length-ko}/${R.length}`); process.exitCode=ko?1:0;

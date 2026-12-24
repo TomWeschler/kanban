@@ -1,10 +1,12 @@
 # Le serveur
 
-Un petit programme qui tourne chez Google, sur ton compte, toutes les minutes.
+Un petit programme qui tourne chez Google, sur ton compte : toutes les minutes, ou toutes
+les cinq minutes si Telegram lui apporte les messages (étape 1 bis).
 Il fait ce que l'appli ne peut pas faire quand elle est fermée :
 
 - **recevoir** tes messages Telegram et les ranger (tâche, note, mesure, coche) ;
 - **envoyer** le brief du matin, le point de midi s'il y a du neuf, la clôture du soir ;
+- **rappeler** une tâche du jour à son heure (« payer la cantine vendredi 18h ») ;
 - **sauvegarder** chaque nuit les deux classeurs (Kanban et Finances) ;
 - **interroger l'assistant**, sur ton abonnement Claude (étape 2, facultative) ;
 - **tenir le rôle de coach** : la séance du jour, l'assiette, la semaine à venir.
@@ -22,6 +24,20 @@ Exception évidente : ce que **tu** écris au bot passe par Telegram.
 
 Ce dépôt est public. Aucun jeton n'y figure : ils vont dans les « Propriétés du
 script », visibles de toi seul. Ne les colle jamais ici, ni dans une conversation.
+
+## Bon à savoir
+
+- **Rappels.** Une tâche du jour qui porte une heure te vaut un message à cette heure, avec
+  « Fait », « Dans 1 h » et « Demain ». Il peut tomber quatre minutes en avance, jamais en
+  retard. Le délai se règle dans ⋯ → **Jarvis** (à l'heure, 10, 30 ou 60 minutes avant, jamais).
+- **Week-ends et jours fériés.** Les projets du travail (GLD, DCB, Airside, à changer dans les
+  réglages) sortent des trois priorités ; une ligne dit combien de tâches attendent, et
+  jusqu'à quand. `/taches` les montre toujours, et une tâche choisie à la main reste.
+- **Une panne chez Google.** Ton message est gardé et retenté pendant une heure. S'il ne passe
+  toujours pas, le bot te rend le texte. Une préparation ratée est retentée quatre fois,
+  toutes les demi-heures.
+- **Vos échanges.** Une question part avec les quatre derniers échanges des dernières
+  vingt-quatre heures. Ceux qui parlent d'argent n'y sont plus si tu fermes l'accès aux finances.
 
 ## Étape 1 — Installer (Telegram et sauvegarde)
 
@@ -174,7 +190,10 @@ les autres : si l'assistant est branché, il les reçoit aussi.
 
 Recolle [`Code.gs`](https://raw.githubusercontent.com/TomWeschler/kanban/main/serveur/Code.gs)
 à la place de l'ancien et enregistre. Tes jetons ne bougent pas. Si tu as déployé l'application web :
-**Déployer** → **Gérer les déploiements** → crayon → Version : **Nouvelle version**.
+**Déployer** → **Gérer les déploiements** → crayon → Version : **Nouvelle version** → **Déployer**.
+
+Il n'y a rien à relancer : dans les minutes qui suivent, le bot écrit « Serveur à jour ». Si tu
+oublies de redéployer, il te le rappelle au bout de dix minutes, et l'appli le montre aussi.
 
 ## Tout arrêter
 
