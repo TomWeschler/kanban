@@ -25,17 +25,30 @@ anglais, noms japonais, titre affiché) et ses noms français dans `FR`.
 
 ## Les tendances de prix
 
-`tendances.py` écrit les deux fichiers de `donnees/` que lit l'onglet Conseil :
+`tendances.py` écrit les quatre fichiers de `donnees/` que lit l'onglet Conseil :
 
 ```bash
 python3 outils/cartes/tendances.py relever    # prend les relevés du 24 qui manquent
 python3 outils/cartes/tendances.py frais      # pareil, plus les prix d'hier et leurs points de comparaison
-python3 outils/cartes/tendances.py calculer   # contrôle, puis réécrit donnees/tendances*.json
+python3 outils/cartes/tendances.py calculer   # contrôle, puis réécrit donnees/*.json
 node tests/cartesconseil.js                   # vérifier
 ```
 
 Il faut 7-Zip (`7z`), ou à défaut `pip install py7zr`. La méthode et ses limites
 sont en tête du script.
+
+| Fichier | Contenu | Lu |
+| --- | --- | --- |
+| `tendances.json` | époques, séries, palmarès | à l'ouverture du Conseil |
+| `tendances-cartes.json` | cinq durées par carte, et ses signes | à l'ouverture du Conseil |
+| `achats.json` | cartes à quatre signes ou plus, et la mesure des signes | à l'ouverture du Conseil |
+| `achats-courbes.json` | prix mois par mois des cartes d'au moins 5 $ | à l'ouverture d'un dossier |
+
+**Les cinq signes d'un bon achat** (`signes_de`, `juger`, `preuve`) sont décrits en
+tête du script. La mesure est refaite à chaque calcul et s'affiche dans l'appli :
+si les cartes à quatre signes ne font plus mieux que les autres, la page le dit.
+Un numéro qui porte plusieurs produits (motif Poké Ball, avant-première…) n'est
+représenté que par sa carte ordinaire.
 
 **Tout seul, ou à la main.** L'action GitHub « Tendances des cartes »
 (`.github/workflows/tendances.yml`) fait ce travail le 25 de chaque mois. Pour

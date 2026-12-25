@@ -359,7 +359,8 @@ const ge=await p.evaluate(async()=>{
   APPELS.length=0;
   await caUrlChange();
   const svp=()=>IMAGES.filter(u=>/svp\/121/.test(u)).length;
-  out.requetesFiche=svp(); out.baseFiche=APPELS.length;
+  // La carte « toujours refusée » de plus haut (SATC) est réessayée de temps en temps : elle ne compte pas.
+  out.baseVus=APPELS.filter(u=>!/SATC/.test(u)); out.requetesFiche=svp(); out.baseFiche=out.baseVus.length;
   out.apercuInfo=document.getElementById('caInfo').textContent;
   document.getElementById('caPrix').value='4';
   await caEnregistrer(); await new Promise(r=>setTimeout(r,600)); await caVider();
