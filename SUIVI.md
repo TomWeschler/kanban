@@ -226,6 +226,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Vérifié par un second calcul indépendant** (Python) sur les vrais cours : 2 262 opérations, deux portefeuilles et la ligne « marché », sans écart.
 - **Constat** : avec leurs réglages d'origine et 0,5 % de courtage, aucune des huit règles ne bat le marché (8,0 % par an, équipondéré, biais du survivant compris ; ETF CAC 40 : 5,3 % depuis 2008). Meilleure : cassure, 3,8 %. Cipher B : −15,5 %. Les frais font l'essentiel de l'écart ; les réglages lents s'en approchent (cassure 120/60 : 10,0 %, mais 7,1 contre 7,3 sur la seconde moitié : rien de prouvé).
 - **À tenir à jour** : la composition du SBF 120 (chaque trimestre) et la liste de la TTF (chaque décembre), dans `outils/bourse/valeurs.py`.
+- Passe complète : 28 suites, 2 662 vérifications, aucun échec.
 - **Jamais essayé en vrai** : la réponse de Yahoo aux adresses de Google.
 - **Reste** : relire BoursOmega (Java) et CryptOmega (C#), restés sur le PC ; alertes de signaux par Telegram ; ordres importés d'un relevé.
 

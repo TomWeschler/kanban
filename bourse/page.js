@@ -40,7 +40,8 @@ const boActions=()=>BO.V.map(v=>BO.S.get(v.id)).filter(Boolean);
 const boUnivers=u=>BO.V.filter(v=>u==='cac'?v.cac:u==='sbf'?!v.ancienne:true).map(v=>v.id);
 
 // ── Aller chercher les cours : par le serveur, ou depuis un fichier ──
-const boServeur=()=>+(((jvEtat||{}).battement||{}).version)||0;
+// Le code collé et le code servi peuvent différer : tant qu'on n'a pas redéployé, c'est l'ancien qui répond.
+const boServeur=()=>{ const b=(jvEtat||{}).battement||{}, w=parseInt(b.web,10); return Math.min(+b.version||0,w===w?w:99); };
 async function boDemander(ids,de){ const w=jvEtat.web; const r=await fetch(w.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'cours',k:w.k,ids,de})}); const x=await r.json(); if(!x.ok)throw new Error(x.erreur||(x.code?`Yahoo refuse les demandes de Google (${x.code})`:'le serveur n\'a pas compris la demande : est-il bien en version 11 et redéployé ?')); return x; }
 // La dernière séance qui doit être connue : celle du jour après 18 h, sinon la précédente.
 function boAttendue(){ const p=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Paris'})); let j=Math.floor(Date.UTC(p.getFullYear(),p.getMonth(),p.getDate())/864e5); if(p.getHours()<18)j--; while([0,6].includes(new Date(j*864e5).getUTCDay()))j--; return j; }
@@ -85,8 +86,8 @@ function boRendre(){ const P=boEl('boPage'); if(!P||curPage!=='bourse')return; b
   P.innerHTML=`<div class="bo">${tete}<div id="boCorps">${corps}</div></div>`;
   const apres=BO.S.size&&{portefeuille:boPortefeuilleApres,screener:boScreenerApres,graphique:boGraphiqueApres,backtest:boBacktestApres}[BO.vue]; if(apres)apres(); }
 function boSansCours(){ if(BO.lit)return `<div class="bo-vide"><p><b>Je télécharge vingt ans de cours.</b> Une seule fois : ensuite, seules les séances neuves arrivent.</p><div class="bo-av"><i id="boAv"></i></div><p id="boAvT"></p></div>`;
-  const v=boServeur(), ok=v>=11&&jvEtat.web&&jvEtat.web.url; return `<div class="bo-vide"><p><b>Il me faut les cours.</b> Vingt ans de séances pour ${BO.V.length} actions du SBF 120, environ 7 Mo, gardés sur cet appareil.</p>${BO.erreur?`<p class="r">${BO_E(BO.erreur)}</p>`:''}
-    ${ok?'<button class="btn-nav" onclick="boMaj(true)">Télécharger les cours</button>':`<p>Pour les recevoir automatiquement, le serveur doit passer en version 11${v?` (il est en version ${v})`:''} : recolle <b>serveur/Code.gs</b> dans Apps Script, puis redéploie.</p>`}<button class="btn-nav out" onclick="boEl('boFic').click()">Charger un fichier de cours</button></div>`; }
+  const v=boServeur(), c=+((jvEtat.battement||{}).version)||0, web=jvEtat.web&&jvEtat.web.url, ok=v>=11&&web; return `<div class="bo-vide"><p><b>Il me faut les cours.</b> Vingt ans de séances pour ${BO.V.length} actions du SBF 120, environ 7 Mo, gardés sur cet appareil.</p>${BO.erreur?`<p class="r">${BO_E(BO.erreur)}</p>`:''}
+    ${ok?'<button class="btn-nav" onclick="boMaj(true)">Télécharger les cours</button>':`<p>Pour les recevoir automatiquement : ${c<11?`recolle <b>serveur/Code.gs</b> dans Apps Script (il faut la version 11${c?`, tu as la version ${c}`:''}), puis redéploie`:web?'le nouveau code est collé, il reste à le redéployer. Dans Apps Script : <b>Déployer → Gérer les déploiements → crayon → Nouvelle version</b>':'il manque l\'application web du serveur, étape 1 bis du guide'}.</p>`}<button class="btn-nav out" onclick="boEl('boFic').click()">Charger un fichier de cours</button></div>`; }
 
 // ── Une bibliothèque de graphique, chargée quand on en a besoin ──
 let boLib=null; const boGraph=()=>boLib||(boLib=chargerScript('bourse/graph.js').catch(e=>{ boLib=null; toast('Le graphique n\'a pas pu être chargé','err'); throw e; }));
