@@ -156,11 +156,12 @@ function alertes(d,auj){
   d.objectifs.filter(g=>g.status==='active'&&g.target_date).forEach(g=>{ const e=jvEcart(auj,g.target_date), a=avancement(g);
     if(e>=0&&e<=30&&a<60)push('objectif.'+g.id,e<=1?1:2,`Objectif « ${g.title} » : ${a} % à ${pluriel(e,'jour')} de l'échéance`); });
   // Un cap en cours : on ne parle que de lui. Et plusieurs habitudes en sommeil ne font qu'une ligne.
-  const cap=capEtat(d.cfg.cap,d.habitudes,d.coches,auj,seulementLe), dort=[]; d.habitudes.filter(h=>!cap||cap.fini).forEach(h=>{ let du=0,fait=0; for(let i=1;i<=14;i++){ const j=jvPlus(auj,-i); if(!seulementLe(h.frequency,j)||!dpHab(d.cfg.depart,h.id,j))continue; du++; if(d.coches.some(c=>c.habit_id===h.id&&c.date===j))fait++; }
+  const cap=capEtat(d.cfg.cap,d.habitudes,d.coches,auj,seulementLe), dort=[]; d.habitudes.filter(h=>!cap||cap.fini).forEach(h=>{ let du=0,fait=0; for(let i=1;i<=14;i++){ const j=jvPlus(auj,-i); if(!seulementLe(h.frequency,j)||!dpCompte(d.cfg.depart,h.id,j))continue; du++; if(d.coches.some(c=>c.habit_id===h.id&&c.date===j))fait++; }
     if(du>=4&&!fait)dort.push(h); });
   if(dort.length>2)push('habitudes',3,`${dort.length} habitudes sans une coche en deux semaines. Écris « mon cap » pour n'en garder que trois.`); else dort.forEach(h=>push('habitude.'+h.id,3,`« ${h.title} » : aucune fois en deux semaines. L'alléger ou la mettre en pause ?`));
   const sv=jsonDe(prop('sauvegarde'),null); if(sv&&(!sv.ok||jvEcart(sv.date,auj)>2))push('sauvegarde',1,`Sauvegarde de nuit : ${sv.ok?'rien depuis le '+jvDateFr(sv.date,auj):'échec — '+sv.erreur}`);
-  return out.sort((a,b)=>a.niveau-b.niveau); }
+  // Pendant la mise en route, rien qui presse ; le jour de la reprise, le travail qui attendait a déjà sa ligne.
+  const dep=d.cfg.depart; return out.filter(a=>!((dpEtat(dep,auj)||dpVrai(dep)&&auj===dep.plein)&&/^(?:objectif|report|habitude)/.test(a.id)||dpVrai(dep)&&auj===dep.conges&&a.id==='retard')).sort((a,b)=>a.niveau-b.niveau); }
 function anniversaire(s,auj){ const m=/^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(s); if(!m)return null; let a=+auj.slice(0,4);
   for(let k=0;k<2;k++,a++){ const j=jvValide(a,+m[2],+m[3])?jvIso(a,+m[2],+m[3]):jvIso(a,2,28); if(j>=auj)return {le:j,dans:jvEcart(auj,j),age:m[1]?a-(+m[1]):0}; } return null; }
 // Ce qui n'a pas déjà été dit récemment.
@@ -217,7 +218,6 @@ function brief(tout,auj,vus){
   const reste=d.taches.filter(t=>!t.completed_at&&!t.blocked_by&&t.due_date&&t.due_date<=auj&&ids.indexOf(String(t.id))<0);
   const hab=d.habitudes.filter(h=>seulementLe(h.frequency,auj)), seance=d.seances.filter(s=>s.date===auj)[0], cap=capEtat(d.cfg.cap,d.habitudes,d.coches,auj,seulementLe);
   let al=alertesNeuves(alertes(d,auj).filter(a=>a.id!=='retard'||reste.length),auj,vus); const fo=coachForme(d,auj), sg=saSignes(d.jours,auj), dodo=journee(d,auj).dodo, B=[], dep=d.cfg.depart, monte=dpEtat(dep,auj);
-  if(monte)al=al.filter(a=>!/^(?:objectif|report|habitude)/.test(a.id));      // pendant la montée, rien qui presse
   const sj=seance||coachSeance(d,auj), sport=!!sj&&!/repos/i.test(sj.type), hs=heureDe(heureSeance(d.cfg,auj)), prete=sport&&!d.faites.some(f=>f.date===auj&&f.status), demander=prete&&hs===null&&d.cfg.actifs.seance!==false&&!fo.repos;
   const L=[`☀️ <b>${jvDateFr(auj)[0].toUpperCase()+jvDateFr(auj).slice(1)}</b>${dodo?` · ${saDuree(dodo)} de sommeil`:''}`];
   if(sg&&sg.alerte){ const t=sg.signes.join(', '); L.push('⌚ '+html(prete?fo.raisons[0]:`${t[0].toUpperCase()+t.slice(1)} : ton corps récupère mal, garde l'essentiel.`)); }
@@ -281,7 +281,7 @@ function cloture(tout,auj){
   const dem=routeDemain(d,demain); if(dem)L.push('',dem);
   const sj=d.seances.filter(s=>s.date===auj&&!/repos/i.test(s.type))[0], sd=d.seances.filter(s=>s.date===demain)[0]||coachSeance(d,demain), oubli=sj&&!d.faites.some(f=>f.date===auj&&f.status), vu=jsonDe(prop('santeLu'),{}), sp=vu.j===auj&&vu.sport;
   if(oubli)L.push('',sp?`🏃 Ta montre a vu ${sp.min} min de sport à ${saHeure(saMin(sp.h))}. C'était « ${html(sj.title||sj.type)} » ?`:`🏃 « ${html(sj.title||sj.type)} », faite ?`);
-  if(p.length||sd&&!/repos/i.test(sd.type)){ const la=p.length&&p.every(t=>reste.slice(0,3).some(r=>r.id===t.id)); L.push('',la?`🎯 <b>Demain, je propose</b> ${p.length===1?'de commencer par là':p.length===2?'ces deux-là':'ces trois-là'}.`:'🎯 <b>Demain, je propose</b>'); if(!la)p.forEach(t=>L.push(`• ${html(t.title)}`)); if(sd&&!/repos/i.test(sd.type))L.push(`• 🏃 ${html(sd.title||sd.type)}. Le sac est prêt ?`); }
+  if(p.length||sd&&!/repos/i.test(sd.type)){ const la=p.length&&p.every(t=>reste.slice(0,3).some(r=>r.id===t.id)); L.push('',la?`🎯 <b>Demain, je propose</b> ${p.length===1?'de commencer par là':p.length===2?'ces deux-là':'ces trois-là'}.`:'🎯 <b>Demain, je propose</b>'); if(!la)p.forEach(t=>L.push(`• ${html(t.title)}`)); if(sd&&!/repos/i.test(sd.type))L.push(`• 🏃 ${html(sd.title||sd.type)}.${dpConge(d.cfg.depart,demain)||(d.cfg.coach||{}).lieu==='maison'?'':' Le sac est prêt ?'}`); }
   const but=butSommeil(d), co=saCoucher(d.jours,auj,but), rt=saRetard(d.jours,auj,but); if(co&&(jvJourSem(auj)===0||J.dodo&&J.dodo<but*60-60||rt!==null&&rt>=180))L.push('',`🛏 Au lit vers ${saHeure(co.coucher)}, c'est ${saDuree(but*60)} de sommeil si tu te lèves à ${saHeure(co.lever)}.`);
   const qu=rien?'':questionDuSoir(auj,J); L.push('',rien?'Qu\'est-ce qui a pris la place ? Un bouton suffit, j\'adapte demain.':`💬 <b>${qu}</b>\n<i>Réponds ici, ça va au journal.</i>`);
   const b=[]; if(rien){ const k=Object.keys(SV_BLOQUE).map(k=>({text:SV_BLOQUE[k][0],callback_data:`B:${k}:${auj}`})); b.push(k.slice(0,2),k.slice(2,4),k.slice(4)); }
@@ -1236,7 +1236,7 @@ function cloturePetite(d,auj,p){ const n=p.faits.length, r=p.g.filter(x=>p.faits
 
 // ── La mise en route : en douceur d'abord, puis le plein régime ──
 // Rien n'est demandé avant le départ. Ensuite les habitudes arrivent par marches, et les congés mettent le travail de côté.
-const titresHab=l=>l.map(h=>html(h.title)).join(', '), toutesHab=d=>habitudesVues(d.ops).filter(h=>h.active!=='FALSE');
+const titresHab=l=>l.map(h=>{ const m=/^weekly:(\d)$/.exec(h.frequency||''); return html(h.title)+(m?` (le ${JV_JOURS[+m[1]]})`:''); }).join(', '), dpCompte=(dep,id,j)=>!dpVrai(dep)||j>=dep.du&&dpHab(dep,id,j), toutesHab=d=>habitudesVues(d.ops).filter(h=>h.active!=='FALSE');
 const jourCourt=(j,auj)=>{ const t=jvDateFr(j,auj); return t[0].toUpperCase()+t.slice(1); };
 const dpSuite=(d,auj)=>dpMarches(d.cfg.depart).filter(j=>j>auj).map(j=>{ const n=dpNeuves(d.cfg.depart,toutesHab(d),j); return n.length?`${html(jvDateFr(j,auj))}, ${titresHab(n)}`:''; }).filter(Boolean).join(' ; ');
 function routeTxt(dep,d,auj){ const m=dpMarches(dep), hab=toutesHab(d), p=d.cfg.coach?coProfil(d.cfg.coach,dep):null, s=p?dpSeances(dep,p.jours):[];
@@ -1274,7 +1274,8 @@ function routeCtx(d,auj){ const dep=d.cfg.depart, e=dpEtat(dep,auj); return e?{d
 
 // Le silence : après trois jours sans un mot ni un geste, une seule question le matin, et rien d'autre. Un seul signe de toi, et tout reprend.
 function signeDeVie(){ const j=aujourdhui(); if(prop('vuLe')!==j)poser('vuLe',j); if(prop('silence'))poser('silence',null); }
-function joursMuets(d,auj){ if(!prop('vuLe')){ poser('vuLe',auj); return 0; } const dep=d.cfg.depart, part=dpVrai(dep)&&auj>=dep.le?dep.du:'', n=jvEcart(prop('vuLe')<part?part:prop('vuLe'),auj); return n>=3&&[1,2,3].every(i=>vide(journee(d,jvPlus(auj,-i))))&&vide(journee(d,auj))?n:0; }
+function joursMuets(d,auj){ if(!prop('vuLe')){ poser('vuLe',auj); return 0; } const dep=d.cfg.depart; if(dpVrai(dep)&&auj===dep.plein)return 0;                 // le jour du plein régime se dit, même après un silence
+  const part=dpVrai(dep)&&auj>=dep.le?dep.du:'', n=jvEcart(prop('vuLe')<part?part:prop('vuLe'),auj); return n>=3&&[1,2,3].every(i=>vide(journee(d,jvPlus(auj,-i))))&&vide(journee(d,auj))?n:0; }
 function direSilence(n,auj,d){ poser('silence',auj); if(prop('silenceDit')===auj)return; const vus=jsonDe(prop('vus'),{}), u=alertes(d,auj).filter(a=>a.niveau===1&&/^papier/.test(a.id)&&(!vus[a.id]||jvEcart(vus[a.id].le,auj)>6)).slice(0,1), jour=n===3||n===6||n===10||n>10&&(n-10)%7===0; if(!jour&&!u.length)return; poser('silenceDit',auj); marquerVues(u,auj);
   const L=u.length?`\n\n⚠️ Une seule chose qui n'attend pas : ${html(u[0].texte)}.`:''; if(!jour)return dire(L.trim()); dire(`👋 ${n===3?'Trois jours sans nouvelles, et ce n\'est pas grave.':'Toujours là, sans te presser.'}\n<b>Comment ça va ?</b>${L}`,[SV_HUMEUR.map(x=>({text:x[0],callback_data:`H:${x[1]}:${auj}`})),[{text:'🌱 On reprend par une petite journée',callback_data:'J:go'}]]); }
 const enSilence=()=>!!prop('silence');
@@ -1459,7 +1460,7 @@ function contexte(d,auj,type){
   const prof=carnetProf(); if(prof)base.professeur=prof;
   return Object.assign(base,{taches:d.taches.filter(x=>!x.completed_at).slice(0,150).map(t),terminees:d.taches.filter(x=>x.completed_at>=jvPlus(auj,-14)).slice(-80).map(x=>({titre:x.title,le:x.completed_at})),
     priorites:jvPriorites(d.taches,auj,d.priorites,type==='question'?d.cfg:null).liste.map(x=>x.title),
-    habitudes:d.habitudes.map(h=>{ let du=0; for(let i=0;i<30;i++)if(seulementLe(h.frequency,jvPlus(auj,-i))&&dpHab(d.cfg.depart,h.id,jvPlus(auj,-i)))du++; return {id:h.id,titre:h.title,categorie:h.category,faites30j:d.coches.filter(c=>c.habit_id===h.id&&c.date>il30).length,prevues30j:du}; }),
+    habitudes:d.habitudes.map(h=>{ let du=0; for(let i=0;i<30;i++)if(seulementLe(h.frequency,jvPlus(auj,-i))&&dpCompte(d.cfg.depart,h.id,jvPlus(auj,-i)))du++; return {id:h.id,titre:h.title,categorie:h.category,faites30j:d.coches.filter(c=>c.habit_id===h.id&&c.date>il30).length,prevues30j:du}; }),
     objectifs:d.objectifs.filter(g=>g.status!=='done').slice(0,40).map(g=>({id:g.id,titre:g.title,statut:g.status,categorie:g.category,echeance:g.target_date,avancement:avancement(g),obstacle:g.obstacle||'',parade:g.parade||''})),
     mesures:d.mesures.map(m=>({nom:m.label,unite:m.unit,cible:m.target,points:d.points.filter(p=>p.key===m.key&&p.date>jvPlus(auj,-90)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20).map(p=>[p.date,p.value])})),
     sport:{prevu:d.seances.filter(s=>s.date>=auj).slice(0,7).map(s=>({date:s.date,type:s.type,titre:s.title})),fait:d.faites.filter(s=>s.date>jvPlus(auj,-28)).map(s=>({date:s.date,statut:s.status}))},
@@ -2162,7 +2163,7 @@ function coForme(o){
   const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
   // La mise en route tient lieu de reprise : un quart d'heure, puis vingt minutes ; ensuite, tes jours et ta durée.
   const dep=o.depart||o.p&&o.p.depart, dm=dpEtat(dep,auj), doux=dm?(dm.phase==='avant'||dm.jour<3?15:20):0, rep=dm||dpApres(dep,auj)?null:coReprise(o.logs,auj), reprise=!!dm||!!rep||!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
-  if(dm)r.push(`Mise en route : ${doux} minutes${dpConge(dep,auj)?', sans matériel':''}. On installe le rendez-vous, l'effort viendra.`); else if(reprise)r.push(!der?'Première séance : on pose les charges.':rep&&trou>=28?`${trou} jours sans séance : trois semaines à deux séances de vingt minutes, puis on remonte.`:rep?`Reprise, semaine ${rep.semaine} sur 3 : vingt minutes, deux séries.`:!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
+  if(dm)r.push(`Mise en route : une séance courte${dpConge(dep,auj)?', sans matériel':''}. On installe le rendez-vous, l'effort viendra.`); else if(reprise)r.push(!der?'Première séance : on pose les charges.':rep&&trou>=28?`${trou} jours sans séance : trois semaines à deux séances de vingt minutes, puis on remonte.`:rep?`Reprise, semaine ${rep.semaine} sur 3 : vingt minutes, deux séries.`:!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
   const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
   if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
   else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
