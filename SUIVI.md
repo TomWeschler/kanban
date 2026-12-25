@@ -229,6 +229,16 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.25.0** (25/12/2026). **Serveur version 15 : à coller et à redéployer** (une seule fois). Demandé le 25/12/2026 : tenir l'année 2027.
+- **Verdict du poids** (Coach → Progrès, `mon verdict` au bot) : la tendance, le tour de taille s'il est mesuré, et une seule décision. En cas de palier, une seule chose à changer pendant quatorze jours (`change`).
+- **Moments difficiles** (Coach → Assiette, replié ; `j'ai faim`, `j'ai craqué`) : un geste, la cause d'un doigt, puis ce qui revient (heure, jour, cause). Des signes inquiétants renvoient vers un médecin et une ligne d'écoute.
+- **Culture** (nouvelle page, espace Savoir, touche L) : la leçon du jour, les questions qui reviennent à 1, 3, 7, 16, 35 et 90 jours, les livres, ce qui a été retenu. Un objectif « 12 livres » avance tout seul, une habitude « Lire » se coche seule.
+- **Programme** : `donnees/culture.json`, 101 leçons (histoire, sciences, arts et lettres, économie, en alternance). Dates et noms confrontés aux articles de Wikipédia en français : 563 sur 585 retrouvés d'emblée, le reste relu à la main. Pour en ajouter : même format, identifiant neuf qui ne commence pas par « d » (réservé aux leçons écrites par Claude).
+- **Petite journée** (bouton sous les tâches, `petite journée` au bot) : trois gestes, le reste de la page se cache, une ligne sur le Board. **Silence** : après trois jours sans signe, une seule question le matin.
+- **Corrigé en route** : l'opération du serveur s'appelait `ligne`, un nom déjà pris par la ligne directrice du coach ; elle s'appelle `tenir`.
+- **Jamais essayé en vrai** : tout le bot (Telegram imité), la leçon demandée à Claude, la page sur le téléphone de l'utilisateur.
+- Passe complète : 30 suites, 3 253 vérifications, aucun échec.
+
 **Publié en v2.24.0** (25/12/2026), serveur inchangé (version 14, collée) : rien à recoller. Demandé le 25/12/2026 : de quoi reconnaître un bon achat dans Cartes → Conseil.
 - **Bons achats**, en tête du Conseil : les cartes à quatre signes sur cinq ou plus, avec leur prix, leur courbe d'un an, leur hausse. Filtres : langue, époque, nom ou série, prix maximum, sans les miennes. À signes égaux, les Pokémon et les séries déjà collectionnés d'abord (l'ordre ne changeait rien dans la mesure, même tiré au hasard).
 - **Cinq signes**, lus sur les relevés du mois : monte de 8 à 40 % en trois mois (et de 4 à 80 % en six) ; prix calme ; moins de 150 % en un an ; se vend (le prix bouge presque chaque mois) ; les autres cartes du même nom montent plus que le marché.
