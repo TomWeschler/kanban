@@ -769,7 +769,7 @@ function noterChange(type,d,source){
   if(type==='habitude_etat')return noterHabitude(d,source);
   if(d.due&&jsonDe(prop('promis'),{})[d.id])promettre(d.id,d.due,aujourdhui()); const t=type==='reporter'||type==='modifier'||type==='supprimer'?donnees().taches.filter(x=>String(x.id)===String(d.id))[0]:null; if(!t)return noterOp(type,d,source);
   const av={}; if(type==='supprimer')SV_COLONNES.tasks.forEach(k=>{ av[k]=t[k]||''; }); else Object.keys(SV_CHAMPS).forEach(k=>{ if(d[k]!==undefined)av[k]=t[SV_CHAMPS[k]]||''; }); return noterOp(type,Object.assign({},d,{av}),source); }
-const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','habitude','carnet','repas','mesure','note','finances','proche','cadeau','objectif','habitude_etat','ligne','change','petit'];     // ce que l'appli sait défaire après coup
+const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','habitude','carnet','repas','mesure','note','finances','proche','cadeau','objectif','habitude_etat','tenir','change','petit'];     // ce que l'appli sait défaire après coup
 function annulerDernier(){ const ops=lire('jarvis_ops'), an={}; ops.forEach(o=>{ if(o.type==='annuler')an[(jsonDe(o.donnees,{})||{}).ref]=1; });
   const libres=ops.filter(x=>x.type!=='annuler'&&x.etat!=='annule'&&!an[x.id]&&ageDe(x)<3600000), o=libres[libres.length-1]; if(!o)return dire('Rien à annuler depuis une heure.');
   const nom=x=>{ const d=jsonDe(x.donnees,{})||{}, n=d.titre||d.texte||(d.av&&(d.av.title||d.av.titre))||(d.id&&nomTache(d.id,x.type==='habitude'?lire('habits'):lire('tasks')))||''; return n&&n!=='?'?html(String(n).slice(0,80)):''; };
@@ -1116,10 +1116,10 @@ const SV_COACH={
   photo_carte:c=>({texte:String(c.mot||'').slice(0,600)||(c.nom?'':'Je ne reconnais pas de carte sur cette photo.'),vu:true,actions:[],carte:c.nom?{nom:String(c.nom).slice(0,60),num:String(c.numero||'').slice(0,8),sur:String(c.total||'').slice(0,8),langue:String(c.langue||''),rev:c.reverse===true}:null}),
   coach_repas:c=>({texte:String(c.mot||''),repas:+c.kcal>0?{kcal:Math.min(5000,Math.round(+c.kcal)),prot:Math.min(300,Math.max(0,Math.round(+c.prot||0)))}:null,actions:[]})};
 // ── Tenir : moments difficiles, lecture, culture, petite journée ──
-// Quatre onglets de l'appli : moments, livres, lectures, revisions. Le serveur n'y écrit pas ; il note des lignes à poser (« ligne »),
+// Quatre onglets de l'appli : moments, livres, lectures, revisions. Le serveur n'y écrit pas ; il note des lignes à poser (« tenir »),
 // l'appli les pose, et d'ici là tout se lit comme si c'était fait. l : [[onglet, ligne, même partielle], …]. Un seul « annuler » défait le tout.
-function lignesVues(nom,ops){ const m={}; lire(nom).forEach(x=>{ m[x.id]=x; }); opsDe(ops||lire('jarvis_ops'),'ligne').forEach(o=>(o.l||[]).forEach(y=>{ if(y.t===nom)m[y.x.id]=Object.assign({},m[y.x.id],y.x); })); return Object.keys(m).map(k=>m[k]).filter(x=>x.statut!=='supprime'); }
-function noterLignes(titre,l){ const ops=lire('jarvis_ops'); return noterOp('ligne',{titre,l:l.map(y=>{ const la=lignesVues(y[0],ops).filter(x=>x.id===y[1].id)[0], av={}; if(la)Object.keys(y[1]).forEach(k=>{ av[k]=la[k]==null?'':String(la[k]); }); return Object.assign({t:y[0],x:y[1]},la?{av}:{}); })}); }
+function lignesVues(nom,ops){ const m={}; lire(nom).forEach(x=>{ m[x.id]=x; }); opsDe(ops||lire('jarvis_ops'),'tenir').forEach(o=>(o.l||[]).forEach(y=>{ if(y.t===nom)m[y.x.id]=Object.assign({},m[y.x.id],y.x); })); return Object.keys(m).map(k=>m[k]).filter(x=>x.statut!=='supprime'); }
+function noterLignes(titre,l){ const ops=lire('jarvis_ops'); return noterOp('tenir',{titre,l:l.map(y=>{ const la=lignesVues(y[0],ops).filter(x=>x.id===y[1].id)[0], av={}; if(la)Object.keys(y[1]).forEach(k=>{ av[k]=la[k]==null?'':String(la[k]); }); return Object.assign({t:y[0],x:y[1]},la?{av}:{}); })}); }
 const neuf=()=>'j'+nouvelId(), defaireOp=id=>({text:'Annuler',callback_data:'x:'+id});
 // Le verdict du poids, avec tout ce que le serveur voit.
 const cleTour=d=>(d.mesures.filter(m=>m.key==='tour'||/^(?:mon )?tour de taille$/.test(jvPlat(m.label)))[0]||{}).key||'tour', toursDe=d=>pointsDe(d,cleTour(d));
@@ -1157,12 +1157,7 @@ function gesteMoment(p){ const id=p[2], x=lignesVues('moments').filter(y=>y.id==
 // La lecture. Sans titre, c'est le livre ouvert en dernier.
 const livreTxt=x=>`« ${html(x.titre)} »`, pageTxt=x=>+x.page>0?`page ${x.page}${+x.pages>0?` sur ${x.pages}`:''}`:+x.pages>0?`${x.pages} pages`:'';
 const bilanLu=(d,ops,auj)=>liBilan(lignesVues('livres',ops),lignesVues('lectures',ops),liBut(d.objectifs,auj),auj);
-function direLu(r,auj){ const d=donnees(), livres=lignesVues('livres',d.ops), cours=liEnCours(livres), b=r.livre?livres.filter(x=>x.id===r.livre)[0]:r.titre?null:cours[0], L=[], l=[], B=[]; let x=b, pages=r.pages||0;
-  if(!b&&r.titre){ x={id:neuf(),titre:r.titre.slice(0,120),auteur:'',pages:'',page:'',etat:'encours',debut:r.date,fin:'',lu:'',statut:''}; l.push(['livres',x]); }
-  if(r.type==='page'){ if(!x)return dire('Quel livre ? Écris « nouveau livre : Titre, Auteur, 320 pages », puis ta page.'); pages=Math.max(0,r.page-(+x.page||0)); }
-  const page=r.type==='page'?r.page:x&&pages?(+x.page||0)+pages:0, fini=x&&+x.pages>0&&page>=+x.pages;
-  if(x&&(page||!b))l.push(['livres',Object.assign({id:x.id,lu:r.date},page?{page:String(+x.pages>0?Math.min(page,+x.pages):page)}:{})]);
-  if(pages||r.minutes)l.push(['lectures',{id:neuf(),date:r.date,livre:x?x.id:'',pages:String(pages||''),minutes:String(r.minutes||''),statut:''}]);
+function direLu(r,auj){ const z=liLignes(r,lignesVues('livres'),neuf), L=[], B=[]; if(!z)return dire('Quel livre ? Écris « nouveau livre : Titre, Auteur, 320 pages », puis ta page.'); const l=z.l, x=z.x, pages=z.pages, fini=z.fini;
   if(!l.length)return dire('Rien à noter.'); const op=noterLignes(pages?pluriel(pages,'page'):r.minutes?`${r.minutes} minutes de lecture`:'ta page',l), ids=[op], d2=donnees(), y=x&&lignesVues('livres',d2.ops).filter(z=>z.id===x.id)[0];
   // L'habitude de lecture se coche quand son compte y est.
   const lus=lignesVues('lectures',d2.ops), hab=d2.habitudes.filter(h=>seulementLe(h.frequency,r.date)&&!cochee(d2,h,r.date)&&liProuve(h.title,lus,r.date)); hab.forEach(h=>ids.push(noterOp('habitude',{id:h.id,date:r.date}))); lot(ids);
@@ -1174,7 +1169,7 @@ function nouveauLivre(r,auj){ const la=liTrouver(lignesVues('livres'),r.titre); 
 function finirLivre(id,auj){ const d=donnees(), x=lignesVues('livres',d.ops).filter(y=>y.id===id)[0]; if(!x){ dire(liEnCours(lignesVues('livres',d.ops)).length?'Lequel ? Écris « j\'ai fini » suivi du titre.':'Je n\'ai pas de livre en cours. « nouveau livre : Titre, Auteur, 320 pages », et je le suis.'); return 'Livre introuvable'; } if(x.etat==='fini')return 'Déjà fini';
   const op=noterLignes('fini : '+x.titre,[['livres',Object.assign({id,etat:'fini',fin:auj},+x.pages>0?{page:x.pages}:{})]]), d2=donnees(), w=bilanLu(d2,d2.ops,auj); poser('retenir',JSON.stringify({livre:id,le:Date.now()}));
   dire(`🎉 Fini : <b>${html(x.titre)}</b>. ${w.finis}${w.finis>1?'e':'er'} livre de ${w.an}.${w.but?`\n<i>${html(liTexte(w))}</i>`:''}\n\nEn une ou deux phrases, qu'est-ce que tu veux en garder ? Réponds ici : je te le redemanderai, pour que ça reste.`,[[{text:'Pas maintenant',callback_data:'L:n'},defaireOp(op)]]); return '🏁 Fini'; }
-function garderIdee(texte,livre,auj){ const l=lignesVues('livres'), x=l.filter(y=>y.id===livre)[0]||liEnCours(l)[0], op=noterLignes(texte.slice(0,60),[['revisions',{id:neuf(),date:auj,genre:'livre',source:x?x.id:'',titre:x?x.titre:'',question:`Qu'avais-tu retenu ${x?`de « ${x.titre} »`:'de ta lecture'}, ${jvDateFr(auj)} ?`,reponse:texte,note:'',palier:'0',prochaine:jvPlus(auj,1),statut:'ouverte'}]]);
+function garderIdee(texte,livre,auj){ const l=lignesVues('livres'), x=l.filter(y=>y.id===livre)[0]||liEnCours(l)[0], op=noterLignes(texte.slice(0,60),[['revisions',liIdee(texte,x,auj,neuf())]]);
   poser('retenir',null); dire(`📌 Gardé${x?', '+livreTxt(x):''}. Je te le redemande demain, puis de plus en plus rarement.`,[[defaireOp(op)]]); }
 function direLecture(auj){ const d=donnees(), l=lignesVues('livres',d.ops), w=bilanLu(d,d.ops,auj), c=liEnCours(l), f=l.filter(x=>x.etat==='fini'&&String(x.fin).slice(0,4)===auj.slice(0,4)), L=['📖 <b>Tes livres</b>',html(liTexte(w))]; if(w.semaine)L.push(`${pluriel(w.semaine,'page')} sur sept jours.`);
   if(c.length)L.push('','<b>En cours</b>',...c.slice(0,6).map(x=>`• ${html(x.titre)}${pageTxt(x)?`, ${pageTxt(x)}`:''}`)); if(f.length)L.push('','<b>Finis cette année</b>',...f.slice(-12).map(x=>'• '+html(x.titre))); if(!c.length)L.push('','Rien en cours. « nouveau livre : Titre, Auteur, 320 pages », et c\'est parti.'); dire(L.join('\n'),c[0]?[[{text:'📌 Une idée à garder',callback_data:'L:i:'+c[0].id}]]:[]); }
@@ -1201,7 +1196,7 @@ function finQuiz(s,l,auj,avant){ garderQuiz(null); if(!s.l.length)return dire('D
 const devoiler=(x,mot)=>`${mot||''}<b>${html(x.reponse)}</b>${x.note?`\n<i>${html(x.note)}</i>`:''}`;
 function gesteQuiz(p,auj){ if(p[1]==='d'){ direLecon(auj); return '📚'; }
   if(p[1]==='g'||p[1]==='n'){ const l=leconDe(p[2]), rev=lignesVues('revisions'); if(!l||!l.questions)return 'Leçon introuvable'; if(rev.some(x=>x.source===l.id))return 'Déjà ouverte';
-    const lg=(p[1]==='n'?l.questions.slice(0,1):l.questions).map(q=>({id:neuf(),date:auj,genre:'culture',source:l.id,titre:l.titre,question:q.q,reponse:q.r,note:q.n||'',palier:'0',prochaine:auj,statut:p[1]==='n'?'passe':'ouverte'})); noterLignes(l.titre,lg.map(x=>['revisions',x]));
+    const lg=cuLignes(l,auj,neuf,p[1]==='n'); noterLignes(l.titre,lg.map(x=>['revisions',x]));
     if(p[1]==='n'){ direLecon(auj,true); return 'Une autre'; } interroger(auj,lg.map(x=>x.id)); return '▶️ C\'est parti'; }
   const s=quiz(); if(!s||s.i!==+p[2])return 'Déjà passé'; if(p[1]==='x'){ finQuiz(Object.assign(s,{l:s.l.slice(0,s.i)}),lignesVues('revisions'),auj); return '⏹ Arrêté'; } if(p[1]==='o'||p[1]==='k'){ juger(p[1]==='o',auj); return p[1]==='o'?'✅ Su':'↩️ À revoir demain'; }
   const x=lignesVues('revisions').filter(y=>y.id===s.l[s.i])[0]; if(!x)return 'Déjà passé'; s.vu=1; garderQuiz(s); dire(devoiler(x),[[{text:'✅ Je le savais',callback_data:'Q:o:'+s.i},{text:'↩️ À revoir',callback_data:'Q:k:'+s.i}]]); return '👀'; }
@@ -1221,7 +1216,7 @@ function direPetite(auj){ const d=donnees(), la=petiteDe(d,auj), malade=carnets(
   const reste=restePetite(d,auj,p), s=seanceDu(d,auj), sport=s&&!/repos/i.test(s.type)&&!d.faites.some(f=>f.date===auj&&f.status), le=sport&&jourLibre(d,auj,auj);
   dire(`🌱 <b>Petite journée</b>\nTrois gestes, cinq minutes chacun. Le reste attend, et la journée compte.\n\n${p.g.map(x=>`${p.faits.indexOf(x.k)>=0?'✓':x.ico} ${html(x.texte)}`).join('\n')}`,
     p.g.filter(x=>p.faits.indexOf(x.k)<0).map(x=>[{text:gesteTxt(x),callback_data:'J:f:'+x.k}]).concat(reste.length?[[{text:`→ Le reste à demain (${reste.length})`,callback_data:'J:r'}]]:[],le?[[{text:'🏃 Séance → '+jvDateFr(le,auj),callback_data:`m:${auj}:${le}`}]]:[],[[{text:'Finalement, journée normale',callback_data:'J:x'}]])); }
-const restePetite=(d,auj,p)=>{ const g=p.g.filter(x=>x.k==='tache')[0]||{}; return d.taches.filter(t=>!t.completed_at&&!t.blocked_by&&t.due_date&&t.due_date<=auj&&String(t.id)!==g.id&&!(t.due_date===auj&&heureDe(t.quand)!==null)); };
+const restePetite=(d,auj,p)=>jmReste(d.taches,auj,p.g);
 function gestePetite(p,auj){ if(p[1]==='go'){ direPetite(auj); return '🌱 Petite journée'; } const d=donnees(), x=petiteDe(d,auj); if(!x)return 'Déjà passé';
   if(p[1]==='x'){ noterOp('petit',Object.assign({},x,{fin:true})); return 'D\'accord, journée normale'; }
   if(p[1]==='r'){ const l=restePetite(d,auj,x), dem=jvPlus(auj,1); if(!l.length)return 'Rien à repousser'; lot(l.map(t=>noterChange('reporter',{id:t.id,due:dem}))); return `→ ${pluriel(l.length,'tâche')} : demain`; }
@@ -2530,6 +2525,12 @@ function liLit(txt,o){ const brut=String(txt||'').normalize('NFC').replace(/\s+/
   if((m=/^(?:(?:ca y est|voila)[, ]+)?(?:j'ai (?:bien |enfin |deja )?(?:fini|termine)|fini|termine|livre (?:fini|termine))(?:\s*:?\s*(?:de lire\s+)?((?:mon |le |ce )?livre\s*:?\s*)?(.*))?$/.exec(p))){ const c=(m[2]||'').trim(), livre=/^livre/.test(p)||!!m[1], x=c?liTrouver(livres,c):livre?liEnCours(livres)[0]:null; return x?{type:'livrefini',livre:x.id}:livre&&!liEnCours(livres).length?{type:'livrefini',livre:''}:null; }
   if((m=/^(?:j'ai )?retenu(?: (?:de|du|dans) (.+?))?\s*(?::|(?:,\s*)?\bque\b|\bqu')\s*(.+)$/.exec(p))){ const t=fin(m[2]); return Object.assign({type:'retenu',texte:(t[0].toUpperCase()+t.slice(1)).slice(0,500)},m[1]?{livre:(liTrouver(livres,m[1])||{}).id||''}:{livre:''}); }
   return null; }
+// Ce que « lu 12 pages » ou « page 143 » change, en lignes à poser. x : le livre, tel qu'il sera ; fini : la dernière page est là. Rend null s'il manque le livre.
+function liLignes(r,livres,neuf){ const b=r.livre?livres.filter(x=>x.id===r.livre)[0]:r.titre?null:liEnCours(livres)[0], l=[]; let x=b||null, pages=r.pages||0; if(!b&&r.titre){ x={id:neuf(),titre:r.titre.slice(0,120),auteur:'',pages:'',page:'',debut:r.date,fin:'',lu:'',etat:'encours',note:'',statut:''}; l.push(['livres',x]); }
+  if(r.type==='page'){ if(!x)return null; pages=Math.max(0,r.page-(+x.page||0)); } const p=r.type==='page'?r.page:x&&pages?(+x.page||0)+pages:0, borne=x&&+x.pages>0?Math.min(p,+x.pages):p;
+  if(x&&(p||!b))l.push(['livres',Object.assign({id:x.id,lu:r.date},p?{page:String(borne)}:{})]); if(pages||r.minutes)l.push(['lectures',{id:neuf(),date:r.date,livre:x?x.id:'',pages:String(pages||''),minutes:String(r.minutes||''),statut:''}]);
+  return {l,x,pages,fini:!!x&&+x.pages>0&&p>=+x.pages}; }
+const liIdee=(texte,x,auj,id)=>({id,date:auj,genre:'livre',source:x?x.id:'',titre:x?x.titre:'',question:`Qu'avais-tu retenu ${x?`de « ${x.titre} »`:'de ta lecture'}, ${jvDateFr(auj)} ?`,reponse:texte,note:'',palier:'0',prochaine:jvPlus(auj,1),statut:'ouverte'});
 // L'objectif de l'année : « 12 livres en 2027 ». Celui de l'année en cours d'abord, sinon le prochain.
 function liBut(objectifs,auj){ const an=+auj.slice(0,4), l=objectifs.filter(g=>g.status==='active').map(g=>{ const s=/^\s*\{/.test(g.source||'')?JSON.parse(g.source):null; if(s&&s.t==='livres')return {n:+s.n,an:+s.an,titre:g.title}; const t=jvPlat(g.title||''), m=/\b(\d{1,3})\s*livres?\b/.exec(t), a=(/\b(20\d\d)\b/.exec(t)||[])[1]||String(g.target_date||'').slice(0,4); return m&&+a?{n:+m[1],an:+a,titre:g.title}:null; }).filter(x=>x&&x.n>0&&x.an>=an).sort((a,b)=>a.an-b.an||b.n-a.n); return l[0]||null; }
 // Où tu en es : livres finis, plus la part lue de ceux en cours ; ce que l'année attend aujourd'hui ; les pages par jour qu'il faut.
@@ -2541,6 +2542,7 @@ function liBilan(livres,lectures,but,auj){ const an=but&&but.an||+auj.slice(0,4)
 function liProuve(titre,lectures,j){ const t=jvPlat(titre); if(!/\b(?:lire|lecture)\b/.test(t)||/\b(?:mails?|messages?|courriers?|japonais|anki|nhk|news|presse|journal|actus?)\b/.test(t)||jpParle(titre))return false; const l=lectures.filter(x=>x.statut!=='supprime'&&x.date===j), p=l.reduce((a,x)=>a+(+x.pages||0),0), n=l.reduce((a,x)=>a+(+x.minutes||0),0), m=/(\d+)\s*(pages?|p\b|min\w*|mn|h\b|heures?)/.exec(t);
   if(!m)return p+n>0; const v=+m[1]*(/^h/.test(m[2])?60:1); return /^p/.test(m[2])?p+n/2>=v:n+p*2>=v; }
 function liTexte(r){ const l=n=>`${coFr(n)} livre${n>=2?'s':''}`; if(!r.but)return `${l(r.finis)} fini${r.finis>1?'s':''} en ${r.an}.`; if(r.avant)return `Objectif : ${r.but} livres en ${r.an}. Le compte part du 1er janvier.`; if(r.finis>=r.but)return `${r.finis} livres sur ${r.but} : objectif atteint.`;
+  if(r.parJour>60)return `${l(r.fait)} sur ${r.but} en ${r.an}. Le compte n'y sera sans doute pas, et ce n'est pas grave : un livre à la fois.`;
   return `${l(r.fait)} sur ${r.but}, ${Math.abs(r.ecart)<0.3?'pile dans le rythme':r.ecart>0?`${coFr(r.ecart)} d'avance`:`${coFr(-r.ecart)} de retard`}. ${r.parJour} page${r.parJour>1?'s':''} par jour y mène${r.parJour>1?'nt':''}.`; }
 
 // ── Les questions qui reviennent ──
@@ -2555,6 +2557,8 @@ function srJuste(dit,attendu){ const mots=t=>jvPlat(t).replace(/(\d)[ .\u00a0\u2
 const CU_THEMES={histoire:['🏛','Histoire'],sciences:['🔬','Sciences'],arts:['🎨','Arts et lettres'],economie:['📈','Économie']};
 // La prochaine leçon : la première, dans l'ordre du programme, dont aucune question n'est encore dans la file.
 const cuProchaine=(lecons,rev)=>{ const vues={}; rev.forEach(x=>{ if(x.genre==='culture')vues[x.source]=1; }); return lecons.filter(l=>!vues[l.id])[0]||null; };
+// Ouvrir une leçon : ses questions entrent dans la file. Passée, une seule ligne suffit à ne plus la proposer.
+const cuLignes=(l,auj,neuf,passe)=>(passe?l.questions.slice(0,1):l.questions).map(q=>({id:neuf(),date:auj,genre:'culture',source:l.id,titre:l.titre,question:q.q,reponse:q.r,note:q.n||'',palier:'0',prochaine:auj,statut:passe?'passe':'ouverte'}));
 const cuFaites=rev=>new Set(rev.filter(x=>x.genre==='culture'&&x.source&&x.statut!=='passe').map(x=>x.source)).size;
 
 // ── La petite journée ──
@@ -2564,6 +2568,9 @@ const jmDit=t=>/^(?:(?:aujourd'hui|ce sera|c'est|je (?:veux|voudrais|fais|passe 
 function jmGestes(o){ return [{k:'corps',ico:o.malade?'💧':'🚶',texte:o.malade?'Un grand verre d\'eau, et au lit tôt':'Cinq minutes de marche dehors'},
   o.livre?{k:'tete',ico:'📖',texte:`Deux pages de « ${String(o.livre.titre).slice(0,50)} »`,livre:o.livre.id}:{k:'tete',ico:o.dues?'📚':'🌿',texte:o.dues?'Une question de culture':'Cinq minutes au calme, sans écran'},
   o.tache?{k:'tache',ico:'✅',texte:`Cinq minutes sur « ${String(o.tache.title).slice(0,60)} »`,id:String(o.tache.id)}:{k:'tache',ico:'✅',texte:'Ranger une seule chose'}]; }
+
+// Ce qui peut passer à demain : tout ce qui est dû, sauf la tâche gardée et ce qui a une heure fixe aujourd'hui.
+const jmReste=(taches,auj,g)=>taches.filter(t=>!t.completed_at&&!t.blocked_by&&t.due_date&&t.due_date<=auj&&!(g||[]).some(x=>x.k==='tache'&&String(x.id)===String(t.id))&&!(t.due_date===auj&&/^\d{1,2}\s*[h:]\s*(?:\d\d)?$/i.test(String(t.quand||'').trim())));
 
 // ── Une phrase de vie, avant toute autre lecture ──
 // o : auj, livres. Rend null si elle ne parle de rien de tout cela.

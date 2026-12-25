@@ -719,6 +719,12 @@ function liLit(txt,o){ const brut=String(txt||'').normalize('NFC').replace(/\s+/
   if((m=/^(?:(?:ca y est|voila)[, ]+)?(?:j'ai (?:bien |enfin |deja )?(?:fini|termine)|fini|termine|livre (?:fini|termine))(?:\s*:?\s*(?:de lire\s+)?((?:mon |le |ce )?livre\s*:?\s*)?(.*))?$/.exec(p))){ const c=(m[2]||'').trim(), livre=/^livre/.test(p)||!!m[1], x=c?liTrouver(livres,c):livre?liEnCours(livres)[0]:null; return x?{type:'livrefini',livre:x.id}:livre&&!liEnCours(livres).length?{type:'livrefini',livre:''}:null; }
   if((m=/^(?:j'ai )?retenu(?: (?:de|du|dans) (.+?))?\s*(?::|(?:,\s*)?\bque\b|\bqu')\s*(.+)$/.exec(p))){ const t=fin(m[2]); return Object.assign({type:'retenu',texte:(t[0].toUpperCase()+t.slice(1)).slice(0,500)},m[1]?{livre:(liTrouver(livres,m[1])||{}).id||''}:{livre:''}); }
   return null; }
+// Ce que « lu 12 pages » ou « page 143 » change, en lignes à poser. x : le livre, tel qu'il sera ; fini : la dernière page est là. Rend null s'il manque le livre.
+function liLignes(r,livres,neuf){ const b=r.livre?livres.filter(x=>x.id===r.livre)[0]:r.titre?null:liEnCours(livres)[0], l=[]; let x=b||null, pages=r.pages||0; if(!b&&r.titre){ x={id:neuf(),titre:r.titre.slice(0,120),auteur:'',pages:'',page:'',debut:r.date,fin:'',lu:'',etat:'encours',note:'',statut:''}; l.push(['livres',x]); }
+  if(r.type==='page'){ if(!x)return null; pages=Math.max(0,r.page-(+x.page||0)); } const p=r.type==='page'?r.page:x&&pages?(+x.page||0)+pages:0, borne=x&&+x.pages>0?Math.min(p,+x.pages):p;
+  if(x&&(p||!b))l.push(['livres',Object.assign({id:x.id,lu:r.date},p?{page:String(borne)}:{})]); if(pages||r.minutes)l.push(['lectures',{id:neuf(),date:r.date,livre:x?x.id:'',pages:String(pages||''),minutes:String(r.minutes||''),statut:''}]);
+  return {l,x,pages,fini:!!x&&+x.pages>0&&p>=+x.pages}; }
+const liIdee=(texte,x,auj,id)=>({id,date:auj,genre:'livre',source:x?x.id:'',titre:x?x.titre:'',question:`Qu'avais-tu retenu ${x?`de « ${x.titre} »`:'de ta lecture'}, ${jvDateFr(auj)} ?`,reponse:texte,note:'',palier:'0',prochaine:jvPlus(auj,1),statut:'ouverte'});
 // L'objectif de l'année : « 12 livres en 2027 ». Celui de l'année en cours d'abord, sinon le prochain.
 function liBut(objectifs,auj){ const an=+auj.slice(0,4), l=objectifs.filter(g=>g.status==='active').map(g=>{ const s=/^\s*\{/.test(g.source||'')?JSON.parse(g.source):null; if(s&&s.t==='livres')return {n:+s.n,an:+s.an,titre:g.title}; const t=jvPlat(g.title||''), m=/\b(\d{1,3})\s*livres?\b/.exec(t), a=(/\b(20\d\d)\b/.exec(t)||[])[1]||String(g.target_date||'').slice(0,4); return m&&+a?{n:+m[1],an:+a,titre:g.title}:null; }).filter(x=>x&&x.n>0&&x.an>=an).sort((a,b)=>a.an-b.an||b.n-a.n); return l[0]||null; }
 // Où tu en es : livres finis, plus la part lue de ceux en cours ; ce que l'année attend aujourd'hui ; les pages par jour qu'il faut.
@@ -730,6 +736,7 @@ function liBilan(livres,lectures,but,auj){ const an=but&&but.an||+auj.slice(0,4)
 function liProuve(titre,lectures,j){ const t=jvPlat(titre); if(!/\b(?:lire|lecture)\b/.test(t)||/\b(?:mails?|messages?|courriers?|japonais|anki|nhk|news|presse|journal|actus?)\b/.test(t)||jpParle(titre))return false; const l=lectures.filter(x=>x.statut!=='supprime'&&x.date===j), p=l.reduce((a,x)=>a+(+x.pages||0),0), n=l.reduce((a,x)=>a+(+x.minutes||0),0), m=/(\d+)\s*(pages?|p\b|min\w*|mn|h\b|heures?)/.exec(t);
   if(!m)return p+n>0; const v=+m[1]*(/^h/.test(m[2])?60:1); return /^p/.test(m[2])?p+n/2>=v:n+p*2>=v; }
 function liTexte(r){ const l=n=>`${coFr(n)} livre${n>=2?'s':''}`; if(!r.but)return `${l(r.finis)} fini${r.finis>1?'s':''} en ${r.an}.`; if(r.avant)return `Objectif : ${r.but} livres en ${r.an}. Le compte part du 1er janvier.`; if(r.finis>=r.but)return `${r.finis} livres sur ${r.but} : objectif atteint.`;
+  if(r.parJour>60)return `${l(r.fait)} sur ${r.but} en ${r.an}. Le compte n'y sera sans doute pas, et ce n'est pas grave : un livre à la fois.`;
   return `${l(r.fait)} sur ${r.but}, ${Math.abs(r.ecart)<0.3?'pile dans le rythme':r.ecart>0?`${coFr(r.ecart)} d'avance`:`${coFr(-r.ecart)} de retard`}. ${r.parJour} page${r.parJour>1?'s':''} par jour y mène${r.parJour>1?'nt':''}.`; }
 
 // ── Les questions qui reviennent ──
@@ -744,6 +751,8 @@ function srJuste(dit,attendu){ const mots=t=>jvPlat(t).replace(/(\d)[ .\u00a0\u2
 const CU_THEMES={histoire:['🏛','Histoire'],sciences:['🔬','Sciences'],arts:['🎨','Arts et lettres'],economie:['📈','Économie']};
 // La prochaine leçon : la première, dans l'ordre du programme, dont aucune question n'est encore dans la file.
 const cuProchaine=(lecons,rev)=>{ const vues={}; rev.forEach(x=>{ if(x.genre==='culture')vues[x.source]=1; }); return lecons.filter(l=>!vues[l.id])[0]||null; };
+// Ouvrir une leçon : ses questions entrent dans la file. Passée, une seule ligne suffit à ne plus la proposer.
+const cuLignes=(l,auj,neuf,passe)=>(passe?l.questions.slice(0,1):l.questions).map(q=>({id:neuf(),date:auj,genre:'culture',source:l.id,titre:l.titre,question:q.q,reponse:q.r,note:q.n||'',palier:'0',prochaine:auj,statut:passe?'passe':'ouverte'}));
 const cuFaites=rev=>new Set(rev.filter(x=>x.genre==='culture'&&x.source&&x.statut!=='passe').map(x=>x.source)).size;
 
 // ── La petite journée ──
@@ -753,6 +762,9 @@ const jmDit=t=>/^(?:(?:aujourd'hui|ce sera|c'est|je (?:veux|voudrais|fais|passe 
 function jmGestes(o){ return [{k:'corps',ico:o.malade?'💧':'🚶',texte:o.malade?'Un grand verre d\'eau, et au lit tôt':'Cinq minutes de marche dehors'},
   o.livre?{k:'tete',ico:'📖',texte:`Deux pages de « ${String(o.livre.titre).slice(0,50)} »`,livre:o.livre.id}:{k:'tete',ico:o.dues?'📚':'🌿',texte:o.dues?'Une question de culture':'Cinq minutes au calme, sans écran'},
   o.tache?{k:'tache',ico:'✅',texte:`Cinq minutes sur « ${String(o.tache.title).slice(0,60)} »`,id:String(o.tache.id)}:{k:'tache',ico:'✅',texte:'Ranger une seule chose'}]; }
+
+// Ce qui peut passer à demain : tout ce qui est dû, sauf la tâche gardée et ce qui a une heure fixe aujourd'hui.
+const jmReste=(taches,auj,g)=>taches.filter(t=>!t.completed_at&&!t.blocked_by&&t.due_date&&t.due_date<=auj&&!(g||[]).some(x=>x.k==='tache'&&String(x.id)===String(t.id))&&!(t.due_date===auj&&/^\d{1,2}\s*[h:]\s*(?:\d\d)?$/i.test(String(t.quand||'').trim())));
 
 // ── Une phrase de vie, avant toute autre lecture ──
 // o : auj, livres. Rend null si elle ne parle de rien de tout cela.
