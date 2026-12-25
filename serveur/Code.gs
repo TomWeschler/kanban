@@ -378,7 +378,8 @@ const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu
 • <i>point du dimanche</i> : une question à la fois, dix minutes
 
 <b>Voir</b>, tout de suite
-• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>toutes mes tâches</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>ma nuit</i> · <i>mes objectifs</i> · <i>cours de LVMH</i> · <i>signaux</i>
+• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>toutes mes tâches</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>ma nuit</i> · <i>mes objectifs</i>
+• <i>cours de LVMH</i> · <i>signaux</i> · <i>mes stops</i> · <i>bilan bourse</i>
 
 <b>Tenir</b>
 • <i>mon cap</i> : trois habitudes, deux semaines, et rien d'autre à cocher
@@ -673,6 +674,7 @@ const boListe=()=>jsonDe((lire('jarvis_config').filter(x=>x.cle==='bourse_liste'
 const boSerre=s=>jvPlat(s).replace(/[^a-z0-9]/g,'');
 function direCours(q,auj){ if(/^(?:mes |les )?(?:signaux(?: (?:de )?bourse| du jour)?|cipher(?: b)?|screener)$/.test(q)){ direSignaux(auj); return true; }
   if(/^(?:(?:mes|les|ou en sont mes|montre(?:[- ]moi)? mes) )?stops?$/.test(q)){ direStops(auj); return true; }
+  if(/^\s*🔻/.test(svCite)&&/^(?:j'ai (?:tout )?|c'est |je l'ai )?vendue?s?\b/.test(q)){ dire('Note la vente dans l\'appli, Argent → Bourse → Portefeuille : l\'alerte s\'arrêtera là.'); return true; }
   const bi=new RegExp(`^(?:(?:mon|le|fais(?:[- ]moi)? (?:le|un)) )?bilan (?:mensuel )?(?:(?:de|du|de la|de ma|de mon) )?(?:bourse|pea|portefeuille)(?: (?:de |d'|en |du mois de |du mois d')?(${JV_MOIS.map(jvPlat).join('|')}))?$`).exec(q); if(bi){ direBilan(bi[1]&&JV_MOIS.filter(x=>jvPlat(x)===bi[1])[0],auj); return true; }
   const m=/^(?:(?:quel est|c'est quoi|donne[- ]moi|montre[- ]moi|combien (?:vaut|cote)) )?(?:(?:le |l')?(?:cours|action|cotation|bourse) (?:de l'action |de la |de l'|du |des |de |d')?|(?<=(?:vaut|cote) )(?:l'action )?)(.+)$/.exec(q), k=m&&boSerre(m[1]); if(!k)return false;
   const L=boListe(), x=L.filter(v=>boSerre(v[1])===k||boSerre(v[0].split('.')[0])===k)[0]||(k.length>3&&L.filter(v=>boSerre(v[1]).indexOf(k)===0)[0]); if(!x)return false;
@@ -698,6 +700,7 @@ function direSignaux(auj){ const b=reglages().bourse||{}, L=boListe(); if(!L.len
   const j=v.l.length?v.l[0][2]:''; dire(v.l.length?`📈 <b>Cipher B</b>, séance ${html(('de '+jvDateFr(j,auj)).replace(/^de le /,'du '))}\n${txtSignaux(v.l,15).split(' · ').map(x=>'• '+x).join('\n')}\n<i>Un signal n'est pas un conseil.</i>`:`📈 Aucun signal Cipher B à la dernière séance, sur ${pluriel(v.n,'action')}.`); }
 // ── Ton portefeuille : le stop de chaque action, et le bilan du mois ──
 // Lu ici et dit par le bot, jamais envoyé à Claude. Les calculs sont ceux de la page Bourse, recopiés à la fin de ce fichier.
+const BO_MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const boNombre=x=>+String(x==null?'':x).replace(/[^\d.,-]/g,'').replace(',','.')||0;
 const boPrixTxt=v=>v.toFixed(v<10?3:2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €';
 const boPart=v=>`${v>0?'+':v<0?'−':''}${Math.abs(100*v).toFixed(1).replace('.',',')} %`;
@@ -722,7 +725,7 @@ function txtStops(T,auj){ return T.map(x=>`🔻 <b>${boNomDe(x.id)}</b> a touch�
 function direStops(auj){ const O=boOrdresLus(), R=boRegles(); if(!O.length)return dire('Tu n\'as encore noté aucun ordre : dans l\'appli, Argent → Bourse → Portefeuille.'); let l; try{ l=calculerStops(O,R,auj); }catch(e){ noterErreur('bourse',e); return dire('Yahoo ne répond pas pour l\'instant. Réessaie dans quelques minutes.'); }
   dire(l.length?`🛡 <b>Tes stops</b>\n${l.map(x=>`• ${boNomDe(x.id)} : ${boPrixTxt(x.stop)}, ${x.stop<x.c?boPart(1-x.stop/x.c).replace('+','')+' sous le cours':'<b>touché</b>'}${x.fixe?'':', suiveur'}`).join('\n')}`:'Aucune position avec un stop.'); }
 // Des pourcentages et des noms : les montants restent dans l'appli.
-function txtBilan(O,m,auj){ const S=boSeries(O,['C40.PA']), b=BO_CALCUL.bilan(O,id=>S[id],S['C40.PA'],m,auj); if(!b)return ''; const h=b.valeurs[0], z=b.valeurs[b.valeurs.length-1], e=b.pf-b.etf, nom=JV_MOIS[+m.slice(5)-1];
+function txtBilan(O,m,auj){ const S=boSeries(O,['C40.PA']), b=BO_CALCUL.bilan(O,id=>S[id],S['C40.PA'],m,auj); if(!b)return ''; const h=b.valeurs[0], z=b.valeurs[b.valeurs.length-1], e=b.pf-b.etf, nom=BO_MOIS[+m.slice(5)-1];
   return `📊 <b>Ton PEA ${/^[ao]/.test(nom)?'d\'':'de '}${nom}</b>${b.encours?', en cours':''} : ${boPart(b.pf)}${b.etf===b.etf?`, ETF CAC 40 ${boPart(b.etf)}`:''}.${b.etf===b.etf&&Math.abs(e)>=0.0005?` ${e>0?'Mieux':'Moins bien'} que l'ETF de ${(Math.abs(e)*100).toFixed(1).replace('.',',')} point${Math.abs(e)>=0.02?'s':''}.`:''}${h&&h.gain>0?` Porté par ${boNomDe(h.id)}`:''}${z&&z.gain<0?`${h&&h.gain>0?', freiné':' Freiné'} par ${boNomDe(z.id)}`:''}${h&&h.gain>0||z&&z.gain<0?'.':''}`; }
 function direBilan(m,auj){ const O=boOrdresLus(), p=BO_CALCUL.moisPlus(auj,-1), n=JV_MOIS.indexOf(m)+1, k=n?`${+auj.slice(5,7)>=n?auj.slice(0,4):+auj.slice(0,4)-1}-${String(n).padStart(2,'0')}`:O.some(x=>x.date.slice(0,7)<=p)?p:auj.slice(0,7); if(!O.some(x=>x.date.slice(0,7)<=k))return dire(O.length?'Tu n\'avais encore rien noté ce mois-là.':'Tu n\'as encore noté aucun ordre : dans l\'appli, Argent → Bourse → Portefeuille.');
   try{ dire((txtBilan(O,k,auj)||'Rien à dire de ce mois.')+'\n<i>Le détail et les montants : Bourse → Portefeuille.</i>'); }catch(e){ noterErreur('bourse',e); dire('Yahoo ne répond pas pour l\'instant. Réessaie dans quelques minutes.'); } }
@@ -766,7 +769,7 @@ const SV_VERBE=/^(?:(?:ne pas|il faut|je dois|penser a|me|se|s'|l')\s*)?(?!(?:su
 function enSuite(r){ const pg=jsonDe(prop('premier'),{}); if(pg.le&&Date.now()-pg.le<3600000&&r.type==='tache'&&r.due===null&&!r.rappel){ poser('premier',null); return Object.assign({},r,{due:pg.due}); }
   if(r.type==='tache'&&r.due===null&&r.imp===3&&!r.proj&&!r.rec&&!r.rappel&&Date.now()-(+prop('journal')||0)<7200000&&!/^\s*(?:t[âa]che|todo)\s*:/i.test(r.texte)&&!SV_VERBE.test(jvPlat(r.texte))&&!fil().attend){ poser('journal',null); return Object.assign({},r,{type:'note',titre:r.texte,devine:true,question:prop('journalQ')}); }
   const f=fil(), libre=!/[#@]|!{2,}|^\s*(?:t[âa]che|note)\s*:/i.test(r.texte)&&!r.rappel&&!r.rec; if(!prop('CLAUDE_URL')||!libre||(r.type!=='tache'&&r.type!=='carnet'))return r;
-  const court=r.texte.split(/\s+/).length<7, cite=svCite&&!/^[⏰➕✓→📒🎯📋☀️🌙]/u.test(svCite), suit=f.le&&/^(?:oui|non|ok)\b/.test(jvPlat(r.texte));
+  const court=r.texte.split(/\s+/).length<7, cite=svCite&&!/^[⏰➕✓→📒🎯📋☀️🌙🔻🛡📊]/u.test(svCite), suit=f.le&&/^(?:oui|non|ok)\b/.test(jvPlat(r.texte));
   const agit=r.due!==null&&SV_VERBE.test(jvPlat(r.titre))&&/\s\S/.test(r.titre);           // « payer la cantine vendredi » reste une tâche, même en pleine conversation
   return ((f.attend||suit||cite)&&(r.due===null||court&&!agit))?Object.assign({},r,{type:'question',titre:r.texte}):r; }
 // À qui va la question. Toi, tu n'en sais rien : c'est la même voix qui répond.
@@ -1194,7 +1197,8 @@ const passer=l=>` Si la réponse dépend de données que tu n'as pas, ne le lui 
 const SV_FERME=' Ses finances te sont fermées : si la demande en dépend vraiment, dis-le en une phrase et indique où les ouvrir (dans l\'appli, ⋯ → Jarvis → Mes finances), puis réponds au reste.';
 const SV_GESTES=' Deux actions de plus sur une tâche de donnees.taches : {"type":"modifier","id":"…"} avec seulement ce qui change ("titre","due","quand","imp","ou"), et {"type":"supprimer","id":"…"}. Sur un objectif ou une habitude, avec un id pris dans donnees.objectifs ou donnees.habitudes : {"type":"objectif","id":"…"} avec "due" (nouvelle échéance) ou "statut" ("paused", "active", "done"), et {"type":"habitude_etat","id":"…","etat":"pause" ou "active"}, avec "reprise":"AAAA-MM-JJ" si la pause a une fin. S\'il appelle « objectif » une habitude, ou l\'inverse, agis sur ce qui existe.';
 const SV_SUIT=' Les « photos » sont ses photos de suivi. donnees.photos_suivi donne la date et la vue de chacune, dans le même ordre ; la plus ancienne date est son point de départ. Ouvre-les comme ta consigne l\'explique, et sers-t\'en avec les chiffres pour juger l\'évolution et la posture. S\'il n\'y a qu\'une date, c\'est la référence : ne juge pas. Ta réponse est gardée et relue dans l\'appli : n\'y décris ni son corps ni les photos, dis seulement ce qui a changé et ce que ça change à l\'entraînement. Ton simple et respectueux, aucun pourcentage de graisse estimé à l\'œil, aucun diagnostic. Si une image ne s\'ouvre pas, passe-toi d\'elle et dis-le.';
-const SV_PORTEF=/^\s*(?:🔻|🛡|📊 (?:<b>)?Ton PEA)/;      // un message sur ton portefeuille ne part pas, même cité
+// Ce que je dis de ton portefeuille ne part pas chez Claude, même quand tu réponds au message.
+const sansPortefeuille=t=>/^\s*(?:🔻|🛡)/.test(t)?'':String(t||'').split('\n').filter(l=>!/^\s*📊 (?:<b>)?Ton PEA/.test(l)).join('\n').trim();
 const SV_CITE=' « en_reponse_a » (dans donnees) est le message, de toi, auquel il répond : c\'est de cela qu\'il parle.';
 // Ce que l'appli a bien voulu écrire, au niveau choisi, relu à l'instant : couper l'accès agit tout de suite.
 function finances(){ const n=reglages(true).finances; if(n!=='totaux'&&n!=='tout')return null; const r={}; lire('fin_resume').forEach(o=>{ r[o.cle]=jsonDe(o.valeur,null); });
@@ -1258,7 +1262,7 @@ function demander(type,texte,source,ligne,o){
   const id=ligne?ligne.id:nouvelId(), cle=Utilities.getUuid(), d=donnees(), x=contexte(d,auj,type);
   if(avec.indexOf('coach')>=0)x.coach=coach(d,auj,'coach_question'); if(avec.indexOf('finances')>=0)x.finances=finances(); if(avec.indexOf('japonais')>=0){ x.japonais=japonais(auj); delete x.professeur; }
   const chef=roleDe(type)==='jarvis'; let argent=type==='fin_question'||type==='photo_compta'||avec.indexOf('finances')>=0||(x.carnet||[]).some(l=>l.de==='comptable');
-  if(svCite&&!muet&&!SV_PORTEF.test(svCite)&&(ouvert||!CR_ARGENT.test(jvPlat(svCite)))){ x.en_reponse_a=svCite; argent=argent||CR_ARGENT.test(jvPlat(svCite)); }
+  const cite=sansPortefeuille(svCite); if(cite&&!muet&&(ouvert||!CR_ARGENT.test(jvPlat(cite)))){ x.en_reponse_a=cite; argent=argent||CR_ARGENT.test(jvPlat(cite)); }
   const la=type==='question'?avec.concat('jarvis'):Object.keys(JV_TYPES).filter(k=>JV_TYPES[k]===type), manque=o.passe||!qst?[]:Object.keys(SV_DOMAINES).filter(k=>la.indexOf(k)<0&&(k!=='finances'||ouvert));
   if(qst){ const e=echanges(id); if(e.liste.length)x.echanges=e.liste; argent=argent||e.argent; if(type==='question'&&jvRepos(auj,c))x.repos={reprise:jvReprise(auj),projets_du_travail:c.pro}; }
   let suivi=[]; if(!o.photos&&(type==='coach_bilan'||(type==='coach_question'||avec.indexOf('coach')>=0)&&SV_PHYSIQUE.test(jvPlat(texte))))try{ suivi=photosSuivi(); }catch(e){ noterErreur('photos',e); }
@@ -2077,7 +2081,7 @@ function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach
 // Une question de sport ou d'assiette va au coach, les autres à Jarvis.
 // Une question d'argent : elle va au conseiller, si l'accès aux finances est ouvert.
 const fcParle=t=>/\b(argent|budget|finances?|depenses?|depenser|economis\w*|epargn\w*|abonnements?|placements?|placer|investi\w*|impots?|paie|salaire|decouvert|euros?|acheter|achats?|banque|livret|patrimoine|me permettre)\b|€/.test(jvPlat(t));
-const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/.test(jvPlat(t));
+const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio|silhouette|posture|mon physique|photos? de suivi)\b/.test(jvPlat(t));
 // De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
   return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]

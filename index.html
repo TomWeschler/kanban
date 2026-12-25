@@ -5785,7 +5785,7 @@ function coJours(repas){ const j={}; repas.filter(r=>r.statut==='mange').forEach
 // Une question de sport ou d'assiette va au coach, les autres à Jarvis.
 // Une question d'argent : elle va au conseiller, si l'accès aux finances est ouvert.
 const fcParle=t=>/\b(argent|budget|finances?|depenses?|depenser|economis\w*|epargn\w*|abonnements?|placements?|placer|investi\w*|impots?|paie|salaire|decouvert|euros?|acheter|achats?|banque|livret|patrimoine|me permettre)\b|€/.test(jvPlat(t));
-const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio)\b/.test(jvPlat(t));
+const coParle=t=>/\b(seances?|muscu\w*|sport|salle de sport|proteines?|calories?|kcal|regime|menu|manger?|entrain\w*|courbatures?|exercices?|rameur|cardio|silhouette|posture|mon physique|photos? de suivi)\b/.test(jvPlat(t));
 // De quoi finir la journée : des portions simples, les plus proches de ce qui manque.
 function coIdees(manque,non){ const x=jvPlat(non||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
   return [['200 g de skyr',20,'skyr'],['trois œufs',21,'oeufs'],['une boîte de thon',25,'thon'],['un shaker',23,'shaker'],['130 g de poulet',38,'poulet'],['200 g de fromage blanc',15,'fromage blanc'],['une assiette de lentilles',18,'lentilles'],['deux tranches de jambon',18,'jambon'],['150 g de poisson',31,'poisson']]
