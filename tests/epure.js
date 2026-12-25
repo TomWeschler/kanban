@@ -102,8 +102,30 @@ chk('la loupe, « + TÂCHE » et « ⋯ » à l\'écran, à sept largeurs',!sort
 chk('chaque bouton se touche (27 px au moins, zone comprise)',!petits.length,petits.slice(0,6)); chk('aucun texte sous 8,5 px',!textes.length,textes.slice(0,6));
 await p.setViewportSize({width:768,height:1024}); await p.evaluate(()=>{ switchPage('board'); toggleMoreMenu(new Event('click')); }); await attendre(150);
 chk('tablette : le menu « ⋯ » s\'ouvre dans l\'écran',await p.evaluate(()=>{ const m=document.getElementById('moreMenu').getBoundingClientRect(); return m.width>0&&m.left>=0&&m.right<=innerWidth; }));
-// Sur PC, à la souris, rien ne grossit.
-const pc=await (await b.newContext({viewport:{width:1400,height:900}})).newPage(); await pc.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
-chk('sur PC, les petits textes gardent leur taille',await pc.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--tx').trim()==='0px'));
+console.log('=== 5. LIRE SANS EFFORT ===');
+await p.setViewportSize({width:390,height:844});
+await p.evaluate(j=>{ tasks.push(...[['91','Classer les factures de novembre et de décembre',j[0],'Perso'],['92','Relire le contrat',j[1],'Un projet au nom long']].map(([id,title,due_date,project])=>({id:+id,title,importance:3,due_date,created_at:j[0],completed_at:'',notes:'',project,recurrence:'',checklist:'',snoozes:0,blocked_by:'',quand:'',ou:''}))); switchPage('board'); render(); },[jour(0),jour(1)]); await attendre(250);
+// Le titre se mesure mot à mot : l'étiquette du projet en cachait la fin.
+const dessous=q=>q.evaluate(()=>[...document.querySelectorAll('#board .card')].filter(c=>c.querySelector('.card-tag')).map(c=>{ const g=document.createRange(); g.selectNodeContents(c.querySelector('.card-title')); const t=c.querySelector('.card-tag').getBoundingClientRect(); return [...g.getClientRects()].some(r=>r.right>t.left+1&&r.left<t.right&&r.bottom>t.top+1&&r.top<t.bottom-1); }));
+o=await dessous(p); chk('Board : l\'étiquette du projet ne recouvre jamais le titre',o.length===2&&!o.some(Boolean),o);
+chk('Board : pas d\'échéance qui répète le titre de la colonne',await p.evaluate(()=>!/AUJ\.|DEMAIN/.test([...document.querySelectorAll('#board .card')].map(c=>c.textContent).join())));
+chk('Board au téléphone : une colonne vide laisse voir la suivante',await p.evaluate(()=>[...document.querySelectorAll('#board .column')].every(c=>c.querySelector('.col-empty')?c.offsetWidth<150:c.offsetWidth>300)));
+await p.click('#board .card[data-id="91"] .card-title'); await attendre(150); chk('toucher une carte l\'ouvre',await p.evaluate(()=>!!document.querySelector('.modal-bg.open')&&/factures/.test(document.getElementById('fTitle').value))); await p.evaluate(()=>document.querySelectorAll('.modal-bg.open').forEach(m=>modalFerme(m.id)));
+await p.evaluate(()=>switchPage('today')); await attendre(350);
+o=await p.evaluate(()=>({t:Math.min(...[...document.querySelectorAll('#tdTasks .td-row .td-lbl')].map(x=>x.offsetWidth)),cap:document.querySelector('.cap').offsetHeight-document.getElementById('capIn').offsetHeight}));
+chk('Aujourd\'hui au téléphone : le titre a la place de se lire',o.t>=190,o); chk('la phrase du jour : pas de cadre vide autour',o.cap<8,o);
+await p.evaluate(()=>switchPage('finances')); await attendre(200); chk('Argent : les cinq onglets tiennent sur le téléphone',await p.evaluate(()=>{ const l=[...document.querySelectorAll('#subTabs .subtab')].map(x=>x.getBoundingClientRect().right); return l.length===5&&Math.max(...l)<=innerWidth; }));
+chk('les montants et les dates s\'écrivent à la française',await p.evaluate(()=>[eur(18),eur(0.5),eur(-1234.5),jourCourt('2027-12-31')].join('|').replace(/\s/g,' '))==='18 €|0,50 €|−1 234,50 €|31 déc. 2027');
+// Un texte discret reste un texte : 4,5 de contraste au moins sur les cartes, dans chaque thème.
+o=await p.evaluate(()=>{ const avant=document.documentElement.dataset.theme, L=h=>{ const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4); return .2126*v[0]+.7152*v[1]+.0722*v[2]; }, bas=[];
+  const l=['eveil','default','brutalist','tokyo','sumi','carbon','neon','solarized','nord','forest','matrix']; for(const t of l){ document.documentElement.dataset.theme=t; const c=getComputedStyle(document.documentElement), a=L(c.getPropertyValue('--text-dim').trim()), f=L(c.getPropertyValue('--surface2').trim()), k=(Math.max(a,f)+.05)/(Math.min(a,f)+.05); if(!(k>=4.5))bas.push(t+' '+k.toFixed(1)); } if(avant)document.documentElement.dataset.theme=avant; else delete document.documentElement.dataset.theme; return bas; });
+chk('le texte discret se lit dans les onze thèmes',!o.length,o);
+// Sur PC : le même plancher qu'au doigt, et les tâches à côté de la quête, pas dessous.
+await p.setViewportSize({width:1440,height:900}); await p.evaluate(()=>{ switchPage('today'); }); await attendre(500);
+o=await p.evaluate(()=>{ const r=i=>document.getElementById(i).getBoundingClientRect(), t=r('tdTasks'), s=r('sysBox'); return {t:[t.top,t.right].map(Math.round),s:[s.top,s.left].map(Math.round),n:document.getElementById('sysBox').children.length}; });
+chk('PC : les tâches du jour en haut, à gauche de la quête',o.n>0&&o.t[0]===o.s[0]&&o.t[1]<o.s[1]&&o.t[0]<450,o);
+await p.evaluate(()=>switchPage('board')); await attendre(250); o=await dessous(p); chk('PC : l\'étiquette ne recouvre pas non plus le titre',o.length===2&&!o.some(Boolean),o);
+const fins=[]; for(const g of ['board','today','habits','sport','objectifs','metrics','finances','crypto','brain','jp']){ await p.evaluate(g=>switchPage(g),g); await attendre(200); fins.push(...await p.evaluate(()=>[...document.querySelectorAll('header *,#subTabs *,.page.active *')].filter(e=>e.offsetParent&&!e.closest('svg')&&[...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim().length>1)&&parseFloat(getComputedStyle(e).fontSize)<9.9).map(e=>`${curPage} ${e.id||e.className} ${getComputedStyle(e).fontSize}`).slice(0,3))); }
+chk('PC : aucun texte sous 9,9 px',!fins.length,fins.slice(0,6));
 await b.close(); bilan(R,errs);
 })();

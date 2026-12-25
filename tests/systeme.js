@@ -223,7 +223,7 @@ chk('« Si tu fais tout » : chaque habitude active, la quête et sa prime',pal.
 chk('...et les séances de sport programmées',pal.sport===138.6,String(pal.sport));
 chk('Les paliers : chaque rang, son niveau, l\'XP cumulée',pal.ouvert&&pal.lignes==='G:1:0 F:5:1 000 E:10:4 500 D:20:19 000 C:30:43 500 B:45:99 000 A:60:177 000 S:80:316 000 SS:100:495 000 SSS:120:714 000',pal.lignes);
 chk('...le temps, la date et l\'or pour y arriver',/S\s*80\s*316 000/.test(pal.s)&&/ans/.test(pal.s)&&/€/.test(pal.s),pal.s);
-chk('...au rythme annoncé',/Si tu fais tout : 139 XP et 1\.89€ d'or par jour/.test(pal.rythme),pal.rythme);
+chk('...au rythme annoncé',/Si tu fais tout : 139 XP et 1,89\s€ d'or par jour/.test(pal.rythme),pal.rythme);
 chk('Les durées se lisent : jours, mois, années',pal.duree==="aujourd'hui / 17 jours / 13 mois / 3,3 ans",pal.duree);
 
 console.log('=== 8. REPARTIR DE ZÉRO ===');
