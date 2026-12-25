@@ -28,8 +28,17 @@ même finition (jamais une première édition contre une illimitée). Une carte
 dont l'évolution s'écarte plus de six fois de celle de sa série est écartée :
 c'est une erreur de relevé. Pour les palmarès, le prix doit en plus être
 confirmé par le relevé voisin.
+
+LES BONS ACHATS. Cinq signes, lus sur les treize derniers relevés (voir
+signes_de). Ils ne viennent pas d'une intuition : ce sont ceux qui, dans les
+relevés passés, précédaient une hausse plus forte que celle du marché. Chaque
+mois, preuve() refait la mesure sans tricher : les signes se lisent un mois
+donné, l'achat se compte au relevé SUIVANT, puis on regarde six et douze mois
+plus loin. Essayés et écartés : acheter après une forte baisse (moins bien que
+le marché), acheter ce qui vient de doubler (bien pire), préférer les cartes
+sous 150 dollars (vrai à l'international, faux au Japon).
 """
-import calendar, collections, datetime, json, lzma, os, re, shutil, statistics as st, subprocess, sys, tempfile, time, urllib.request
+import calendar, collections, datetime, json, lzma, math, os, re, shutil, statistics as st, subprocess, sys, tempfile, time, urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, '..', '..', 'donnees')
@@ -47,6 +56,7 @@ PERIODES = [('m1', 1), ('m3', 3), ('a1', 12), ('a2', 24)]
 GROUPES = {'604': 'base1', '1375': 'ecard1', '1399': 'hgss2', '1403': 'hgss3', '1381': 'hgss4', '1387': 'xy1', '1863': 'sm1',
            '2585': 'swsh1', '3064': 'pgo', '22873': 'sv1', '23237': 'sv3pt5'}
 GROUPES_CARTES = {'1418': 'basep', '22872': 'svp', '24451': 'mep', '1451': 'xyp', '1861': 'smp', '2545': 'swshp', '1407': 'bwp', '1423': 'np'}  # des promos : suivies à la carte, pas en série
+EPOQUES_CARTES = {'basep': 'wizard', 'np': 'ex', 'bwp': 'bw', 'xyp': 'xy', 'smp': 'sm', 'swshp': 'swsh', 'svp': 'sv', 'mep': 'me'}
 GROUPES_JA = {'23721': 'PMCG1', '23722': 'PMCG2', '23723': 'PMCG3', '23724': 'PMCG4', '23725': 'PMCG5', '23726': 'PMCG6', '23727': 'neo1',
               '23728': 'neo2', '23720': 'neo3', '23729': 'neo4', '24180': 'VS1', '23730': 'E1', '23731': 'E2', '23732': 'E3', '24129': 'ADV1',
               '24139': 'ADV2', '24128': 'ADV3', '24124': 'ADV4', '24119': 'ADV5', '24117': 'PCG1', '24114': 'PCG2', '24135': 'PCG3',
@@ -226,6 +236,86 @@ def pct(a, b):
     return round((b / a - 1) * 100) if a and b else None
 
 
+# ── LES SIGNES D'UN BON ACHAT ─────────────────────────────────────────────
+SIGNES = ['monte', 'calme', 'sage', 'vend', 'demande']      # l'ordre des bits du masque, le même dans index.html
+MINI = 5                        # dollars : en dessous, les frais de port décident plus que la carte
+TRAIT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+SURNOMS = set("dark light shining rocket team delta species star mega m primal radiant galarian alolan hisuian paldean ex gx v vmax vstar lv x lv.x break prime legend the of lt surge n".split())
+
+
+def sujet(nom):
+    """Le nom qui rassemble les cartes d'un même Pokémon : « Dark Charizard », « Charizard ex » et « Lance's Charizard V » vont ensemble."""
+    n = re.sub(r'\(.*?\)|\[.*?\]', ' ', nom.lower().replace('\u2019', "'")).split(' - ')[0]
+    return next((w for w in re.split(r"[^a-z\u00e0-\u00ff'.-]+", n) if w and w not in SURNOMS and not w.endswith("'s")), '')
+
+
+def signes_de(w):
+    """Quatre signes sur treize relevés mensuels, le plus récent en dernier : (masque, écart type, 3 mois, 6 mois, 12 mois).
+    None si l'historique est trop court ou trop troué pour juger."""
+    if len(w) < 13 or not all(w[i] for i in (-1, -4, -7, -13)) or sum(1 for x in w if x) < 10:
+        return None
+    m3, m6, a1 = w[-1] / w[-4] - 1, w[-1] / w[-7] - 1, w[-1] / w[-13] - 1
+    pas = [math.log(b / a) for a, b in zip(w, w[1:]) if a and b]
+    fige = sum(1 for a, b in zip(w[-6:], w[-5:]) if a and a == b)
+    vol = st.pstdev(pas)
+    return (1 * (0.08 < m3 <= 0.40 and 0.04 < m6 <= 0.80) + 2 * (vol <= 0.09) + 4 * (0 < a1 <= 1.5) + 8 * (fige <= 1), vol, m3, m6, a1)
+
+
+def juger(suites, t):
+    """Les cinq signes de chaque carte au relevé n° t. suites : {carte: (sujet, prix par relevé)}."""
+    o = {}
+    for k, (_, w) in suites.items():
+        x = w[t] and w[t] >= MINI and signes_de(w[max(0, t - 12):t + 1])
+        if x:
+            o[k] = x
+    if not o:
+        return {}
+    marche, par = st.median(x[3] for x in o.values()), collections.defaultdict(list)
+    for k, x in o.items():
+        par[suites[k][0]].append((x[3], k))
+    for s, l in par.items():                      # le cinquième : les AUTRES cartes du même nom montent plus que le marché
+        l.sort()
+        for i, (_, k) in enumerate(l if s and len(l) >= 6 else []):
+            r = l[:i] + l[i + 1:]
+            if (r[(len(r) - 1) // 2][0] + r[len(r) // 2][0]) / 2 - marche > 0.03:
+                o[k] = (o[k][0] + 16,) + o[k][1:]
+    return o
+
+
+def preuve(suites, n):
+    """Ce qu'ont fait ensuite les cartes selon leur nombre de signes. n : le nombre de relevés."""
+    o = {}
+    vus = {t: juger(suites, t) for t in range(12, n - 7)}
+    for nom, h in (('m6', 6), ('a1', 12)):
+        g, mieux, mois = collections.defaultdict(list), 0, 0
+        for t, l in vus.items():
+            if t + 1 + h >= n:
+                continue
+            ici = collections.defaultdict(list)
+            for k, x in l.items():
+                w = suites[k][1]
+                if w[t + 1] and w[t + 1 + h]:
+                    r, nb = w[t + 1 + h] / w[t + 1] - 1, bin(x[0]).count('1')
+                    ici['fort' if nb >= 4 else 'moyen' if nb == 3 else 'faible'].append(r)
+                    ici['tous'].append(r)
+            for x, v in ici.items():
+                g[x] += v
+            if len(ici['fort']) >= 20:
+                mois += 1
+                mieux += st.median(ici['fort']) > st.median(ici['tous'])
+        if mois >= 4:
+            o[nom] = {**{x: [round(st.median(v) * 100), round(100 * sum(r < 0 for r in v) / len(v)), len(v)] for x, v in g.items()}, 'mois': mois, 'mieux': mieux}
+    return o
+
+
+def trait(w):
+    """Une suite de prix en un signe par mois, sur une échelle logarithmique ; le point marque un trou."""
+    v = [x for x in w if x]
+    lo, hi = min(v), max(v)
+    e = math.log(hi / lo) or 1
+    return round(lo, 2), round(hi, 2), ''.join('.' if not x else TRAIT[round(math.log(x / lo) / e * 63)] for x in w)
+
+
 def calculer(d):
     jours = releves(d)
     prix = {j: releve_lire(d, j) for j in jours}
@@ -267,7 +357,7 @@ def calculer(d):
         return [t for t in l if 1 / 6 <= t[2] / t[1] / m <= 6]
 
     # Les séries, dans les deux langues.
-    series, cartes_de = [], {}
+    series, cartes_de, epoque = [], {}, dict(EPOQUES_CARTES)
     for c in (INT, JA):
         for g in lire(d, f'groups_{c}.json')['results']:
             i, nom, code = str(g['groupId']), g['name'], (g['abbreviation'] or '')
@@ -288,6 +378,8 @@ def calculer(d):
             sortie = g['publishedOn'][:10]
             if len(relevé(fin, c, i)) and i not in GROUPES_CARTES:
                 cartes_de[(c, i)] = s
+            if s not in EPOQUES_CARTES:
+                epoque[s] = next((e[0] for e in reversed(EPOQUES) if sortie >= e[2 if c == INT else 3]), 'wizard')
             if PAS_UNE_SERIE.search(nom) or len(relevé(fin, c, i)) < 40 or sortie > fin:
                 continue
             ep = [e for e in EPOQUES if sortie >= e[2 if c == INT else 3]]
@@ -382,6 +474,35 @@ def calculer(d):
                     tetes[lang].setdefault(k, []).append([pct(x[1], v), noms.get(s, {}).get(n) or re.sub(r'\s*-\s*[\w]+/[\w]+.*$', '', nom), s, n, round(x[1]), round(v)])
             if num and any(x is not None for x in l):
                 cartes.setdefault(s, {})[numero(num)] = l
+    # Les bons achats. Une suite de prix par carte, dans sa finition d'aujourd'hui ; un relevé pris à la main remplace le mois
+    # qu'il prolonge de moins de quinze jours, pour que les relevés restent espacés d'un mois environ.
+    mens = pleins if fin in pleins else (pleins[:-1] if (datetime.date.fromisoformat(fin) - datetime.date.fromisoformat(pleins[-1])).days < 15 else pleins) + [fin]
+    achats, courbes = {'maj': fin, 'preuve': {}, 'ep': epoque}, {}
+    for c, lang in ((INT, 'int'), (JA, 'ja')):
+        suites, ou = {}, {}
+        for (c2, g), s in cartes_de.items():
+            for p, (f, v) in relevé(fin, c, g).items() if c2 == c else ():
+                nom, num, _ = produits[f'{c}/{g}'][p]
+                w = [prix[j][c].get(g, {}).get(p, {}).get(f) or None for j in mens]
+                if max(x or 0 for x in w) >= MINI:
+                    suites[(g, p)] = (sujet(nom), w)
+                    ou[(g, p)] = (s, numero(num), nom)
+        achats['preuve'][lang] = preuve(suites, len(mens))
+        jugees, liste = juger(suites, len(mens) - 1), []
+        for k, (s, n, nom) in ou.items():
+            w, x = suites[k][1], jugees.get(k)
+            if not n or not w[-1] or w[-1] < MINI:
+                continue
+            lo, hi, l = trait(w)
+            q = [round(y * 100) for y in x[2:]] if x else [None] * 3
+            courbes.setdefault(s, {})[n] = [x[0] if x else None, w[-1], lo, hi, l]
+            if x and n in cartes.get(s, {}):
+                cartes[s][n] = cartes[s][n][:5] + [x[0]]
+            nb = bin(x[0]).count('1') if x else 0
+            if nb >= 4:
+                affiche = noms.get(s, {}).get(n) or re.sub(r'\s*-\s*[\w]+/[\w]+.*$', '', nom)
+                liste.append([-nb, x[1], [s, n, affiche, round(w[-1], 2 if w[-1] < 10 else 0), x[0], *q, trait(w[-13:])[2]]])
+        achats[lang] = [x[2] for x in sorted(liste, key=lambda x: (x[0], x[1]))]        # le plus de signes, puis le prix le plus calme
     for lang in tetes:
         for k, l in tetes[lang].items():
             l.sort(key=lambda x: -x[0])
@@ -389,14 +510,16 @@ def calculer(d):
         langues[lang]['cartes'] = tetes[lang]
     avant, avant_c = lire(SORTIE, 'tendances.json', {}), lire(SORTIE, 'tendances-cartes.json', {})
     neuf_t, neuf_c = {'maj': fin, 'jours': mensuels, **langues, 'fr': avant.get('fr')}, {'maj': fin, 'c': cartes}
-    controler(avant, avant_c, neuf_t, neuf_c)
+    controler(avant, avant_c, neuf_t, neuf_c, achats)
     os.makedirs(SORTIE, exist_ok=True)
     poser(os.path.join(SORTIE, 'tendances.json'), neuf_t)
     poser(os.path.join(SORTIE, 'tendances-cartes.json'), neuf_c)
+    poser(os.path.join(SORTIE, 'achats.json'), achats)
+    poser(os.path.join(SORTIE, 'achats-courbes.json'), {'maj': fin, 'mois': [j[:7] for j in mens], 'c': courbes})
     print(f'Relevé du {fin} :', len(series), 'séries,', sum(len(x) for x in cartes.values()), 'cartes')
 
 
-def controler(avant, avant_c, t, c):
+def controler(avant, avant_c, t, c, a):
     """Rien ne se publie si le résultat est amputé ou impossible : l'appli garde alors les tendances d'avant."""
     ko = []
     if avant and t['maj'] < avant['maj']:
@@ -416,6 +539,9 @@ def controler(avant, avant_c, t, c):
     n, n0 = (sum(len(x) for x in (y.get('c') or {}).values()) for y in (c, avant_c))
     if n < 0.9 * n0:
         ko.append(f'{n} cartes, il y en avait {n0}')
+    for l in ('int', 'ja'):
+        if 'm6' not in a['preuve'][l]:
+            ko.append(f'{l} : signes sans mesure')
     if ko:
         raise SystemExit('Contrôle refusé, rien de publié :\n- ' + '\n- '.join(ko))
 
