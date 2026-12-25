@@ -6981,7 +6981,7 @@ function renderHabGrid() {
           <span class="hg-name-icon">${tdEsc(icon)}</span>
           <div class="hg-name-txt">
             <div class="hg-name-title"><span class="hg-cat-dot" style="background:${color}"></span>${tdEsc(h.title)}${h.active?'':' <span class="hg-paused-tag">pause</span>'}</div>
-            <div class="hg-name-meta"><span class="hg-name-reward">+${h.reward_eur.toFixed(2)}€</span>${streak>0?`<span class="hg-name-streak">🔥 ${streak}</span>`:''}<span>${freqLabel(h.frequency)}</span>${h.active&&!dpHab(dpDe(),h.id,TODAY)?`<span class="hg-name-des">dès ${jvDateFr(dpDe().h[String(h.id)],TODAY)}</span>`:''}${sysQuandTxt(h.id)?`<span class="hg-name-quand">${sysQuandTxt(h.id)}</span>`:''}</div>
+            <div class="hg-name-meta"><span class="hg-name-reward">+${h.reward_eur.toFixed(2)}€</span>${streak>0?`<span class="hg-name-streak">🔥 ${streak}</span>`:''}<span>${freqLabel(h.frequency)}</span>${h.active&&!dpHab(dpDe(),h.id,TODAY)?`<span class="hg-name-des">dès ${rtJour(dpDe().h[String(h.id)])}</span>`:''}${sysQuandTxt(h.id)?`<span class="hg-name-quand">${sysQuandTxt(h.id)}</span>`:''}</div>
             ${(sysQuete.minimum||{})[h.id]?`<div class="hg-name-mini">mini : ${tdEsc(sysQuete.minimum[h.id])}</div>`:''}
           </div>
         </div>
@@ -13445,7 +13445,7 @@ function capResume(r){
   if(r.type==='livrefini')return r.livre?`🎉 Fini : « ${(LIVRES.trouver(r.livre)||{}).titre} »`:'Pas de livre en cours';
   if(r.type==='retenu')return `📌 À garder : ${r.texte}`;
   if(r.type==='petite')return '🌱 Petite journée : trois gestes, le reste attend';
-  if(r.type==='route')return r.quoi==='poser'?`🌱 Mise en route : ${jvDateFr(r.du,td())}, plein régime ${jvDateFr(r.plein,td())}`:'🌱 Voir la mise en route';
+  if(r.type==='route')return r.quoi==='poser'?`🌱 Mise en route : ${jvDateFr(r.du,td())}, plein régime ${rtJour(r.plein)}`:'🌱 Voir la mise en route';
   if(r.type==='question'&&jvBranche())return `💬 Demander à Jarvis : ${r.texte}`;
   if(r.type==='repas'){ const x=coAliments(r.titre); return `🍽 ${r.titre}${x.items.length?` : ≈ ${x.kcal} kcal, ${x.prot} g de protéines`:' : aliment inconnu'}${x.inconnus.length&&x.items.length?` (pas compté : ${x.inconnus.join(', ')})`:''}`; }
   if(r.type==='note')return `📝 Journal du jour : ${r.titre}`;
@@ -14102,33 +14102,34 @@ function petiteRendre(){ const p=discretOn?null:petiteDe(), pg=document.getEleme
 // ── La mise en route ──
 // Une seule ligne sur le Board et sur la page du jour ; les étapes se règlent dans une fenêtre. Proposée quand rien n'a été coché depuis deux semaines.
 let rt=null;
+const rtJour=j=>jvDateFr(j,td()).replace(/ \d{4}$/,'');          // quelques semaines au plus : l'année n'apprend rien
 const rtHab=()=>habits.filter(h=>h.active), rtNoms=l=>l.map(h=>h.title).join(', ');
 function routeUtile(){ const dep=dpDe(), c=jvCfg().cap; if(dpVrai(dep)&&jvEcart(dep.plein,td())<28||dep&&dep.non&&jvEcart(dep.non,td())<60||c&&c.de&&jvEcart(c.de,td())<CAP_JOURS)return false;
   return habLogLu&&JV_CONFIG.lu&&rtHab().filter(h=>h.frequency==='daily').length>5&&!habitsLog.some(l=>jvEcart(l.date,td())<14); }
 function routeLigne(){ const dep=dpDe(), auj=td(), e=dpEtat(dep,auj), dem=plusDays(1); if(!e){ if(dpVrai(dep)&&auj===dep.plein){ const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue); return ['🚀 Plein régime',n.length?`aujourd'hui s'ajoute${n.length>1?'nt':''} ${rtNoms(n)}`:'tout est en place']; } return routeUtile()?['🌱 Reprendre en douceur ?','tes habitudes reviennent petit à petit']:null; }
-  if(e.phase==='avant')return [`🌱 On part ${jvDateFr(dep.du,auj)}`,`rien d'ici là, plein régime ${jvDateFr(dep.plein,auj)}`]; const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue), m=dpMarches(dep).find(j=>j>auj), s=dpNeuves(dep,rtHab(),m);
-  return [`🌱 Mise en route, jour ${e.jour} sur ${e.n}`,n.length?`aujourd'hui, ${rtNoms(n)}`:s.length?`${jvDateFr(m,auj)}, ${rtNoms(s)}`:'']; }
+  if(e.phase==='avant')return [`🌱 On part ${rtJour(dep.du)}`,`rien d'ici là, plein régime ${rtJour(dep.plein)}`]; const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue), m=dpMarches(dep).find(j=>j>auj), s=dpNeuves(dep,rtHab(),m);
+  return [`🌱 Mise en route, jour ${e.jour} sur ${e.n}`,n.length?`aujourd'hui, ${rtNoms(n)}`:s.length?`${rtJour(m)}, ${rtNoms(s)}`:'']; }
 function routeRendre(){ const b=document.getElementById('bdRoute'), el=document.getElementById('tdRoute'), l=discretOn?null:routeLigne(), h=l?`<b>${tdEsc(l[0])}</b>${l[1]?` <span>${tdEsc(l[1])}</span>`:''}`:''; b.hidden=!l; b.innerHTML=h; if(todayView!=='jour'||petiteDe()||!l&&!routeAttend()){ el.innerHTML=''; return; } const n=routeAttend();
   el.innerHTML=(l?`<button class="tn-b rt-b" onclick="openRoute()">${h}</button>`:'')+(n?`<div class="tn-p"><b>💼 Le travail reprend</b><p class="clo-p">En plus de tes priorités, ${n} tâches t'ont attendu. On les étale sur les quatre prochains jours ouvrés, les plus importantes d'abord ?</p><div class="clo-h"><button class="clo-b" onclick="routeEtaler()">Les étaler</button></div></div>`:''); }
 // Le jour de la reprise : ce qui a attendu, au-delà des trois priorités.
 const routeAttend=()=>{ const dep=dpDe(), n=!discretOn&&dpVrai(dep)&&td()===dep.conges?dpAttendait(tasks,td(),jvCfg(),prioIds()).length:0; return n>2?n:0; };
 async function routeEtaler(){ const l=dpEtaler(tasks,td(),jvCfg(),prioIds()).map(x=>[jvTache(x.id),x.due]).filter(x=>x[0]), av=l.map(([t])=>[t,t.due_date,t.column,t.snoozes]); if(!l.length)return; l.forEach(([t,due])=>{ t.due_date=due; t.column=taskColumnFromDate(due); });
-  refreshActive(); render(); renderCurrentPage(); offerUndo(`${l.length} tâches étalées jusqu'à ${jvDateFr(l[l.length-1][1],td())}`,async()=>{ av.forEach(([t,d,c,s])=>{ t.due_date=d; t.column=c; t.snoozes=s; }); refreshActive(); render(); renderCurrentPage(); await persist(); }); await persist(); }
+  refreshActive(); render(); renderCurrentPage(); offerUndo(`${l.length} tâches étalées jusqu'à ${rtJour(l[l.length-1][1])}`,async()=>{ av.forEach(([t,d,c,s])=>{ t.due_date=d; t.column=c; t.snoozes=s; }); refreshActive(); render(); renderCurrentPage(); await persist(); }); await persist(); }
 function openRoute(o){ const dep=dpDe(), c=jvCfg(); if(!o&&dpEtat(dep,td()))rt={...dep,h:{...dep.h},la:true}; else{ const du=o?o.du:jvProchain(td(),1,true), plein=o?o.plein:jvPlus(du,7); rt={le:td(),du,plein,conges:o?o.conges:c.repos&&(c.pro||[]).length?plein:''}; rt.h=dpPlan(rtHab(),rt); } routeDessiner(); modalOuvre('rtModal'); }
 // Changer une date garde la marche de chaque habitude.
 function routeDate(k,v){ if(!jvD(v)||!/^\d{4}-\d\d-\d\d$/.test(v))return; const m=dpMarches(rt), av={...rt}; rt[k]=v; if(k==='du'&&rt.plein<=v)rt.plein=jvPlus(v,7); const n=jvEcart(rt.du,rt.plein); if(n<2||n>28||rt.du<td()&&!rt.la){ rt=av; routeDessiner(); return toast(n<2||n>28?'Entre deux jours et quatre semaines de montée':'Le départ ne peut pas être passé','info'); }
   if(rt.conges===av.plein)rt.conges=rt.plein; const w=dpMarches(rt); Object.keys(rt.h).forEach(i=>{ const q=m.indexOf(rt.h[i]); rt.h[i]=w[q<0?w.length-1:Math.min(q,w.length-1)]; }); routeDessiner(); }
 function routeDecaler(id){ const m=dpMarches(rt), q=m.indexOf(rt.h[id]); rt.h[id]=m[(q+1)%m.length]; routeDessiner(); }
 function routeDessiner(){ const auj=td(), m=dpMarches(rt), hab=rtHab(), p=coPret()?coProfil(jvCfg().coach,rt):null, s=p?dpSeances(rt,p.jours):[], M=t=>t[0].toUpperCase()+t.slice(1), c=jvCfg(), L=[];
-  if(s.length)L.push(`🏃 ${s.length>1?s.length+' séances courtes':'Une séance courte'}${rt.conges?', sans matériel':''} : ${s.map(j=>jvDateFr(j,auj)).join(', ')}. Ensuite, ${p.jours.length} par semaine.`); if(p&&p.objectif==='perte')L.push('🍽 Pas de déficit avant le plein régime : les protéines d\'abord, et la pesée du premier jour comme point de départ.'); L.push('🎌 Japonais à dose réduite jusqu\'au plein régime.');
+  if(s.length)L.push(`🏃 ${s.length>1?s.length+' séances courtes':'Une séance courte'}${rt.conges?', sans matériel':''} : ${s.map(j=>rtJour(j)).join(', ')}. Ensuite, ${p.jours.length} par semaine.`); if(p&&p.objectif==='perte')L.push('🍽 Pas de déficit avant le plein régime : les protéines d\'abord, et la pesée du premier jour comme point de départ.'); L.push('🎌 Japonais à dose réduite jusqu\'au plein régime.');
   document.getElementById('rtCorps').innerHTML=`<p class="clo-p">Tes habitudes arrivent petit à petit. Avant le premier jour, rien n'est demandé ni compté.</p>
     <div class="co-gr"><div class="field"><label for="rtDu">Premier jour</label><input type="date" id="rtDu" value="${rt.du}" onchange="routeDate('du',this.value)"></div><div class="field"><label for="rtPlein">Plein régime</label><input type="date" id="rtPlein" value="${rt.plein}" onchange="routeDate('plein',this.value)"></div></div>
-    ${c.repos&&(c.pro||[]).length?`<label class="jv-c jv-f"><input type="checkbox" id="rtConges"${rt.conges?' checked':''} onchange="rt.conges=this.checked?rt.plein:'';routeDessiner()"> <span>En congés jusqu'à ${jvDateFr(rt.conges||rt.plein,auj)}<em>Les tâches du travail attendent ce jour-là.</em></span></label>`:''}
-    ${m.map((j,i)=>{ const l=hab.filter(h=>(rt.h[String(h.id)]||rt.du)===j), der=i===m.length-1; return `<div class="mh-sec">${M(jvDateFr(j,auj))}${der?', plein régime':''}</div><div class="clo-h rt-h">${l.map(h=>`<button class="clo-b" onclick="routeDecaler('${tdEsc(String(h.id))}')" title="Décaler à l'étape suivante">${tdEsc(h.title)}${/^weekly:\d$/.test(h.frequency)?` <i>${JV_JOURS[+h.frequency.slice(7)]}</i>`:''}</button>`).join('')||'<span class="clo-p">rien de nouveau</span>'}</div>`; }).join('')}
+    ${c.repos&&(c.pro||[]).length?`<label class="jv-c jv-f"><input type="checkbox" id="rtConges"${rt.conges?' checked':''} onchange="rt.conges=this.checked?rt.plein:'';routeDessiner()"> <span>En congés jusqu'à ${rtJour(rt.conges||rt.plein)}<em>Les tâches du travail attendent ce jour-là.</em></span></label>`:''}
+    ${m.map((j,i)=>{ const l=hab.filter(h=>(rt.h[String(h.id)]||rt.du)===j), der=i===m.length-1; return `<div class="mh-sec">${M(rtJour(j))}${der?', plein régime':''}</div><div class="clo-h rt-h">${l.map(h=>`<button class="clo-b" onclick="routeDecaler('${tdEsc(String(h.id))}')" title="Décaler à l'étape suivante">${tdEsc(h.title)}${/^weekly:\d$/.test(h.frequency)?` <i>${JV_JOURS[+h.frequency.slice(7)]}</i>`:''}</button>`).join('')||'<span class="clo-p">rien de nouveau</span>'}</div>`; }).join('')}
     <p class="clo-p">Touche une habitude pour la passer à l'étape suivante.</p>${L.map(x=>`<p class="clo-p rt-n">${x}</p>`).join('')}`;
   document.getElementById('rtOter').textContent=rt.la?'Tout enlever':'Pas besoin'; document.getElementById('rtOk').textContent=rt.la?'Enregistrer':'C\'est parti'; }
 async function routePoser(d,dit){ modalFerme('rtModal'); const q=jvRegler({depart:{...d,maj:Date.now()}}); render(); renderCurrentPage(); updateHStats(); toast(dit,'ok'); await q; }
-function routeGarder(){ const {la,maj,...d}=rt; return routePoser(d,`🌱 ${d.du>td()?`On part ${jvDateFr(d.du,td())}`:'C\'est noté'}, plein régime ${jvDateFr(d.plein,td())}`); }
+function routeGarder(){ const {la,maj,...d}=rt; return routePoser(d,`🌱 ${d.du>td()?`On part ${rtJour(d.du)}`:'C\'est noté'}, plein régime ${rtJour(d.plein)}`); }
 function routeOter(){ return routePoser(rt.la?{fin:true}:{non:td()},rt.la?'Mise en route retirée : tout compte dès maintenant':'D\'accord, rien ne change'); }
 
 // ── La lecture ──
@@ -32424,7 +32425,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.25.0';
+const APP_VERSION='v2.26.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

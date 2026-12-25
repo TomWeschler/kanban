@@ -30,6 +30,7 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | **Lire** | `nouveau livre : Sapiens, 500 pages` · `lu 12 pages` · `page 143` · `j'ai fini Sapiens` · `retenu : …` · `mes livres` | tout de suite |
 | **Apprendre** | `ma leçon` · `encore une leçon` · `révise-moi` · `apprends-moi la Révolution française` | tout de suite, une à trois minutes pour un sujet demandé |
 | **Quand rien ne va** | `petite journée` | tout de suite, trois gestes |
+| **Reprendre après une pause** | `je reprends en douceur lundi` · `je commence le 28, à fond le 4 janvier, au retour des congés` · `mise en route` | le programme, à confirmer d'un doigt |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
 | **À la salle** | `je commence ma séance` · `séance à 18h30` | tout de suite, un mouvement à la fois |
@@ -90,6 +91,19 @@ il te demande ce qui a pris la place, au plus une fois tous les trois jours :
 dit ce que tu as tenu et ce qui a bougé pendant ce temps : sommeil, pas, humeur, tâches.
 
 **Les objectifs.** Quand un délai arrive au bout, il demande une fois quoi en faire : atteint, trois mois de plus, ou en pause.
+
+## La mise en route
+
+Il faut la version 16. Pour commencer, ou reprendre après une pause, sans tout remettre le même jour.
+
+- **Avant le premier jour** : silence. Seule passe une tâche à faire le jour même, ou une vraie échéance. La veille au soir, le programme du lendemain.
+- **La montée** : les habitudes arrivent par trois au plus, à chaque étape. Deux séances courtes par semaine, sans matériel pendant les congés.
+  On mange normalement, protéines d'abord. Aucun reproche sur ce qui n'a pas commencé.
+- **Les congés** : les tâches du travail attendent le jour du retour. Ce matin-là, un bouton les étale sur quatre jours ouvrés.
+- **Le plein régime** : toutes les habitudes, tes jours de séance, la cible de calories. Il dit ce qui a été tenu ; sous 40 %,
+  il propose une semaine de plus en douceur.
+
+Pour déplacer une habitude d'une étape à l'autre : dans l'appli, la ligne 🌱 en haut du Board. `mise en route`, puis « Tout enlever », remet tout comme avant.
 
 ## Tenir toute l'année
 

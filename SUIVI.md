@@ -84,7 +84,8 @@ Refusé, à ne pas reproposer : un budget lissé au mois ou à la semaine. Les r
 - [x] La lecture : pages, avance ou retard, ce qui a été retenu et qui est redemandé
 - [x] La culture générale : une leçon de cinq minutes par jour, des questions qui reviennent
 - [x] La petite journée (trois gestes), et le silence (une seule question après trois jours)
-- [ ] Un seul collage de `Code.gs`, à la fin
+- [x] La mise en route : départ en douceur le 28 décembre, plein régime le 4 janvier au retour des congés (v2.26, serveur 16)
+- [ ] Un seul collage de `Code.gs`, à la fin : la version 16 (la 15 n'a jamais été collée)
 
 Règles du lot : tout écart est noté sans reproche ; un signe de trouble alimentaire renvoie vers un médecin et une ligne d'écoute, rien d'autre. Les quatre onglets (`moments`, `livres`, `lectures`, `revisions`) appartiennent à l'appli ; le serveur passe par l'opération `tenir`.
 
@@ -228,6 +229,14 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - `tests/epure.js` (nouveau) : seize pages sur téléphone, rien hors de l'écran, rien d'écrasé ; menus, volets, liste des notes.
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
+
+**Publié en v2.26.0** (25/12/2026). **Serveur version 16 : à coller et à redéployer** (une seule fois, elle contient la 15). Demandé le 25/12/2026 : commencer le 28 décembre, monter en charge, plein régime le 4 janvier au retour des congés.
+- **Mise en route** (ligne 🌱 du Board, `je reprends en douceur lundi` au bot ou dans l'appli) : un premier jour, un plein régime, des étapes entre les deux. Réglage `depart` : `{le, du, plein, conges, h}`, `h` donnant le jour où chaque habitude commence. Proposée seulement quand rien n'a été coché depuis quatorze jours.
+- **Avant** : silence, sauf une tâche du jour ou une vraie échéance ; la veille au soir, le programme. **Pendant** : trois habitudes nouvelles au plus par étape, deux séances courtes par semaine sans matériel, pas de déficit alimentaire, japonais à dose réduite, ni relance ni reproche sur ce qui n'a pas commencé. **Le jour venu** : ce qui a été tenu, une semaine de plus proposée sous 40 %, les tâches du travail étalées sur quatre jours ouvrés d'un bouton.
+- **Une habitude compte à partir de son jour** (`habPrevue`, `habPrevueLe` dans l'appli, `dpHab` dans le bloc commun) : séries, quêtes, or, revues et alertes suivent.
+- `tests/route.js` (nouveau) : 71 vérifications, dont les messages du bot jour par jour, du 25 décembre au 4 janvier.
+- **Jamais essayé en vrai** : le bot (Telegram imité), la fenêtre sur le téléphone de l'utilisateur.
+- Passe complète : 31 suites, 3 324 vérifications, aucun échec.
 
 **Publié en v2.25.0** (25/12/2026). **Serveur version 15 : à coller et à redéployer** (une seule fois). Demandé le 25/12/2026 : tenir l'année 2027.
 - **Verdict du poids** (Coach → Progrès, `mon verdict` au bot) : la tendance, le tour de taille s'il est mesuré, et une seule décision. En cas de palier, une seule chose à changer pendant quatorze jours (`change`).
