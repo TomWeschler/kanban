@@ -2,12 +2,12 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true,culture:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,change:null,petit:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 const JV_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,quinze:15,vingt:20,trente:30};
+const JV_NOMBRES={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,quinze:15,vingt:20,trente:30,quarante:40,cinquante:50};
 // Sans accents ni majuscules, mais de MÊME longueur : une position trouvée ici vaut dans le texte d'origine.
 function jvPlat(s){ return Array.from(String(s||'').normalize('NFC')).map(c=>{ if(c==='’')return "'"; if(c.length>1)return '  '; const n=c.normalize('NFD')[0].toLowerCase(); return n.length===1?n:c; }).join(''); }
 const jvD=s=>{ const p=String(s).split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])); };
@@ -593,7 +593,7 @@ function capEtat(cap,habitudes,coches,auj,du){ if(!cap||!cap.de||!(cap.ids||[]).
 function capEffets(s,cap){ const par={}; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), pr=(k,de,n)=>{ const l=[]; for(let i=0;i<n;i++){ const v=saValS(S,k,jvPlus(de,i)); if(v!==null)l.push(v); } return l; };
   return ['dodo','humeur','pas','vfc','pouls'].map(k=>{ const r=saEcart(pr(k,cap.de,CAP_JOURS),pr(k,jvPlus(cap.de,-28),28),8); return r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=2?{k,texte:`${k==='humeur'?'Humeur':SA_INFO[k][0]} : ${k==='humeur'?coFr(Math.round(r.a*10)/10):saDit(k,r.a)} pendant, ${k==='humeur'?coFr(Math.round(r.b*10)/10):saDit(k,r.b)} avant`}:null; }).filter(Boolean); }
 // ── Le menu « / », le même dans Telegram et dans le chat de l'appli ──
-const JV_MENU=[['jour','Ma journée'],['taches','Mes tâches du jour'],['semaine','Ma semaine'],['seance','Ma séance'],['repas','Mon assiette'],['habitudes','Cocher mes habitudes'],['objectifs','Mes objectifs'],['carnet','Ce que tu as retenu de moi'],['aide','Ce que je peux te dire'],['etat','L\'état du serveur']];
+const JV_MENU=[['jour','Ma journée'],['taches','Mes tâches du jour'],['semaine','Ma semaine'],['seance','Ma séance'],['repas','Mon assiette'],['lecon','Ma leçon de cinq minutes'],['lecture','Mes livres'],['petite','Une petite journée'],['habitudes','Cocher mes habitudes'],['objectifs','Mes objectifs'],['carnet','Ce que tu as retenu de moi'],['aide','Ce que je peux te dire'],['etat','L\'état du serveur']];
 
 // ── Un jour écrit à la main : « hier », « 12/03/2026 », « 14 mars », « lundi » ──
 // Sans année, le plus récent déjà passé. Rien de reconnu : une chaîne vide.
@@ -616,9 +616,9 @@ function jvSansCle(txt){ let n=0; const t=String(txt==null?'':txt).split(/(\s+)/
 
 // ── Une dépense, des nouvelles d'un proche, une idée de cadeau ──
 // Le doute profite à la tâche : « payer 45 € » reste une chose à faire, « payé 45 € cantine » est une dépense.
-// proches : [{id, nom}]. Rend null si la phrase dit autre chose.
+// proches : [{id, nom}], livres : ceux de la bibliothèque. Rend null si la phrase dit autre chose.
 function jvEnPlus(txt,o){
-  const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim(), p=jvPlat(brut), auj=o.auj; let m; if(!brut||/[?#@]|!!/.test(brut))return null;
+  const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim(), p=jvPlat(brut), auj=o.auj; let m; if(!brut)return null; const vie=jvVie(brut,o); if(vie)return vie; if(/[?#@]|!!/.test(brut))return null;
   const fin=t=>brut.slice(brut.length-t.length), propre=t=>t.replace(/^[\s,:]+|[\s,:.]+$/g,'').replace(/^./,c=>c.toUpperCase());
   // La date, si elle termine la phrase : « hier », « lundi », « le 12/12 ».
   const dater=t=>{ const w=t.split(' '); for(let n=Math.min(4,w.length-1);n>0;n--){ const j=jvJourLu(w.slice(-n).join(' '),auj); if(j)return j>auj?null:[w.slice(0,-n).join(' '),j]; } return [t,auj]; };
@@ -633,4 +633,130 @@ function jvEnPlus(txt,o){
   if(mt===null)return null;
   const d=dater(quoi); if(!d||!d[0].trim()||(!verbe&&new RegExp('\\b('+JV_JOURS.join('|')+'|demain)\\b').test(jvPlat(quoi))))return null;
   const v=+mt.replace(',','.'); return v?{type:'depense',titre:propre(d[0]),montant:/re[çc]u$/i.test(verbe||'')?v:-v,date:d[1]}:null; }
+// ════ Tenir : le verdict du poids, les moments difficiles, la lecture, les questions qui reviennent, la petite journée ════
+// ── Le tour de taille, et un verdict par semaine ──
+// La balance bouge d'un kilo ou deux d'un jour à l'autre : on ne juge que sur quatre semaines, et on ne change qu'une chose à la fois.
+const CO_TOUR={key:'tour',label:'Tour de taille',unit:'cm',color:'',target:null,direction:'down',cadence:'weekly',icon:'📏',active:true};
+const CO_CHANGE=14;
+const CO_CHOSES={noter:'Noter mes repas',kcal:'Manger un peu moins',prot:'Les protéines d\'abord',dodo:'Dormir plus tôt',pas:'Marcher un quart d\'heure de plus',seance:'Une séance de plus',marche:'Dix minutes de marche en plus'};
+// Ce qui a changé au ruban : la dernière mesure, face à la plus récente prise au moins deux semaines avant.
+function coTourBouge(tour,auj){ const l=tour.filter(p=>coNb(p[1])>0&&p[0]<=auj&&jvEcart(p[0],auj)<=90).sort((a,b)=>a[0].localeCompare(b[0])), d=l[l.length-1]; if(!d||jvEcart(d[0],auj)>21)return null;
+  const a=l.filter(p=>{ const e=jvEcart(p[0],d[0]); return e>=14&&e<=60; }).pop(); return a?{cm:Math.round((coNb(d[1])-coNb(a[1]))*10)/10,jours:jvEcart(a[0],d[0]),val:coNb(d[1])}:{cm:null,jours:0,val:coNb(d[1])}; }
+// Une seule chose à changer : la première que tes données montrent, dans l'ordre où elle pèse. Celle qui vient de finir laisse la place.
+function coUneChose(o){ const b=o.besoins, j=coJours(o.repas||[]), hier=[1,2,3,4,5,6,7].map(n=>j[jvPlus(o.auj,-n)]).filter(x=>x&&x.kcal>=800), moy=k=>hier.reduce((t,x)=>t+x[k],0)/hier.length, l=[];
+  const nuits=(o.sommeil||[]).filter(p=>jvEcart(p[0],o.auj)>=0&&jvEcart(p[0],o.auj)<14).map(p=>coNb(p[1])).filter(x=>x>0), dort=nuits.length>=7?nuits.reduce((a,x)=>a+x,0)/nuits.length:0, pas=coPasMoyens(o.pas||[],o.auj), s=(o.logs||[]).filter(x=>coFait(x)&&jvEcart(x.date,o.auj)>=0&&jvEcart(x.date,o.auj)<28).length/4, veut=Math.min(3,(o.p.jours||[]).length||3);
+  if(hier.length<4)l.push(['noter','Note tes repas sept jours de suite, sans rien changer d\'autre. Sans eux, on devine.']);
+  else if(b){ if(moy('kcal')>b.kcal+150)l.push(['kcal',`Tu es autour de ${Math.round(moy('kcal')/50)*50} kcal par jour, pour ${b.kcal} visées. Commence par ce qui se boit et ce qui se grignote : c'est ce qui manque le moins.`]);
+    if(moy('prot')<b.prot*0.8)l.push(['prot',`Commence chaque repas par les protéines : tu es à ${Math.round(moy('prot'))} g par jour, pour ${b.prot} visés. Ce sont elles qui calent, et qui gardent le muscle.`]); }
+  if(dort&&dort<6.5)l.push(['dodo',`Couche-toi une demi-heure plus tôt. Tu dors ${coFr(Math.round(dort*10)/10)} h en moyenne, et une nuit courte donne faim.`]);
+  if(pas&&pas<8000)l.push(['pas',`Marche un quart d'heure de plus par jour, après un repas. Tu es à ${Math.round(pas/100)*100} pas en moyenne.`]);
+  if(s<veut-0.5)l.push(['seance',`Ajoute une séance par semaine, même de quinze minutes. Tu en fais ${coFr(Math.round(s*10)/10)} sur ${veut}.`]);
+  l.push(['marche',`Tout est en place. Un corps plus léger dépense moins : ajoute dix minutes de marche par jour${b&&!b.plancher?', ou retire 100 kcal':''}.`]);
+  const c=o.change, vient=c&&c.k&&jvEcart(c.de,o.auj)<CO_CHANGE+21?c.k:'', x=l.filter(y=>y[0]!==vient)[0]||l[0]; return {k:x[0],titre:CO_CHOSES[x[0]],texte:x[1]}; }
+// o : auj, p (profil), poids, tour, besoins, repas, logs, pas, sommeil, change ({de,k,texte} : la chose en cours). Rend null si l'on ne cherche pas à perdre.
+function coVerdict(o){ const p=o.p; if(p.objectif!=='perte'||o.besoins&&o.besoins.bloque)return null; const t=coTendance(o.poids||[],o.auj,28), dit=(etat,titre,texte,plus)=>Object.assign({etat,titre,texte},plus);
+  if(!t)return dit('manque','Pas encore de verdict','Une pesée par semaine, le matin, à jeun. Au bout de trois, je te dis si ça avance.');
+  if(p.cible&&t.poids<=p.cible)return dit('arrive','Tu y es',`${coFr(t.poids)} kg, sous les ${coFr(p.cible)} visés. Passe ton profil sur « Me maintenir » : garder est un travail à part entière.`);
+  if(t.vieux>13)return dit('manque','Pas encore de verdict',`Dernière pesée il y a ${t.vieux} jours. Une seule suffit pour reprendre le fil.`);
+  if(t.parSemaine===null)return dit('manque','Pas encore de verdict',t.n<3?`${t.n} pesée${t.n>1?'s':''} sur trois en quatre semaines. À la troisième, je te dis si ça avance.`:'Tes pesées sont trop rapprochées pour juger. Encore une semaine.');
+  const v=o.poids.filter(x=>coNb(x[1])>0&&x[0]<=o.auj&&jvEcart(x[0],o.auj)<=28).map(x=>x[0]).sort(), duree=jvEcart(v[0],v[v.length-1]), s=t.parSemaine, kg=coFr(Math.abs(s))+' kg par semaine', r=coTourBouge(o.tour||[],o.auj), c=o.change&&o.change.k?o.change:null, jour=c?jvEcart(c.de,o.auj)+1:0, tient=c&&jour>=1&&jour<=CO_CHANGE;
+  const ruban=r&&r.cm!==null&&r.cm<=-1?` Et ${coFr(-r.cm)} cm de tour de taille en moins en ${r.jours} jours.`:'';
+  if(s<-Math.max(1,t.poids*0.01)&&duree>=21)return dit('vite','Trop vite',`${kg} en moins : tu perds aussi du muscle. Ajoute environ 200 kcal par jour, en protéines. Si tu n'as rien fait pour, parles-en à un médecin.`,{s});
+  if(s<=-0.15)return dit('avance','Continue',`${kg} en moins. Ne change rien.${ruban}`,{s});
+  if(tient)return dit('tient',`Une seule chose, jour ${jour} sur ${CO_CHANGE}`,c.texte||CO_CHOSES[c.k]||'',{s,k:c.k});
+  if(ruban)return dit('taille','Continue',`La balance ne bouge pas, ton corps si : ${coFr(-r.cm)} cm de tour de taille en moins en ${r.jours} jours. Ne change rien.`,{s});
+  if(duree<21)return dit('attendre','Trop tôt pour juger','La balance bouge d\'un kilo ou deux d\'un jour à l\'autre. Encore une semaine, sans rien changer.',{s});
+  const x=coUneChose(o); return dit('palier',s>=0.15?'Ça remonte un peu : une seule chose à changer':'Ça stagne : une seule chose à changer',x.texte,{s,chose:x,ruban:!r||r.cm===null}); }
+
+// ── Les moments difficiles ──
+// « J'ai faim », « j'ai envie de sucre », « j'ai craqué » : un geste, jamais un reproche. L'heure est gardée, pour voir ce qui revient.
+const MD_NOMS={faim:'Faim',envie:'Envie',craque:'Écart',tenu:'Tenu'};
+const MD_CAUSES={stress:['😣 Stress','le stress'],fatigue:['😴 Fatigue','la fatigue'],ennui:['😑 Ennui','l\'ennui'],saute:['🍽 Repas sauté','un repas sauté'],groupe:['👥 À plusieurs','les moments à plusieurs'],envie:['🤷 Juste envie','']};
+const MD_MANGER=/\b(?:manger|grignoter|craquer|bouffer|sucres?|sucreries?|sales?|gras|chocolats?|bonbons?|gateaux?|biscuits?|cookies?|glaces?|chips|pizzas?|burgers?|kebabs?|tacos|sushis?|fast[- ]?food|mcdo|viennoiseries?|croissants?|patisseries?|frites|alcool|bieres?|vin|sodas?|coca|nutella|fromage|charcuterie|cochonneries?|desserts?)\b/;
+const MD_AIDE='Tu n\'as pas à porter ça sans aide, et ça se soigne. Parles-en à ton médecin, ou appelle Anorexie Boulimie Info Écoute : 09 69 325 900, de 16 h à 18 h en semaine, sauf le mercredi.';
+const MD_DURE=/\b(?:souvent|tout le temps|tous les|toutes les|toujours|chaque|depuis|jamais|d'habitude)\b/;
+function mdLit(txt,auj){ const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim(), p=jvPlat(brut).replace(/[\s.!…]+$/,'').replace(/^(?:(?:bon|oups|aie|mince|zut|mer?de|ah|voila|bah|ben|pff+|et|mais)[ ,]+)+/,'').trim(), l=(genre,quoi,date)=>({type:'moment',genre,quoi:String(quoi||'').trim().slice(0,80),date:date||auj}); let m;
+  if(/\b(?:fai(?:s|t|re)|force\w*) vomir\b|\blaxatifs?\b|\bboulimi\w*|\banorexi\w*/.test(p)&&/\b(?:je|me|moi)\b|\b[jm]'/.test(p))return l('aide');
+  const vrai=s=>{ const i=s?jvPlat(brut).lastIndexOf(s):-1; return i<0?s:brut.substr(i,s.length); };      // le même bout, avec ses accents
+  if((m=/^j'ai (?:(?:encore|toujours|tres|trop|super|vraiment|hyper|un peu|une?|grosse|petite) )*(?:faim|la dalle|les crocs|fringale)\b(.*)$/.exec(p)))return m[1].length>40||MD_DURE.test(m[1])||/\?/.test(m[1])&&!/\b(?:mange\w*|prends|fais|faire|quoi)\b/.test(m[1])||/\b(?:apres|quand) |\ble (?:matin|midi|soir)\b/.test(m[1])?null:l('faim');
+  if(/\?/.test(p))return null;
+  if(/^(?:j'ai (?:failli craquer|resiste|tenu bon|pas craque)|je n'ai pas craque)\b/.test(p))return l('tenu');
+  if((m=/^(?:j'ai (?:(?:trop|tres|super|encore|vraiment|une|grosse|enorme|tellement) )*envie (?:de |d'|du )|(?:grosse |enorme )?envie (?:de |d'))(.+)$/.exec(p)))return MD_MANGER.test(m[1])&&!MD_DURE.test(m[1])&&m[1].length<60?l('envie',vrai(m[1])):null;
+  if(/^je (?:vais|risque de|suis a deux doigts de) craquer\b/.test(p))return l('envie');
+  const j=/\bhier\b/.test(p)?jvPlus(auj,-1):auj, sansJour=s=>s.replace(/\s*\b(?:hier|avant-hier|ce|cet|cette|soir|midi|matin|apres-midi|nuit|aujourd'hui|encore|la)\b/g,'').trim();
+  if((m=/^j'ai (?:(?:encore|re|un peu|completement|totalement|vraiment) ?)*(?:craque|derape|abuse)\b(.*)$/.exec(p))){ const r=sansJour(m[1]); return !r||MD_MANGER.test(r)||/^(?:sur|avec|de|du)\b/.test(r)&&coAliments(r).items.length?l('craque',vrai(r.replace(/^(?:sur|avec|pour|de|du)\s+(?:(?:un|une|des|le|la|les|l')\s*)?/,'')),j):null; }
+  if((m=/^j'ai (?:beaucoup )?(?:trop mange|mange (?:beaucoup )?(?:trop|n'importe (?:quoi|comment))|fait (?:un|des|mon) (?:gros |petits? )?ecarts?|grignote)\b(.*)$/.exec(p)))return l('craque',m[1].length<50?vrai(sansJour(m[1]).replace(/^(?:de|du|des|avec|sur)\s+/,'')):'',j);
+  return /^(?:gros )?(?:craquage|ecart)(?: (?:hier|ce)\b.*)?$/.test(p)?l('craque','',j):null; }
+// Le geste. min : l'heure en minutes ; mange : le repas de ce moment est déjà noté ; idees : de quoi caler une vraie faim ; n : pour varier.
+function mdGeste(m,o){ const h=o.min, repas=h>=690&&h<840||h>=1110&&h<1260, idees=(o.idees||[]).slice(0,2).join(' ou '), n=+o.n||0;
+  if(m.genre==='aide')return MD_AIDE;
+  if(m.genre==='tenu')return 'C\'est exactement ça, tenir : sentir l\'envie, et faire autre chose. Note ce qui t\'a aidé, ça resservira.';
+  if(m.genre==='craque')return ['C\'est noté, et c\'est tout. Un écart ne change pas une semaine. Le prochain repas est normal : ni sauté, ni réduit pour compenser.','Noté. Rien à rattraper : bois un verre d\'eau, et le prochain repas est un repas normal.','Noté, merci de me le dire. Ce qui compte, ce n\'est pas l\'écart, c\'est de reprendre au repas suivant, sans te punir.'][n%3];
+  if(m.genre==='faim')return repas&&!o.mange?'C\'est l\'heure de manger, alors mange. Les protéines et les légumes d\'abord, le reste ensuite.':`Un grand verre d'eau, puis dix minutes. Si la faim est toujours là, c'est une vraie faim : ${idees?`prends ${idees}`:'prends quelque chose de protéiné'}.`;
+  return [`Une envie monte, puis redescend. Un verre d'eau et un quart d'heure de marche, dehors si tu peux.`,`Donne-toi un quart d'heure avant de décider. Marche, appelle quelqu'un, prends une douche : l'envie passe plus souvent qu'on ne croit.`,`Un verre d'eau, et change de pièce pendant un quart d'heure. Si tu en veux encore après, sers-toi une portion, à table, et profites-en.`][n%3]; }
+// Ce qui revient, sur quatre semaines : une plage de trois heures, un jour, une cause. Au moins trois fois, sur trois jours, et la moitié du temps.
+function mdMotif(l,auj){ const v=l.filter(x=>x.statut!=='supprime'&&/^(?:faim|envie|craque)$/.test(x.genre)&&x.date<=auj&&jvEcart(x.date,auj)<28), n=v.length, assez=(k,x)=>x.length>=3&&x.length*2>=k&&new Set(x.map(y=>y.date)).size>=3; if(n<3)return null;
+  const hh=v.filter(x=>/^\d\d:\d\d$/.test(x.heure)).map(x=>({date:x.date,h:+x.heure.slice(0,2)+x.heure.slice(3)/60})); let c=null; for(let h=5;h<=23;h++){ const w=hh.filter(x=>{ const y=x.h<5?x.h+24:x.h; return y>=h&&y<h+3; }); if(assez(hh.length,w)&&(!c||w.length>c.n)){ const u=w.map(x=>x.h<5?x.h+24:x.h); c={de:Math.floor(Math.min(...u)),a:Math.ceil(Math.max(...u)+0.01),n:w.length,sur:hh.length}; } }
+  let j=null; for(let k=0;k<7;k++){ const w=v.filter(x=>jvJourSem(x.date)===k); if(assez(n,w)&&(!j||w.length>j.n))j={j:k,n:w.length,sur:n}; }
+  const cs=v.filter(x=>x.cause&&x.cause!=='envie'); let k=null; Object.keys(MD_CAUSES).forEach(q=>{ const w=cs.filter(x=>x.cause===q); if(assez(cs.length,w)&&(!k||w.length>k.n))k={k:q,n:w.length,sur:cs.length}; });
+  if(!c&&!j&&!k)return null; const hr=x=>(x%24)+' h', T=[]; if(c)T.push(`${c.n} fois sur ${c.sur} entre ${hr(c.de)} et ${hr(c.a)}`); if(j)T.push(`${j.n} fois sur ${j.sur} le ${JV_JOURS[j.j]}`); if(k)T.push(`${k.n} fois sur ${k.sur} avec ${MD_CAUSES[k.k][1]}`);
+  const G={stress:'Dix minutes dehors avant d\'ouvrir le placard : le stress a surtout besoin de sortir.',fatigue:'La fatigue se prend pour de la faim : une nuit plus longue fera plus que de la volonté.',ennui:'Prépare une liste de trois choses à faire de tes mains, et garde-la en vue.',saute:'Ne saute plus rien : même un repas de cinq minutes évite l\'envie d\'après.',groupe:'Mange un peu avant d\'y aller, et choisis d\'avance ce que tu prendras.'};
+  const conseil=k?G[k.k]:c?(c.de<11?'Un petit déjeuner avec des protéines aide à tenir la matinée.':c.de<18?`Prévois une collation de 20 g de protéines vers ${hr(Math.max(11,c.de))} : choisie, plutôt que subie.`:c.de<21?'Un dîner plus copieux en légumes et en protéines, et plus tôt si tu peux.':'Passé 21 h, c\'est souvent de la fatigue. Couche-toi plus tôt ce soir-là.'):`Le ${JV_JOURS[j.j]}, prépare ton repas la veille.`;
+  return {n,creneau:c,jour:j,cause:k,texte:T.join(', '),conseil}; }
+// Des écarts très rapprochés : on le dit simplement, et on propose d'en parler à quelqu'un.
+const mdSouvent=(l,auj)=>l.filter(x=>x.statut!=='supprime'&&x.genre==='craque'&&x.date<=auj&&jvEcart(x.date,auj)<7).length>=4;
+
+// ── La lecture ──
+// « lu 12 pages », « page 143 », « nouveau livre : Titre, Auteur, 320 pages », « j'ai fini mon livre », « retenu : … ».
+const liEnCours=l=>l.filter(x=>x.statut!=='supprime'&&x.etat==='encours').sort((a,b)=>String(b.lu||b.debut||'').localeCompare(String(a.lu||a.debut||'')));
+function liTrouver(l,t){ const q=jvPlat(t||'').replace(/[«»"]/g,'').trim(); if(!q)return null; const v=l.filter(x=>x.statut!=='supprime'&&x.etat!=='fini'), e=v.filter(x=>jvPlat(x.titre)===q); if(e.length)return e[0]; const m=jvMots(q), r=m.length?v.filter(x=>m.every(w=>jvPlat(x.titre).indexOf(w)>=0)):[]; return r.length===1?r[0]:null; }
+function liLit(txt,o){ const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim().replace(/[\s.!…]+$/,''), p=jvPlat(brut), livres=o.livres||[], fin=s=>brut.slice(brut.length-s.length), un=c=>JV_NOMBRES[c]||parseInt(c,10), N='(\\d{1,4}|'+Object.keys(JV_NOMBRES).join('|')+')'; let m; if(/[?#@]/.test(brut))return null;
+  const qui=t=>{ if(!t)return {livre:''}; const x=liTrouver(livres,t); return x?{livre:x.id}:{livre:'',titre:fin(t).replace(/^[«"\s]+|[»"\s]+$/g,'')}; };
+  if((m=new RegExp('^(?:j\'ai )?(?:bien |deja |encore )?lu\\s+'+N+'\\s*(pages?|p|minutes?|min|mn|heures?|h)(?:\\s+(hier|ce matin|ce soir|ce midi|aujourd\'hui))?(?:\\s+(?:de |du |dans |sur )(.+?))?(?:\\s+(hier|ce matin|ce soir|ce midi|aujourd\'hui))?$').exec(p))){ const n=un(m[1]), d=(m[3]||m[5])==='hier'?jvPlus(o.auj,-1):o.auj; if(!n||/^p/.test(m[2])&&n>1500)return null; let t=m[4]||''; if(t&&m[5])t=brut.slice(p.lastIndexOf(t),p.lastIndexOf(t)+t.length);
+    const x=t?(liTrouver(livres,t)?{livre:liTrouver(livres,t).id}:{livre:'',titre:m[5]?t:fin(m[4])}):{livre:''}; return Object.assign({type:'lu',pages:/^p/.test(m[2])?n:0,minutes:/^p/.test(m[2])?0:/^h/.test(m[2])?n*60:n,date:d},x); }
+  if((m=/^(?:(?:je (?:suis|en suis)|j'en suis) (?:a )?(?:la )?)?page (\d{1,4})(?: (?:de |du |dans )(.+))?$/.exec(p)))return Object.assign({type:'page',page:+m[1],date:o.auj},qui(m[2]));
+  if((m=/^(?:nouveau livre\s*:?|livre\s*:|je (?:commence|lis|demarre|attaque) (?:le livre|un livre|un nouveau livre|mon livre|la lecture de)\s*:?)\s+(.+)$/.exec(p))||(m=/^je (?:commence|lis|demarre|attaque) (.+?[,(]\s*\d{2,4}\s*p(?:ages?)?\)?)$/.exec(p))){ let t=fin(m[1]), pages=0; const k=/[,(\s]+(\d{2,4})\s*p(?:ages?)?\)?\s*$/i.exec(t); if(k){ pages=+k[1]; t=t.slice(0,k.index); } const a=/^(.+?)\s*(?:,\s*(?:de\s+)?|\((?:de\s+)?)([^,()]+)\)?$/.exec(t); const titre=(a?a[1]:t).replace(/^[«"\s]+|[»",\s]+$/g,''); return titre?{type:'livre',titre:titre.slice(0,120),auteur:a?a[2].trim().slice(0,80):'',pages}:null; }
+  if((m=/^(?:(?:ca y est|voila)[, ]+)?(?:j'ai (?:bien |enfin |deja )?(?:fini|termine)|fini|termine|livre (?:fini|termine))(?:\s*:?\s*(?:de lire\s+)?((?:mon |le |ce )?livre\s*:?\s*)?(.*))?$/.exec(p))){ const c=(m[2]||'').trim(), livre=/^livre/.test(p)||!!m[1], x=c?liTrouver(livres,c):livre?liEnCours(livres)[0]:null; return x?{type:'livrefini',livre:x.id}:livre&&!liEnCours(livres).length?{type:'livrefini',livre:''}:null; }
+  if((m=/^(?:j'ai )?retenu(?: (?:de|du|dans) (.+?))?\s*(?::|(?:,\s*)?\bque\b|\bqu')\s*(.+)$/.exec(p))){ const t=fin(m[2]); return Object.assign({type:'retenu',texte:(t[0].toUpperCase()+t.slice(1)).slice(0,500)},m[1]?{livre:(liTrouver(livres,m[1])||{}).id||''}:{livre:''}); }
+  return null; }
+// L'objectif de l'année : « 12 livres en 2027 ». Celui de l'année en cours d'abord, sinon le prochain.
+function liBut(objectifs,auj){ const an=+auj.slice(0,4), l=objectifs.filter(g=>g.status==='active').map(g=>{ const s=/^\s*\{/.test(g.source||'')?JSON.parse(g.source):null; if(s&&s.t==='livres')return {n:+s.n,an:+s.an,titre:g.title}; const t=jvPlat(g.title||''), m=/\b(\d{1,3})\s*livres?\b/.exec(t), a=(/\b(20\d\d)\b/.exec(t)||[])[1]||String(g.target_date||'').slice(0,4); return m&&+a?{n:+m[1],an:+a,titre:g.title}:null; }).filter(x=>x&&x.n>0&&x.an>=an).sort((a,b)=>a.an-b.an||b.n-a.n); return l[0]||null; }
+// Où tu en es : livres finis, plus la part lue de ceux en cours ; ce que l'année attend aujourd'hui ; les pages par jour qu'il faut.
+function liBilan(livres,lectures,but,auj){ const an=but&&but.an||+auj.slice(0,4), v=livres.filter(x=>x.statut!=='supprime'), finis=v.filter(x=>x.etat==='fini'&&String(x.fin).slice(0,4)===String(an)), cours=liEnCours(v), part=cours.reduce((t,x)=>t+(+x.pages>0?Math.min(0.99,(+x.page||0)/+x.pages):0),0), lus=lectures.filter(x=>x.statut!=='supprime'&&x.date<=auj);
+  const r={an,finis:finis.length,fait:Math.round((finis.length+part)*10)/10,courant:cours[0]||null,semaine:lus.filter(x=>jvEcart(x.date,auj)<7).reduce((t,x)=>t+(+x.pages||0),0),jour:lus.filter(x=>x.date===auj).reduce((t,x)=>t+(+x.pages||0),0)};
+  if(!but)return r; r.but=but.n; const deb=an+'-01-01', fin=an+'-12-31'; if(auj<deb){ r.avant=true; r.parJour=0; return r; }
+  const ep=v.filter(x=>+x.pages>0).map(x=>+x.pages), moy=ep.length?ep.reduce((a,x)=>a+x,0)/ep.length:250; r.attendu=Math.round(but.n*(jvEcart(deb,auj)+1)/(jvEcart(deb,fin)+1)*10)/10; r.ecart=Math.round((r.fait-r.attendu)*10)/10; r.parJour=Math.max(0,Math.ceil((but.n-finis.length-part)*moy/Math.max(1,jvEcart(auj,fin)+1))); return r; }
+// L'habitude « Lire 10 pages » est tenue quand le compte de la journée y est. Une page vaut deux minutes. « Lire » tout court : la première page suffit.
+function liProuve(titre,lectures,j){ const t=jvPlat(titre); if(!/\b(?:lire|lecture)\b/.test(t)||/\b(?:mails?|messages?|courriers?|japonais|anki|nhk|news|presse|journal|actus?)\b/.test(t)||jpParle(titre))return false; const l=lectures.filter(x=>x.statut!=='supprime'&&x.date===j), p=l.reduce((a,x)=>a+(+x.pages||0),0), n=l.reduce((a,x)=>a+(+x.minutes||0),0), m=/(\d+)\s*(pages?|p\b|min\w*|mn|h\b|heures?)/.exec(t);
+  if(!m)return p+n>0; const v=+m[1]*(/^h/.test(m[2])?60:1); return /^p/.test(m[2])?p+n/2>=v:n+p*2>=v; }
+function liTexte(r){ const l=n=>`${coFr(n)} livre${n>=2?'s':''}`; if(!r.but)return `${l(r.finis)} fini${r.finis>1?'s':''} en ${r.an}.`; if(r.avant)return `Objectif : ${r.but} livres en ${r.an}. Le compte part du 1er janvier.`; if(r.finis>=r.but)return `${r.finis} livres sur ${r.but} : objectif atteint.`;
+  return `${l(r.fait)} sur ${r.but}, ${Math.abs(r.ecart)<0.3?'pile dans le rythme':r.ecart>0?`${coFr(r.ecart)} d'avance`:`${coFr(-r.ecart)} de retard`}. ${r.parJour} page${r.parJour>1?'s':''} par jour y mène${r.parJour>1?'nt':''}.`; }
+
+// ── Les questions qui reviennent ──
+// Une bonne réponse l'éloigne, une mauvaise la ramène demain. Au bout de six, elle est sue. La culture et tes lectures partagent la même file.
+const SR_PALIERS=[1,3,7,16,35,90];
+const srSuite=(x,ok,auj)=>{ const n=ok?(+x.palier||0)+1:0, su=n>=SR_PALIERS.length; return {palier:String(n),prochaine:jvPlus(auj,SR_PALIERS[Math.min(n,SR_PALIERS.length-1)]),statut:su?'su':'ouverte'}; };
+const srDues=(l,auj)=>l.filter(x=>x.statut==='ouverte'&&x.question&&x.prochaine<=auj).sort((a,b)=>a.prochaine.localeCompare(b.prochaine)||(+a.palier||0)-(+b.palier||0));
+// Une réponse tapée, face à l'attendue : les mots qui comptent y sont, à une faute près. Un nombre doit être exact. « ou » sépare deux réponses bonnes.
+function srJuste(dit,attendu){ const mots=t=>jvPlat(t).replace(/(\d)[ .\u00a0\u202f](?=\d{3}\b)/g,'$1').split(/[^a-z0-9]+/).filter(x=>x.length>2&&!/^(?:les|des|une|est|sont|par|pour|dans|avec|sur|que|qui|environ|vers|entre)$/.test(x)||/^\d+$/.test(x)), d=mots(dit); if(!d.length)return false;
+  const pres=(a,b)=>{ if(a===b||a.replace(/s$/,'')===b.replace(/s$/,''))return true; if(/\d/.test(a+b)||a.length<5||Math.abs(a.length-b.length)>1)return false; let i=0,j=0,e=0; while(i<a.length&&j<b.length){ if(a[i]===b[j]){ i++; j++; continue; } if(++e>1)return false; if(a.length>b.length)i++; else if(b.length>a.length)j++; else{ i++; j++; } } return e+(a.length-i)+(b.length-j)<=1; };
+  return String(attendu).replace(/\([^)]*\)/g,' ').split(/\s+ou\s+|\s*\/\s*/).some(r=>{ const m=mots(r); return m.length>0&&m.every(w=>d.some(x=>pres(x,w))); }); }
+const CU_THEMES={histoire:['🏛','Histoire'],sciences:['🔬','Sciences'],arts:['🎨','Arts et lettres'],economie:['📈','Économie']};
+// La prochaine leçon : la première, dans l'ordre du programme, dont aucune question n'est encore dans la file.
+const cuProchaine=(lecons,rev)=>{ const vues={}; rev.forEach(x=>{ if(x.genre==='culture')vues[x.source]=1; }); return lecons.filter(l=>!vues[l.id])[0]||null; };
+const cuFaites=rev=>new Set(rev.filter(x=>x.genre==='culture'&&x.source&&x.statut!=='passe').map(x=>x.source)).size;
+
+// ── La petite journée ──
+// Quand rien ne va, trois gestes de cinq minutes, et le reste attend. Mieux vaut une journée minuscule qu'une journée blanche.
+const jmDit=t=>/^(?:(?:aujourd'hui|ce sera|c'est|je (?:veux|voudrais|fais|passe en)|on (?:fait|passe en)|mode|fais-moi|passe en)\s*[:,]?\s+)*(?:(?:une|un|la|en|mode)\s+)*(?:toute\s+)?(?:petite journee|jour(?:nee)? minimum|jour(?:nee)? minimale?|(?:mode|service|le) minimum)$/.test(jvPlat(t).replace(/[\s.!…]+$/,'').trim());
+// o : malade, livre (en cours), dues (questions), tache (la première priorité)
+function jmGestes(o){ return [{k:'corps',ico:o.malade?'💧':'🚶',texte:o.malade?'Un grand verre d\'eau, et au lit tôt':'Cinq minutes de marche dehors'},
+  o.livre?{k:'tete',ico:'📖',texte:`Deux pages de « ${String(o.livre.titre).slice(0,50)} »`,livre:o.livre.id}:{k:'tete',ico:o.dues?'📚':'🌿',texte:o.dues?'Une question de culture':'Cinq minutes au calme, sans écran'},
+  o.tache?{k:'tache',ico:'✅',texte:`Cinq minutes sur « ${String(o.tache.title).slice(0,60)} »`,id:String(o.tache.id)}:{k:'tache',ico:'✅',texte:'Ranger une seule chose'}]; }
+
+// ── Une phrase de vie, avant toute autre lecture ──
+// o : auj, livres. Rend null si elle ne parle de rien de tout cela.
+function jvVie(txt,o){ const p=jvPlat(txt).replace(/[\s.!…]+$/,'').trim(); let m; if(jmDit(txt))return {type:'petite'};
+  if((m=/^(?:(?:mon |le )?tour de taille|tour)\s*:?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:cm|centimetres?)?$/.exec(p)||/^(\d{2,3}(?:[.,]\d)?)\s*(?:cm|centimetres?) (?:de )?tour de taille$/.exec(p))){ const v=coNb(m[1]); return v>=45&&v<=220?{type:'mesure',cle:'tour',valeur:v,titre:CO_TOUR.label}:null; }
+  return mdLit(txt,o.auj)||liLit(txt,o); }
 // ── Fin du bloc commun ──
