@@ -45,7 +45,7 @@ node tests/financesformat.js
 | `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
 | `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant, séance guidée, point du dimanche, cartes, photos, messages du matin et du soir, cap, nuits lues par le serveur. |
 | `confort.js` | L'accueil, les cinq espaces du menu, les pages masquées (ADP, Décisions), le mode discret, le focus, les parades, la prévision de fin de mois, Google Health (imité), les raccourcis sur clavier français, l'écran du téléphone. |
-| `epure.js` | L'interface épurée, sur téléphone : seize pages sans rien hors de l'écran ni rangée écrasée, la liste des notes, les menus « ⋯ », les volets des fenêtres de saisie. |
+| `epure.js` | L'interface épurée, sur téléphone : seize pages sans rien hors de l'écran ni rangée écrasée, la liste des notes, les menus « ⋯ », les volets des fenêtres de saisie. Et ce qui se lit : étiquettes du Board, tailles et contraste dans les onze thèmes, tâches à côté de la quête sur PC. |
 | `coach.js` | Le coach : le moteur (charges, forme, semaine, besoins, repas), la page Séance (proposée, cochée, reprise après fermeture, corrigée), le coach et ses quatre vues, la séance guidée, l'assiette, l'assistant (imité). Données inventées. |
 | `japonais.js` | L'écriture en lettres latines, le cours N5, le plan jusqu'à l'examen. Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, écoute, Anki (imité). |
 | `assistant.js` | Page Jarvis : questions, propositions à valider, annulation, fiche, revue de semaine rangée dans sa note. |

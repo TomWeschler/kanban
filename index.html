@@ -943,7 +943,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .fin-account:hover{border-color:var(--border2)}
 .fin-account-name{font-family:'Space Mono',var(--sys-mono);font-size:max(0.48rem,var(--tx));font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-mid);margin-bottom:0.32rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fin-account-val{font-family:'Space Mono',var(--sys-mono);font-size:0.92rem;font-weight:700;line-height:1;margin-bottom:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fin-account-delta{font-family:'Space Mono',var(--sys-mono);font-size:max(0.5rem,var(--tx));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-account-delta{font-family:'Space Mono',var(--sys-mono);font-size:max(0.5rem,var(--tx));font-weight:700;line-height:1.3}
 .fin-account-meta{font-size:max(0.48rem,var(--tx));color:var(--text-dim);margin-top:0.18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* charts */
 .fin-charts{display:grid;grid-template-columns:1.3fr 0.65fr 1fr;gap:0.85rem}
@@ -3547,7 +3547,7 @@ body,body *{font-family:var(--font-body)}
 @media (min-width:641px){ .header-right{flex:1 1 0;min-width:17rem;justify-content:flex-end}.header-right>*{flex-shrink:0}.header-right>.hstats{flex:0 1 auto;min-width:0;overflow:hidden} }
 .sync-dot.ok+span{display:none}
 @media (max-width:1140px){ .hstat:not(.garde){display:none} .fin-kpi-val{white-space:nowrap;font-size:clamp(1.05rem,2.5vw,1.55rem)} }
-@media (max-width:860px){ .proj-shortcuts{display:none!important}.header-right{min-width:0} }
+@media (max-width:860px){ .fin-banner{grid-template-columns:1fr 1fr}.proj-shortcuts{display:none!important}.header-right{min-width:0} }
 @media (pointer:coarse){
   .gl-pill,.hg-pill,.board-filter,.btn-nav,.clo-b,.cap-b,.ca-vue,.sys-vue,.crp-btn,.fit-btn,.hg-add-btn,.gl-add,.adp-act,.td-go,.sig-more,.btn-theme,.sp-type-btn,.subtab,
   .td-mini,.td-sp-r,.sp-feel-btn,.sp-bonus-btn,.crp-filter,.hg-nav-btn,.btn-primary,.btn-secondary,.btn-del,.ca-fb,.ca-sens,.sb-ord,.sb-btn,.md-t,.jp-sous,.ca-tab-etat,.btn-done,.btn-edit,.btn-snooze,.sb-foot-btn,.sb-lk,#coMoment button,.co-mom button{min-height:2.2rem}
@@ -14946,7 +14946,7 @@ function mesTrendClass(d,delta){
   return good?'up':'down';
 }
 // L'unité vient de la saisie : elle ne peut pas partir brute dans du HTML.
-const mesFmt=(v,d)=>v==null?'—':`${Math.round(v*100)/100}${d&&d.unit?' '+tdEsc(d.unit):''}`;
+const mesFmt=(v,d)=>v==null?'—':`${String(Math.round(v*100)/100).replace('.',',')}${d&&d.unit?' '+tdEsc(d.unit):''}`;
 
 // ── Courbe SVG ────────────────────────────────────────────────────────────
 // Dessinée à la main : Chart.js n'est qu'opportunément en cache, et une série
@@ -22919,6 +22919,7 @@ function goalsBalance(){ return goals.filter(g=>goalReached(g)&&!sysObjectifAvan
 // Les achats de la boutique du Système se retranchent de l'or.
 // L'or scellé par le Pacte ne se dépense pas tant qu'une semaine tenue ne l'a pas libéré.
 function cagnotte(){ return habitsEarned()+sportEarned()+goalsBalance()-(typeof sysDepenses==='function'?sysDepenses():0)-(typeof sysPacteScelle==='function'?sysPacteScelle():0); }
+const pc1=(v,n=1)=>v.toFixed(n).replace('.',',')+'\u00a0%';
 const eur=n=>{ const a=Math.abs(+n||0), rond=Math.abs(a-Math.round(a))<0.005; return `${n<0?'−':''}${a.toLocaleString('fr-FR',{minimumFractionDigits:rond?0:2,maximumFractionDigits:rond?0:2})}\u00a0€`; };   // « 18 € », « 0,50 € »
 
 function renderGoalsBanner(){
@@ -30230,7 +30231,7 @@ function renderFinBanner(comptes, depenses) {
       <div class="fin-kpi">
         <div class="fin-kpi-lbl">Plus-value ${annee}</div>
         <div class="fin-kpi-val" style="color:${deltaEur>=0?'var(--green)':'var(--danger)'}">${fmtEur(deltaEur)}</div>
-        <div class="fin-kpi-sub">${deltaEur>=0?'+':''}${deltaPct.toFixed(1)}% · moy. ${fmtEur(mthSavings)}/mois</div>
+        <div class="fin-kpi-sub">${deltaEur>=0?'+':''}${pc1(deltaPct)} · moy. ${fmtEur(mthSavings)}/mois</div>
       </div>
       ${enCours?`<div class="fin-kpi">
         <div class="fin-kpi-lbl">Dépenses · ${shownMonthLabel}</div>
@@ -30243,7 +30244,7 @@ function renderFinBanner(comptes, depenses) {
       </div>`}
       <div class="fin-kpi">
         <div class="fin-kpi-lbl">Objectif 1 000 000 €</div>
-        <div class="fin-kpi-val" style="color:var(--accent)">${pct1M.toFixed(2)}%</div>
+        <div class="fin-kpi-val" style="color:var(--accent)">${pc1(pct1M,2)}</div>
         <div class="fin-kpi-sub">${fmtEur(remain,false)} restants${mthSavings>0?' · ~'+Math.round(remain/mthSavings)+' mois':''}</div>
       </div>
     </div>`;
@@ -30286,13 +30287,13 @@ function renderFinAccounts(comptes, depenses) {
     const delta = c.current - c.initial;
     const dCol  = delta >= 0 ? 'var(--green)' : 'var(--danger)';
     const sign  = delta >= 0 ? '+' : '';
-    const pct   = c.initial > 0 ? (delta/c.initial*100).toFixed(1) : null;
+    const pct   = c.initial > 0 ? pc1(delta/c.initial*100) : null;
     return `
       <div class="fin-account${c.page?' fin-account-lien':''}"${c.page?` onclick="switchPage('${c.page}')" title="La valeur estimée des cartes (mon prix de vente, à défaut la cote), sans les vendues ni les cadeaux — la « Valeur estimée » de la page Cartes. Clic : ouvrir la page Cartes"`:''}>
         <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${col}"></div>
         <div class="fin-account-name">${tdEsc(c.name)}</div>
         <div class="fin-account-val" style="color:${col}">${fmtEur(c.current)}</div>
-        <div class="fin-account-delta" style="color:${dCol}">${sign}${fmtEur(delta)}${pct!=null?' ('+sign+pct+'%)':''}</div>
+        <div class="fin-account-delta" style="color:${dCol}">${sign}${fmtEur(delta)}${pct!=null?' ('+sign+pct+')':''}</div>
         ${c.initial ? `<div class="fin-account-meta" title="La fin de ${finComptesInfo.annee-1}">Réf. : ${fmtEur(c.initial)}</div>` : ''}
         ${c.fichier!=null&&Math.abs(c.fichier-c.current)>=1 ? `<div class="fin-account-meta fin-account-ecart" title="L'onglet Comptes dit ${fmtEur(c.fichier)} pour ${finComptesInfo.annee} ; le calcul (INIT + mouvements) donne ${fmtEur(c.current)}. Une ligne mal rangée, ou une valeur tapée à la main ?">⚠ onglet Comptes : ${fmtEur(c.fichier)}</div>` : ''}
         ${c.type    ? `<div class="fin-account-meta" style="margin-top:0.15rem">${tdEsc(c.type)}</div>` : ''}
@@ -30368,9 +30369,9 @@ function renderFinCharts(comptes, depenses) {
   const totalCurrent=comptes.reduce((s,c)=>s+(c.current||0),0);
   const tries=[...comptes].filter(c=>c.current>0).sort((a,b)=>b.current-a.current);
   const breakdownBar=tries.map((c,i)=>{ const pct=totalCurrent>0?c.current/totalCurrent*100:0;
-    return `<div title="${tdEsc(c.name)}: ${c.current.toLocaleString('fr-FR',{maximumFractionDigits:0})} € (${pct.toFixed(1)}%)" style="width:${pct}%;background:${FIN_PALETTE[i%FIN_PALETTE.length]}"></div>`; }).join('');
+    return `<div title="${tdEsc(c.name)}: ${c.current.toLocaleString('fr-FR',{maximumFractionDigits:0})} € (${pc1(pct)})" style="width:${pct}%;background:${FIN_PALETTE[i%FIN_PALETTE.length]}"></div>`; }).join('');
   const breakdownLegend=tries.map((c,i)=>{ const pct=totalCurrent>0?c.current/totalCurrent*100:0;
-    return `<div class="fin-rep-l"><i style="background:${FIN_PALETTE[i%FIN_PALETTE.length]}"></i><span title="${tdEsc(c.name)}">${tdEsc(c.name)}</span><b>${finEur0(c.current)}</b><em>${pct.toFixed(1)}%</em></div>`; }).join('');
+    return `<div class="fin-rep-l"><i style="background:${FIN_PALETTE[i%FIN_PALETTE.length]}"></i><span title="${tdEsc(c.name)}">${tdEsc(c.name)}</span><b>${finEur0(c.current)}</b><em>${pc1(pct)}</em></div>`; }).join('');
   document.getElementById('finCharts').innerHTML=`
     <div class="fin-section-lbl">ANALYSE ${annee}</div>
     ${kpis}
@@ -30468,7 +30469,7 @@ function renderFinMilestone(comptes, depenses) {
           </div>
         </div>
         <div style="text-align:right;flex-shrink:0">
-          <div class="fin-ms-pct">${pct1M.toFixed(2)}%</div>
+          <div class="fin-ms-pct">${pc1(pct1M,2)}</div>
           <div class="fin-ms-proj">${fmtEur(FIN_GOAL - totalCurrent)} restants</div>
         </div>
       </div>
@@ -32447,7 +32448,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.26.0';
+const APP_VERSION='v2.27.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

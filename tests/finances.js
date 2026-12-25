@@ -325,7 +325,7 @@ console.log('=== 7. LE TABLEAU DE BORD : SANS CRYPTO NI WINAMAX, AVEC LES CARTES
     return out;
   });
   chk('Tableau de bord : plus de compte Crypto ni Winamax ; un compte Pokémon',o.comptes==='Compte Courant,PEA,Pokémon',o.comptes);
-  chk('...Pokémon vaut l\'estimation des cartes (mon prix, sinon la cote), sans le cadeau ni la vendue',/^70 € \| \+55 € \(\+366\.7%\)/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/Réf\. : 15 €/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/2 cartes estimées/.test(o.pokemon),o.pokemon);
+  chk('...Pokémon vaut l\'estimation des cartes (mon prix, sinon la cote), sans le cadeau ni la vendue',/^70 € \| \+55 € \(\+366,7 ?%\)/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/Réf\. : 15 €/.test(o.pokemon.replace(/[\u202f\u00a0]/g,' '))&&/2 cartes estimées/.test(o.pokemon),o.pokemon);
   chk('...il entre dans le patrimoine et sa répartition',o.total==='1 150 €'&&/Pokémon/.test(o.repartition),JSON.stringify([o.total,o.repartition]));
   chk('...les mouvements passés par Crypto ne sont plus dans la page',!/Crypto/.test(o.table)&&/Pizza/.test(o.table),o.table.slice(0,200));
   chk('...un clic sur le compte Pokémon ouvre les Cartes',o.page==='cartes',o.page);

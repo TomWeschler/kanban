@@ -230,6 +230,16 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.27.0** (25/12/2026). **Rien à coller : le serveur reste en version 16.** Demandé le 25/12/2026 : une dernière salve sur l'interface.
+- Méthode : les 19 pages photographiées sur PC et sur téléphone avec des données inventées bien remplies, ce qui gêne relevé, corrigé, puis rephotographié.
+- Lire : plus aucun texte sous 9,9 px sur PC (il y en avait jusqu'à 89 par page sous 10,4), et le texte discret passe 4,5 de contraste dans les onze thèmes.
+- Board : l'étiquette du projet ne recouvre plus le titre ; toucher une carte l'ouvre ; « AUJ. » et « DEMAIN » ne répètent plus la colonne ; au téléphone, une colonne vide laisse voir la suivante.
+- Aujourd'hui : sur PC, les tâches en haut à gauche, à côté de la quête ; au téléphone, le titre prend la largeur ; « quand ? » devient un lien ; la phrase du jour perd un cadre vide (deux blocs portaient le même nom de style).
+- Coach, Semaine : la semaine d'abord, avec en pointillés ce que « Remplir les jours vides » écrirait.
+- Le reste : en-tête sans compteurs hors sujet ; habitudes sans lignes de zéros ; les cinq onglets d'Argent tiennent sur le téléphone ; montants, pourcentages, poids et dates à la française.
+- Épreuves : `tests/epure.js`, section 5. L'ancienne règle « sur PC, les petits textes gardent leur taille » est levée.
+- Passe complète : 31 suites, 3 335 vérifications, aucun échec. **Jamais essayé en vrai** : le rendu sur le téléphone de l'utilisateur.
+
 **Publié en v2.26.0** (25/12/2026). **Serveur version 16 : à coller et à redéployer** (une seule fois, elle contient la 15). Demandé le 25/12/2026 : commencer le 28 décembre, monter en charge, plein régime le 4 janvier au retour des congés.
 - **Mise en route** (ligne 🌱 du Board, `je reprends en douceur lundi` au bot ou dans l'appli) : un premier jour, un plein régime, des étapes entre les deux. Réglage `depart` : `{le, du, plein, conges, h}`, `h` donnant le jour où chaque habitude commence. Proposée seulement quand rien n'a été coché depuis quatorze jours.
 - **Avant** : silence, sauf une tâche du jour ou une vraie échéance ; la veille au soir, le programme. **Pendant** : trois habitudes nouvelles au plus par étape, deux séances courtes par semaine sans matériel, pas de déficit alimentaire, japonais à dose réduite, ni relance ni reproche sur ce qui n'a pas commencé. **Le jour venu** : ce qui a été tenu, une semaine de plus proposée sous 40 %, les tâches du travail étalées sur quatre jours ouvrés d'un bouton.
