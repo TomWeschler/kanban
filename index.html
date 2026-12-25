@@ -5339,7 +5339,7 @@ function stopHandsFree(){
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -5943,6 +5943,13 @@ function jvJourLu(q,auj){
   if((m=/^(?:[a-z]+di |dimanche )?(\d{1,2}|1er) ([a-z]{3,9})(?: (\d{4}))?$/.exec(p))){ const k=JV_MOIS.findIndex(x=>x.startsWith(m[2])); return k<0?'':jour(m[3],k+1,parseInt(m[1],10)); }
   if((m=/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: dernier)?$/.exec(p))){ const k=JV_JOURS.indexOf(m[1]); for(let i=1;i<8;i++)if(jvJourSem(jvPlus(auj,-i))===k)return jvPlus(auj,-i); }
   return ''; }
+
+// ── Une clé secrète collée par erreur ──
+// Un jeton Telegram, Claude, Google ou GitHub, ou une longue suite d'un seul tenant qui mêle minuscules,
+// majuscules et chiffres. Une adresse web n'en est pas une. Rend le texte sans la clé, ou '' s'il n'y en a pas.
+const JV_CLES=/(?:sk-[A-Za-z]|GOCSPX-|ya29\.|AIza|gh[pousr]_|github_pat_|xox[abprs]-)[\w.\-]{12,}|\d{8,10}:[\w\-]{30,}/g;
+function jvSansCle(txt){ let n=0; const t=String(txt==null?'':txt).split(/(\s+)/).map(m=>{ if(/^\S*https?:\/\//.test(m))return m; const x=m.replace(JV_CLES,()=>{ n++; return '(clé masquée)'; }); if(x!==m)return x;
+  return m.replace(/[A-Za-z0-9_\-]{32,}/g,k=>/[a-z]/.test(k)&&/[A-Z]/.test(k)&&/\d/.test(k)?(n++,'(clé masquée)'):k); }).join(''); return n?t:''; }
 
 // ── Une dépense, des nouvelles d'un proche, une idée de cadeau ──
 // Le doute profite à la tâche : « payer 45 € » reste une chose à faire, « payé 45 € cantine » est une dépense.
@@ -10266,7 +10273,7 @@ function setNoteOrder(o){
 const ESPACES=[['jour','Jour',[['board','Board'],['today',"Aujourd'hui"],['habits','Habitudes'],['jarvis','Jarvis'],['review','Revue']]],
   ['forme','Sport',[['seance','Séance'],['sport','Coach']]],
   ['perso','Perso',[['objectifs','Objectifs'],['metrics','Mesures'],['papiers','Papiers'],['proches','Proches']]],
-  ['argent','Argent',[['finances','Finances'],['bourse','Bourse'],['crypto','Cryptobot'],['cartes','Cartes'],['nba','NBA']]],
+  ['argent','Argent',[['bourse','Bourse'],['finances','Finances'],['crypto','Cryptobot'],['cartes','Cartes'],['nba','NBA']]],
   ['savoir','Savoir',[['brain','Notes'],['jp','日本語']]],
   ['pro','Pro',[['adp','ADP'],['decisions','Décisions']]]];
 // Masquées, pas supprimées : ni au menu, ni dans les cartes et les signaux du
@@ -10276,7 +10283,7 @@ const PAGES_MASQUEES=['review','adp','decisions'];
 const auMenu=p=>!PAGES_MASQUEES.includes(p);
 const LS_ESPACES='kanban_espaces';
 let espVus={}; try{ espVus=JSON.parse(localStorage.getItem(LS_ESPACES)||'{}')||{}; }catch(e){}
-espVus.jour='board';   // à l'ouverture, Jour mène à l'accueil
+espVus.jour='board'; espVus.argent='bourse';   // à l'ouverture, Jour mène à l'accueil et Argent à la Bourse
 const espaceDe=n=>ESPACES.find(([,,l])=>l.some(([v])=>v===n))||ESPACES[0];
 const espPages=e=>e[2].filter(([v])=>(auMenu(v)||v===curPage)&&(!discretOn||DISCRET_PAGES.includes(v)));
 // Le nom d'un espace mène à une page ; un nom de page reste ce qu'il est.
@@ -13085,6 +13092,7 @@ const JV_OPS={
   // La nuit lue par le serveur : rangée comme si l'appli venait de la lire.
   async sante(o,d){ if(!mesLoaded)await loadMetrics(); await tableauxCharger(['sante_jours']); const r=await santeVerser((Array.isArray(d.jours)?d.jours:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date))); if(!r.ok)throw new Error('santé non enregistrée'); return ''; },
   async objectif(o,d){ if(!goalsLoaded)await loadGoals(); const g=goals.find(x=>x.id===String(d.id)); if(!g)return ''; const n={...g}; if(['active','done','paused'].includes(d.statut)){ n.status=d.statut; if(d.statut==='done')n.progress=100; } if(/^\d{4}-\d\d-\d\d$/.test(d.date||''))n.target_date=d.date; if(n.status===g.status&&n.target_date===g.target_date)return ''; await goalUpsert(n); return d.statut==='done'?'objectif atteint':d.statut==='paused'?'objectif en pause':'objectif repoussé'; },
+  async habitude_etat(o,d){ const h=habits.find(x=>String(x.id)===String(d.id)); if(!h||!!h.active===!!d.actif)return ''; h.active=!!d.actif; if(!await saveHabits()){ h.active=!d.actif; throw new Error('habitudes non enregistrées'); } return d.actif?'habitude reprise':'habitude en pause'; },
   async cap(o,d){ const ids=(d.ids||[]).map(String).filter(i=>habits.some(h=>String(h.id)===i)).slice(0,3); if(!d.fin&&!ids.length)return ''; await JV_CONFIG.mettre({cle:'cap',valeur:JSON.stringify(d.fin?null:{de:d.de,ids})}); return d.fin?'cap terminé':'cap choisi'; },
   async priorites(o,d){ await JV_CONFIG.mettre({cle:'priorites',valeur:JSON.stringify({date:d.date,ids:d.ids})}); return 'priorités choisies'; },
   async fiche(o,d){ const f=String(jvCfg().fiche||''); if(f.includes(d.texte))return ''; await JV_CONFIG.mettre({cle:'fiche',valeur:JSON.stringify((f?f.replace(/\s*$/,'')+'\n':'')+'- '+d.texte)}); return 'info retenue'; },
@@ -13098,6 +13106,8 @@ const JV_OPS={
     if((v.type==='reporter'||v.type==='modifier')&&w.av){ const t=jvTache(w.id), a=w.av; if(!t||t.completed_at)return ''; if(a.titre)t.title=a.titre; if(a.due!==undefined){ t.due_date=a.due; t.column=taskColumnFromDate(a.due); if(w.due>a.due&&t.snoozes>0)t.snoozes--; }
       if(a.imp)t.importance=Number(a.imp); if(a.quand!==undefined)t.quand=a.quand; if(a.ou!==undefined)t.ou=a.ou; return 'changement défait'; }
     if(v.type==='supprimer'&&w.av){ if(jvTache(w.id))return ''; const a=w.av; allTasks.push({...a,id:Number(a.id),importance:Number(a.importance)||3,snoozes:Number(a.snoozes)||0,column:taskColumnFromDate(a.due_date||'')}); return 'tâche remise'; }
+    if(v.type==='objectif'&&w.av){ if(!goalsLoaded)await loadGoals(); const g=goals.find(x=>x.id===String(w.id)); if(!g)return ''; const n={...g}; if(w.statut){ n.status=w.av.statut||'active'; if(w.statut==='done'&&w.av.progress!=='')n.progress=+w.av.progress||0; } if(w.date)n.target_date=w.av.date||''; await goalUpsert(n); return 'objectif remis'; }
+    if(v.type==='habitude_etat'&&w.av){ const h=habits.find(x=>String(x.id)===String(w.id)); if(!h||!!h.active===!!w.av.actif)return ''; h.active=!!w.av.actif; if(!await saveHabits()){ h.active=!w.av.actif; throw new Error('habitudes non enregistrées'); } return 'habitude remise'; }
     if(v.type==='carnet')return JV_CARNET.trouver('j'+v.id)&&await JV_CARNET.retirer('j'+v.id)?'note effacée':'';
     // La coche porte l'identifiant de l'opération : une habitude cochée à la main ce jour-là n'est jamais touchée.
     if(v.type==='habitude'){ const i=habitsLog.findIndex(l=>String(l.id)===v.id); if(i<0)return ''; const [l]=habitsLog.splice(i,1); if(!await rewriteHabitsLog()){ habitsLog.splice(i,0,l); throw new Error('habitudes non enregistrées'); } cacheSet('habitsLog',habitsLog); return 'habitude décochée'; }
@@ -13148,7 +13158,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=12;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=13;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -13170,7 +13180,7 @@ async function jvSync(premier){
     if(la.includes('jarvis_demandes')){ const avant=new Set(JV_DEM.lignes.filter(x=>x.etat==='nouvelle'||x.etat==='partie').map(x=>x.id));
       JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); if(avant.size){ coRedessiner(); if(curPage==='finances')fcRedessiner(); } jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); if(chatOuvert())chatRendre(); }
     await jvToutesMaj().catch(e=>console.warn('toutes',e));
-    await jvAppliquer(de('jarvis_ops'),premier);
+    await jvAppliquer(de('jarvis_ops'),premier); clesSignaler();
     if(document.getElementById('jvModal').classList.contains('open'))jvRendreEtat();
     return true;
   }catch(e){ console.warn('jarvis',e); return false; }
@@ -13186,6 +13196,14 @@ setInterval(jvPasse,180000);
 const capPlus=txt=>discretOn?null:jvEnPlus(txt,{auj:td(),proches:FICHES.proches.T.lignes});
 const capTache=txt=>jvPhrase(txt,{auj:td(),min:new Date().getHours()*60+new Date().getMinutes(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
 const capLire=txt=>capPlus(txt)||capTache(txt);
+// Une clé secrète collée par erreur : refusée à la saisie, et proposée à la suppression si elle traîne déjà dans une tâche.
+function cleRefusee(t){ if(!jvSansCle(t))return false; toast('On dirait une clé secrète : je ne l\'enregistre pas','err'); return true; }
+const tachesACle=()=>allTasks.filter(t=>jvSansCle(t.title)||jvSansCle(t.notes));
+let cleVue=false;
+function clesSignaler(){ const n=tachesACle().length; if(!n||cleVue||discretOn)return; cleVue=true;
+  offerChoice(n>1?`${n} tâches contiennent une clé secrète`:'Une tâche contient une clé secrète',[[n>1?'Les supprimer':'La supprimer',clesOter],['Plus tard',()=>{}]],60000,'err'); }
+// Sans passer par la corbeille : elle garderait la clé un mois de plus.
+async function clesOter(){ const l=new Set(tachesACle()); if(!l.size)return; allTasks=allTasks.filter(t=>!l.has(t)); refreshActive(); render(); renderCurrentPage(); await persist(); toast('Supprimé. Renouvelle quand même la clé : elle a pu être lue','ok'); }
 function capResume(r){
   if(r.type==='depense')return `💶 ${r.montant<0?'Dépense':'Recette'} à placer : ${r.titre}, ${eur(Math.abs(r.montant))}, ${jvDateFr(r.date,td())}`;
   if(r.type==='nouvelles')return `👋 Nouvelles de ${r.nom} : ${jvDateFr(r.date,td())}`;
@@ -13203,6 +13221,7 @@ const capFaites=r=>jvTrouver(r.titre,tasks);
 const capHabitude=r=>{ if(discretOn)return null; const l=jvTrouver(r.titre,habits.filter(h=>h.active)); return l.length===1&&!habitsLog.some(x=>String(x.habit_id)===String(l[0].id)&&x.date===td())?l[0]:null; };
 // « o » : ce qu'un lien a fixé lui-même (projet, importance, date) l'emporte sur la phrase.
 async function capturer(txt,o={}){
+  if(cleRefusee(txt))return false;
   let r=capLire(txt); if(o.proj||o.imp||o.due!=null){ if(r.type==='carnet')r.type='tache'; else if(/^(depense|nouvelles|cadeau)$/.test(r.type))r={...capTache(txt),type:'tache'}; }
   if(r.type==='depense'){ const id='c'+uid(); await FC_PHOTO.mettre({id,date:r.date,libelle:r.titre,nom:r.titre,montant:String(r.montant),compte:'',desc:'',type:'',statut:'attente'}); fcPhotoDire(); renderSignals();
     offerUndo(capResume(r),async()=>{ await FC_PHOTO.retirer(id); fcPhotoDire(); renderSignals(); }); return {type:'depense'}; }
@@ -13240,7 +13259,7 @@ function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
   if(!b)return [['','Serveur','pas encore installé']];
   const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000, v=Number(b.version)||1;
-  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
+  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli',v<13&&'changer objectifs et habitudes d\'une phrase, les signaux de bourse'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
   if(jvWebVieux())L.push(['ko','Une étape manque','le nouveau code est collé, mais l\'application web sert encore l\'ancien. Dans Apps Script : Déployer → Gérer les déploiements → crayon → Nouvelle version']);
   L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
   L.push([b.assistant?'ok':'','Assistant',b.assistant?'branché sur ton abonnement Claude':'pas encore branché (étape 2 du guide)']);
@@ -13471,7 +13490,7 @@ async function chatPoster(q){ const w=jvEtat.web, c=new AbortController(), t=set
 // Un message après l'autre, dans l'ordre où tu les écris.
 const chatFile=f=>CHAT.file=CHAT.file.then(f).catch(e=>console.warn('chat',e));
 const chatId=()=>'a'+uid();
-function chatEnvoyer(texte,o={}){ texte=String(texte||'').trim().slice(0,4000); if(!texte&&!o.photo)return; if(chatManque())return chatRendre(true);
+function chatEnvoyer(texte,o={}){ texte=String(texte||'').trim().slice(0,4000); if(!texte&&!o.photo)return; if(cleRefusee(texte))return; if(chatManque())return chatRendre(true);
   const id=chatId(), q={id,texte,...(o.photo?{photo:o.photo,groupe:o.groupe||''}:{}),...(CHAT.cite?{cite:CHAT.cite}:{})}; if(o.img)CHAT.img[id]=o.img; chatCiter(null);
   const x={id,date:`${td()} ${new Date().toTimeString().slice(0,5)}`,de:'moi',canal:'app',texte:(o.photo?'📷 ':'')+tdEsc(texte),boutons:null,etat:'envoi',q}; CHAT.l.push(x); chatRendre(true); chatFile(()=>chatTour(x)); }
 async function chatTour(x){
@@ -22130,6 +22149,7 @@ function setImp(v){ selImp=v; document.querySelectorAll('.imp-btn').forEach(b=>b
 async function saveTask(){
   const title=document.getElementById('fTitle').value.trim();
   if(!title){document.getElementById('fTitle').focus();return;}
+  if(cleRefusee(title+' '+document.getElementById('fNotes').value))return;
   const editId=document.getElementById('fId').value;
   const due=document.getElementById('fDue').value;
   const data={title,column:taskColumnFromDate(due),importance:selImp,due_date:due,

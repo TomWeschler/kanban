@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -606,6 +606,13 @@ function jvJourLu(q,auj){
   if((m=/^(?:[a-z]+di |dimanche )?(\d{1,2}|1er) ([a-z]{3,9})(?: (\d{4}))?$/.exec(p))){ const k=JV_MOIS.findIndex(x=>x.startsWith(m[2])); return k<0?'':jour(m[3],k+1,parseInt(m[1],10)); }
   if((m=/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: dernier)?$/.exec(p))){ const k=JV_JOURS.indexOf(m[1]); for(let i=1;i<8;i++)if(jvJourSem(jvPlus(auj,-i))===k)return jvPlus(auj,-i); }
   return ''; }
+
+// ── Une clé secrète collée par erreur ──
+// Un jeton Telegram, Claude, Google ou GitHub, ou une longue suite d'un seul tenant qui mêle minuscules,
+// majuscules et chiffres. Une adresse web n'en est pas une. Rend le texte sans la clé, ou '' s'il n'y en a pas.
+const JV_CLES=/(?:sk-[A-Za-z]|GOCSPX-|ya29\.|AIza|gh[pousr]_|github_pat_|xox[abprs]-)[\w.\-]{12,}|\d{8,10}:[\w\-]{30,}/g;
+function jvSansCle(txt){ let n=0; const t=String(txt==null?'':txt).split(/(\s+)/).map(m=>{ if(/^\S*https?:\/\//.test(m))return m; const x=m.replace(JV_CLES,()=>{ n++; return '(clé masquée)'; }); if(x!==m)return x;
+  return m.replace(/[A-Za-z0-9_\-]{32,}/g,k=>/[a-z]/.test(k)&&/[A-Z]/.test(k)&&/\d/.test(k)?(n++,'(clé masquée)'):k); }).join(''); return n?t:''; }
 
 // ── Une dépense, des nouvelles d'un proche, une idée de cadeau ──
 // Le doute profite à la tâche : « payer 45 € » reste une chose à faire, « payé 45 € cantine » est une dépense.

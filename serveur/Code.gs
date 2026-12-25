@@ -15,7 +15,7 @@
 // De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
 // budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
 // restreint à certains projets.
-const SV_VERSION='12';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap ; 11 : les cours de bourse ; 12 : le chat de l'appli
+const SV_VERSION='13';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap ; 11 : les cours de bourse ; 12 : le chat de l'appli ; 13 : objectifs et habitudes, signaux de bourse, clés refusées
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -100,7 +100,10 @@ function appliquerOps(taches,ops){
     if(o.type==='modifier'&&t)Object.keys(SV_CHAMPS).forEach(k=>{ if(d[k]!==undefined)t[SV_CHAMPS[k]]=String(d[k]); });
     if(o.type==='supprimer'&&t)l.splice(l.indexOf(t),1); });
   return l; }
-const tachesVues=(c,ops)=>appliquerOps(lire('tasks'),ops).filter(t=>jvVisible(t,c));
+// Une clé collée dans une tâche ne part ni sur Telegram ni chez Claude.
+const tachesVues=(c,ops)=>appliquerOps(lire('tasks'),ops).filter(t=>jvVisible(t,c)).map(t=>{ const x=jvSansCle(t.title); if(x)t.title=x; return t; });
+// Les habitudes, en pause comprise : ce que le classeur dit, corrigé de ce qui attend l'appli.
+const habitudesVues=ops=>lire('habits').map(h=>{ const o=opsDe(ops,'habitude_etat').filter(x=>String(x.id)===String(h.id)).pop(); return o?Object.assign({},h,{active:o.actif?'TRUE':'FALSE'}):h; });
 // Les coches et les mesures écrites au bot comptent tout de suite, sans attendre l'ouverture de l'appli.
 function cochesVues(ops){ const l=lire('habits_log'); opsDe(ops,'habitude').forEach(o=>{ if(!l.some(c=>c.habit_id===String(o.id)&&c.date===o.date))l.push({habit_id:String(o.id),date:o.date}); }); return l; }
 function pointsVus(ops){ const n=opsDe(ops,'mesure').map(o=>({id:o._id,date:o.date||o._le,key:o.cle,value:String(o.valeur)}));
@@ -115,7 +118,7 @@ function donnees(){
   const prio=ops.filter(o=>o.type==='priorites'&&o.etat==='').map(o=>jsonDe(o.donnees,null)).filter(Boolean).pop()||c.priorites;
   const cap=opsDe(ops,'cap').pop(), points=pointsVus(ops); if(cap)c.cap=cap.fin?null:{de:cap.de,ids:cap.ids};
   return {cfg:c,ops,priorites:prio,jours:saJoursDe(santeVue(ops),points),taches:tachesVues(c,ops),
-    habitudes:lire('habits').filter(h=>h.active!=='FALSE'),coches:cochesVues(ops),
+    habitudes:habitudesVues(ops).filter(h=>h.active!=='FALSE'),coches:cochesVues(ops),
     objectifs:derniers(lire('goals'),'id').filter(g=>g.status!=='__deleted__').map(g=>opsDe(ops,'objectif').filter(o=>String(o.id)===String(g.id)).reduce((a,o)=>Object.assign({},a,o.statut?{status:o.statut}:{},o.date?{target_date:o.date}:{}),g)),
     seances:seancesVues(ops),faites:faitesVues(ops),repas:repasVus(ops),
     mesures:derniers(lire('metric_defs'),'key').filter(m=>m.active!=='FALSE'),points,
@@ -228,6 +231,7 @@ function brief(tout,auj,vus){
   const lec=lire('jarvis_demandes').filter(o=>o.type==='jp_lecon'&&o.date===auj&&o.reponse&&o.etat!=='echec').pop(); if(lec)L.push(`🎌 Leçon prête : ${html((jsonDe(lec.reponse,{})||{}).titre||'japonais')}`);
   // Les retards déjà nommés dans les priorités ne se redisent pas ; quand il en reste, voici comment repartir net.
   const tard=reste.filter(t=>t.due_date<auj).length; al=tard?al.map(a=>a.id==='retard'?Object.assign({},a,{texte:`${tard>1?tard+' autres tâches':'Une autre tâche'} en retard. « Reporte tout à ${jvDateFr(jvReprise(auj),auj).split(' ')[0]} », et tu repars net.`}):a):al.filter(a=>a.id!=='retard');
+  const bo=ligneBourse(auj); if(bo)L.push((sport||cap?'':'\n')+bo);
   if(al.length){ L.push('','⚠️ <b>À surveiller</b>'); al.slice(0,4).forEach(a=>L.push('• '+html(a.texte))); if(al.length>4)L.push(`• et ${al.length-4} de plus dans l'appli`); }
   return {texte:L.join('\n'),boutons:boutonsTaches(p.liste).concat(B,lec?[[{text:'🎌 Lire la leçon',callback_data:'w:'+lec.id}]]:[]),alertes:al.slice(0,4),sur:sq&&sq.id,pesee:pes,angle:an&&an.id}; }
 function apresBrief(b){ if(b.sur)voir(b.sur,{long:true}); if(b.pesee)poser('pesee',Date.now()); }
@@ -309,8 +313,8 @@ function finObjectif(d,auj){ const dit=jsonDe(prop('objDit'),{}), g=d.objectifs.
   dire(`🎯 <b>« ${html(g.title)} » ${q}</b>\nTu en es à ${avancement(g)} %. On en fait quoi ?`,[[{text:'✓ Atteint',callback_data:'O:fait:'+g.id},{text:'+ 3 mois',callback_data:'O:90:'+g.id},{text:'En pause',callback_data:'O:pause:'+g.id}]]);
   dit[g.id]=g.target_date; Object.keys(dit).forEach(k=>{ if(jvEcart(dit[k],auj)>60)delete dit[k]; }); poser('objDit',JSON.stringify(dit)); return true; }
 function gesteObjectif(p,auj){ const id=p.slice(2).join(':'), g=donnees().objectifs.filter(o=>String(o.id)===id)[0]; if(!g)return 'Objectif introuvable'; if(g.status!=='active')return 'Déjà tranché';
-  if(p[1]==='fait'){ noterOp('objectif',{id,statut:'done'}); return '🎉 Atteint'; } if(p[1]==='pause'){ noterOp('objectif',{id,statut:'paused'}); return 'En pause'; }
-  const le=plusTard(g.target_date>auj?g.target_date:auj,3); noterOp('objectif',{id,date:le}); return '→ '+jvDateFr(le,auj); }
+  if(p[1]==='fait'){ noterChange('objectif',{id,statut:'done'}); return '🎉 Atteint'; } if(p[1]==='pause'){ noterChange('objectif',{id,statut:'paused'}); return 'En pause'; }
+  const le=plusTard(g.target_date>auj?g.target_date:auj,3); noterChange('objectif',{id,date:le}); return '→ '+jvDateFr(le,auj); }
 function envoyer(moment){
   const auj=aujourdhui(), d=donnees(), vus=jsonDe(prop('vus'),{});
   const m=moment==='matin'?brief(d,auj,vus):moment==='midi'?pointMidi(d,auj,vus,heureQuil()):cloture(d,auj);
@@ -374,13 +378,14 @@ const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu
 • <i>point du dimanche</i> : une question à la fois, dix minutes
 
 <b>Voir</b>, tout de suite
-• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>toutes mes tâches</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>ma nuit</i> · <i>mes objectifs</i>
+• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>toutes mes tâches</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>ma nuit</i> · <i>mes objectifs</i> · <i>cours de LVMH</i> · <i>signaux</i>
 
 <b>Tenir</b>
 • <i>mon cap</i> : trois habitudes, deux semaines, et rien d'autre à cocher
 
 <b>Changer</b>
 • <i>c'est fait pour la cantine</i> · <i>décale le dentiste à jeudi 10h</i> · <i>supprime le rendez-vous</i>
+• <i>repousse l'objectif lire à juin 2028</i> · <i>mets l'habitude méditer en pause</i>
 • <i>annule</i> défait ce que je viens de noter
 
 <b>Demander</b>, une à trois minutes
@@ -407,8 +412,11 @@ function traiterMaj(u){
   if(de!==chat)return;
   if(cb){ svLus={}; try{ return traiterBouton(cb); }finally{ svLus=null; } }
   if(m)ecouter(m); }
+// Une clé secrète n'est ni notée ni envoyée, et son message s'efface.
+function refuserCle(m,sans){ let parti=false; if(m.message_id&&!svCanal)try{ tg('deleteMessage',{chat_id:prop('TELEGRAM_CHAT'),message_id:m.message_id}); parti=true; }catch(e){} consigner('moi',html(sans),null,m.message_id,m.id);
+  dire(`🔑 On dirait une clé secrète. Je ne l'ai pas notée${svCanal?'':parti?', et j\'ai effacé ton message':'. Efface ton message, je n\'ai pas pu le faire'}.\nUne clé se colle seulement dans Apps Script → Paramètres du projet → Propriétés du script.`); }
 // Un message, d'où qu'il vienne : une photo, une phrase, ou une phrase qui répond à une autre.
-function ecouter(m){ const ph=!!(m.photo||m.document), dit=String(m.text||m.caption||'').trim(); if(ph||dit)consigner('moi',(ph?'📷 ':'')+html(dit),null,m.message_id,m.id);
+function ecouter(m){ const ph=!!(m.photo||m.document), dit=String(m.text||m.caption||'').trim(), sans=jvSansCle(dit); if(sans)return refuserCle(m,sans); if(ph||dit)consigner('moi',(ph?'📷 ':'')+html(dit),null,m.message_id,m.id);
   if(ph){ svLus={}; try{ if(recevoirPhoto(m,aujourdhui()))return; }catch(e){ noterErreur('photo',e); return dire('Je n\'ai pas réussi à prendre cette photo. Renvoie-la dans une minute.'); }finally{ svLus=null; } }
   const t=dit; if(!t)return dire(m.voice||m.audio?'Je ne sais pas écouter. Le micro de ton clavier, lui, écrit ce que tu dictes : je lirai le texte.':'Je lis le texte et les photos, pas le reste.');
   const c=m.reply_to_message||{}; svCite=String(c.text||c.caption||'').slice(0,800); svLus={}; try{ traiterMessage(t,aujourdhui()); }finally{ svCite=''; svLus=null; } }
@@ -552,6 +560,7 @@ function entendre(t,auj){
   const v=vueDe(); if((v.sur||v.defaut)&&preciser(p,auj,t))return true;
   const der=jsonDe(prop('montre'),{}), suit=/^et\s/.test(p)&&!f.le&&Date.now()-(der.le||0)<900000, s=!(f.le&&/^et\b/.test(p))&&sujetDe(suit?p.replace(/^et\s+(?:pour\s+)?/,''):p,auj); if(s&&(!f.attend||!s.nu||s.demande))return repondre(suit&&s.nu?Object.assign(s,{quoi:der.quoi,pluriel:der.pluriel}):s,auj);
   if(/^(?:je (?:veux|voudrais)|j'aimerais) (?:un|une|des|ton|mon|ma)\b/.test(p)&&!preparer(p,t)){ const v=vers(t); if(v.type!=='question'||v.avec.length){ demander(v.type,t,'telegram',null,{avec:v.avec}); return true; } }
+  if(direCours(q,auj)||changerVie(q,t,auj))return true;
   if(changer(p,t,auj))return true;
   if(!f.attend&&/^(?:a |vers )?\d{1,2}\s*(?:h|:)\s*(?:\d{2})?$/.test(q)){ dire(`« ${html(t)} » : pour quelle tâche ?`); return true; }
   const pr=preparer(p,t); if(pr){ demander(pr[0],pr[1],'telegram'); return true; }
@@ -625,14 +634,77 @@ function changer(p,t,auj){ const lu=x=>luTache(x,auj); let m;
     const garder=[[{text:'Garder',callback_data:'z:Gardée'}]]; if(l.length===1)confirmer('Supprimer cette tâche ?','🗑 '+l[0].title.slice(0,40),'k:'+l[0].id,garder);
     else{ dire('Laquelle supprimer ?',l.slice(0,6).map(y=>[{text:'🗑 '+nommer(y,l,auj),callback_data:'k:'+y.id}]).concat(garder)); attendre({choix:1}); } return true; }
   return false; }
+// ── Objectifs et habitudes : repousser, mettre en pause, reprendre ──
+// « repousse l'objectif lire 12 livres à 2028 », « mets l'habitude sans sucre en pause jusqu'au 1er mars », « reprends la méditation ».
+const SV_VIE=/^(?:(?:est[- ]ce que )?(?:tu (?:peux|pourrais)|(?:peux|pourrais)[- ]tu|je (?:veux|voudrais)|j'aimerais) )?(?:me )?(report(?:er?|es)|decal(?:er?|es)|repouss(?:er?|es)|deplac(?:er?|es)|avanc(?:er?|es)|prolong(?:er?|es)|remets|remettre|mets|mettre|passer?|reprends?|reprendre|relancer?|reactiver?|arreter?|suspends?|suspendre|stopper?|supprimer?|enlever?|retirer?) (.+)$/;
+const SV_NB='\\d{1,2}|une?|deux|trois|quatre|cinq|six|dix|quinze';
+// Le moment, s'il termine la phrase : une année, un mois, un délai, une pause, ou une date ordinaire.
+function quandVie(s,auj){ let m; const MO=JV_MOIS.join('|'), an=(a,m0)=>{ const y=m0?+(a||(+auj.slice(5,7)<m0?auj.slice(0,4):+auj.slice(0,4)+1)):+a; return m0?{debut:jvIso(y,m0,1),fin:jvIso(y,m0,new Date(Date.UTC(y,m0,0)).getUTCDate())}:{an:y,debut:`${y}-01-01`,fin:`${y}-12-31`}; };
+  if((m=/^(.*?)[\s,]+(?:jusqu'(?:a|en) |a |en |pour |d'ici )?(?:la fin (?:de |d')?|fin (?:de )?)?(20\d\d)$/.exec(s))&&!new RegExp(`(?:${MO}|\\d[/.-]\\d{1,2}[/.-]?)$`).test(m[1]))return Object.assign({nom:m[1]},an(m[2]));
+  if((m=new RegExp(`^(.*?)[\\s,]+(?:jusqu'(?:a|en) |a |en |pour |d'ici )(?:la fin |fin |debut )?(?:de |d')?(${MO})(?: (20\\d\\d))?$`).exec(s)))return Object.assign({nom:m[1]},an(m[3],JV_MOIS.indexOf(m[2])+1));
+  if((m=new RegExp(`^(.*?)[\\s,]+(?:de |d'|pour |pendant |dans )(${SV_NB}) (jour|semaine|mois|an|annee)s?$`).exec(s))){ const n=JV_NOMBRES[m[2]]||+m[2], k=m[3]; return {nom:m[1],delai:b=>k==='jour'?jvPlus(b,n):k==='semaine'?jvPlus(b,7*n):plusTard(b,k==='mois'?n:12*n)}; }
+  const r=luTache(s.replace(/[\s,]+jusqu'(?=au? )/,' '),auj); return r.due&&!r.vide?{nom:r.titre,debut:r.due,fin:r.due}:{nom:s}; }
+function changerVie(q,t,auj){ const m=SV_VIE.exec(q); if(!m)return false; let s=m[2].replace(/["«»“”]/g,' ').replace(/\s+/g,' ').trim(), pause=/^(?:suspend|stopp|arret)/.test(m[1]); const reprise=/^(?:repren|relanc|reactiv)/.test(m[1]);
+  const mot=/\b(objectif|habitude)s?\b/.exec(s), oter=/^(?:supp|enl|ret)/.test(m[1]); if(/^arret|^stopp/.test(m[1])&&!mot||oter&&!mot)return false;
+  s=s.replace(/^(?:en pause|en veille)[\s,]+/,()=>{ pause=true; return ''; });
+  s=s.replace(/^(?:l'|mon |mes |ma |la |le |les |cette |cet |d')?(?:objectif|habitude)s?\s*(?:(?:de|du|des|d')\s+)?/,'').replace(/^d'/,'');
+  const enPause=x=>x.replace(/[\s,]+(?:en pause|en veille)\b/,()=>{ pause=true; return ''; }); let w=quandVie(enPause(s),auj); if(/^(?:mets|mettre|passer?|avanc)/.test(m[1])&&!pause&&!mot&&!w.debut&&!w.delai)return false;
+  const d=donnees(), nom=enPause(w.nom).trim(); if(!jvMots(nom).length)return false; if(!mot&&jvTrouver(nom,d.taches.filter(x=>!x.completed_at)).length)return false;
+  const O=()=>jvTrouver(nom,d.objectifs.filter(g=>g.status!=='done')).map(x=>['o',x]), H=()=>jvTrouver(nom,habitudesVues(d.ops)).map(x=>['h',x]), un=mot&&mot[1]==='habitude'?[H,O]:[O,H]; let l=un[0](); if(!l.length)l=un[1]();
+  if(!l.length){ if(!mot)return false; dire(`Je ne trouve ni objectif ni habitude avec « ${html(nom)} ».`); return true; }
+  if(oter||!reprise&&!pause&&!w.debut&&!w.delai){ const x=l[0]; if(l.length>1)return false; dire(oter?`« ${html(x[1].title)} » : supprimer se fait dans l'appli. D'ici, je peux :`:`« ${html(x[1].title)} » : on en fait quoi ?`,[x[0]==='o'?[{text:'+ 3 mois',callback_data:`V:o:${plusTard(x[1].target_date>auj?x[1].target_date:auj,3)}:${x[1].id}`},{text:'En pause',callback_data:'V:o:p:'+x[1].id}]:[{text:'En pause',callback_data:'V:h:p:'+x[1].id},{text:'Un mois de pause',callback_data:`V:h:${plusTard(auj,1)}:${x[1].id}`}]]); return true; }
+  // « à 2028 » : un objectif garde son jour et son mois, une habitude reprend le premier de l'an.
+  const acte=x=>{ if(reprise)return 'a'; const h=x[0]==='h', av=x[1].target_date; if(w.delai)return w.delai(!h&&av>auj?av:auj); if(!w.debut)return 'p'; if(h)return w.debut; return w.an&&jourOk(av)?plusTard(av,12*(w.an-+av.slice(0,4))):w.fin; };
+  if(l.length>1){ dire('Lequel ?',l.slice(0,6).map(x=>[{text:(x[0]==='o'?'🎯 ':'🔁 ')+x[1].title.slice(0,40),callback_data:`V:${x[0]}:${acte(x)}:${x[1].id}`}])); return true; }
+  gesteVie(l[0][0],acte(l[0]),String(l[0][1].id),auj); return true; }
+// a : reprendre ; p : pause ; une date : la nouvelle échéance d'un objectif, ou le jour où l'habitude reprend.
+function gesteVie(k,acte,id,auj){ const d=donnees(), o=k==='o', x=(o?d.objectifs:habitudesVues(d.ops)).filter(y=>String(y.id)===id)[0]; if(!x)return 'Introuvable'; const le=jourOk(acte)?acte:'', nom=`${o?'🎯':'🔁'} <b>${html(x.title)}</b>`;
+  if(le&&le<=auj){ dire(`${nom}\nLe ${html(jvDateFr(le,auj))} est déjà passé : donne-moi une date à venir.`); return 'Date passée'; }
+  const actif=o?x.status==='active':x.active!=='FALSE'; if(!le&&(acte==='a')===actif){ dire(`${nom}\n${actif?'C\'est déjà en cours.':'C\'est déjà en pause.'}`); return 'Rien à changer'; }
+  const n=noterChange(o?'objectif':'habitude_etat',o?Object.assign({id},le?{date:le}:{statut:acte==='a'?'active':'paused'}):Object.assign({id,actif:acte==='a'?1:0},le?{reprise:le}:{})), ids=o||!le?[n]:jsonDe(prop('lot'),[n]);
+  dire(`${nom}\n${o?le?`Échéance : ${html(jvDateFr(le,auj))}${x.target_date?` au lieu ${html(('de '+jvDateFr(x.target_date,auj)).replace(/^de le /,'du ').replace(/^de (?=[a-z]+di |dim)/,'du '))}`:''}`:acte==='a'?'C\'est reparti.':'En pause. « Reprends » suffira pour le relancer.':acte==='a'?'C\'est reparti.':le?`En pause. Une tâche te la rappellera ${html(jvDateFr(le,auj))}.`:'En pause. « Reprends l\'habitude » suffira pour la relancer.'}`,[[{text:'Annuler',callback_data:'x:'+ids.join(',')}]]); return '✓ C\'est noté'; }
+// Une pause avec une date de retour : l'habitude s'arrête, et une tâche la rappelle ce jour-là. Les deux se défont ensemble.
+function noterHabitude(d,source){ const h=habitudesVues(lire('jarvis_ops')).filter(x=>String(x.id)===String(d.id))[0], av=h?{titre:h.title,actif:h.active!=='FALSE'?1:0}:undefined, id=noterOp('habitude_etat',{id:String(d.id),actif:d.actif?1:0,av},source);
+  if(h&&!d.actif&&jourOk(d.reprise))lot([id,noterOp('tache',{titre:`Reprendre l'habitude ${h.title}`.slice(0,200),due:d.reprise,imp:3,proj:reglages().projets[0]||'',rec:'',quand:'',ou:''},source)]); return id; }
+
+// ── La bourse : un cours demandé, et les signaux du soir ──
+// La liste des actions et les suivies viennent de l'appli. Ici, seulement des noms et des cours : rien de ton portefeuille.
+const boListe=()=>jsonDe((lire('jarvis_config').filter(x=>x.cle==='bourse_liste')[0]||{}).valeur,[]).filter(x=>Array.isArray(x)&&x[0]&&x[1]);
+const boSerre=s=>jvPlat(s).replace(/[^a-z0-9]/g,'');
+function direCours(q,auj){ if(/^(?:mes |les )?(?:signaux(?: (?:de )?bourse| du jour)?|cipher(?: b)?|screener)$/.test(q)){ direSignaux(auj); return true; }
+  const m=/^(?:(?:quel est|c'est quoi|donne[- ]moi|montre[- ]moi|combien (?:vaut|cote)) )?(?:(?:le |l')?(?:cours|action|cotation|bourse) (?:de l'action |de la |de l'|du |des |de |d')?|(?<=(?:vaut|cote) )(?:l'action )?)(.+)$/.exec(q), k=m&&boSerre(m[1]); if(!k)return false;
+  const L=boListe(), x=L.filter(v=>boSerre(v[1])===k||boSerre(v[0].split('.')[0])===k)[0]||(k.length>3&&L.filter(v=>boSerre(v[1]).indexOf(k)===0)[0]); if(!x)return false;
+  let c=null; try{ c=coursBourse({ids:[x[0]],de:jvPlus(auj,-420)}).cours[0]; }catch(e){ noterErreur('bourse',e); } if(!c||c.c.length<2){ dire(`Yahoo ne me donne pas le cours de ${html(x[1])} pour l'instant.`); return true; }
+  const n=c.c.length-1, px=c.p||c.c[n], J=joursCours(c), il=j=>{ let i=n; while(i>0&&J[i]>j)i--; return J[i]<=j?px/c.c[i]-1:null; }, pc=v=>v===null?'—':`${v>0?'+':v<0?'−':''}${Math.abs(100*v).toFixed(1).replace('.',',')} %`, s=cipher(c,boSeuil()), d=s[s.length-1], nb=v=>v.toFixed(v<10?3:2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  dire(`📈 <b>${html(x[1])}</b> : ${nb(px)} € (${pc(px/c.c[n-1]-1)} sur la séance)\nUn mois ${pc(il(jvPlus(auj,-30)))} · un an ${pc(il(jvPlus(auj,-365)))}\n${d?`Cipher B : dernier signal, ${d[1]} ${html(jvDateFr(d[0],auj))}.`:'Cipher B : aucun signal depuis un an.'}`); return true; }
+const svWe=j=>jvJourSem(j)%6===0;
+const joursCours=c=>{ let j=c.j0; return c.dj.map(k=>jvS(new Date((j+=k)*864e5))); };
+const boSeuil=()=>{ const s=+((reglages().bourse||{}).seuil); return s>=20&&s<=80?s:53; };
+// La vague WaveTrend, comme dans l'appli (bourse/moteur.js) : [[jour, 'achat' ou 'vente'], …].
+function cipher(c,seuil){ const n=c.c.length, mme=(v,k)=>{ const r=Array(n).fill(NaN); let i=0, s=0, m=0; while(i<n&&v[i]!==v[i])i++; for(;i<n&&m<k;i++){ s+=v[i]; m++; } if(m<k)return r; let e=s/k; r[i-1]=e; for(;i<n;i++){ e+=(v[i]-e)*2/(k+1); r[i]=e; } return r; };
+  const p=c.c.map((x,i)=>((c.h[i]||x)+(c.l[i]||x)+x)/3), e=mme(p,9), f=mme(p.map((x,i)=>Math.abs(x-e[i])),9), w=mme(p.map((x,i)=>f[i]!==f[i]?NaN:f[i]===0?0:(x-e[i])/(0.015*f[i])),12), g=w.map((x,i)=>i<2?NaN:(w[i]+w[i-1]+w[i-2])/3), J=joursCours(c), R=[];
+  for(let i=1;i<n;i++){ if(w[i]>g[i]&&w[i-1]<=g[i-1]&&g[i]<=-seuil)R.push([J[i],'achat']); if(g[i]>w[i]&&g[i-1]<=w[i-1]&&g[i]>=seuil)R.push([J[i],'vente']); } return R; }
+// Une fois par jour de bourse, après la clôture. Jour férié : pas de séance, pas de signal.
+function veilleBourse(auj,min){ const b=reglages().bourse||{}; if((b.veille!=='suivies'&&b.veille!=='toutes')||svWe(auj)||min<1100||min>1380)return; const v=jsonDe(prop('bourseSig'),{}); if(v.j===auj||!du('bourse',15))return; chercherSignaux(auj,b); }
+function chercherSignaux(auj,b){ const L=boListe(), su=b.suivies||[], ids=b.veille==='toutes'?L.map(x=>x[0]):su.filter(i=>L.some(x=>x[0]===i)), S=[]; let refus=0;
+  for(let i=0;i<ids.length;i+=SV_COURS_MAX){ const r=coursBourse({ids:ids.slice(i,i+SV_COURS_MAX),de:jvPlus(auj,-420)}); refus+=r.refus.length; r.cours.forEach(c=>{ const s=cipher(c,boSeuil()).pop(), J=joursCours(c); if(s&&s[0]===J[J.length-1])S.push([c.id,s[1],s[0]]); }); }
+  if(refus)throw new Error(`Yahoo a refusé ${refus} cours`); S.sort((a,b)=>(su.indexOf(b[0])>=0)-(su.indexOf(a[0])>=0)); const o={j:auj,n:ids.length,l:S.slice(0,40)}; poser('bourseSig',JSON.stringify(o)); return o; }
+function txtSignaux(l,max){ const L=boListe(), nom=i=>html((L.filter(x=>x[0]===i)[0]||[i,i])[1]); return ['achat','vente'].map(k=>{ const x=l.filter(s=>s[1]===k); return x.length?`${k} ${x.slice(0,max).map(s=>nom(s[0])).join(', ')}${x.length>max?` et ${x.length-max} de plus`:''}`:''; }).filter(Boolean).join(' · '); }
+function ligneBourse(auj){ const v=jsonDe(prop('bourseSig'),{}); if(!v.j||v.j>=auj||!(reglages().bourse||{}).veille||reglages().bourse.veille==='rien')return ''; let k=jvPlus(auj,-1); while(svWe(k))k=jvPlus(k,-1); const l=v.j===k?(v.l||[]).filter(s=>s[2]===v.j):[]; return l.length?`📈 Cipher B, ${html(jvDateFr(v.j,auj))} : ${txtSignaux(l,4)}`:''; }
+function direSignaux(auj){ const b=reglages().bourse||{}, L=boListe(); if(!L.length)return dire('Ouvre une fois la page Bourse de l\'appli : elle me donnera la liste des actions.'); let v=jsonDe(prop('bourseSig'),{});
+  if(v.j!==auj||minutesDe(heureQuil())<1100)try{ v=chercherSignaux(auj,b.veille==='toutes'||(b.suivies||[]).length?Object.assign({},b,b.veille==='toutes'?{}:{veille:'suivies'}):{veille:'toutes'}); if(minutesDe(heureQuil())<1100)poser('bourseSig',null); }catch(e){ noterErreur('bourse',e); return dire('Yahoo ne répond pas pour l\'instant. Réessaie dans quelques minutes.'); }
+  const j=v.l.length?v.l[0][2]:''; dire(v.l.length?`📈 <b>Cipher B</b>, séance ${html(('de '+jvDateFr(j,auj)).replace(/^de le /,'du '))}\n${txtSignaux(v.l,15).split(' · ').map(x=>'• '+x).join('\n')}\n<i>Un signal n'est pas un conseil.</i>`:`📈 Aucun signal Cipher B à la dernière séance, sur ${pluriel(v.n,'action')}.`); }
 // Une heure seule vise le jour de la tâche ; si ce jour n'était qu'une valeur par défaut, la prochaine fois que cette heure sonne.
 function dater(t,r,auj){ if(r.ou&&!r.due&&!r.quand){ const id=noterChange('modifier',{id:t.id,ou:r.ou}); voir(t.id,vueDe()); return dire(`→ <b>${html(t.title)}</b>\n${html(r.ou)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   const v=vueDe(), la=v.id===String(t.id)?v:{}, h=r.quand, m=heureDe(h), due=r.seule?(la.defaut&&m!==null?jvPlus(auj,m>minutesDe(heureQuil())?0:1):t.due_date>=auj?t.due_date:auj):r.due||t.due_date||auj, promis=la.rappel||!!jsonDe(prop('promis'),{})[t.id], id=noterChange(h||r.ou?'modifier':'reporter',Object.assign({id:t.id,due},h?{quand:h}:{},r.ou?{ou:r.ou}:{})), fin=heureDe(h||t.quand)!==null; if(promis&&fin)promettre(t.id,due,auj); voir(t.id,promis&&!fin?{rappel:true}:{});
   dire(`→ <b>${html(t.title)}</b>\n${html(jvDateFr(due,auj))}${promis&&fin?' · ⏰ je te le redis à '+html(heureFr(h||t.quand)):h?' · '+html(heureFr(h)):html(quandTxt(t))}${r.ou?' · '+html(r.ou):''}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
 // Un changement garde ce qu'il remplace : l'appli peut le défaire, même après l'avoir appliqué.
-function noterChange(type,d,source){ if(d.due&&jsonDe(prop('promis'),{})[d.id])promettre(d.id,d.due,aujourdhui()); const t=type==='reporter'||type==='modifier'||type==='supprimer'?donnees().taches.filter(x=>String(x.id)===String(d.id))[0]:null; if(!t)return noterOp(type,d,source);
+function noterChange(type,d,source){
+  if(type==='objectif'){ const g=donnees().objectifs.filter(x=>String(x.id)===String(d.id))[0]; return noterOp(type,g?Object.assign({},d,{av:{titre:g.title,date:g.target_date||'',statut:g.status,progress:g.progress||''}}):d,source); }
+  if(type==='habitude_etat')return noterHabitude(d,source);
+  if(d.due&&jsonDe(prop('promis'),{})[d.id])promettre(d.id,d.due,aujourdhui()); const t=type==='reporter'||type==='modifier'||type==='supprimer'?donnees().taches.filter(x=>String(x.id)===String(d.id))[0]:null; if(!t)return noterOp(type,d,source);
   const av={}; if(type==='supprimer')SV_COLONNES.tasks.forEach(k=>{ av[k]=t[k]||''; }); else Object.keys(SV_CHAMPS).forEach(k=>{ if(d[k]!==undefined)av[k]=t[SV_CHAMPS[k]]||''; }); return noterOp(type,Object.assign({},d,{av}),source); }
-const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','habitude','carnet','repas','mesure','note','finances','proche','cadeau'];     // ce que l'appli sait défaire après coup
+const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','habitude','carnet','repas','mesure','note','finances','proche','cadeau','objectif','habitude_etat'];     // ce que l'appli sait défaire après coup
 function annulerDernier(){ const ops=lire('jarvis_ops'), an={}; ops.forEach(o=>{ if(o.type==='annuler')an[(jsonDe(o.donnees,{})||{}).ref]=1; });
   const libres=ops.filter(x=>x.type!=='annuler'&&x.etat!=='annule'&&!an[x.id]&&ageDe(x)<3600000), o=libres[libres.length-1]; if(!o)return dire('Rien à annuler depuis une heure.');
   const nom=x=>{ const d=jsonDe(x.donnees,{})||{}, n=d.titre||d.texte||(d.av&&(d.av.title||d.av.titre))||(d.id&&nomTache(d.id,x.type==='habitude'?lire('habits'):lire('tasks')))||''; return n&&n!=='?'?html(String(n).slice(0,80)):''; };
@@ -718,7 +790,8 @@ function agir(data,auj){ const p=data.split(':'); let rep='';
     else if(p[0]==='C')rep=gesteCap(p,auj);
     else if(p[0]==='O')rep=gesteObjectif(p,auj);
     else if(p[0]==='p'){ noterOp('priorites',{date:p[1],ids:p[2].split(',')}); rep='🎯 Gardées pour demain'; }
-    else if(p[0]==='x')rep=annulerOp(p[1]);
+    else if(p[0]==='x'){ const r=p[1].split(',').map(annulerOp); rep=r[0]; }
+    else if(p[0]==='V')rep=gesteVie(p[1],p[2],p.slice(3).join(':'),auj);
     else if(p[0]==='o'){ if(!carnets(lire('jarvis_ops'),auj).some(x=>x.id===p[1]))rep='Déjà effacé'; else{ noterOp('oubli',{id:p[1]}); rep='Effacé'; } }
     else if(p[0]==='q'||p[0]==='t'){ const o=lire('jarvis_ops').filter(x=>x.id===p[1]&&(x.type==='carnet'||x.type==='note'))[0], n=o&&jsonDe(o.donnees,null), c=reglages();
       if(!n)rep='Cette ligne n\'est plus là'; else if(p[0]==='q')rep=demander(SV_AUPRES[n.role]||'question',n.texte,'telegram')?'💬 Je regarde':'Pas envoyé';
@@ -949,7 +1022,7 @@ function coach(d,auj,type){
   if(type==='coach_menu')x.jours_a_couvrir=[0,1,2,3,4,5,6].map(i=>{ const j=jvPlus(lundi,i); return {date:j,jour:JV_JOURS[jvJourSem(j)],seance:p.jours.indexOf(jvJourSem(j))>=0}; });
   return x; }
 // Le contenu rendu par l'assistant, vérifié ligne à ligne avant de devenir une proposition.
-const jourOk=j=>/^\d{4}-\d{2}-\d{2}$/.test(j||'');
+const jourOk=j=>/^\d{4}-\d{2}-\d{2}$/.test(j||'')&&jvValide(+j.slice(0,4),+j.slice(5,7),+j.slice(8));
 const SV_SEANCES=l=>(Array.isArray(l)?l:[]).slice(0,10).filter(s=>s&&jourOk(s.date)&&s.date>=aujourdhui()&&jvEcart(aujourdhui(),s.date)<=21).map(s=>({date:s.date,type:['Muscu','Cardio','Marche','Mobilité','Mixte','Repos'].indexOf(s.type)>=0?s.type:'Mixte',duration:Math.min(180,Math.max(0,Math.round(+s.minutes||0))),title:String(s.titre||'').slice(0,120),content:String(s.contenu||'').slice(0,3000),bonus:String(s.bonus||'').slice(0,160)}));
 const SV_COACH={
   coach_semaine:c=>{ const s=SV_SEANCES(c.seances); return {texte:String(c.mot||'La semaine est prête.'),actions:s.length?[{type:'seances',d:{seances:s}}]:[]}; },
@@ -1026,6 +1099,8 @@ const SV_ACTIONS={
   reporter:(a,ids)=>ids.indexOf(String(a.id))>=0&&/^\d{4}-\d{2}-\d{2}$/.test(a.due||'')&&{id:String(a.id),due:a.due},
   modifier:(a,ids)=>{ if(ids.indexOf(String(a.id))<0)return false; const d={id:String(a.id)}; if(String(a.titre||'').trim())d.titre=String(a.titre).trim().slice(0,200); if(jourOk(a.due))d.due=a.due; if(a.quand!==undefined)d.quand=String(a.quand).slice(0,40); if(+a.imp>=1&&+a.imp<=5)d.imp=Math.round(+a.imp); if(a.ou!==undefined)d.ou=String(a.ou).slice(0,60); return Object.keys(d).length>1&&d; },
   supprimer:(a,ids)=>ids.indexOf(String(a.id))>=0&&{id:String(a.id)},
+  objectif:a=>{ const g=donnees().objectifs.filter(x=>String(x.id)===String(a.id))[0]; if(!g)return false; const d={id:String(g.id)}; if(jourOk(a.due))d.date=a.due; if(['active','paused','done'].indexOf(a.statut)>=0&&a.statut!==g.status)d.statut=a.statut; return Object.keys(d).length>1&&d; },
+  habitude_etat:a=>{ const h=habitudesVues(lire('jarvis_ops')).filter(x=>String(x.id)===String(a.id))[0], on=a.etat==='active'; if(!h||['active','pause'].indexOf(a.etat)<0||on===(h.active!=='FALSE'))return false; return Object.assign({id:String(h.id),actif:on?1:0},!on&&jourOk(a.reprise)&&a.reprise>aujourdhui()?{reprise:a.reprise}:{}); },
   note:a=>!!a.texte&&{texte:String(a.texte).slice(0,2000)},
   priorites:(a,ids)=>/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')&&Array.isArray(a.ids)&&a.ids.length>0&&a.ids.every(i=>ids.indexOf(String(i))>=0)&&{date:a.date,ids:a.ids.slice(0,3).map(String)},
   cartes:a=>Array.isArray(a.cartes)&&a.cartes.length>0&&{cartes:a.cartes.slice(0,30).map(x=>({recto:String(x.recto||'').slice(0,300),verso:String(x.verso||'').slice(0,600),note:String(x.note||'').slice(0,300)})).filter(x=>x.recto&&x.verso)},
@@ -1034,6 +1109,7 @@ const SV_ACTIONS={
 const SV_ACTION_TXT={finances:d=>{ const s=d.lignes.reduce((t,x)=>t+x.montant,0); return `💶 ${pluriel(d.lignes.length,'opération')}, ${poEur(s)} en tout\n${d.lignes.slice(0,30).map(x=>`${x.date.slice(8)}/${x.date.slice(5,7)} · ${x.nom} · ${x.montant.toFixed(2).replace('.',',')} €`).join('\n')}${d.lignes.length>30?`\n… et ${d.lignes.length-30} de plus`:''}\nTu valides, et elles t'attendent dans l'appli, page Finances : elle propose le type, tu confirmes.`; },
   tache:(d,auj)=>`➕ ${d.titre} · ${jvDateFr(d.due,auj)}`,fait:(d,auj,t)=>`✓ ${nomTache(d.id,t)}`,reporter:(d,auj,t)=>`→ ${nomTache(d.id,t)} · ${jvDateFr(d.due,auj)}`,
   modifier:(d,auj,t)=>`✏️ ${nomTache(d.id,t)} : ${[d.titre&&'« '+d.titre+' »',d.due&&jvDateFr(d.due,auj),d.quand&&heureFr(d.quand),d.imp&&'importance '+d.imp,d.ou].filter(Boolean).join(', ')}`,supprimer:(d,auj,t)=>`🗑 ${nomTache(d.id,t)}`,
+  objectif:(d,auj)=>`🎯 ${nomTache(d.id,lire('goals'))} : ${[d.date&&'échéance '+jvDateFr(d.date,auj),{active:'on reprend',paused:'en pause',done:'atteint'}[d.statut]].filter(Boolean).join(', ')}`,habitude_etat:(d,auj)=>`🔁 ${nomTache(d.id,lire('habits'))} : ${d.actif?'on reprend':'en pause'+(d.reprise?', et une tâche pour la reprendre '+jvDateFr(d.reprise,auj):'')}`,
   note:d=>`📝 ${d.texte.slice(0,80)}`,priorites:(d,auj,t)=>`🎯 ${jvDateFr(d.date,auj)} : ${d.ids.map(i=>nomTache(i,t)).join(', ')}`,cartes:d=>`🗂 ${pluriel(d.cartes.length,'carte')} pour Anki`,erreurs:d=>`📕 ${pluriel(d.erreurs.length,'faute')} à retravailler`,
   seances:(d,auj)=>d.seances.filter(s=>s.type!=='Repos').map(s=>`🏃 ${jvDateFr(s.date,auj)} : ${s.title||s.type}${s.duration?` (${s.duration} min)`:''}`).join('\n')||'🛋 Une semaine de repos',menu:(d,auj)=>`🍽 ${pluriel(d.repas.length,'repas').replace('repass','repas')}, du ${jvDateFr(d.repas[0].date,auj)} au ${jvDateFr(d.repas[d.repas.length-1].date,auj)}`,courses:d=>`🛒 Une tâche « Courses » avec ${pluriel(d.articles.length,'article')}`,ligne:()=>'🧭 Une nouvelle ligne directrice'};
 const nomTache=(id,l)=>(l.filter(t=>String(t.id)===String(id))[0]||{title:'?'}).title;
@@ -1073,7 +1149,7 @@ const SV_VOIX=' Il te parle surtout depuis Telegram et n\'a qu\'un interlocuteur
 const SV_DOMAINES={coach:'"coach" (séances, repas, corps)',finances:'"finances" (son argent)',japonais:'"japonais"',jarvis:'"jarvis" (tâches, journée, objectifs, habitudes, mesures)'};
 const passer=l=>` Si la réponse dépend de données que tu n'as pas, ne le lui dis pas et n'invente rien : renvoie « reponse » vide et, dans « actions », seulement {"type":"passer","vers":["…"]}, avec un ou plusieurs de ces domaines : ${l.map(k=>SV_DOMAINES[k]).join(', ')}. La même demande te reviendra avec ces données. Si tu peux répondre utilement sans, réponds.`;
 const SV_FERME=' Ses finances te sont fermées : si la demande en dépend vraiment, dis-le en une phrase et indique où les ouvrir (dans l\'appli, ⋯ → Jarvis → Mes finances), puis réponds au reste.';
-const SV_GESTES=' Deux actions de plus sur une tâche de donnees.taches : {"type":"modifier","id":"…"} avec seulement ce qui change ("titre","due","quand","imp","ou"), et {"type":"supprimer","id":"…"}.';
+const SV_GESTES=' Deux actions de plus sur une tâche de donnees.taches : {"type":"modifier","id":"…"} avec seulement ce qui change ("titre","due","quand","imp","ou"), et {"type":"supprimer","id":"…"}. Sur un objectif ou une habitude, avec un id pris dans donnees.objectifs ou donnees.habitudes : {"type":"objectif","id":"…"} avec "due" (nouvelle échéance) ou "statut" ("paused", "active", "done"), et {"type":"habitude_etat","id":"…","etat":"pause" ou "active"}, avec "reprise":"AAAA-MM-JJ" si la pause a une fin. S\'il appelle « objectif » une habitude, ou l\'inverse, agis sur ce qui existe.';
 const SV_CITE=' « en_reponse_a » (dans donnees) est le message, de toi, auquel il répond : c\'est de cela qu\'il parle.';
 // Ce que l'appli a bien voulu écrire, au niveau choisi, relu à l'instant : couper l'accès agit tout de suite.
 function finances(){ const n=reglages(true).finances; if(n!=='totaux'&&n!=='tout')return null; const r={}; lire('fin_resume').forEach(o=>{ r[o.cle]=jsonDe(o.valeur,null); });
@@ -1115,8 +1191,8 @@ function contexte(d,auj,type){
   const prof=carnetProf(); if(prof)base.professeur=prof;
   return Object.assign(base,{taches:d.taches.filter(x=>!x.completed_at).slice(0,150).map(t),terminees:d.taches.filter(x=>x.completed_at>=jvPlus(auj,-14)).slice(-80).map(x=>({titre:x.title,le:x.completed_at})),
     priorites:jvPriorites(d.taches,auj,d.priorites,type==='question'?d.cfg:null).liste.map(x=>x.title),
-    habitudes:d.habitudes.map(h=>{ let du=0; for(let i=0;i<30;i++)if(seulementLe(h.frequency,jvPlus(auj,-i)))du++; return {titre:h.title,categorie:h.category,faites30j:d.coches.filter(c=>c.habit_id===h.id&&c.date>il30).length,prevues30j:du}; }),
-    objectifs:d.objectifs.filter(g=>g.status!=='done').slice(0,40).map(g=>({titre:g.title,categorie:g.category,echeance:g.target_date,avancement:avancement(g),obstacle:g.obstacle||'',parade:g.parade||''})),
+    habitudes:d.habitudes.map(h=>{ let du=0; for(let i=0;i<30;i++)if(seulementLe(h.frequency,jvPlus(auj,-i)))du++; return {id:h.id,titre:h.title,categorie:h.category,faites30j:d.coches.filter(c=>c.habit_id===h.id&&c.date>il30).length,prevues30j:du}; }),
+    objectifs:d.objectifs.filter(g=>g.status!=='done').slice(0,40).map(g=>({id:g.id,titre:g.title,statut:g.status,categorie:g.category,echeance:g.target_date,avancement:avancement(g),obstacle:g.obstacle||'',parade:g.parade||''})),
     mesures:d.mesures.map(m=>({nom:m.label,unite:m.unit,cible:m.target,points:d.points.filter(p=>p.key===m.key&&p.date>jvPlus(auj,-90)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20).map(p=>[p.date,p.value])})),
     sport:{prevu:d.seances.filter(s=>s.date>=auj).slice(0,7).map(s=>({date:s.date,type:s.type,titre:s.title})),fait:d.faites.filter(s=>s.date>jvPlus(auj,-28)).map(s=>({date:s.date,statut:s.status}))},
     papiers:d.papiers.map(p=>({titre:p.titre,echeance:p.echeance})),proches:d.proches.map(p=>({nom:p.nom,anniversaire:p.anniversaire,dernier:p.dernier}))}); }
@@ -1266,6 +1342,7 @@ function battement(){
       ['matin','midi','soir'].forEach(k=>{ const s=minutesDe(c.envois[k]); if(!c.actifs[k]||faits[k]===auj||min<s||min>=s+180||(k==='soir'&&c.cloture===auj))return;   // déjà close dans l'appli
         const es=faits.essais&&faits.essais.jour===auj?faits.essais:{jour:auj,n:0}; if(es.n>=6)return;
         try{ envoyer(k); faits[k]=auj; }catch(e){ es.n++; noterErreur('envoi du '+k,e); } faits.essais=es; poser('envois',JSON.stringify(faits)); }); }catch(e){ noterErreur('envois',e); }
+    if(prop('TELEGRAM_CHAT'))try{ veilleBourse(auj,min); }catch(e){ noterErreur('bourse',e); }
     if(du('battement',30))try{ battre(); }catch(e){ noterErreur('état',e); }
     const c=consoDuJour(); c.s+=(Date.now()-t0)/1000+1; poser('conso',JSON.stringify(c));
   }finally{ svCanal=''; deposerFil(); v.releaseLock(); } }
@@ -1402,7 +1479,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -2006,6 +2083,13 @@ function jvJourLu(q,auj){
   if((m=/^(?:[a-z]+di |dimanche )?(\d{1,2}|1er) ([a-z]{3,9})(?: (\d{4}))?$/.exec(p))){ const k=JV_MOIS.findIndex(x=>x.startsWith(m[2])); return k<0?'':jour(m[3],k+1,parseInt(m[1],10)); }
   if((m=/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: dernier)?$/.exec(p))){ const k=JV_JOURS.indexOf(m[1]); for(let i=1;i<8;i++)if(jvJourSem(jvPlus(auj,-i))===k)return jvPlus(auj,-i); }
   return ''; }
+
+// ── Une clé secrète collée par erreur ──
+// Un jeton Telegram, Claude, Google ou GitHub, ou une longue suite d'un seul tenant qui mêle minuscules,
+// majuscules et chiffres. Une adresse web n'en est pas une. Rend le texte sans la clé, ou '' s'il n'y en a pas.
+const JV_CLES=/(?:sk-[A-Za-z]|GOCSPX-|ya29\.|AIza|gh[pousr]_|github_pat_|xox[abprs]-)[\w.\-]{12,}|\d{8,10}:[\w\-]{30,}/g;
+function jvSansCle(txt){ let n=0; const t=String(txt==null?'':txt).split(/(\s+)/).map(m=>{ if(/^\S*https?:\/\//.test(m))return m; const x=m.replace(JV_CLES,()=>{ n++; return '(clé masquée)'; }); if(x!==m)return x;
+  return m.replace(/[A-Za-z0-9_\-]{32,}/g,k=>/[a-z]/.test(k)&&/[A-Z]/.test(k)&&/\d/.test(k)?(n++,'(clé masquée)'):k); }).join(''); return n?t:''; }
 
 // ── Une dépense, des nouvelles d'un proche, une idée de cadeau ──
 // Le doute profite à la tâche : « payer 45 € » reste une chose à faire, « payé 45 € cantine » est une dépense.

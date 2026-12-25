@@ -111,6 +111,15 @@ const strategie=id=>STRATEGIES.find(x=>x.id===id)||STRATEGIES[0];
 const reglages=(st,p)=>{ const r={}; st.params.forEach(q=>{ const v=p&&p[q.k]!=null&&p[q.k]!==''?+p[q.k]:q.def; r[q.k]=Math.min(q.max,Math.max(q.min,v===v?v:q.def)); }); return r; };
 const calculer=(s,id,p)=>{ const st=strategie(id); return st.calc(s,reglages(st,p)); };
 
+// Les mêmes cours en bougies d'une semaine, datées de leur dernière séance.
+function semaine(s){ const o={j:[],o:[],h:[],l:[],c:[],v:[]}; let w=null;
+  for(let i=0;i<s.n;i++){ const k=Math.floor((s.j[i]+3)/7), n=o.j.length-1; if(k!==w){ w=k; ['j','o','h','l','c','v'].forEach(q=>o[q].push(s[q][i])); continue; }
+    o.j[n]=s.j[i]; if(s.h[i]>o.h[n])o.h[n]=s.h[i]; if(s.l[i]<o.l[n])o.l[n]=s.l[i]; o.c[n]=s.c[i]; o.v[n]+=s.v[i]; }
+  const r=Object.assign({},s,{n:o.j.length,j:Int32Array.from(o.j)}); ['o','h','l','c','v'].forEach(q=>{ r[q]=Float64Array.from(o[q]); }); return r; }
+// Combien d'actions pour ne perdre que `perte` si le stop est touché, frais et taxe compris.
+function taille(prix,stop,perte,frais,ttf){ const f=Object.assign({},FRAIS,frais), cout=q=>{ const a=q*prix, v=q*stop; return a+courtage(a,f)+(ttf?a*f.ttf/100:0)-(v-courtage(v,f)); };
+  if(!(prix>0&&stop>=0&&stop<prix&&perte>0))return null; let q=Math.floor(perte/(prix-stop)); while(q>0&&cout(q)>perte)q--; const a=q*prix; return {q,montant:a,frais:courtage(a,f)+(ttf?a*f.ttf/100:0),perte:q?cout(q):0}; }
+
 // ── Frais ─────────────────────────────────────────────────────────────────
 // Courtage : un pourcentage avec un minimum. TTF : à l'achat seulement, sur les
 // sociétés françaises de plus d'un milliard. Glissement : on n'achète jamais tout
@@ -302,7 +311,7 @@ function trier(U,q){ const fin=U.reduce((m,s)=>Math.max(m,s.n?s.j[s.n-1]:0),0), 
     const x=l[l.length-1], r=resumer(operations(s,calculer(s,id,p),Object.assign({frais:q.frais},so)).filter(o=>o.motif!=='ouverte')); e=e||etat(s); L.push({id:s.id,regle:id,sens:x.sens,j:x.j,prix:x.prix,e,n:r.n,reussite:r.reussite||0,moyen:r.moyen||0}); }); });
   return {fin,lignes:L}; }
 
-const M={versJour,versIso,nettoyer,mm,mme,wilder,ecart,rsi,atr,plusHaut,plusBas,macd,bollinger,stochRsi,vague,flux,supertendance,ichimoku,STRATEGIES,strategie,reglages,calculer,FRAIS,courtage,operations,calendrier,marche,portefeuille,mesurer,parAnnee,resumer,mediane,avantage,couper,backtest,deballer,fusionner,compte,stopSuiveur,tri,memeArgent,cout,coefficient,depister,trier,etat};
+const M={versJour,versIso,nettoyer,mm,mme,wilder,ecart,rsi,atr,plusHaut,plusBas,macd,bollinger,stochRsi,vague,flux,supertendance,ichimoku,STRATEGIES,strategie,reglages,calculer,FRAIS,courtage,operations,calendrier,marche,portefeuille,mesurer,parAnnee,resumer,mediane,avantage,couper,backtest,deballer,fusionner,compte,stopSuiveur,tri,memeArgent,cout,coefficient,depister,trier,etat,semaine,taille};
 if(typeof module!=='undefined'&&module.exports)module.exports=M; else racine.BOURSE=M;
 
 // ── En Worker : on lui confie les séries une fois, puis des questions ─────
