@@ -4,7 +4,7 @@ Liste numérotée validée le 24/12/2026. Le 21 (banque automatique) est écart�
 On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une coupure.
 
 ## Règles du chantier
-- Aucune donnée ADP dans Telegram ni chez l'assistant (projets, contacts, journaux, tâches liées).
+- L'onglet ADP ne va jamais dans Telegram ni chez l'assistant (projets, contacts, jalons, budgets, journaux). Les tâches des projets ADP, elles, y vont depuis la v2.8.1.
 - Pas de clé API : l'intelligence passe par les tâches planifiées de Claude (abonnement).
 - Aucun secret dans ce dépôt, qui est public : tout vit dans les propriétés du script Google.
 - Une étape = du code, ses épreuves, une version publiée, une case cochée.
@@ -176,3 +176,14 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - La limite quotidienne se repousse de cinq demandes depuis le bot. Le menu « / » se pose seul.
 - Passe complète : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, confort 67, finances 65, japonais 52, jarvis 49, quotidien 48, coeur 45, assistant 41, carnets 32, lienweb 29, maj 23, curseur 20, lignesvides 20, financesformat 8, serveur 305. `japonais` avait montré un bouton qui débordait sur téléphone, corrigé ; après cette passe, seules les suites touchées par les dernières retouches ont été rejouées.
 - Pas vérifié pour de vrai : tout est joué sur un Google, un Telegram et un Claude simulés. À regarder après la mise en place : le menu « / », un rappel demandé, une question mixte.
+
+**Publié en v2.12.0** (25/12/2026), serveur en version 9, à coller une seule fois : il contient toutes les versions depuis la 2.
+- **Objectifs** : page Objectifs, « Voir » puis « Brancher ». Un objectif suit une mesure, une habitude, un compte, les séances, l'épargne de l'année, le JLPT ou ses sous-objectifs. Les habitudes prouvées par les données se cochent seules.
+- **Séance dans Telegram** : guidée mouvement par mouvement, prévenue un quart d'heure avant, replacée si besoin, pesée le lundi, reprise allégée après trois semaines d'arrêt.
+- **Conseil des cartes** : budget, cartes manquantes, avis sur un prix, doubles à vendre ; au bot, « la cote de… » et « … à 45 €, bon prix ? ». Cotes TCGdex, sans carte japonaise ni Pocket.
+- **Point du dimanche**, 17 h 30 : une question à la fois, codes `D:` dans `Code.gs`.
+- **Photos** : compta, assiette, carte. `doGet` sert l'image par un lien propre à la demande ; le jeton de Telegram n'en sort pas. Les opérations lues attendent dans l'onglet `fin_a_placer` et passent par l'aperçu de « Placer des lignes » ; une ligne placée sert de mémoire pour le même commerçant.
+- La NBA reste au menu, à la demande de l'utilisateur.
+- Tâche planifiée « Jarvis » : consigne remise au texte de `serveur/assistant.md` (section « Les photos »).
+- Passe complète : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, finances 75, confort 67, japonais 52, jarvis 51, quotidien 48, coeur 45, assistant 41, carnets 32, lienweb 29, vivant 27, cartesconseil 25, maj 23, curseur 20, lignesvides 20, financesformat 8, serveur 464. S'y ajoutent 44 600 messages et photos au hasard sans erreur, et le passage de la version 2 à la 9.
+- **Jamais essayé en vrai** : les photos (Telegram, lien, lecture par Claude), la séance guidée et le point du dimanche. Tout est joué sur un Google, un Telegram et un Claude imités.
