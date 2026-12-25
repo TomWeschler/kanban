@@ -217,3 +217,10 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - `tests/epure.js` (nouveau) : seize pages sur téléphone, rien hors de l'écran, rien d'écrasé ; menus, volets, liste des notes.
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
+
+**Publié en v2.15.1** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Vérification téléphone et tablette, sur sept tailles d'écran, sous-onglets et fenêtres compris.
+- **En-tête** : entre 641 et 1 140 px (tablette, téléphone couché, fenêtre étroite sur PC), la loupe, « + TÂCHE » et « ⋯ » sortaient de l'écran, jusqu'à 496 px. Les compteurs s'effacent, les raccourcis de projet défilent, les boutons restent.
+- **Au doigt** (`@media (pointer:coarse)`, à la fin des styles) : boutons de 2,2 rem, zone de toucher invisible autour des plus petits (`::after`), petits textes relevés à 0,65 rem par `--tx` (352 tailles ; 0 sur PC, où rien ne change). Sur iPhone, champs à 16 px pour que la page ne grossisse pas toute seule.
+- **Board** : boutons des cartes sur une ligne, colonnes de 15 rem sur tablette, filtres sur une rangée qui défile.
+- Mesuré : premier affichage sous 0,3 s, appli prête en moins d'une seconde avec un processeur six fois plus lent.
+- `tests/epure.js` : sept largeurs, en-tête bien rempli, taille des boutons et des textes. Passe complète : 24 suites, 2 388 vérifications, aucun échec.

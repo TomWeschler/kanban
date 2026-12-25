@@ -80,5 +80,30 @@ chk('papiers : les gestes seulement quand l\'échéance approche',await p.evalua
 chk('...pas de recherche pour deux lignes',!await vu('#fi_papiers .fi-q'));
 o=await fen("openFiche('papiers','1')",'fiModal','#fiCorps .m-plus'); chk('papier sans référence : volet plié',!o.ouvert&&o.dedans,o); o=await fen("openFiche('papiers','2')",'fiModal','#fiCorps .m-plus'); chk('papier avec référence : ouvert',o.ouvert,o);
 await p.fill('#fi_c_montant','douze'); await p.evaluate(()=>{ document.querySelector('#fiCorps .m-plus').open=false; saveFiche(); }); await attendre(80); chk('une faute dans le volet l\'ouvre et y mène',await p.evaluate(()=>document.querySelector('#fiCorps .m-plus').open&&document.activeElement.id==='fi_c_montant')); await p.evaluate(()=>closeFiche());
+
+console.log('=== 4. AU DOIGT, ET SUR TABLETTE ===');
+// L'en-tête a poussé la loupe, « + TÂCHE » et « ⋯ » hors de l'écran entre 641 et 1 140 px : tablette debout, téléphone couché.
+const LARG=[[360,640],[641,900],[768,1024],[844,390],[1024,768],[1140,800],[1180,820]], sort=[], petits=[], textes=[], perdus=[];
+for(const [w,h] of LARG){ await p.setViewportSize({width:w,height:h}); for(const g of ['board','today','habits','seance','objectifs','finances','cartes','nba','brain','jp']){ await p.evaluate(g=>switchPage(g),g); await attendre(130);
+  const o=await p.evaluate(()=>{ document.querySelectorAll('.modal-bg.open').forEach(m=>modalFerme(m.id));
+    // Des compteurs et des raccourcis bien remplis : c'est là que ça débordait.
+    if(document.getElementById('hStats').innerHTML)document.getElementById('hStats').innerHTML=['EN RETARD 12','À FAIRE 134','✓ 15','HABITUDES 12/13','ACTIVITÉ 17'].map(x=>`<span class="hstat go">${x}</span>`).join('');
+    if(curPage==='board')document.getElementById('projShortcuts').innerHTML='ABCDEF'.split('').map(x=>`<button class="btn-theme">+ PROJET ${x}</button>`).join('');
+    const P=document.getElementById('page'+curPage), nom=e=>(e.id||String(e.className)||e.tagName).slice(0,30), r=e=>e.getBoundingClientRect();
+    const haut=e=>{ const a=getComputedStyle(e,'::after'), t=parseFloat(a.top); return r(e).height+(a.position==='absolute'&&t<0?-t-parseFloat(a.bottom):0); };
+    const vus=[...P.querySelectorAll('*')].filter(e=>e.offsetParent&&r(e).width&&!e.closest('svg,.pg-bg')&&(d=>!d||e.closest('summary')===d.querySelector(':scope>summary'))(e.closest('details:not([open])')));
+    const defile=e=>{ for(let q=e.parentElement;q&&q!==P;q=q.parentElement)if(/auto|scroll|hidden/.test(getComputedStyle(q).overflowX))return true; return false; };
+    return {tete:[...document.querySelectorAll('.header-right>button,.more-wrap>button')].filter(e=>r(e).width&&(r(e).right>innerWidth||r(e).left<0)).map(nom), n:[...document.querySelectorAll('.header-right>button,.more-wrap>button')].filter(e=>r(e).width).length,
+      dehors:curPage==='board'?[]:vus.filter(e=>r(e).right>innerWidth+1&&!defile(e)).slice(0,3).map(nom),
+      petit:vus.filter(e=>e.matches('button,summary,span[onclick],i[onclick],a[onclick]')&&!e.matches('.sig-txt')&&!e.disabled&&haut(e)<27).slice(0,3).map(e=>nom(e)+' '+Math.round(haut(e))),
+      texte:vus.filter(e=>[...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim().length>1)&&parseFloat(getComputedStyle(e).fontSize)>0&&parseFloat(getComputedStyle(e).fontSize)<8.5).slice(0,3).map(e=>nom(e)+' '+getComputedStyle(e).fontSize)}; });
+  const ou=`${w} ${g} : `; if(o.tete.length||o.n<3)sort.push(ou+o.tete+' '+o.n); if(o.dehors.length)perdus.push(ou+o.dehors); if(o.petit.length)petits.push(ou+o.petit); if(o.texte.length)textes.push(ou+o.texte); } }
+chk('la loupe, « + TÂCHE » et « ⋯ » à l\'écran, à sept largeurs',!sort.length,sort.slice(0,5)); chk('rien hors de l\'écran, à sept largeurs',!perdus.length,perdus.slice(0,5));
+chk('chaque bouton se touche (27 px au moins, zone comprise)',!petits.length,petits.slice(0,6)); chk('aucun texte sous 8,5 px',!textes.length,textes.slice(0,6));
+await p.setViewportSize({width:768,height:1024}); await p.evaluate(()=>{ switchPage('board'); toggleMoreMenu(new Event('click')); }); await attendre(150);
+chk('tablette : le menu « ⋯ » s\'ouvre dans l\'écran',await p.evaluate(()=>{ const m=document.getElementById('moreMenu').getBoundingClientRect(); return m.width>0&&m.left>=0&&m.right<=innerWidth; }));
+// Sur PC, à la souris, rien ne grossit.
+const pc=await (await b.newContext({viewport:{width:1400,height:900}})).newPage(); await pc.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
+chk('sur PC, les petits textes gardent leur taille',await pc.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--tx').trim()==='0px'));
 await b.close(); bilan(R,errs);
 })();
