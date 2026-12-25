@@ -532,6 +532,12 @@ function saRanger(k,r,jours){ const mettre=x=>{ if(!x||!x.date)return; const o=j
 // Les lignes prêtes à ranger. Une journée portée sans effort vaut zéro, pas « inconnu ».
 const saLignes=(jours,effortLu)=>Object.keys(jours).sort().map(j=>{ const o=Object.assign({},jours[j]); delete o._d; delete o._f; if(effortLu&&o.effort===undefined&&o.pas>0)o.effort=0; return o; });
 
+// Les journées rangées, complétées par les Mesures. Une valeur saisie à la main passe avant celle de la montre.
+const SA_NOTE='Google Health';
+function saJoursDe(lignes,points){ const m={}; lignes.forEach(x=>{ m[x.date]=Object.assign({},x); });
+  points.forEach(v=>{ const c=v.key==='pas'?'pas':v.key==='sommeil'?'dodo':'', n=coNb(v.value); if(!c||!(n>0))return; const x=m[v.date]=m[v.date]||{date:v.date}; if(v.note!==SA_NOTE||!(+x[c]>0))x[c]=c==='dodo'?Math.round(n*60):n; });
+  return Object.keys(m).sort().map(k=>m[k]); }
+
 // ── Lire une journée : toujours par rapport à toi, jamais à une norme ──
 const saMin=h=>{ const m=/^(\d{1,2}):(\d{2})$/.exec(h||''); return m?+m[1]*60+ +m[2]:null; };
 // Un coucher à 0 h 20 vient après un coucher à 23 h 40 : on compte depuis midi.
@@ -564,7 +570,7 @@ function saRetard(jours,auj,but){ const l=jours.filter(x=>x.date<=auj&&jvEcart(x
 // Deux groupes de jours, douze au moins de chaque côté, et un écart que le hasard explique mal. Cela montre
 // que deux choses vont ensemble, pas que l'une cause l'autre. s : {jours, taches, humeur, seances} par date.
 const SA_PAIRES=[['dodo',0,'humeur'],['dodo',0,'taches',1],['dodo',0,'pas',1],['dodo',0,'effort'],['coucher',0,'dodo'],['coucher',0,'vfc'],['pas',1,'dodo'],['pas',1,'profond'],['effort',1,'vfc'],['seance',1,'dodo'],['seance',1,'vfc'],['seance',0,'humeur'],['pas',0,'humeur'],['pouls',0,'humeur']];
-const SA_SI={dodo:v=>`Après une nuit de ${saDuree(v)} ou plus`,coucher:v=>`Couché après ${saHeure(v+720)}`,pas:(v,r)=>r?`Le lendemain d'une journée à ${saMille(v)} pas ou plus`:`Les jours à ${saMille(v)} pas ou plus`,effort:v=>`Le lendemain d'un effort de ${Math.round(v)} min ou plus`,seance:(v,r)=>r?'Le lendemain d\'une séance':'Les jours de séance',pouls:v=>`Avec un pouls au repos à ${Math.round(v)} ou plus`};
+const SA_SI={dodo:v=>`Après une nuit de ${saDuree(v)} ou plus`,coucher:v=>`Au lit après ${saHeure(v+720)}`,pas:(v,r)=>r?`Le lendemain d'une journée à ${saMille(v)} pas ou plus`:`Les jours à ${saMille(v)} pas ou plus`,effort:v=>`Le lendemain d'un effort de ${Math.round(v)} min ou plus`,seance:(v,r)=>r?'Le lendemain d\'une séance':'Les jours de séance',pouls:v=>`Avec un pouls au repos à ${Math.round(v)} ou plus`};
 const SA_ALORS={humeur:'humeur',taches:'tâches faites',pas:'pas',effort:'minutes d\'effort',dodo:'de sommeil',profond:'de sommeil profond',vfc:'de variabilité du cœur'};
 const saValS=(s,k,j)=>{ if(k==='seance')return s.seances&&s.seances[j]?1:0; if(k==='humeur'||k==='taches'){ const t=s[k]||{}; return t[j]===undefined?null:+t[j]; } return saVal(s.par[j],k); };
 const saMoy=l=>l.reduce((a,b)=>a+b,0)/l.length, saVar=l=>{ const m=saMoy(l); return l.reduce((a,b)=>a+(b-m)*(b-m),0)/(l.length-1); };

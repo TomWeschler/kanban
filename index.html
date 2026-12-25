@@ -5703,6 +5703,12 @@ function saRanger(k,r,jours){ const mettre=x=>{ if(!x||!x.date)return; const o=j
 // Les lignes prêtes à ranger. Une journée portée sans effort vaut zéro, pas « inconnu ».
 const saLignes=(jours,effortLu)=>Object.keys(jours).sort().map(j=>{ const o=Object.assign({},jours[j]); delete o._d; delete o._f; if(effortLu&&o.effort===undefined&&o.pas>0)o.effort=0; return o; });
 
+// Les journées rangées, complétées par les Mesures. Une valeur saisie à la main passe avant celle de la montre.
+const SA_NOTE='Google Health';
+function saJoursDe(lignes,points){ const m={}; lignes.forEach(x=>{ m[x.date]=Object.assign({},x); });
+  points.forEach(v=>{ const c=v.key==='pas'?'pas':v.key==='sommeil'?'dodo':'', n=coNb(v.value); if(!c||!(n>0))return; const x=m[v.date]=m[v.date]||{date:v.date}; if(v.note!==SA_NOTE||!(+x[c]>0))x[c]=c==='dodo'?Math.round(n*60):n; });
+  return Object.keys(m).sort().map(k=>m[k]); }
+
 // ── Lire une journée : toujours par rapport à toi, jamais à une norme ──
 const saMin=h=>{ const m=/^(\d{1,2}):(\d{2})$/.exec(h||''); return m?+m[1]*60+ +m[2]:null; };
 // Un coucher à 0 h 20 vient après un coucher à 23 h 40 : on compte depuis midi.
@@ -5735,7 +5741,7 @@ function saRetard(jours,auj,but){ const l=jours.filter(x=>x.date<=auj&&jvEcart(x
 // Deux groupes de jours, douze au moins de chaque côté, et un écart que le hasard explique mal. Cela montre
 // que deux choses vont ensemble, pas que l'une cause l'autre. s : {jours, taches, humeur, seances} par date.
 const SA_PAIRES=[['dodo',0,'humeur'],['dodo',0,'taches',1],['dodo',0,'pas',1],['dodo',0,'effort'],['coucher',0,'dodo'],['coucher',0,'vfc'],['pas',1,'dodo'],['pas',1,'profond'],['effort',1,'vfc'],['seance',1,'dodo'],['seance',1,'vfc'],['seance',0,'humeur'],['pas',0,'humeur'],['pouls',0,'humeur']];
-const SA_SI={dodo:v=>`Après une nuit de ${saDuree(v)} ou plus`,coucher:v=>`Couché après ${saHeure(v+720)}`,pas:(v,r)=>r?`Le lendemain d'une journée à ${saMille(v)} pas ou plus`:`Les jours à ${saMille(v)} pas ou plus`,effort:v=>`Le lendemain d'un effort de ${Math.round(v)} min ou plus`,seance:(v,r)=>r?'Le lendemain d\'une séance':'Les jours de séance',pouls:v=>`Avec un pouls au repos à ${Math.round(v)} ou plus`};
+const SA_SI={dodo:v=>`Après une nuit de ${saDuree(v)} ou plus`,coucher:v=>`Au lit après ${saHeure(v+720)}`,pas:(v,r)=>r?`Le lendemain d'une journée à ${saMille(v)} pas ou plus`:`Les jours à ${saMille(v)} pas ou plus`,effort:v=>`Le lendemain d'un effort de ${Math.round(v)} min ou plus`,seance:(v,r)=>r?'Le lendemain d\'une séance':'Les jours de séance',pouls:v=>`Avec un pouls au repos à ${Math.round(v)} ou plus`};
 const SA_ALORS={humeur:'humeur',taches:'tâches faites',pas:'pas',effort:'minutes d\'effort',dodo:'de sommeil',profond:'de sommeil profond',vfc:'de variabilité du cœur'};
 const saValS=(s,k,j)=>{ if(k==='seance')return s.seances&&s.seances[j]?1:0; if(k==='humeur'||k==='taches'){ const t=s[k]||{}; return t[j]===undefined?null:+t[j]; } return saVal(s.par[j],k); };
 const saMoy=l=>l.reduce((a,b)=>a+b,0)/l.length, saVar=l=>{ const m=saMoy(l); return l.reduce((a,b)=>a+(b-m)*(b-m),0)/(l.length-1); };
@@ -6383,6 +6389,7 @@ function freqLabel(freq) {
 const capDu=(f,j)=>isHabitDueOnDate(f||'daily',new Date(j+'T12:00'));
 const capVu=()=>capEtat(jvCfg().cap,habits,habitsLog,td(),capDu);
 function capCarteHtml(discret){ const e=capVu(); if(!habits.filter(h=>h.active).length)return '';
+  const cf=jvCfg().cap; if(!e&&cf&&cf.de>td()&&!discret)return `<div class="cap"><div><b>Ton cap commence ${jvDateFr(cf.de,td())}</b><span>${cf.ids.map(i=>habits.find(h=>String(h.id)===String(i))).filter(Boolean).map(h=>tdEsc(h.title)).join(' · ')}</span></div><button class="gl-pill" onclick="capOuvrir()">Changer</button></div>`;
   if(!e)return discret?'':`<div class="cap"><div><b>Un cap de deux semaines</b><span>Choisis trois habitudes au plus. Le soir, Jarvis ne te demande que celles-là, puis il te dit ce qui a changé.</span></div><button class="gl-pill" onclick="capOuvrir()">Choisir</button></div>`;
   const ef=e.fini||e.jour>7?capEffets(santeSerie(),jvCfg().cap):[];
   return `<div class="cap"><div><b>${e.fini?'Cap terminé':`Cap, jour ${e.jour} sur ${CAP_JOURS}`}</b><ul>${e.l.map(x=>`<li>${tdEsc(x.titre)}<i><u style="width:${x.du?Math.round(x.fait/x.du*100):0}%"></u></i><em>${x.fait} sur ${x.du}</em></li>`).join('')}</ul>${ef.length?`<span>${ef.map(x=>tdEsc(x.texte)).join(' · ')}</span>`:''}</div>
@@ -12439,7 +12446,7 @@ const JV_OPS={
   supprimer(o,d){ const i=allTasks.findIndex(t=>String(t.id)===String(d.id)&&!t.completed_at); if(i<0)return ''; allTasks.splice(i,1); return 'tâche supprimée'; },
   async habitude(o,d){ const h=habits.find(x=>String(x.id)===String(d.id)); if(!h||habitsLog.some(l=>String(l.habit_id)===String(h.id)&&l.date===d.date))return '';
     const e={id:o.id,habit_id:h.id,date:d.date,reward_eur:h.reward_eur,category:h.category}; habitsLog.push(e); cacheSet('habitsLog',habitsLog); await appendHabitsLog(e); return 'habitude cochée'; },
-  async note(o,d){ const n=await jvNoteDu(o.date), l=`- ${o.date===n.title.slice(0,10)?'':o.date+' '}${jvHeure(o.id)} · ${d.texte}`;
+  async note(o,d){ const n=await jvNoteDu(o.date), l=`- ${o.date===n.title.slice(0,10)?'':o.date+' '}${jvHeure(o.id)} · ${d.question?`*${d.question}* `:''}${d.texte}`;
     if((n.content||'').includes(l))return ''; n.content=(n.content?n.content.replace(/\s*$/,'')+'\n':'')+l; await noteUpsert(n); return 'note ajoutée'; },
   async mesure(o,d){ if(!mesLoaded)await loadMetrics(); if(mesVals.some(v=>v.id==='j'+o.id)||!mesDefs.some(m=>m.key===d.cle))return '';
     await mesSaveVal({id:'j'+o.id,date:d.date||o.date,key:d.cle,value:Number(d.valeur),note:''}); return 'mesure ajoutée'; },
@@ -12465,7 +12472,7 @@ const JV_OPS={
     if(v.type==='carte'){ if(!cartesLoaded)await loadCartes(); const id='j'+v.id; if(!caParId(id))return ''; cartes=cartes.filter(c=>c.id!==id); cartesVendues=cartesVendues.filter(c=>c.id!==id); delete caAttenteEcr[id]; cacheSet('cartes',caTout()); if(accessToken)await sheetBatchUpsert(CA_SHEET,[caTombe(id)]); return 'carte retirée'; }
     if(v.type==='repas')return REPAS.trouver('j'+v.id)&&await REPAS.retirer('j'+v.id)?'repas retiré':'';
     if(v.type==='mesure'){ if(!mesLoaded)await loadMetrics(); if(!mesVals.some(x=>x.id==='j'+v.id))return ''; await mesDeleteVal('j'+v.id); return 'mesure retirée'; }
-    if(v.type==='note'){ const n=await jvNoteDu(v.date), av=n.content||'', ap=av.split('\n').filter(l=>!(l.startsWith('- ')&&l.endsWith(`${jvHeure(v.id)} · ${w.texte}`))).join('\n'); if(ap===av)return ''; n.content=ap; await noteUpsert(n); return 'note retirée'; }
+    if(v.type==='note'){ const n=await jvNoteDu(v.date), av=n.content||'', ap=av.split('\n').filter(l=>!(l.startsWith('- ')&&l.endsWith(`${jvHeure(v.id)} · ${w.question?`*${w.question}* `:''}${w.texte}`))).join('\n'); if(ap===av)return ''; n.content=ap; await noteUpsert(n); return 'note retirée'; }
     return ''; }
 };
 Object.assign(JV_OPS,{
@@ -12574,7 +12581,7 @@ async function capValider(e){ if(e)e.preventDefault(); const i=document.getEleme
 // ── Le panneau de réglages ──
 const JV_ENVOIS=[['matin','Brief du matin','trois priorités, la journée, ce qui approche'],['midi','Point de midi','seulement s\'il y a du neuf'],['soir','Clôture du soir','ce qui est fait, ce qui reste, les trois de demain'],['dimanche','Point du dimanche','une question à la fois : retards, compta, pesée, séances, menu, un proche']];
 const JV_RAPPELS=[['0','à l\'heure dite'],['10','10 min avant'],['30','30 min avant'],['60','1 h avant'],['-1','jamais']];
-const JV_PREPARE=[['revue','Revue de la semaine','le dimanche à 17 h, un brouillon dans la note de la semaine'],['coach','Semaine du coach','le dimanche à 18 h, tes séances à valider'],['menu','Menu de la semaine','le dimanche à 18 h, avec la liste de courses'],['lecon','Leçon de japonais','chaque matin, dix minutes'],['bilan','Bilan du professeur','le 1er du mois']];
+const JV_PREPARE=[['mot','Mot du matin','chaque matin, deux phrases écrites pour toi dans le message ; il compte pour une demande'],['revue','Revue de la semaine','le dimanche à 17 h, un brouillon dans la note de la semaine'],['coach','Semaine du coach','le dimanche à 18 h, tes séances à valider'],['menu','Menu de la semaine','le dimanche à 18 h, avec la liste de courses'],['lecon','Leçon de japonais','chaque matin, dix minutes'],['bilan','Bilan du professeur','le 1er du mois']];
 const JV_GUIDE='https://github.com/TomWeschler/kanban/blob/main/serveur/LISEZMOI.md';
 function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
@@ -12692,7 +12699,7 @@ async function jvRevues(){
 }
 
 // ── La page ──
-const JV_NOMS={revue:'Revue de la semaine',coach_semaine:'Ta semaine de sport',coach_menu:'Le menu de la semaine',coach_bilan:'Le point sur ton sport',photo_compta:'Ta compta en photo',photo_assiette:'Ton repas en photo',photo_carte:'Une carte en photo'};
+const JV_NOMS={mot:'Le mot du matin',revue:'Revue de la semaine',coach_semaine:'Ta semaine de sport',coach_menu:'Le menu de la semaine',coach_bilan:'Le point sur ton sport',photo_compta:'Ta compta en photo',photo_assiette:'Ton repas en photo',photo_carte:'Une carte en photo'};
 const jvTitre=x=>JV_NOMS[x.type]||(x.type==='coach_repas'?'Estimer : '+(jvJson(x.texte,{}).texte||'un repas'):x.texte);
 // Une demande, sa réponse et ce qu'il propose. « detail » : de quoi juger avant de valider.
 function jvEchange(x,detail){ const ac=jvActions(x);
@@ -12838,7 +12845,7 @@ async function focusFinir(faite){
 // L'appli lit l'API directement, avec une autorisation à part, en lecture seule.
 // Les points rejoignent les Mesures ; une valeur saisie à la main n'est jamais
 // remplacée. Aucun serveur entre les deux. Mise en place : serveur/LISEZMOI.md.
-const SANTE_URL='https://health.googleapis.com/v4/users/me/dataTypes/', SANTE_NOTE='Google Health', LS_SANTE='kanban_sante';
+const SANTE_URL='https://health.googleapis.com/v4/users/me/dataTypes/', SANTE_NOTE=SA_NOTE, LS_SANTE='kanban_sante';
 const SANTE_DROITS=['activity_and_fitness','sleep','health_metrics_and_measurements'].map(x=>`https://www.googleapis.com/auth/googlehealth.${x}.readonly`);
 const SANTE_DEFS={pas:{key:'pas',label:'Pas',unit:'pas',color:'',target:null,direction:'up',cadence:'free',icon:'👟',active:true},
   sommeil:{key:'sommeil',label:'Sommeil',unit:'h',color:'',target:7.5,direction:'up',cadence:'daily',icon:'😴',active:true},
@@ -12916,9 +12923,7 @@ async function santeSync(dire){
   if(curPage==='metrics')renderMetricsPage(); if(curPage==='today')renderTodayPage(); if(surSport())renderSportPage();
 }
 // Tes journées, prêtes à lire. Une valeur saisie à la main passe avant celle de la montre.
-function santeJours(){ const m={}; SANTE_JOURS.lignes.forEach(x=>{ m[x.id]={...x,date:x.id}; });
-  mesVals.forEach(v=>{ const c=v.key==='pas'?'pas':v.key==='sommeil'?'dodo':''; if(!c||!(v.value>0))return; const x=m[v.date]=m[v.date]||{date:v.date}; if(v.note!==SANTE_NOTE||!(+x[c]>0))x[c]=c==='dodo'?Math.round(v.value*60):v.value; });
-  return Object.keys(m).sort().map(k=>m[k]); }
+const santeJours=()=>saJoursDe(SANTE_JOURS.lignes.map(x=>({...x,date:x.id})),mesVals);
 // Une mesure que Google Health remplit n'est plus « à saisir ».
 const santeFournit=k=>!!santeCfg().relie&&mesVals.some(v=>v.key===k&&v.note===SANTE_NOTE&&v.date>=plusDays(-7));
 function santeHtml(){
@@ -13681,7 +13686,7 @@ const saTon=c=>c.ton==='bon'?'up':c.ton==='moins'?'down':'flat';
 function santeNuitHtml(j,jour){ const x=j.find(o=>o.date===jour), n=saVal(x,'dodo'); if(!n)return `<div class="mes-panel sj-nuit"><h3>La nuit</h3><p class="clo-p">${jour===td()?'Pas encore arrivée. Ta montre l\'envoie à Google Health après le réveil ; « ↻ Relever » va la chercher.':'Aucune nuit enregistrée ce jour-là.'}</p></div>`;
   const c=saComparer(j,'dodo',jour), pr=saVal(x,'profond')||0, re=saVal(x,'rem')||0, ev=saVal(x,'eveil')||0, le=Math.max(0,n-pr-re), parts=pr||re?[['Éveillé',ev,'e'],['Léger',le,'l'],['Paradoxal',re,'r'],['Profond',pr,'p']].filter(p=>p[1]>0):[], tot=parts.reduce((t,p)=>t+p[1],0);
   return `<div class="mes-panel sj-nuit"><h3>La nuit</h3><div class="sj-gros"><b>${saDuree(n)}</b><span class="rv-d ${saTon(c)}">${saEcartTxt('dodo',c)}</span></div>
-    ${x.coucher&&x.lever?`<p class="sj-h">Couché à ${saHeure(saMin(x.coucher))}, levé à ${saHeure(saMin(x.lever))}</p>`:''}
+    ${x.coucher&&x.lever?`<p class="sj-h">Au lit à ${saHeure(saMin(x.coucher))}, debout à ${saHeure(saMin(x.lever))}</p>`:''}
     ${tot?`<div class="sj-phases" role="img" aria-label="${parts.map(p=>`${p[0]} ${saDuree(p[1])}`).join(', ')}">${parts.map(p=>`<i class="${p[2]}" style="flex-grow:${p[1]}" title="${p[0]} : ${saDuree(p[1])}"></i>`).join('')}</div><ul class="sj-leg">${parts.map(p=>`<li><i class="${p[2]}"></i>${p[0]} <b>${saDuree(p[1])}</b></li>`).join('')}</ul>`:''}</div>`; }
 // Ce que tu as fait ce jour-là, tiré des autres pages.
 function santeFaits(jour){ const l=[], s=sportLogFor(jour), h=habits.filter(x=>x.active&&isHabitDueOnDate(x.frequency||'daily',new Date(jour+'T12:00'))), f=h.filter(x=>habitsLog.some(c=>String(c.habit_id)===String(x.id)&&c.date===jour)), t=allTasks.filter(x=>x.completed_at===jour).length, r=coJours(REPAS.lignes)[jour];
