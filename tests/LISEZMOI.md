@@ -38,9 +38,9 @@ node tests/financesformat.js
 |---|---|
 | `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
 | `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant, séance guidée, point du dimanche, cartes, photos, messages du matin et du soir, cap, nuits lues par le serveur. |
-| `confort.js` | L'accueil, les cinq espaces du menu, les pages masquées (ADP, Décisions), le mode discret, le focus, les parades, la prévision de fin de mois, Google Health (imité). |
+| `confort.js` | L'accueil, les cinq espaces du menu, les pages masquées (ADP, Décisions), le mode discret, le focus, les parades, la prévision de fin de mois, Google Health (imité), les raccourcis sur clavier français, l'écran du téléphone. |
 | `coach.js` | Le coach : le moteur (charges, forme, semaine, besoins, repas), la page Séance (proposée, cochée, reprise après fermeture, corrigée), le coach et ses quatre vues, la séance guidée, l'assiette, l'assistant (imité). Données inventées. |
-| `japonais.js` | Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, écoute, Anki (imité). |
+| `japonais.js` | L'écriture en lettres latines, le cours N5, le plan jusqu'à l'examen. Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, écoute, Anki (imité). |
 | `assistant.js` | Page Jarvis : questions, propositions à valider, annulation, fiche, revue de semaine rangée dans sa note. |
 | `quotidien.js` | Trois priorités du jour, clôture du soir, papiers, proches, décisions, objectifs qui suivent une donnée. |
 | `sante.js` | Google Health imité : ce qui est lu, les vues Aujourd'hui, Hier et Semaine, les signes de fatigue, le cap. |
