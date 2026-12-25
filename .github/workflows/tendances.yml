@@ -1,0 +1,66 @@
+# Les prix des cartes Pokémon (onglet Conseil), repris une fois par mois.
+# À la main : onglet Actions → « Tendances des cartes » → « Run workflow ».
+# Le travail est fait par outils/cartes/tendances.py, qui refuse de publier un
+# résultat amputé : en cas d'échec, l'appli garde simplement les prix d'avant.
+name: Tendances des cartes
+
+on:
+  schedule:
+    - cron: '23 5 25 * *'        # le 25, avec les prix du 24
+  workflow_dispatch:
+    inputs:
+      forcer:
+        description: Reprendre les prix même si le dernier relevé a moins de 7 jours
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: tendances
+  cancel-in-progress: false
+
+jobs:
+  relever:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write            # écrire les nouveaux prix dans le dépôt
+      pages: write               # demander la mise à jour du site
+    steps:
+      # Le jeton n'est donné qu'à l'étape qui publie : ni au téléchargement, ni au calcul.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Relever les prix
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'relever' || 'frais' }}
+          FORCER: ${{ inputs.forcer && 'forcer' || '' }}
+        run: |
+          command -v 7z >/dev/null || { sudo apt-get update -q && sudo apt-get install -yq p7zip-full; }
+          python3 outils/cartes/tendances.py "$MODE" $FORCER
+
+      - name: Calculer et contrôler
+        run: python3 outils/cartes/tendances.py calculer
+
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          JOUR=$(python3 -c "import json;print(json.load(open('donnees/tendances.json'))['maj'])")
+          git add donnees outils/cartes/releves
+          if git diff --cached --quiet -- donnees outils/cartes/releves/*.xz; then
+            echo "Rien de neuf : les prix du $JOUR sont déjà en ligne." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "Cartes : prix du $JOUR"
+          D="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q "$D" main && git rebase -q FETCH_HEAD
+          git push -q "$D" HEAD:main
+          # Un envoi fait par une action ne met pas le site à jour tout seul : on le demande.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+          echo "Prix du $JOUR publiés. Le site se met à jour dans la minute." | tee -a "$GITHUB_STEP_SUMMARY"

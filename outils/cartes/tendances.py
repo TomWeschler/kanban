@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Les tendances de prix de la page Cartes, onglet Conseil.
 
-    python3 outils/cartes/tendances.py relever  <dossier>   # prend ce qui manque
-    python3 outils/cartes/tendances.py calculer <dossier>   # écrit donnees/tendances*.json
+    python3 outils/cartes/tendances.py relever    # prend les relevés du 24 qui manquent
+    python3 outils/cartes/tendances.py frais      # pareil, plus les prix d'hier et leurs points de comparaison
+    python3 outils/cartes/tendances.py calculer   # écrit donnees/tendances*.json, si le contrôle passe
 
-<dossier> garde les relevés d'une fois sur l'autre. IL NE FAUT PAS LE VIDER :
-TCGCSV demande de ne jamais retélécharger une archive déjà prise.
+L'action GitHub « Tendances des cartes » (.github/workflows/tendances.yml) les
+enchaîne chaque mois, ou quand on la lance à la main.
+
+Le dossier releves/ garde les relevés d'une fois sur l'autre. IL NE FAUT PAS LE
+VIDER : TCGCSV demande de ne jamais retélécharger une archive déjà prise.
 
 Source : https://tcgcsv.com, qui archive chaque jour les prix de TCGplayer
 (marché américain, en dollars) depuis le 8 février 2024, et ceux des cartes
@@ -25,12 +29,14 @@ dont l'évolution s'écarte plus de six fois de celle de sa série est écartée
 c'est une erreur de relevé. Pour les palmarès, le prix doit en plus être
 confirmé par le relevé voisin.
 """
-import collections, datetime, json, os, re, statistics as st, sys, time, urllib.request
+import calendar, collections, datetime, json, lzma, os, re, shutil, statistics as st, subprocess, sys, tempfile, time, urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, '..', '..', 'donnees')
+RELEVES = os.path.join(ICI, 'releves')
 UA = {'User-Agent': 'KanbanTendances/1.0'}
 JOUR = 24                       # un relevé par mois, le 24
+FRAIS = 7                       # jours : à la main, on ne reprend pas les prix plus souvent
 INT, JA = '3', '85'
 # La finition qui représente une carte : la plus courante d'abord.
 FINITIONS = ['Unlimited Holofoil', 'Unlimited', 'Holofoil', 'Normal', 'Reverse Holofoil', '1st Edition Holofoil', '1st Edition']
@@ -71,6 +77,29 @@ def poser(p, o):
     os.replace(p + '.tmp', p)
 
 
+def poser_lignes(p, o):
+    """Un gros dictionnaire, une clé par ligne : d'un mois à l'autre, git ne garde que ce qui change."""
+    with open(p + '.tmp', 'w', encoding='utf8') as f:
+        f.write('{\n' + ',\n'.join(json.dumps(k, ensure_ascii=False) + ':' + json.dumps(o[k], ensure_ascii=False, separators=(',', ':')) for k in sorted(o)) + '\n}\n')
+    os.replace(p + '.tmp', p)
+
+
+def releves(d):
+    return sorted(f[:10] for f in os.listdir(d) if re.fullmatch(r'\d{4}-\d\d-\d\d\.json\.xz', f))
+
+
+def releve_lire(d, j):
+    with lzma.open(os.path.join(d, j + '.json.xz'), 'rt', encoding='utf8') as f:
+        return json.load(f)
+
+
+def releve_poser(d, j, o):
+    p = os.path.join(d, j + '.json.xz')
+    with open(p + '.tmp', 'wb') as f:
+        f.write(lzma.compress(json.dumps(o, separators=(',', ':')).encode(), preset=6))
+    os.replace(p + '.tmp', p)
+
+
 def prendre(u):
     b = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
     time.sleep(0.2)
@@ -86,35 +115,71 @@ def dates(jusqua):
     return l
 
 
-def relever(d):
-    import tempfile, py7zr
+def mois_avant(j, n):
+    """Le même jour, n mois plus tôt ; le 31 devient le 30, ou le 28."""
+    a, m = int(j[:4]), int(j[5:7]) - n
+    while m < 1:
+        a, m = a - 1, m + 12
+    return f'{a}-{m:02d}-{min(int(j[8:]), calendar.monthrange(a, m)[1]):02d}'
+
+
+def deballer(a, t):
+    """Les prix des deux catégories, dans le dossier t. 7-Zip s'il est là (c'est le cas chez GitHub), sinon py7zr."""
+    if shutil.which('7z'):
+        subprocess.run(['7z', 'x', '-y', '-o' + t, a, '-ir!*/3/*/prices', '-ir!*/85/*/prices'], check=True, stdout=subprocess.DEVNULL)
+    else:
+        import py7zr
+        with py7zr.SevenZipFile(a) as z:
+            z.extract(path=t, targets=[x for x in z.getnames() if re.fullmatch(r'[\d-]+/(3|85)/\d+/prices', x)])
+
+
+def archive(d, j):
+    """Les prix d'un jour, pris une seule fois."""
+    if j in releves(d):
+        return
+    out = {INT: {}, JA: {}}
+    with tempfile.TemporaryDirectory() as t:
+        a = os.path.join(t, 'a.7z')
+        with open(a, 'wb') as f:
+            f.write(prendre(f'https://tcgcsv.com/archive/tcgplayer/prices-{j}.ppmd.7z'))
+        deballer(a, t)
+        for c in out:
+            racine = os.path.join(t, j, c)
+            for g in sorted(os.listdir(racine)) if os.path.isdir(racine) else []:
+                p = os.path.join(racine, g, 'prices')
+                if not re.fullmatch(r'\d+', g) or os.path.islink(p) or not os.path.isfile(p):
+                    continue
+                with open(p, encoding='utf8') as f:
+                    for x in json.load(f).get('results') or []:
+                        if x.get('marketPrice') is not None:
+                            out[c].setdefault(g, {}).setdefault(str(x['productId']), {})[x['subTypeName']] = x['marketPrice']
+    if len(out[INT]) < 150:
+        raise SystemExit(f'{j} : archive incomplète ({len(out[INT])} séries), rien gardé')
+    releve_poser(d, j, out)
+    print(j, {c: len(out[c]) for c in out}, flush=True)
+
+
+def relever(d, frais=False, forcer=False):
     os.makedirs(d, exist_ok=True)
     hier = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
     for j in dates(hier):
-        if os.path.exists(os.path.join(d, f'j_{j}.json')):
-            continue
-        out = {INT: {}, JA: {}}
-        with tempfile.TemporaryDirectory(dir=d) as t:
-            a = os.path.join(t, 'a.7z')
-            with open(a, 'wb') as f:
-                f.write(prendre(f'https://tcgcsv.com/archive/tcgplayer/prices-{j}.ppmd.7z'))
-            with py7zr.SevenZipFile(a) as z:
-                n = [x for x in z.getnames() if re.fullmatch(r'[\d-]+/(3|85)/\d+/prices', x)]
-                z.extract(path=t, targets=n)
-            for x in n:
-                _, c, g, _ = x.split('/')
-                with open(os.path.join(t, x), encoding='utf8') as f:
-                    for p in json.load(f).get('results') or []:
-                        if p.get('marketPrice') is not None:
-                            out[c].setdefault(g, {}).setdefault(str(p['productId']), {})[p['subTypeName']] = p['marketPrice']
-        poser(os.path.join(d, f'j_{j}.json'), out)
-        print(j, {c: len(out[c]) for c in out}, flush=True)
-    dernier = lire(d, f'j_{dates(hier)[-1]}.json')
+        archive(d, j)
+    if frais:
+        age = (datetime.date.fromisoformat(hier) - datetime.date.fromisoformat(releves(d)[-1])).days
+        if age >= FRAIS or (forcer and age):
+            for j in [hier] + [mois_avant(hier, n) for _, n in PERIODES]:
+                archive(d, j)
+        else:
+            print(f'Le dernier relevé a {age} jour(s) : pas de prix plus frais à prendre.')
+    dernier = releve_lire(d, releves(d)[-1])
     produits = lire(d, 'produits.json', {})
     for c in (INT, JA):
-        poser(os.path.join(d, f'groups_{c}.json'), json.loads(prendre(f'https://tcgcsv.com/tcgplayer/{c}/groups')))
+        groupes = json.loads(prendre(f'https://tcgcsv.com/tcgplayer/{c}/groups'))
+        poser(os.path.join(d, f'groups_{c}.json'), groupes)
+        # La liste d'une série neuve se complète pendant des semaines : elle se relit jusqu'à quatre mois après la sortie.
+        jeunes = {str(g['groupId']) for g in groupes['results'] if g['publishedOn'][:10] >= mois_avant(hier, 4)}
         for g in dernier[c]:
-            if f'{c}/{g}' in produits:
+            if f'{c}/{g}' in produits and g not in jeunes:
                 continue
             l = []
             for p in json.loads(prendre(f'https://tcgcsv.com/tcgplayer/{c}/{g}/products'))['results']:
@@ -122,15 +187,15 @@ def relever(d):
                 if 'Number' in x or 'Rarity' in x:
                     l.append([p['productId'], p['name'], x.get('Number', ''), x.get('Rarity', '')])
             produits[f'{c}/{g}'] = l
-    poser(os.path.join(d, 'produits.json'), produits)
+    poser_lignes(os.path.join(d, 'produits.json'), produits)
     for l in ('fr', 'ja'):
         poser(os.path.join(d, f'sets_{l}.json'), json.loads(prendre(f'https://api.tcgdex.net/v2/{l}/sets')))
-    # Les noms français des cartes, set par set, une seule fois chacun (les sets A1, B2… sont ceux du jeu mobile).
+    # Les noms français des cartes, set par set, une seule fois quand ils sont complets (les sets A1, B2… sont ceux du jeu mobile).
     noms = lire(d, 'noms_fr.json', {})
     for x in lire(d, 'sets_fr.json'):
-        if x['id'] not in noms and not re.match(r'(?:[AB]\d|P-)', x['id']):
+        if len(noms.get(x['id'], ())) < x['cardCount']['total'] * 0.9 and not re.match(r'(?:[AB]\d|P-)', x['id']):
             noms[x['id']] = {c['localId']: c['name'] for c in json.loads(prendre(f"https://api.tcgdex.net/v2/fr/sets/{x['id']}")).get('cards', [])}
-    poser(os.path.join(d, 'noms_fr.json'), noms)
+    poser_lignes(os.path.join(d, 'noms_fr.json'), noms)
 
 
 # ── CALCULER ──────────────────────────────────────────────────────────────
@@ -162,9 +227,12 @@ def pct(a, b):
 
 
 def calculer(d):
-    jours = sorted(f[2:12] for f in os.listdir(d) if re.fullmatch(r'j_[\d-]+\.json', f))
-    prix = {j: lire(d, f'j_{j}.json') for j in jours}
+    jours = releves(d)
+    prix = {j: releve_lire(d, j) for j in jours}
     fin = jours[-1]
+    # Un par mois, plus le dernier : la courbe et les séries neuves comptent en mois, un relevé pris à la main au milieu les fausserait.
+    pleins = [j for j in jours if j in dates(fin)]
+    mensuels = pleins + ([fin] if fin not in pleins else [])
     produits = {k: {str(p[0]): p[1:] for p in v} for k, v in lire(d, 'produits.json').items()}
     par_nom = {mots(e[1]): e[0] for e in extensions()}
     fr = {cle_set(x['id']): x['name'] for x in lire(d, 'sets_fr.json')}
@@ -172,10 +240,7 @@ def calculer(d):
     ja = {x['id'].lower(): x['id'] for x in lire(d, 'sets_ja.json')}
 
     def il_y_a(n):
-        a, m = int(fin[:4]), int(fin[5:7]) - n
-        while m < 1:
-            a, m = a - 1, m + 12
-        c = f'{a}-{m:02d}-{JOUR}'
+        c = mois_avant(fin, n)
         return c if c in prix else None
 
     vu = {}
@@ -242,7 +307,7 @@ def calculer(d):
         return [pct(sum(x for _, x, _ in P), sum(y for *_, y in P)), round((st.median(r) - 1) * 100) if len(r) >= 5 else None, len(P)]
 
     def debut(c):
-        return next(j for j in jours if prix[j][c])
+        return next(j for j in mensuels if prix[j][c])
 
     def periodes(l, c):
         o = {}
@@ -256,7 +321,7 @@ def calculer(d):
         """Mois par mois, ce que valaient les cartes d'alors pour 100 aujourd'hui. Chaque point est comparé DIRECTEMENT
         au dernier relevé : enchaîner les mois un à un ferait dériver l'indice (+123 % au lieu de +186 % pour Wizard)."""
         o = []
-        for j in jours:
+        for j in mensuels:
             P = [t for s in l if j >= debut(c) and installee(s, j) for t in paires(s['c'], s['g'], j, fin)]
             o.append(round(100 * sum(x for _, x, _ in P) / sum(y for *_, y in P), 1) if len(P) >= 15 else None)
         return o
@@ -278,10 +343,10 @@ def calculer(d):
         for s in l:
             if s['sortie'] <= debut(c):
                 continue
-            i0 = next((i for i, j in enumerate(jours) if installee(s, j) and len(relevé(j, c, s['g'])) >= 40), None)
+            i0 = next((i for i, j in enumerate(pleins) if installee(s, j) and len(relevé(j, c, s['g'])) >= 40), None)
             for n in (1, 3, 6, 12):
-                if i0 is not None and i0 + n < len(jours):
-                    b = bilan([s], jours[i0], jours[i0 + n])
+                if i0 is not None and i0 + n < len(pleins) and mois_avant(pleins[i0 + n], n)[:7] == pleins[i0][:7]:
+                    b = bilan([s], pleins[i0], pleins[i0 + n])
                     if b:
                         neuf[n].append(b[0])
         langues[nom]['neuves'] = {n: [round(st.median(v)), sum(x < 0 for x in v), len(v)] for n, v in sorted(neuf.items()) if len(v) >= 4}
@@ -289,7 +354,11 @@ def calculer(d):
     # Les cartes : leurs pourcentages, et les palmarès.
     cartes, tetes = {}, {'int': {}, 'ja': {}}
     bons = {(s['c'], s['g']): s for s in series}
-    voisin = lambda j, n: jours[jours.index(j) + n] if 0 <= jours.index(j) + n < len(jours) else None
+    def voisin(j, n):
+        """Le relevé d'avant ou d'après, à dix jours au moins : plus près, il ne confirmerait rien."""
+        lim = (datetime.date.fromisoformat(j) + datetime.timedelta(days=10 * n)).isoformat()
+        l = [x for x in jours if (x <= lim if n < 0 else x >= lim)]
+        return (l[-1] if n < 0 else l[0]) if l else None
     def confirme(c, g, p, j, v):
         """Le relevé voisin raconte-t-il la même chose ? (Une hausse de plus de 67 % en un seul mois attend donc le mois suivant.)"""
         for n in (-1, 1):
@@ -318,11 +387,37 @@ def calculer(d):
             l.sort(key=lambda x: -x[0])
             tetes[lang][k] = {'haut': l[:15], 'bas': [x for x in l[::-1] if x[0] < 0][:10], 'n': len(l), 'hausse': sum(x[0] > 0 for x in l)}
         langues[lang]['cartes'] = tetes[lang]
+    avant, avant_c = lire(SORTIE, 'tendances.json', {}), lire(SORTIE, 'tendances-cartes.json', {})
+    neuf_t, neuf_c = {'maj': fin, 'jours': mensuels, **langues, 'fr': avant.get('fr')}, {'maj': fin, 'c': cartes}
+    controler(avant, avant_c, neuf_t, neuf_c)
     os.makedirs(SORTIE, exist_ok=True)
-    avant = lire(SORTIE, 'tendances.json', {})
-    poser(os.path.join(SORTIE, 'tendances.json'), {'maj': fin, 'mois': [j[:7] for j in jours], **langues, 'fr': avant.get('fr')})
-    poser(os.path.join(SORTIE, 'tendances-cartes.json'), {'maj': fin, 'c': cartes})
-    print(len(series), 'séries,', sum(len(x) for x in cartes.values()), 'cartes')
+    poser(os.path.join(SORTIE, 'tendances.json'), neuf_t)
+    poser(os.path.join(SORTIE, 'tendances-cartes.json'), neuf_c)
+    print(f'Relevé du {fin} :', len(series), 'séries,', sum(len(x) for x in cartes.values()), 'cartes')
+
+
+def controler(avant, avant_c, t, c):
+    """Rien ne se publie si le résultat est amputé ou impossible : l'appli garde alors les tendances d'avant."""
+    ko = []
+    if avant and t['maj'] < avant['maj']:
+        ko.append(f"plus ancien que l'actuel ({t['maj']} contre {avant['maj']})")
+    for l in ('int', 'ja'):
+        if len(t[l]['epoques']) < 9:
+            ko.append(f"{l} : {len(t[l]['epoques'])} époques")
+        if avant and len(t[l]['series']) < 0.9 * len(avant[l]['series']):
+            ko.append(f"{l} : {len(t[l]['series'])} séries, il y en avait {len(avant[l]['series'])}")
+        for e in t[l]['epoques']:
+            if not e['p']['m1'] or not e['p']['a1']:
+                ko.append(f"{l}, {e['nom']} : pas de chiffre sur un mois ou un an")
+            if any(x and not -90 < x[0] < 2000 for x in e['p'].values()):
+                ko.append(f"{l}, {e['nom']} : chiffre impossible")
+        if not t[l]['cartes'].get('m1', {}).get('n'):
+            ko.append(f'{l} : palmarès vide')
+    n, n0 = (sum(len(x) for x in (y.get('c') or {}).values()) for y in (c, avant_c))
+    if n < 0.9 * n0:
+        ko.append(f'{n} cartes, il y en avait {n0}')
+    if ko:
+        raise SystemExit('Contrôle refusé, rien de publié :\n- ' + '\n- '.join(ko))
 
 
 # ── LA MESURE FRANÇAISE ───────────────────────────────────────────────────
@@ -347,4 +442,10 @@ def fr_ebay(depot):
 
 
 if __name__ == '__main__':
-    {'relever': relever, 'calculer': calculer, 'fr': fr_ebay}[sys.argv[1]](sys.argv[2])
+    quoi, reste = sys.argv[1], sys.argv[2:]
+    if quoi == 'fr':
+        fr_ebay(reste[0])
+    elif quoi == 'calculer':
+        calculer(RELEVES)
+    else:
+        relever(RELEVES, frais=quoi == 'frais', forcer='forcer' in reste)
