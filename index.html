@@ -29591,12 +29591,13 @@ function renderFinPrevision(enCours){
   const el=document.getElementById('finPrevision'); if(!el)return; const p=enCours?finPrevisionLue():null;
   if(!p){ el.innerHTML=''; return; }
   const nomMois=FIN_MOIS_NOMS[+td().slice(5,7)-1].toLowerCase(), E=tdEsc, li=(a,b,c)=>`<div class="fp-l"><span>${a}</span><b class="${c||''}">${b}</b></div>`;
-  if(p.vide){ el.innerHTML=`<div class="fin-section-lbl">FIN ${nomMois.toUpperCase()}</div><div class="fin-box clo-p">La prévision se fera quand le mois dernier et un autre seront saisis pour « ${E(p.compte)} ».</div>`; return; }
+  const titre=dit=>finTitre('finPrevision',`${E(p.compte.toUpperCase())}, FIN ${nomMois.toUpperCase()}`,dit);
+  if(p.vide){ el.innerHTML=`${titre('pas encore de prévision')}<div class="fin-box clo-p">La prévision se fera quand le mois dernier et un autre seront saisis pour « ${E(p.compte)} ».</div>`; return; }
   const oeil=[...p.nouveaux.map(x=>`Nouveau prélèvement : <b>${E(x.nom)}</b>, ${finEur2(-x.montant)}, depuis ${FIN_MOIS_NOMS[+x.depuis.slice(5)-1].toLowerCase()}`),
     ...p.hausses.map(x=>`<b>${E(x.nom)}</b> a augmenté : ${finEur2(-x.de)} → ${finEur2(-x.a)}`),
     ...p.hauts.map(x=>`<b>${E(x.cat)}</b> : ${finEur0(x.v)}, contre ${finEur0(x.hab)} d'habitude à cette date`),
     ...p.absents.map(x=>`<b>${E(x.nom)}</b>, attendu vers le ${x.jour}, n'est pas passé`)];
-  el.innerHTML=`<div class="fin-section-lbl">FIN ${nomMois.toUpperCase()}</div><div class="fin-box"><div class="fp-2"><div><div class="fin-box-hdr"><span class="fin-box-ttl">${E(p.compte.toUpperCase())}</span><span class="fin-box-aide">saisi jusqu'au ${jvDateFr(p.dernier)}</span></div>
+  el.innerHTML=`${titre(`≈ ${finEur0(p.fin)}${oeil.length?` · ${oeil.length} point${oeil.length>1?'s':''} à voir`:''}`)}<div class="fin-box"><div class="fp-2"><div><div class="fin-box-hdr"><span class="fin-box-aide">saisi jusqu'au ${jvDateFr(p.dernier)}</span></div>
       <div class="fp-v ${p.fin<0?'r':''}">≈ ${finEur0(p.fin)}</div><div class="clo-p">entre ${finEur0(p.bas)} et ${finEur0(p.haut)}, selon les ${p.nMois} derniers mois</div>${oeil.map(x=>`<div class="fp-o">${x}</div>`).join('')}</div>
       <div>${li('Solde actuel',finEur0(p.solde))}${p.attendus.map(x=>li(`${E(x.nom)} <em>vers le ${x.jour}</em>`,finEurS(x.montant),x.montant>0?'g':'r')).join('')}${li('Dépenses courantes <em>d\'ici la fin du mois</em>',finEurS(-p.courant),'r')}</div></div></div>`;
 }
@@ -29745,7 +29746,7 @@ function finBilan(depenses){
   return {rent,dep,parCat,mois};
 }
 // Une section repliée garde son titre et l'essentiel ; ton choix est retenu.
-const LS_FIN_PLIS='kanban_fin_plis', FIN_PLIE={finPatri:1,finMilestone:1};
+const LS_FIN_PLIS='kanban_fin_plis', FIN_PLIE={finPrevision:1,finPatri:1,finMilestone:1};
 const finPlis=()=>{ try{ return {...FIN_PLIE,...JSON.parse(localStorage.getItem(LS_FIN_PLIS)||'{}')}; }catch(e){ return {...FIN_PLIE}; } };
 function finTitre(id,titre,dit){ const p=!!finPlis()[id]; document.getElementById(id).classList.toggle('plie',p);
   return `<button type="button" class="fin-section-lbl fin-pli" aria-expanded="${!p}" onclick="finPlier('${id}')"><span>${titre}</span><em>${dit}</em></button>`; }
@@ -31863,7 +31864,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.20.0';
+const APP_VERSION='v2.21.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

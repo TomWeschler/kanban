@@ -218,6 +218,12 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.21.0** (25/12/2026), serveur inchangé (version 12, collée) : rien à recoller. Demandé le 25/12/2026.
+- **Finances, Tableau** : le compte courant (prévision de fin de mois) est replié, une ligne avec le solde prévu et le nombre de points à voir. Ouvert une fois, il le reste (`FIN_PLIE`).
+- **Bourse** : le screener est le premier onglet, et la page s'ouvre dessus à chaque lancement, sur la dernière séance. Sans signal ce jour-là, un lien élargit aux cinq dernières.
+- **Graphique** : le Cipher B est sous les cours pour toutes les règles, dessiné comme sur TradingView (deux vagues, flux d'argent vert ou rouge, points aux croisements, vifs en zone extrême). Il se retire dans « Indicateurs », et ce choix est retenu jusqu'au changement de règle.
+- Passe complète : 29 suites, 2 775 vérifications, aucun échec.
+
 **Publié en v2.20.0** (25/12/2026). **Serveur version 12 : à recoller et à redéployer** (elle contient la 11, donc les cours de bourse). Le chat dans l'appli (demandé le 25/12/2026).
 - **Bouton 💬 en haut**, ou touche **J** : la conversation du bot, avec ses boutons, ses photos, « / », la réponse à un message précis. À côté de la page sur ordinateur, plein écran sur téléphone. La page Jarvis et la barre « Écris une phrase » y envoient leurs questions.
 - **Un seul bot** : l'appli envoie `{type:'chat'}` à l'application web, `chatter` fait passer le message par le même code que Telegram (`ecouter`, `traiterBouton`), et seule la sortie change (`svCanal`, `consigner`). Rien à écrire deux fois : une phrase apprise au bot marche des deux côtés.
