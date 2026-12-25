@@ -218,6 +218,17 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.19.0** (25/12/2026). **Serveur version 11 : à recoller et à redéployer** pour recevoir les cours. Page Bourse (demandé le 25/12/2026 : fusion de BoursOmega et CryptOmega).
+- **Argent → Bourse** (touche G puis V), quatre onglets. **Portefeuille** : ordres, courtage, TTF, dividendes et divisions calculés, comparaison à un ETF CAC 40, stop suiveur de chaque position, net après prélèvements sociaux. **Screener** : signaux des dernières séances, avec le passé de la règle sur l'action. **Graphique** : chandeliers, volume, dix indicateurs, opérations de la règle et ordres notés. **Backtest** : 2007 à aujourd'hui, 137 actions, réglages, comparaison des huit règles.
+- **Fichiers** : `bourse/moteur.js` (calculs : page, Worker, Node), `bourse/page.js`, `bourse/page.css`, `bourse/graph.js` (Lightweight Charts 5.4.0 de TradingView, Apache 2.0 : garder le logo), `bourse/valeurs.json` (écrit par `outils/bourse/valeurs.py`). Chargés à la première ouverture.
+- **Cours** : Yahoo Finance, sans clé, par le serveur (`coursBourse`) ; gardés sur l'appareil (IndexedDB `kanban-bourse`), jamais dans le dépôt public. Secours : `outils/bourse/cours.py`, puis « Charger un fichier de cours ».
+- **Règles** : Cipher B (entrée de CryptOmega, stop suiveur 2,5 ATR), Supertrend, moyennes, MACD, repli RSI 2, cassure, Bollinger, Ichimoku.
+- **Vérifié par un second calcul indépendant** (Python) sur les vrais cours : 2 262 opérations, deux portefeuilles et la ligne « marché », sans écart.
+- **Constat** : avec leurs réglages d'origine et 0,5 % de courtage, aucune des huit règles ne bat le marché (8,0 % par an, équipondéré, biais du survivant compris ; ETF CAC 40 : 5,3 % depuis 2008). Meilleure : cassure, 3,8 %. Cipher B : −15,5 %. Les frais font l'essentiel de l'écart ; les réglages lents s'en approchent (cassure 120/60 : 10,0 %, mais 7,1 contre 7,3 sur la seconde moitié : rien de prouvé).
+- **À tenir à jour** : la composition du SBF 120 (chaque trimestre) et la liste de la TTF (chaque décembre), dans `outils/bourse/valeurs.py`.
+- **Jamais essayé en vrai** : la réponse de Yahoo aux adresses de Google.
+- **Reste** : relire BoursOmega (Java) et CryptOmega (C#), restés sur le PC ; alertes de signaux par Telegram ; ordres importés d'un relevé.
+
 **Publié en v2.18.0** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Fonctions transverses aux sujets (demandé le 25/12/2026).
 - **Chercher partout** (loupe ou « / ») : s'ajoutent les cartes, dépenses, abonnements, séances, repas, japonais et échanges avec Jarvis. Plusieurs mots dans le désordre, le plus proche d'abord, la phrase où le mot se trouve, huit lignes par sujet. Ce qui n'a pas été ouvert dans la session se lit en arrière-plan. Une date (« 24/12 », « hier », « lundi ») ouvre la journée. NBA et crypto n'y sont pas.
 - **Une journée** (la date en haut d'Aujourd'hui, la recherche, un journal) : journal, tâches, séance, habitudes, corps, repas, argent, japonais, concentration, notes, cartes, décisions ; un jour futur montre ce qui est prévu. ‹ ›, choix d'une date, « Un an avant ».

@@ -263,6 +263,18 @@ tout de suite, ce qu'il a retenu compris. Ce qui est déjà parti dans une quest
 
 Il raisonne en familles de dépenses et en montants. Il ne conseille aucun titre, et ce n'est pas un avis fiscal.
 
+## Les cours de bourse
+
+La page **Bourse** a besoin des cours, et Yahoo Finance ne laisse pas une page web les lire. Le serveur
+(version 11) les demande donc à sa place : dans la page, **Télécharger les cours**. Vingt ans de séances
+arrivent une fois, puis seulement les jours neufs à chaque ouverture. Il faut l'étape 1 bis.
+
+- Ce qui part chez Yahoo : des symboles d'actions et une date. Ni tes ordres, ni tes montants.
+- Les cours restent sur l'appareil. Tes ordres sont dans ton classeur, onglet `bourse_ordres`.
+- Yahoo n'a pas de service officiel gratuit : il peut refuser les adresses de Google (« 429 ») ou changer.
+  La voie de secours marche sans serveur : `python3 outils/bourse/cours.py` sur un ordinateur, puis dans
+  la page, **⋯ → Charger un fichier de cours**.
+
 ## Étape 3 — Google Health (facultatif, sans serveur)
 
 Pas, sommeil et poids arrivent seuls dans la page **Mesures**, avec ce que ta montre donne en plus : les phases
