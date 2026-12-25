@@ -19,8 +19,9 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | Tu veux | Tu écris | Il répond |
 |---|---|---|
 | **Noter** | `payer la cantine vendredi 18h` · `rappelle-moi dans 2 h de sortir le linge` · `mangé 3 œufs et du riz` · `poids 82,4` · `note : …` | tout de suite |
-| **Voir** | `bonjour` · `j'ai quoi demain ?` · `et lundi ?` · `ma semaine` · `toutes mes tâches` · `ma séance` · `mon assiette` · `mes objectifs` · `mes habitudes` | tout de suite |
+| **Voir** | `bonjour` · `j'ai quoi demain ?` · `et lundi ?` · `ma semaine` · `toutes mes tâches` · `ma séance` · `mon assiette` · `ma nuit` · `mes objectifs` · `mes habitudes` | tout de suite |
 | **Changer** | `c'est fait pour la cantine` · `décale le dentiste à jeudi 10h` · `reporte tout à demain` · `supprime le rendez-vous` | tout de suite |
+| **Tenir** | `mon cap` · `change mon cap` | tout de suite |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
 | **À la salle** | `je commence ma séance` · `séance à 18h30` | tout de suite, un mouvement à la fois |
@@ -46,6 +47,28 @@ Quelques réflexes :
 
 Ce qui reste dans l'appli : créer un objectif, remplir ton profil et ta fiche, ouvrir l'accès à tes
 finances, faire les exercices de japonais.
+
+## Les messages du matin et du soir
+
+**Le matin**, à 7 h 30 : ta nuit, une phrase qui change chaque jour, tes trois priorités, la séance et ce qui mérite
+ton attention. La phrase est écrite par Claude à partir de tes données. Elle compte pour une demande par jour et
+se coupe dans ⋯ → **Jarvis** (« Mot du matin »). Sans elle, ou s'il répond trop tard, le bot en tire une de ce
+qui s'est passé la veille, jamais la même deux jours de suite.
+
+**Le soir**, à 21 h : ce que la journée a été, tes habitudes et ton humeur à toucher du doigt, les priorités de
+demain, et une question qui change. Ta réponse va dans la note du jour, avec la question. Si rien n'est coché,
+il te demande ce qui a pris la place, au plus une fois tous les trois jours :
+
+- *le temps* : une seule tâche pour demain ;
+- *l'énergie* : l'heure à laquelle te coucher ;
+- *pas clair* : tu écris le premier geste, il devient une tâche ;
+- *un imprévu* : c'est noté, rien d'autre ;
+- *j'ai avancé, sans cocher* : les boutons pour rattraper.
+
+**Le cap.** Trois habitudes au plus, pendant deux semaines. Le soir, il ne te demande que celles-là. À la fin, il te
+dit ce que tu as tenu et ce qui a bougé pendant ce temps : sommeil, pas, humeur, tâches.
+
+**Les objectifs.** Quand un délai arrive au bout, il demande une fois quoi en faire : atteint, trois mois de plus, ou en pause.
 
 ## Les photos
 
@@ -242,9 +265,11 @@ Il raisonne en familles de dépenses et en montants. Il ne conseille aucun titre
 
 ## Étape 3 — Google Health (facultatif, sans serveur)
 
-Pas, sommeil et poids arrivent seuls dans la page **Mesures**, et une séance vue par ta
-montre se propose sur la page **Séance**. C'est l'appli qui les
-lit, en lecture seule ; les étapes 1 et 2 ne sont pas nécessaires.
+Pas, sommeil et poids arrivent seuls dans la page **Mesures**, avec ce que ta montre donne en plus : les phases
+de la nuit, le pouls au repos, la variabilité du cœur, la respiration, la température et l'effort. La page a trois
+vues : **Aujourd'hui**, **Hier** et **Semaine**. Le coach s'en sert pour alléger une séance après une mauvaise nuit.
+Une séance vue par ta montre se propose sur la page **Séance**. C'est l'appli qui lit, en lecture seule ;
+les étapes 1 et 2 ne sont pas nécessaires.
 
 1. **Activer l'API.** Dans la console Google Cloud, choisis le projet de l'appli
    (numéro `43084703914`), puis **API et services** → **Bibliothèque** →
@@ -272,6 +297,24 @@ téléphone. En mode « Test », cet autre compte doit aussi être utilisateur t
 
 Une valeur saisie à la main n'est jamais remplacée. Ces points sont des mesures comme
 les autres : si l'assistant est branché, il les reçoit aussi.
+
+### Tes nuits dans le message du matin (facultatif)
+
+L'appli ne lit ta montre que quand tu l'ouvres. Pour que la nuit soit déjà dans le message de 7 h 30, le serveur
+peut la lire lui-même. Il faut l'étape 1 bis (l'application web).
+
+**Cette partie n'a jamais été essayée en vrai**, seulement avec un Google imité. Si elle coince, tout le reste marche sans elle.
+
+1. Console Google Cloud, même projet → **Google Auth Platform** → **Clients** → le client « Application Web » de l'appli.
+   Sous **URI de redirection autorisés**, ajoute l'adresse de ton application web, celle qui finit par `/exec`, et enregistre.
+2. Sur la même page, crée ou copie le **code secret du client**.
+3. Dans l'éditeur Apps Script : **Paramètres du projet** → **Propriétés du script** → ajoute `GOOGLE_SECRET` avec ce
+   code. Nulle part ailleurs : ni ici, ni dans une conversation.
+4. **Audience** : l'application doit être « En production ». En mode « Test », Google ferme l'accès au bout de sept jours.
+5. Écris `relie ma santé` au bot et ouvre le lien qu'il te donne.
+
+`/etat` dit ensuite « Santé : lue par moi ». Pour arrêter, retire l'accès sur
+[myaccount.google.com/connections](https://myaccount.google.com/connections) : le bot te le dit et s'arrête là.
 
 ## Mettre à jour
 

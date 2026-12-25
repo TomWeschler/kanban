@@ -14,7 +14,7 @@
 // De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
 // budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
 // restreint à certains projets.
-const SV_VERSION='9';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos
+const SV_VERSION='10';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -114,7 +114,7 @@ function donnees(){
   const cap=opsDe(ops,'cap').pop(), points=pointsVus(ops); if(cap)c.cap=cap.fin?null:{de:cap.de,ids:cap.ids};
   return {cfg:c,ops,priorites:prio,jours:saJoursDe(santeVue(ops),points),taches:tachesVues(c,ops),
     habitudes:lire('habits').filter(h=>h.active!=='FALSE'),coches:cochesVues(ops),
-    objectifs:derniers(lire('goals'),'id').filter(g=>g.status!=='__deleted__'),
+    objectifs:derniers(lire('goals'),'id').filter(g=>g.status!=='__deleted__').map(g=>opsDe(ops,'objectif').filter(o=>String(o.id)===String(g.id)).reduce((a,o)=>Object.assign({},a,o.statut?{status:o.statut}:{},o.date?{target_date:o.date}:{}),g)),
     seances:seancesVues(ops),faites:faitesVues(ops),repas:repasVus(ops),
     mesures:derniers(lire('metric_defs'),'key').filter(m=>m.active!=='FALSE'),points,
     papiers:derniers(lire('papiers'),'id').filter(p=>p.statut!=='supprime'&&p.statut!=='clos'),
@@ -144,7 +144,7 @@ function alertes(d,auj){
   d.proches.forEach(p=>{ if(p.anniversaire){ const n=anniversaire(p.anniversaire,auj); if(n&&n.dans<=7)push('anniv.'+p.id,n.dans<=1?1:2,`🎂 ${p.nom} : anniversaire ${n.dans===0?"aujourd'hui":n.dans===1?'demain':'dans '+n.dans+' jours'}${n.age?` (${n.age} ans)`:''}`); }
     const cad=+p.cadence||0; if(cad&&p.dernier){ const e=jvEcart(p.dernier,auj); if(e>=cad)push('proche.'+p.id,3,`${p.nom} : pas de nouvelles depuis ${pluriel(e,'jour')}`); } });
   d.objectifs.filter(g=>g.status==='active'&&g.target_date).forEach(g=>{ const e=jvEcart(auj,g.target_date), a=avancement(g);
-    if(e>=0&&e<=30&&a<60)push('objectif.'+g.id,e<=7?1:2,`Objectif « ${g.title} » : ${a} % à ${pluriel(e,'jour')} de l'échéance`); });
+    if(e>=0&&e<=30&&a<60)push('objectif.'+g.id,e<=1?1:2,`Objectif « ${g.title} » : ${a} % à ${pluriel(e,'jour')} de l'échéance`); });
   // Un cap en cours : on ne parle que de lui. Et plusieurs habitudes en sommeil ne font qu'une ligne.
   const cap=capEtat(d.cfg.cap,d.habitudes,d.coches,auj,seulementLe), dort=[]; d.habitudes.filter(h=>!cap||cap.fini).forEach(h=>{ let du=0,fait=0; for(let i=1;i<=14;i++){ const j=jvPlus(auj,-i); if(!seulementLe(h.frequency,j))continue; du++; if(d.coches.some(c=>c.habit_id===h.id&&c.date===j))fait++; }
     if(du>=4&&!fait)dort.push(h); });
@@ -187,7 +187,7 @@ function angle(d,auj,p,al,doux){ const hier=jvPlus(auj,-1), H=journee(d,hier), j
   else{ const g=H.taches.filter(t=>+t.importance>=4)[0]; if(g)plus('elan',46,[`Hier, tu as réglé ${cite(g)}.${x?` Au tour de ${cite(x)}.`:''}`]); }
   d.habitudes.filter(h=>h.frequency==='daily').forEach(h=>{ let n=0; while(n<400&&cochee(d,h,jvPlus(hier,-n)))n++; if([7,14,21,30,50,75,100,150,200,300,365].indexOf(n)>=0)plus('serie',n>20?72:66,[`« ${h.title} » : ${n} jours de suite.`]); });
   if((d.habitudes.length||d.taches.length)&&[1,2,3].every(i=>vide(journee(d,jvPlus(auj,-i)))))plus('vide',57,x?[`Trois jours sans rien de coché. On repart petit : dix minutes sur ${cite(x)}.`,`Une seule chose aujourd'hui, et la journée compte : ${cite(x)}.`,`Les derniers jours ont filé. ${cite(x)}, dix minutes, et c'est reparti.`]:['Trois jours sans rien de coché. Une petite chose aujourd\'hui, la plus simple.']);
-  const g=d.objectifs.filter(o=>o.status==='active'&&o.target_date>=auj&&!al.some(a=>a.id==='objectif.'+o.id)).sort((a,b)=>a.target_date.localeCompare(b.target_date))[0];
+  const g=d.objectifs.filter(o=>o.status==='active'&&o.target_date>=auj&&!(jvEcart(auj,o.target_date)<=30&&avancement(o)<60)).sort((a,b)=>a.target_date.localeCompare(b.target_date))[0];
   if(g){ const e=jvEcart(auj,g.target_date), q=e===0?'c\'est aujourd\'hui':e<=60?`dans ${pluriel(e,'jour')}`:`pour le ${jvDateFr(g.target_date,auj).replace(/^le /,'')}`, a=avancement(g); plus('objectif',e<=30?50:e<=120?30:20,[`Objectif « ${g.title} » : ${a} %, ${q}. Qu'est-ce qui le ferait bouger aujourd'hui ?`,`« ${g.title} », ${q} : tu en es à ${a} %. Un petit pas aujourd'hui ?`]); }
   const r=d.taches.filter(t=>!t.completed_at&&!t.blocked_by&&(+t.snoozes||0)>=3).sort((a,b)=>b.snoozes-a.snoozes)[0];
   if(r)plus('traine',dodo&&u&&dodo>=u.m?56:42,[`${cite(r)} a été repoussée ${r.snoozes} fois. Dix minutes ce matin suffisent pour l'entamer.`,`${cite(r)}, repoussée ${r.snoozes} fois : la faire, la découper ou y renoncer, mais aujourd'hui.`],{tache:String(r.id)});
@@ -224,6 +224,8 @@ function brief(tout,auj,vus){
   const hier=jvPlus(auj,-1), sh=d.seances.filter(s=>s.date===hier&&!/repos/i.test(s.type)&&!d.faites.some(f=>f.date===hier&&f.status))[0]; if(sh){ const le=jourLibre(d,auj,hier); L.push('',`🏃 Hier, « ${html(sh.title||sh.type)} » : faite ?`); B.push([{text:'✅ Faite hier',callback_data:'s:done:'+hier}].concat(le?[{text:'→ '+jvDateFr(le,auj),callback_data:`m:${hier}:${le}`}]:[])); }
   const pes=jvJourSem(auj)===1&&aPeser(d,auj); if(pes)L.push('','⚖️ La pesée du lundi : réponds-moi juste le chiffre.');
   const lec=lire('jarvis_demandes').filter(o=>o.type==='jp_lecon'&&o.date===auj&&o.reponse&&o.etat!=='echec').pop(); if(lec)L.push(`🎌 Leçon prête : ${html((jsonDe(lec.reponse,{})||{}).titre||'japonais')}`);
+  // Les retards déjà nommés dans les priorités ne se redisent pas ; quand il en reste, voici comment repartir net.
+  const tard=reste.filter(t=>t.due_date<auj).length; al=tard?al.map(a=>a.id==='retard'?Object.assign({},a,{texte:`${tard>1?tard+' autres tâches':'Une autre tâche'} en retard. « Reporte tout à ${jvDateFr(jvReprise(auj),auj).split(' ')[0]} », et tu repars net.`}):a):al.filter(a=>a.id!=='retard');
   if(al.length){ L.push('','⚠️ <b>À surveiller</b>'); al.slice(0,4).forEach(a=>L.push('• '+html(a.texte))); if(al.length>4)L.push(`• et ${al.length-4} de plus dans l'appli`); }
   return {texte:L.join('\n'),boutons:boutonsTaches(p.liste).concat(B,lec?[[{text:'🎌 Lire la leçon',callback_data:'w:'+lec.id}]]:[]),alertes:al.slice(0,4),sur:sq&&sq.id,pesee:pes,angle:an&&an.id}; }
 function apresBrief(b){ if(b.sur)voir(b.sur,{long:true}); if(b.pesee)poser('pesee',Date.now()); }
@@ -298,11 +300,20 @@ function gesteCap(p,auj){ const deb=minutesDe(heureQuil())<1080?auj:jvPlus(auj,1
   if(!l.length)return 'Choisis-en au moins une'; const h=donnees().habitudes.filter(x=>l.indexOf(String(x.id))>=0); noterOp('cap',{de:deb,ids:l}); poser('capChoix',null); dire(`🧭 C'est parti ${deb===auj?'aujourd\'hui':'demain'}, pour deux semaines :\n${h.map(x=>'• '+html(x.title)).join('\n')}\n\nChaque soir, un bouton par habitude. À la fin, je te dis ce qui a changé.`); return '🧭 Cap posé'; }
 function bilanCap(d,auj){ const e=capEtat(d.cfg.cap,d.habitudes,d.coches,auj,seulementLe); if(!e||!e.fini)return false; const ef=capEffets(pistes(d,auj),d.cfg.cap);
   dire(`🧭 <b>Cap terminé : ${e.fait} sur ${e.du}</b>\n${e.l.map(x=>`• ${html(x.titre)} : ${x.fait} sur ${x.du}`).join('\n')}${ef.length?'\n\n<b>Pendant ces deux semaines</b>\n'+ef.map(x=>'• '+html(x.texte)).join('\n'):''}\n\n${e.fait>=e.du*0.8?'Tenu. Tu peux garder celles-là et en ajouter, ou passer à d\'autres.':e.fait>=e.du*0.4?'À moitié tenu : la version plus petite de chacune tiendrait sans doute mieux.':'Ça n\'a pas pris. Une seule habitude, toute petite, serait un meilleur départ.'}`,[[{text:'Deux semaines de plus',callback_data:'C:re'},{text:'En changer',callback_data:'C:go'}],[{text:'Faire une pause',callback_data:'C:fin'}]]); poser('capBilan',e.de); return true; }
+// Un objectif arrivé au bout de son délai se tranche en un doigt, au lieu d'alerter puis de disparaître.
+function plusTard(j,n){ const m=+j.slice(5,7)-1+n, a=+j.slice(0,4)+Math.floor(m/12), k=m%12+1; let q=+j.slice(8); while(!jvValide(a,k,q))q--; return jvIso(a,k,q); }
+function finObjectif(d,auj){ const dit=jsonDe(prop('objDit'),{}), g=d.objectifs.filter(o=>{ if(o.status!=='active'||!jourOk(o.target_date)||dit[o.id]===o.target_date||('O:90:'+o.id).length>60)return false; const e=jvEcart(auj,o.target_date); return e<=1&&e>=-30; }).sort((a,b)=>a.target_date.localeCompare(b.target_date))[0]; if(!g)return false;
+  const e=jvEcart(auj,g.target_date), q=e===1?'arrive à échéance demain':e===0?'arrivait à échéance aujourd\'hui':e===-1?'devait être tenu pour hier':`devait être tenu pour le ${jvDateFr(g.target_date,auj).replace(/^le /,'')}`;
+  dire(`🎯 <b>« ${html(g.title)} » ${q}</b>\nTu en es à ${avancement(g)} %. On en fait quoi ?`,[[{text:'✓ Atteint',callback_data:'O:fait:'+g.id},{text:'+ 3 mois',callback_data:'O:90:'+g.id},{text:'En pause',callback_data:'O:pause:'+g.id}]]);
+  dit[g.id]=g.target_date; Object.keys(dit).forEach(k=>{ if(jvEcart(dit[k],auj)>60)delete dit[k]; }); poser('objDit',JSON.stringify(dit)); return true; }
+function gesteObjectif(p,auj){ const id=p.slice(2).join(':'), g=donnees().objectifs.filter(o=>String(o.id)===id)[0]; if(!g)return 'Objectif introuvable'; if(g.status!=='active')return 'Déjà tranché';
+  if(p[1]==='fait'){ noterOp('objectif',{id,statut:'done'}); return '🎉 Atteint'; } if(p[1]==='pause'){ noterOp('objectif',{id,statut:'paused'}); return 'En pause'; }
+  const le=plusTard(g.target_date>auj?g.target_date:auj,3); noterOp('objectif',{id,date:le}); return '→ '+jvDateFr(le,auj); }
 function envoyer(moment){
   const auj=aujourdhui(), d=donnees(), vus=jsonDe(prop('vus'),{});
   const m=moment==='matin'?brief(d,auj,vus):moment==='midi'?pointMidi(d,auj,vus,heureQuil()):cloture(d,auj);
   if(m){ dire(m.texte,m.boutons); marquerVues(m.alertes,auj); apresBrief(m); if(m.angle)angleDit(m.angle,auj); if(m.sur)angleDit('sq.'+m.sur,auj); if(m.bloque)poser('bloque',auj); if(m.cap)poser('capDit',auj);
-    if(moment==='soir'){ const c=d.cfg.cap; if(c&&prop('capBilan')!==c.de)bilanCap(d,auj); apresCloture(m,auj); } }
+    if(moment==='soir'){ const c=d.cfg.cap; if(!(c&&prop('capBilan')!==c.de&&bilanCap(d,auj)))finObjectif(d,auj); apresCloture(m,auj); } }
   return !!m; }
 
 // ── Telegram ──
@@ -346,7 +357,10 @@ const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu
 • <i>point du dimanche</i> : une question à la fois, dix minutes
 
 <b>Voir</b>, tout de suite
-• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>toutes mes tâches</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>mes objectifs</i>
+• <i>j'ai quoi demain ?</i> · <i>ma semaine</i> · <i>toutes mes tâches</i> · <i>ma séance</i> · <i>mon assiette</i> · <i>ma nuit</i> · <i>mes objectifs</i>
+
+<b>Tenir</b>
+• <i>mon cap</i> : trois habitudes, deux semaines, et rien d'autre à cocher
 
 <b>Changer</b>
 • <i>c'est fait pour la cantine</i> · <i>décale le dentiste à jeudi 10h</i> · <i>supprime le rendez-vous</i>
@@ -677,6 +691,7 @@ function agir(data,auj){ const p=data.split(':'); let rep='';
     else if(p[0]==='H'){ const j=jourOk(p[2])&&p[2]<=auj?p[2]:auj; noterOp('mesure',{cle:'humeur',valeur:+p[1],date:j}); rep=`${(SV_HUMEUR.filter(x=>x[1]===+p[1])[0]||['🙂'])[0]} Humeur : ${p[1]}/10`; }
     else if(p[0]==='B')rep=bloque(p[1],jourOk(p[2])?p[2]:auj);
     else if(p[0]==='C')rep=gesteCap(p,auj);
+    else if(p[0]==='O')rep=gesteObjectif(p,auj);
     else if(p[0]==='p'){ noterOp('priorites',{date:p[1],ids:p[2].split(',')}); rep='🎯 Gardées pour demain'; }
     else if(p[0]==='x')rep=annulerOp(p[1]);
     else if(p[0]==='o'){ if(!carnets(lire('jarvis_ops'),auj).some(x=>x.id===p[1]))rep='Déjà effacé'; else{ noterOp('oubli',{id:p[1]}); rep='Effacé'; } }

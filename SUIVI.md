@@ -187,3 +187,14 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Tâche planifiée « Jarvis » : consigne remise au texte de `serveur/assistant.md` (section « Les photos »).
 - Passe complète : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, finances 75, confort 67, japonais 52, jarvis 51, quotidien 48, coeur 45, assistant 41, carnets 32, lienweb 29, vivant 27, cartesconseil 25, maj 23, curseur 20, lignesvides 20, financesformat 8, serveur 464. S'y ajoutent 44 600 messages et photos au hasard sans erreur, et le passage de la version 2 à la 9.
 - **Jamais essayé en vrai** : les photos (Telegram, lien, lecture par Claude), la séance guidée et le point du dimanche. Tout est joué sur un Google, un Telegram et un Claude imités.
+
+**Publié en v2.13.0** (25/12/2026), serveur en version 10, à coller une seule fois : il contient toutes les versions depuis la 2.
+- **Mesures** : vues Aujourd'hui, Hier et Semaine. Lus en plus dans Google Health : phases de la nuit, pouls au repos, variabilité du cœur, respiration, température, effort. Chaque valeur se compare à l'habitude des quatre dernières semaines.
+- **Coach** : une nuit qui s'écarte nettement de l'habitude allège ou déplace la séance ; Claude reçoit quatorze jours et les signes relevés.
+- **Message du matin** : une phrase de Claude (type `mot`, une demande par jour, à couper dans ⋯ → Jarvis), sinon une phrase tirée des données (`angle`), jamais la même deux jours de suite. Les redites ont été retirées.
+- **Message du soir** : ce que la journée a été, habitudes et humeur en un doigt, une question qui change, et « qu'est-ce qui a pris la place ? » quand rien n'est coché, au plus tous les trois jours.
+- **Le cap** : trois habitudes au plus, deux semaines, puis un bilan. Constat de départ : le point faible n'est pas le nombre de fonctions, c'est la saisie.
+- **Objectifs** : au bout du délai, une question en un doigt (atteint, trois mois de plus, en pause), opération `objectif`.
+- Corrigé : les liens des photos utilisaient `c`, un paramètre que Google garde pour lui ; elles auraient échoué. C'est `m` maintenant.
+- **Jamais essayé en vrai** : la lecture de Google Health par le serveur (facultative, `relie ma santé`), les photos, la séance guidée, le point du dimanche, le mot du matin.
+- Passe complète : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, finances 75, confort 67, japonais 52, jarvis 51, quotidien 48, coeur 45, assistant 41, sante 39, carnets 32, lienweb 29, vivant 28, cartesconseil 25, maj 23, curseur 20, lignesvides 20, financesformat 8, serveur 541. En plus, 52 000 messages et messages du matin ou du soir tirés au hasard sans erreur, et le passage de la version 2 à la 10 rejoué avec les deux codes.

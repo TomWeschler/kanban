@@ -78,6 +78,10 @@ chk('la séance du bot est notée avec ses charges et son ressenti',v[0]&&/82\.5
 v=await p.evaluate(async j=>[await JV_OPS.proche({id:'4'},{id:'pr1',date:j}),await JV_OPS.proche({id:'5'},{id:'pr1',date:j}),await JV_OPS.proche({id:'6'},{id:'inconnu',date:j})],jour(0));
 chk('des nouvelles prises d\'un proche se notent dans sa fiche',v.join()==='nouvelles prises,,'&&F('proches')[0][5]===jour(0)&&F('proches')[0][1]==='Mamie',[v,F('proches')]);
 
+// Un objectif tranché dans Telegram
+await p.evaluate(()=>loadGoals()); v=await p.evaluate(async j=>[await JV_OPS.objectif({id:'7'},{id:'main',date:j}),await JV_OPS.objectif({id:'8'},{id:'main',date:j}),await JV_OPS.objectif({id:'9'},{id:'main',statut:'effacer'}),await JV_OPS.objectif({id:'9'},{id:'inconnu',statut:'done'}),await JV_OPS.objectif({id:'9'},{id:'enf',statut:'done'})],jour(90));
+chk('un objectif repoussé ou atteint depuis Telegram s\'écrit, une fois',v.join()==='objectif repoussé,,,,objectif atteint'&&g('main')[9]===jour(90)&&g('main')[8]==='active'&&g('enf')[8]==='done'&&g('enf')[6]==='100'&&g('enf')[4]==='Repeindre la cuisine',[v,g('main'),g('enf')]);
+
 // 4. Le formulaire garde les nouvelles sources
 await p.evaluate(()=>loadGoals()); for(const [t,rempli,att] of [['seances',async()=>p.fill('#gfSrcN','2'),/"t":"seances","n":2/],['epargne',async()=>{ await p.fill('#gfSrcAn',String(an)); await p.fill('#gfSrcA','5000'); },/"t":"epargne".*"a":5000/],['jlpt',async()=>p.selectOption('#gfSrcK','N3'),/"t":"jlpt","k":"N3"/],['enfants',async()=>{},/"t":"enfants"/]]){
   await p.evaluate(()=>openGoalModal('main')); await attendre(p,120); await p.selectOption('#gfSrc',t); await rempli(); await p.evaluate(()=>saveGoal()); await attendre(p,400); chk('formulaire : '+t,att.test(g('main')[14]),g('main')[14]); }
