@@ -250,7 +250,7 @@ console.log('=== 5 bis. CE QUE JARVIS A LU SUR UNE CAPTURE ===');
     await ANNUL[0].fn(); await att(200); out.defait=(JSON.stringify(FS.rows)===FS0)+'|'+et();
     return out;
   },[SIMULE('fr_FR',false)]);
-  chk('Une capture lue : ses opérations attendent, rien n\'est écrit dans le fichier',o.vide===''&&/3 opérations/.test(o.dit)&&o.fichier&&/4 opérations lues/.test(o.bande)&&/Compta : 3 opérations à placer/.test(o.signal),JSON.stringify([o.dit,o.bande,o.signal]));
+  chk('Une capture lue : ses opérations attendent, rien n\'est écrit dans le fichier',o.vide===''&&/3 opérations/.test(o.dit)&&o.fichier&&/4 opérations à placer/.test(o.bande)&&/Compta : 3 opérations à placer/.test(o.signal),JSON.stringify([o.dit,o.bande,o.signal]));
   chk('...la même demande deux fois : rien de plus ; une capture qui en recouvre une autre : seulement ce qui est nouveau',o.redit===''&&o.n===4&&/une opération/.test(o.double),JSON.stringify([o.redit,o.n,o.double]));
   chk('...« annule » retire celles de cette capture, pas les autres',/retirées/.test(o.annule)&&/Boulangerie:attente,Pokemon Center:attente,Salaire:attente,Boulangerie:jete/.test(o.apresAnnule),o.apresAnnule);
   chk('L\'aperçu : le type repris du fichier quand le commerçant y est, sinon le doute en gras',o.bloc.split('\n').join(' ; ')==='01/09/2026 | Pokémon | -120,4 | Pokémon | Compte Courant | ; 08/09/2026 | Boulangerie | -4,2 |  | Compte Courant | gras ; 25/09/2026 | Salaire | 3210,5 | Salaire | Assurance Vie |',o.bloc);

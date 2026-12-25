@@ -3585,7 +3585,7 @@ body,body *{font-family:var(--font-body)}
   <div class="pg-bg" id="todayBg"></div>
   <div class="td-wrap">
     <div class="td-hdr" id="tdDate"></div>
-    <form class="cap" onsubmit="capValider(event)"><input type="text" id="capIn" oninput="capApercu()" placeholder="Écris une phrase : payer la cantine vendredi 18h !!" autocomplete="off" aria-label="Ajouter en une phrase"><button class="cap-b" title="Ranger (Entrée)">＋</button><div class="cap-a" id="capAp" aria-live="polite"></div></form>
+    <form class="cap" onsubmit="capValider(event)"><input type="text" id="capIn" oninput="capApercu()" onfocus="capApercu()" onblur="capApercu()" placeholder="Écris une phrase : payer la cantine vendredi 18h !!" autocomplete="off" aria-label="Ajouter en une phrase"><button class="cap-b" title="Ranger (Entrée)">＋</button><div class="cap-a" id="capAp" aria-live="polite"></div></form>
     <div id="tdClo"></div>
     <div id="sysBox"></div>
     <div class="td-pills" id="tdPills"></div>
@@ -4139,7 +4139,7 @@ body,body *{font-family:var(--font-body)}
       <div class="fin-imp-aide">Colle le bloc préparé par le skill « maj-finances » : une ligne par dépense,
         <code>Date | Description | Montant | Type | Compte | gras</code>. Chaque ligne se place à sa date dans l'onglet Finances ; rien ne s'écrit avant « Placer ».
         Avec <code>remplace</code> en dernière colonne, la ligne corrige celle du fichier de même date et de même montant au lieu de s'ajouter.</div>
-      <div class="fin-imp-lu">Lues sur tes captures. Corrige un nom, choisis un type : la prochaine opération du même commerçant les reprendra.</div><datalist id="finTypes"></datalist>
+      <div class="fin-imp-lu">Lues en photo ou écrites en une phrase. Corrige un nom, choisis un type : la prochaine opération du même commerçant les reprendra.</div><datalist id="finTypes"></datalist>
       <div class="fin-imp-saisie">
         <textarea id="finImpTxt" rows="6" spellcheck="false" placeholder="08/09/2026 | Pokemon | =-9-3,5-7 | Pokémon | Compte Courant |&#10;25/09/2026 | Salaire | 2500 | Salaire | Compte Courant |&#10;25/09/2026 | Impôts |  | Impôts | Compte Courant |" oninput="finImpApercuBientot()"></textarea>
         <button class="btn-nav out" onclick="finImpColler()" title="Lire le presse-papiers">📋 Coller</button>
@@ -13107,20 +13107,50 @@ document.addEventListener('visibilitychange',jvPasse);
 setInterval(jvPasse,180000);
 
 // ── Une phrase, rangée au bon endroit ──
-const capLire=txt=>jvPhrase(txt,{auj:td(),min:new Date().getHours()*60+new Date().getMinutes(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
+// Ce que l'appli range en plus du serveur : une dépense, des nouvelles d'un
+// proche, une idée de cadeau. Le doute profite à la tâche : « payer 45 € »
+// reste une chose à faire, « payé 45 € cantine » est une dépense.
+function capPlus(txt){
+  const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim(), p=jvPlat(brut); let m; if(!brut||discretOn||/[?#@]|!!/.test(brut))return null;
+  const fin=t=>brut.slice(brut.length-t.length), propre=t=>t.replace(/^[\s,:]+|[\s,:.]+$/g,'').replace(/^./,c=>c.toUpperCase());
+  // La date, si elle termine la phrase : « hier », « lundi », « le 12/12 ».
+  const dater=t=>{ const w=t.split(' '); for(let n=Math.min(4,w.length-1);n>0;n--){ const j=jourLire(w.slice(-n).join(' ')); if(j)return j>td()?null:[w.slice(0,-n).join(' '),j]; } return [t,td()]; };
+  const proche=t=>{ const k=chNorm(t), l=FICHES.proches.T.lignes, e=l.filter(x=>chNorm(x.nom)===k); if(e.length)return e.length===1?e[0]:null; const f=l.filter(x=>chNorm(x.nom).split(' ')[0]===k); return f.length===1?f[0]:null; };
+  if((m=/^(?:idees? (?:de )?)?cadeau (?:pour )?(.+?)\s*:\s*(.+)$/.exec(p))){ const x=proche(brut.slice(p.indexOf(m[1],p.indexOf('cadeau')+6)).slice(0,m[1].length)); return x&&{type:'cadeau',id:x.id,nom:x.nom,titre:propre(fin(m[2]))}; }
+  if((m=/^(?:j'ai )?(?:vu|appele|parle (?:a|avec)|eu|dine avec|dejeune avec|eu des nouvelles de) (.+)$/.exec(p))){ const d=dater(fin(m[1])), x=d&&proche(d[0].replace(/\s+au t[eé]l[eé]phone$/i,'')); if(x)return {type:'nouvelles',id:x.id,nom:x.nom,titre:x.nom,date:d[1]}; }
+  const N="(\\d{1,6}(?:[.,]\\d{1,2})?)", EU="\\s*(€|euros?\\b)", OU="(?:(?:chez|aux?|a la|a|pour|en|du|de la|de) )?";
+  const verbe=(/^(?:j['’]ai )?(d[ée]pens[ée]|d[ée]pense|payé|réglé|acheté|reçu)\b/i.exec(brut)||/^(?:j['’]ai )?(d[ée]pens[ée]|payé|réglé|acheté|reçu)(?=[\s:])/i.exec(brut)||[])[0], reste=verbe?fin(p.slice(verbe.length)).replace(/^[\s:]+/,''):brut, q=jvPlat(reste);
+  let mt=null, quoi='';
+  if((m=new RegExp('^(?:de )?'+N+'(?:'+EU+')?\\s+'+OU+'(.+)$').exec(q))){ if(!m[2]&&!(verbe&&(/[.,]/.test(m[1])||/^d/i.test(verbe))))return null; mt=m[1]; quoi=reste.slice(reste.length-m[3].length); }
+  else if(verbe&&(m=new RegExp('^'+OU+'(.+?)\\s+(?:pour |a )?'+N+EU+'(\\s.+)?$').exec(q))){ mt=m[2]; const i=q.length-m[0].length+m[0].indexOf(m[1]); quoi=reste.slice(i,i+m[1].length)+(m[4]?reste.slice(reste.length-m[4].length):''); }
+  if(mt===null)return null;
+  const d=dater(quoi); if(!d||!d[0].trim()||(!verbe&&new RegExp('\\b('+JV_JOURS.join('|')+'|demain)\\b').test(jvPlat(quoi))))return null;
+  const v=fcNb(mt); return v?{type:'depense',titre:propre(d[0]),montant:/re[çc]u$/i.test(verbe||'')?v:-v,date:d[1]}:null;
+}
+const capTache=txt=>jvPhrase(txt,{auj:td(),min:new Date().getHours()*60+new Date().getMinutes(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
+const capLire=txt=>capPlus(txt)||capTache(txt);
 function capResume(r){
+  if(r.type==='depense')return `💶 ${r.montant<0?'Dépense':'Recette'} à placer : ${r.titre}, ${eur(Math.abs(r.montant))}, ${jvDateFr(r.date,td())}`;
+  if(r.type==='nouvelles')return `👋 Nouvelles de ${r.nom} : ${jvDateFr(r.date,td())}`;
+  if(r.type==='cadeau')return `🎁 Idée de cadeau pour ${r.nom} : ${r.titre}`;
   if(r.type==='question'&&jvBranche())return `💬 Demander à Jarvis : ${r.texte}`;
   if(r.type==='repas'){ const x=coAliments(r.titre); return `🍽 ${r.titre}${x.items.length?` : ≈ ${x.kcal} kcal, ${x.prot} g de protéines`:' : aliment inconnu'}${x.inconnus.length&&x.items.length?` (pas compté : ${x.inconnus.join(', ')})`:''}`; }
   if(r.type==='note')return `📝 Journal du jour : ${r.titre}`;
   if(r.type==='carnet')return `📒 ${CR_ROLES[r.role]}${r.fin?', '+crJusqua(r.fin,td()):''} : ${r.titre}`;
   if(r.type==='mesure')return `📈 ${r.titre} : ${mesFmt(r.valeur,mesDefs.find(d=>d.key===r.cle))}`;
-  if(r.type==='fait'){ const l=capFaites(r); return l.length===1?`✓ Terminer « ${l[0].title} »`:l.length?`✓ ${l.length} tâches correspondent : précise`:'Aucune tâche ouverte ne correspond'; }
+  if(r.type==='fait'){ const l=capFaites(r), h=l.length?null:capHabitude(r); if(h)return `✓ Habitude faite : ${h.title}`; return l.length===1?`✓ Terminer « ${l[0].title} »`:l.length?`✓ ${l.length} tâches correspondent : précise`:'Aucune tâche ouverte ne correspond'; }
   return `➕ ${r.titre} · ${jvDateFr(r.due===null?plusDays(7):r.due,td())}${quandTxt(r)}${r.proj?' · '+r.proj:''}${r.imp!==3?' · importance '+r.imp:''}${r.rec?' · '+(RECURRENCES.find(x=>x[0]===r.rec)||['',''])[1].toLowerCase():''}`;
 }
 const capFaites=r=>jvTrouver(r.titre,tasks);
+// « fait : étirements » coche l'habitude, si aucune tâche ne porte ce nom et si elle n'est pas déjà cochée.
+const capHabitude=r=>{ if(discretOn)return null; const l=jvTrouver(r.titre,habits.filter(h=>h.active)); return l.length===1&&!habitsLog.some(x=>String(x.habit_id)===String(l[0].id)&&x.date===td())?l[0]:null; };
 // « o » : ce qu'un lien a fixé lui-même (projet, importance, date) l'emporte sur la phrase.
 async function capturer(txt,o={}){
-  const r=capLire(txt); if(r.type==='carnet'&&(o.proj||o.imp||o.due!=null))r.type='tache';
+  let r=capLire(txt); if(o.proj||o.imp||o.due!=null){ if(r.type==='carnet')r.type='tache'; else if(/^(depense|nouvelles|cadeau)$/.test(r.type))r={...capTache(txt),type:'tache'}; }
+  if(r.type==='depense'){ const id='c'+uid(); await FC_PHOTO.mettre({id,date:r.date,libelle:r.titre,nom:r.titre,montant:String(r.montant),compte:'',desc:'',type:'',statut:'attente'}); fcPhotoDire(); renderSignals();
+    offerUndo(capResume(r),async()=>{ await FC_PHOTO.retirer(id); fcPhotoDire(); renderSignals(); }); return {type:'depense'}; }
+  if(r.type==='nouvelles'||r.type==='cadeau'){ const T=FICHES.proches.T, av={...T.trouver(r.id)}, x={...av}; if(r.type==='cadeau')x.idees=[av.idees,r.titre].filter(Boolean).join('\n'); else if(!av.dernier||av.dernier<r.date)x.dernier=r.date;
+    await T.mettre(x); if(curPage==='proches')renderFiches('proches'); renderSignals(); offerUndo(capResume(r),async()=>{ await T.mettre(av); if(curPage==='proches')renderFiches('proches'); renderSignals(); }); return {type:r.type}; }
   if(r.type==='carnet'){ crRetenir(r,txt); return {type:'carnet'}; }
   if(r.type==='question'&&jvBranche()){ const co=coIA()&&(jvVersion()>=8?jvType(r.texte)==='coach_question':coDemande(r.texte)), x=await jvDemander(co?'coach_question':jvType(r.texte),r.texte); if(x&&co)coVue='semaine'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
   if(r.type==='repas'){ const moment=r.moment||coMomentNow(), x=coAliments(r.titre); if(x.inconnus.length&&coIA())return await jvDemander('coach_repas',JSON.stringify({date:td(),moment,texte:r.titre}))&&{type:'repas'};
@@ -13128,6 +13158,7 @@ async function capturer(txt,o={}){
   if(r.type==='note'){ await captureToDaily(r.titre); toast('Ajouté au journal','ok'); return {type:'note',texte:r.titre}; }
   if(r.type==='mesure'){ await mesSaveVal({id:'m'+uid(),date:td(),key:r.cle,value:r.valeur,note:''}); toast(capResume(r),'ok'); renderCurrentPage(); return {type:'mesure'}; }
   if(r.type==='fait'){ const l=capFaites(r); if(l.length===1){ await completeTask(l[0].id); return {type:'fait'}; }
+    const h=l.length?null:capHabitude(r); if(h){ await toggleHabit(h.id); return {type:'fait'}; }
     toast(capResume(r),'info'); return null; }
   const t=await quickAddTask({title:r.type==='question'?r.texte:r.titre,imp:o.imp||r.imp,proj:o.proj||r.proj,due:o.due!=null?o.due:r.due===null?undefined:r.due||'none',rec:r.rec,quand:r.quand,ou:r.ou});
   return {type:'tache',tache:t};
@@ -13137,7 +13168,8 @@ const quandNorm=v=>{ const t=String(v||'').trim(), m=/^(?:à\s*)?(\d{1,2})\s*[h:
 const heureFr=q=>String(q||'').replace(/^0?(\d+):00$/,'$1h').replace(/^0?(\d+):(\d\d)$/,'$1h$2');
 const quandTxt=t=>(t.quand?' · '+heureFr(t.quand):'')+(t.ou?' · '+t.ou:'');
 // La ligne de saisie de la page du jour.
-function capApercu(){ const i=document.getElementById('capIn'), a=document.getElementById('capAp'); if(!i||!a)return; const v=i.value.trim(); a.textContent=v?capResume(capLire(v)):''; }
+function capApercu(){ const i=document.getElementById('capIn'), a=document.getElementById('capAp'); if(!i||!a)return; const v=i.value.trim(); a.textContent=v?capResume(capLire(v)):document.activeElement===i?capExemples():''; }
+function capExemples(){ const p=FICHES.proches.T.lignes[0]; return `Aussi : « payé 12,50 € boulangerie », « vu ${p?p.nom.split(' ')[0]:'Marie'} hier », « idée cadeau ${p?p.nom.split(' ')[0]:'Marie'} : un livre », « mangé 3 œufs », « fait : … », « note : … »`; }
 async function capValider(e){ if(e)e.preventDefault(); const i=document.getElementById('capIn'), v=i.value.trim(); if(!v)return;
   i.value=''; capApercu(); if(!await capturer(v)&&!i.value){ i.value=v; capApercu(); } }
 
@@ -29992,7 +30024,7 @@ const fcPhotos=()=>FC_PHOTO.lignes.filter(x=>x.statut==='attente').sort((a,b)=>a
 const fcLibelle=s=>jvPlat(s).replace(/\b(?:carte|cb|paiement|achat|prlv|sepa|vir(?:ement)?|inst|avoir|du|de|par|en ligne)\b/g,' ').replace(/[^a-z]+/g,' ').trim();
 function fcReconnaitre(x){ const k=fcLibelle(x.libelle), n=fcLibelle(x.nom), su=FC_PHOTO.lignes.filter(y=>y.statut==='place'&&y.desc&&(fcLibelle(y.libelle)===k||fcLibelle(y.nom)===n)&&(+y.montant<0)===(+x.montant<0)).pop(); if(su)return {desc:su.desc,type:su.type,sur:true};
   const m=n.split(' ').filter(w=>w.length>3), t=m.length?fcTx().filter(y=>(y.amount<0)===(+x.montant<0)&&y.cat&&y.cat!=='Autre'&&m.some(w=>fcLibelle(y.desc).split(' ').includes(w))).pop():null; return t?{desc:t.desc,type:t.cat,sur:true}:{desc:x.nom,type:'',sur:false}; }
-function fcPhotoHtml(){ const l=fcPhotos(); if(!l.length)return ''; const s=l.reduce((t,x)=>t+(+x.montant),0); return `<div class="fc-photo"><span>📷 <b>${l.length} opération${l.length>1?'s':''} lue${l.length>1?'s':''} sur tes captures</b>, ${caEur(Math.round(s*100)/100)} en tout.</span><button class="btn-nav" onclick="fcPhotoPlacer()">Voir et placer</button><button class="btn-nav out" onclick="fcPhotoJeter()">Oublier</button></div>`; }
+function fcPhotoHtml(){ const l=fcPhotos(); if(!l.length)return ''; const s=l.reduce((t,x)=>t+(+x.montant),0); return `<div class="fc-photo"><span>📷 <b>${l.length} opération${l.length>1?'s':''} à placer</b>, ${caEur(Math.round(s*100)/100)} en tout.</span><button class="btn-nav" onclick="fcPhotoPlacer()">Voir et placer</button><button class="btn-nav out" onclick="fcPhotoJeter()">Oublier</button></div>`; }
 function fcPhotoDire(){ const el=document.getElementById('fcPhoto'); if(el)el.innerHTML=fcPhotoHtml(); }
 let fcPhotoIds=null;
 function fcPhotoPlacer(){ const l=fcPhotos(); if(!l.length)return; const cpt=x=>{ const c=jvPlat(x.compte); return c&&[...new Set(fcTx().map(y=>y.compte).filter(Boolean))].find(n=>jvPlat(n)===c||jvPlat(n).includes(c)||c.includes(jvPlat(n)))||'Compte Courant'; };
@@ -30430,7 +30462,7 @@ function fcRedessiner(){
   const e=q&&document.getElementById(q); if(!e)return; if(ecrit&&v!=null)e.value=v; e.focus({preventScroll:true});
 }
 function fcSignaux(push){
-  const ph=fcPhotos().length; if(ph)push('fcphoto','orange',`Compta : ${ph} opération${ph>1?'s':''} à placer`,'Lue'+(ph>1?'s':'')+' sur tes captures, dans Telegram.',()=>switchPage('finances'));
+  const ph=fcPhotos().length; if(ph)push('fcphoto','orange',`Compta : ${ph} opération${ph>1?'s':''} à placer`,'Prises en photo ou écrites en une phrase.',()=>switchPage('finances'));
   if(!finDepenses.length||!finComptes.length)return;
   if(FC_ABO.lignes.length)fcAbos().filter(x=>x.encore).forEach(x=>push('fcabo.'+x.cle,'rouge',`${x.nom} : résilié, mais toujours prélevé`,'Le dernier prélèvement est postérieur à ta résiliation.',()=>fcAller('abos')));
   const pl=FC_BIL.lignes.length?fcPlafond(td().slice(0,7)):null; if(pl&&pl.pct>100)push('fcpla.'+td().slice(0,7),'orange','Le plafond du mois est dépassé','Le détail est dans Finances, « Ce mois ».',()=>fcAller('mois'));
@@ -31661,7 +31693,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.17.0';
+const APP_VERSION='v2.18.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
