@@ -79,11 +79,11 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 
 ## I. Tenir l'année 2027 (demandé le 25/12/2026) — v2.25, serveur 15
 Refusé, à ne pas reproposer : un budget lissé au mois ou à la semaine. Les revenus sont irréguliers.
-- [ ] Le poids : tour de taille, un verdict par semaine, une seule chose à changer pendant deux semaines
-- [ ] Les moments difficiles : « j'ai faim », « j'ai craqué » ; un geste, et ce qui revient
-- [ ] La lecture : pages, avance ou retard, ce qui a été retenu et qui est redemandé
-- [ ] La culture générale : une leçon de cinq minutes par jour, des questions qui reviennent
-- [ ] La petite journée (trois gestes), et le silence (une seule question après trois jours)
+- [x] Le poids : tour de taille, un verdict par semaine, une seule chose à changer pendant deux semaines
+- [x] Les moments difficiles : « j'ai faim », « j'ai craqué » ; un geste, et ce qui revient
+- [x] La lecture : pages, avance ou retard, ce qui a été retenu et qui est redemandé
+- [x] La culture générale : une leçon de cinq minutes par jour, des questions qui reviennent
+- [x] La petite journée (trois gestes), et le silence (une seule question après trois jours)
 - [ ] Un seul collage de `Code.gs`, à la fin
 
 Règles du lot : tout écart est noté sans reproche ; un signe de trouble alimentaire renvoie vers un médecin et une ligne d'écoute, rien d'autre. Les quatre onglets (`moments`, `livres`, `lectures`, `revisions`) appartiennent à l'appli ; le serveur passe par l'opération `tenir`.

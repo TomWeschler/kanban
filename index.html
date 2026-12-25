@@ -6108,7 +6108,7 @@ const SR_PALIERS=[1,3,7,16,35,90];
 const srSuite=(x,ok,auj)=>{ const n=ok?(+x.palier||0)+1:0, su=n>=SR_PALIERS.length; return {palier:String(n),prochaine:jvPlus(auj,SR_PALIERS[Math.min(n,SR_PALIERS.length-1)]),statut:su?'su':'ouverte'}; };
 const srDues=(l,auj)=>l.filter(x=>x.statut==='ouverte'&&x.question&&x.prochaine<=auj).sort((a,b)=>a.prochaine.localeCompare(b.prochaine)||(+a.palier||0)-(+b.palier||0));
 // Une réponse tapée, face à l'attendue : les mots qui comptent y sont, à une faute près. Un nombre doit être exact. « ou » sépare deux réponses bonnes.
-function srJuste(dit,attendu){ const mots=t=>jvPlat(t).replace(/(\d)[ .\u00a0\u202f](?=\d{3}\b)/g,'$1').split(/[^a-z0-9]+/).filter(x=>x.length>2&&!/^(?:les|des|une|est|sont|par|pour|dans|avec|sur|que|qui|environ|vers|entre)$/.test(x)||/^\d+$/.test(x)), d=mots(dit); if(!d.length)return false;
+function srJuste(dit,attendu){ const mots=t=>jvPlat(t).replace(/œ/g,'oe').replace(/\b(\d+)(?:er|ere|e|eme)\b/g,'$1').replace(/(\d)[ .\u00a0\u202f](?=\d{3}\b)/g,'$1').split(/[^a-z0-9]+/).filter(x=>x.length>2&&!/^(?:les|des|une|est|sont|par|pour|dans|avec|sur|que|qui|environ|vers|entre)$/.test(x)||/^\d+$/.test(x)), d=mots(dit); if(!d.length)return false;
   const pres=(a,b)=>{ if(a===b||a.replace(/s$/,'')===b.replace(/s$/,''))return true; if(/\d/.test(a+b)||a.length<5||Math.abs(a.length-b.length)>1)return false; let i=0,j=0,e=0; while(i<a.length&&j<b.length){ if(a[i]===b[j]){ i++; j++; continue; } if(++e>1)return false; if(a.length>b.length)i++; else if(b.length>a.length)j++; else{ i++; j++; } } return e+(a.length-i)+(b.length-j)<=1; };
   return String(attendu).replace(/\([^)]*\)/g,' ').split(/\s+ou\s+|\s*\/\s*/).some(r=>{ const m=mots(r); return m.length>0&&m.every(w=>d.some(x=>pres(x,w))); }); }
 const CU_THEMES={histoire:['🏛','Histoire'],sciences:['🔬','Sciences'],arts:['🎨','Arts et lettres'],economie:['📈','Économie']};
@@ -32332,7 +32332,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.24.0';
+const APP_VERSION='v2.25.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

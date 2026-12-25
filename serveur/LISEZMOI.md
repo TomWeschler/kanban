@@ -25,6 +25,11 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | **Objectifs et habitudes** | `repousse l'objectif lire 12 livres à 2028` · `mets l'habitude étirements en pause jusqu'au 15 janvier` · `reprends les étirements` | tout de suite |
 | **La bourse** | `cours de LVMH` · `signaux` · `mes stops` · `bilan bourse` · `bilan bourse de novembre` | tout de suite |
 | **Tenir** | `mon cap` · `change mon cap` | tout de suite |
+| **Le poids** | `poids 82,4` · `tour de taille 92` · `mon verdict` | tout de suite |
+| **Un moment difficile** | `j'ai faim` · `j'ai envie de sucre` · `j'ai craqué` | tout de suite, un seul geste |
+| **Lire** | `nouveau livre : Sapiens, 500 pages` · `lu 12 pages` · `page 143` · `j'ai fini Sapiens` · `retenu : …` · `mes livres` | tout de suite |
+| **Apprendre** | `ma leçon` · `encore une leçon` · `révise-moi` · `apprends-moi la Révolution française` | tout de suite, une à trois minutes pour un sujet demandé |
+| **Quand rien ne va** | `petite journée` | tout de suite, trois gestes |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
 | **À la salle** | `je commence ma séance` · `séance à 18h30` | tout de suite, un mouvement à la fois |
@@ -85,6 +90,27 @@ il te demande ce qui a pris la place, au plus une fois tous les trois jours :
 dit ce que tu as tenu et ce qui a bougé pendant ce temps : sommeil, pas, humeur, tâches.
 
 **Les objectifs.** Quand un délai arrive au bout, il demande une fois quoi en faire : atteint, trois mois de plus, ou en pause.
+
+## Tenir toute l'année
+
+Il faut la version 15. Rien à régler : tout part de ce que tu écris.
+
+- **Le verdict de la semaine.** Il regarde ta tendance de poids sur les dernières semaines, et ton tour de taille si tu le mesures.
+  Il dit une chose : continuer, ou en changer **une seule**, pendant deux semaines. Le ruban se passe à mi-chemin entre
+  les côtes et la hanche, en fin d'expiration.
+- **Les moments difficiles.** `j'ai faim`, `j'ai craqué` : un geste simple, sans reproche, puis la cause d'un doigt si tu veux.
+  Au bout de quelques fois, il montre ce qui revient : une heure, un jour, une cause. Ce n'est pas un avis médical :
+  si ces moments deviennent fréquents ou te font souffrir, parles-en à ton médecin.
+- **La lecture.** Tes pages avancent le livre en cours et l'objectif de l'année. Une idée `retenu : …` t'est redemandée
+  le lendemain, puis de plus en plus loin.
+- **La leçon du jour.** Cinq minutes d'histoire, de sciences, d'art ou d'économie, et trois questions. Elles reviennent après
+  1, 3, 7, 16, 35 et 90 jours ; une erreur les ramène au lendemain. Les leçons du programme ont été vérifiées avant d'être publiées.
+  Celles que tu demandes (`apprends-moi …`) sont écrites par Claude à la minute : garde un œil critique.
+- **La petite journée.** Trois gestes de cinq minutes, pas de message de midi, un soir court. `journée normale` remet tout.
+- **Le silence.** Après trois jours sans un mot, il ne pose plus qu'une question : « Comment ça va ? ». Une échéance proche passe quand même.
+
+Tout se fait aussi dans l'appli : **Savoir → Culture**, **Sport → Coach**, et la page **Aujourd'hui**.
+Pour ne plus voir la leçon le matin : **Jarvis → réglages → La leçon du jour**.
 
 ## Les photos
 
