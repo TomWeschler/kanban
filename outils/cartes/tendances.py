@@ -445,6 +445,16 @@ def calculer(d):
 
     # Les cartes : leurs pourcentages, et les palmarès.
     cartes, tetes = {}, {'int': {}, 'ja': {}}
+    # Un même numéro porte parfois plusieurs produits : motif Poké Ball, holo « Cosmos », tampon d'avant-première… Seule la carte
+    # ordinaire représente ce numéro : le nom le moins chargé de précisions, puis le prix le plus bas.
+    ordinaires = {}
+    for (c, g), s in cartes_de.items():
+        for p, (_, v) in relevé(fin, c, g).items():
+            nom, num, _ = produits[f'{c}/{g}'][p]
+            q, k = (len(re.findall(r'[(\[]', nom)), v, p), (s, numero(num) or p)
+            if k not in ordinaires or q < ordinaires[k][0]:
+                ordinaires[k] = (q, (c, g, p))
+    ordinaires = {x[1] for x in ordinaires.values()}
     bons = {(s['c'], s['g']): s for s in series}
     def voisin(j, n):
         """Le relevé d'avant ou d'après, à dix jours au moins : plus près, il ne confirmerait rien."""
@@ -463,6 +473,8 @@ def calculer(d):
         lang = 'int' if c == INT else 'ja'
         dates_p = [(k, il_y_a(n)) for k, n in PERIODES] + [('tout', debut(c))]
         for p, (f, v) in relevé(fin, c, g).items():
+            if (c, g, p) not in ordinaires:
+                continue
             nom, num, _ = produits[f'{c}/{g}'][p]
             l = []
             for k, j in dates_p:
@@ -482,6 +494,8 @@ def calculer(d):
         suites, ou = {}, {}
         for (c2, g), s in cartes_de.items():
             for p, (f, v) in relevé(fin, c, g).items() if c2 == c else ():
+                if (c, g, p) not in ordinaires:
+                    continue
                 nom, num, _ = produits[f'{c}/{g}'][p]
                 w = [prix[j][c].get(g, {}).get(p, {}).get(f) or None for j in mens]
                 if max(x or 0 for x in w) >= MINI:
@@ -495,7 +509,7 @@ def calculer(d):
                 continue
             lo, hi, l = trait(w)
             q = [round(y * 100) for y in x[2:]] if x else [None] * 3
-            courbes.setdefault(s, {})[n] = [x[0] if x else None, w[-1], lo, hi, l]
+            courbes.setdefault(s, {})[n] = [x[0] if x else None, w[-1], lo, hi, l, q[1]]
             if x and n in cartes.get(s, {}):
                 cartes[s][n] = cartes[s][n][:5] + [x[0]]
             nb = bin(x[0]).count('1') if x else 0
