@@ -67,5 +67,5 @@ if __name__ == '__main__':
         time.sleep(0.3)
     f = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'cours-%s.json.gz' % datetime.date.today().isoformat())
     with gzip.open(f, 'wt', encoding='utf-8') as s:
-        json.dump({'format': 'bourse-cours', 'le': datetime.date.today().isoformat(), 'cours': L}, s, separators=(',', ':'))
+        json.dump({'format': 'bourse-cours', 'le': datetime.date.today().isoformat(), 'a': int(time.time()), 'cours': L}, s, separators=(',', ':'))
     print('\n%d actions, %.1f Mo : %s' % (len(L), os.path.getsize(f) / 1e6, f))

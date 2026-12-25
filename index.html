@@ -3791,6 +3791,7 @@ body,body *{font-family:var(--font-body)}
 </div>
 
 <!-- CRYPTOBOT PAGE -->
+<div class="page" id="pagebourse"><div id="boPage"></div></div>
 <div class="page" id="pagecrypto">
   <div class="crp-filters" id="crpFilters"></div>
   <div class="crp-banner" id="crpBanner"></div>
@@ -4664,7 +4665,7 @@ const MODAL_FERME={
   sigCfgModal:'closeSigCfg', runLaunchModal:'closeRunLaunch', composeModal:'closeAdpCompose',
   mdHelpModal:'closeMdHelp', emojiModal:'closeEmojiPicker', histModal:'closeHist',
   doneModal:'closeDoneModal', tabModal:'closeTabEd',
-  focusModal:'focusReduire', jvModal:'closeJarvis', cloModal:'closeCloture', fiModal:'closeFiche', jourModal:'jourFermer', cbModal:'closeCorbeille', exModal:'exFermer', voModal:'jpVoitFin',
+  focusModal:'focusReduire', jvModal:'closeJarvis', cloModal:'closeCloture', fiModal:'closeFiche', jourModal:'jourFermer', cbModal:'closeCorbeille', boModal:'boFermer', exModal:'exFermer', voModal:'jpVoitFin',
   caModal:'caFermer', caRevueModal:'caRevueFermer', caVenteModal:'caVenteFermer'
 };
 let modalPile=[], navPas=0;
@@ -10190,7 +10191,7 @@ function setNoteOrder(o){
 const ESPACES=[['jour','Jour',[['board','Board'],['today',"Aujourd'hui"],['habits','Habitudes'],['jarvis','Jarvis'],['review','Revue']]],
   ['forme','Sport',[['seance','Séance'],['sport','Coach']]],
   ['perso','Perso',[['objectifs','Objectifs'],['metrics','Mesures'],['papiers','Papiers'],['proches','Proches']]],
-  ['argent','Argent',[['finances','Finances'],['crypto','Cryptobot'],['cartes','Cartes'],['nba','NBA']]],
+  ['argent','Argent',[['finances','Finances'],['bourse','Bourse'],['crypto','Cryptobot'],['cartes','Cartes'],['nba','NBA']]],
   ['savoir','Savoir',[['brain','Notes'],['jp','日本語']]],
   ['pro','Pro',[['adp','ADP'],['decisions','Décisions']]]];
 // Masquées, pas supprimées : ni au menu, ni dans les cartes et les signaux du
@@ -12503,7 +12504,7 @@ function closeShortcuts(){ modalFerme('scModal'); }
 // lettres, et s'efface au bout de deux secondes (ou à la touche suivante).
 const NAV_G=[['b','board','Board'],['a','today',"Aujourd'hui"],['s','seance','Séance'],['t','sport','Coach'],['n','brain','Notes'],
   ['o','objectifs','Objectifs'],['h','habits','Habitudes'],['c','cartes','Cartes'],['m','metrics','Mesures'],
-  ['f','finances','Finances'],['k','crypto','Cryptobot'],['p','nba','NBA'],['e','papiers','Papiers'],['r','proches','Proches'],['d','decisions','Décisions'],['j','jarvis','Jarvis'],['w','adp','ADP'],['i','jp','日本語']].filter(x=>auMenu(x[1]));
+  ['f','finances','Finances'],['v','bourse','Bourse'],['k','crypto','Cryptobot'],['p','nba','NBA'],['e','papiers','Papiers'],['r','proches','Proches'],['d','decisions','Décisions'],['j','jarvis','Jarvis'],['w','adp','ADP'],['i','jp','日本語']].filter(x=>auMenu(x[1]));
 let gAttente=null;
 function gDebut(){
   gFin();
@@ -12536,7 +12537,7 @@ document.addEventListener('keydown',e=>{
 // quelque chose il fallait deja savoir ou c'etait.
 let cmdItems=[], cmdSel=0;
 const PAGES=[['board','Board'],['today',"Aujourd'hui"],['brain','Notes'],['adp','ADP'],['jp','日本語 Japonais'],['review','Revue'],['metrics','Mesures'],
-             ['objectifs','Objectifs'],['habits','Habitudes'],['seance','Séance du jour'],['sport','Coach'],['finances','Finances'],['crypto','Cryptobot'],
+             ['objectifs','Objectifs'],['habits','Habitudes'],['seance','Séance du jour'],['sport','Coach'],['finances','Finances'],['bourse','Bourse'],['crypto','Cryptobot'],
              ['cartes','Cartes'],['nba','NBA'],['papiers','Papiers'],['proches','Proches'],['decisions','Décisions'],['jarvis','Jarvis']];
 
 function openCmd(){
@@ -13647,6 +13648,16 @@ const FICHES={
 // perdait son contenu dans le classeur. Ce qu'on supprime attend ici trente
 // jours, en entier, puis s'efface pour de bon.
 const CORBEILLE=tableau('corbeille','Corbeille',['id','date','genre','titre','c1','c2','c3','c4','c5','c6','statut','updated_at']);
+// ── La Bourse vit dans bourse/ : trois fichiers, chargés à la première ouverture ──
+// Seuls ses deux onglets sont connus ici, pour que la sauvegarde et la corbeille les voient.
+const BO_ORDRES=tableau('bourse_ordres','Ordres de bourse',['id','date','genre','valeur','quantite','prix','frais','ttf','note','statut','updated_at']);
+const BO_REGLAGES=tableau('bourse_reglages','Réglages de la Bourse',['cle','valeur','updated_at']);
+const chargerScript=u=>new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=u+'?v='+APP_VERSION; s.onload=()=>ok(); s.onerror=()=>{ s.remove(); ko(new Error(u)); }; document.head.appendChild(s); });
+let boPrete=null;
+function bourseOuvrir(){
+  if(!boPrete)boPrete=(async()=>{ const l=document.createElement('link'); l.rel='stylesheet'; l.href='bourse/page.css?v='+APP_VERSION; document.head.appendChild(l); if(typeof BOURSE==='undefined')await chargerScript('bourse/moteur.js'); await chargerScript('bourse/page.js'); })();
+  return boPrete.then(()=>{ if(curPage==='bourse')return boOuvrir(); }).catch(e=>{ boPrete=null; document.getElementById('boPage').innerHTML='<p style="padding:2rem;color:var(--text-mid)">La page n\'a pas pu être chargée. Vérifie la connexion, puis rouvre-la.</p>'; });
+}
 const CB_PART=45000, CB_JOURS=30, CB_COLS=['c1','c2','c3','c4','c5','c6'];
 // Une case de Sheets s'arrête à 50 000 signes. On ne coupe ni sur un blanc (la relecture les rogne) ni au milieu d'un emoji.
 function cbCouper(s){ const l=[]; let a=0; while(a<s.length){ let b=Math.min(s.length,a+CB_PART); while(b<s.length&&b>a+1&&(/\s/.test(s[b-1])||/\s/.test(s[b])||/[\ud800-\udbff]/.test(s[b-1])))b--; l.push(s.slice(a,b)); a=b; } return l; }
@@ -13657,7 +13668,8 @@ const CB_GENRES={
   habitude:['Habitude',async x=>{ if(!habits.some(h=>h.id===x.h.id))habits.push(x.h); const la=new Set(habitsLog.map(l=>l.habit_id+'|'+l.date)); habitsLog.push(...x.l.filter(l=>!la.has(l.habit_id+'|'+l.date))); await Promise.all([saveHabits(),rewriteHabitsLog()]); updateHStats(); }],
   carte:['Carte',async x=>{ if(!cartesLoaded)await loadCartes(); await caSauver([x],'corbeille'); }],
   seance:['Séance',async x=>{ if(!sportLoaded)await loadSportData(); if(sportPlanFor(x.date))throw 'Une autre séance est déjà prévue ce jour-là'; await sportUpsertPlan(x); }]};
-const cbGenre=g=>CB_GENRES[g]||[FICHES[g]?FICHES[g].un.replace(/^./,c=>c.toUpperCase()):'Ligne',async x=>{ await tableaux[g].mettre(x); }];
+const CB_AUTRES={bourse_ordres:['Ordre de bourse',async x=>{ await BO_ORDRES.mettre(x); }]};
+const cbGenre=g=>CB_GENRES[g]||CB_AUTRES[g]||[FICHES[g]?FICHES[g].un.replace(/^./,c=>c.toUpperCase()):'Ligne',async x=>{ await tableaux[g].mettre(x); }];
 function jeter(genre,titre,objet){
   const l=cbCouper(JSON.stringify(objet)); if(l.length>CB_COLS.length)return '';
   const x={id:'c'+uid(),date:td(),genre,titre:String(titre||'').slice(0,200),statut:'jete'}; CB_COLS.forEach((c,i)=>{ x[c]=l[i]||''; }); CORBEILLE.mettre(x); return x.id;
@@ -22763,6 +22775,7 @@ function switchPage(name){
   if(name==='sport'||name==='seance')renderSportPage();
   if(name==='jp'){applyPageWallpaper('jpBg',randomWallpaper());renderJp();jpOuvrir();jvSync();jvGuetter();}
   if(name==='cartes')renderCartes();
+  if(name==='bourse')bourseOuvrir();
   if(name==='nba')renderNba();
   if(name==='adp'){applyPageWallpaper('adpBg',randomWallpaper());renderAdp();}
   if(estFiche(name))renderFiches(name);

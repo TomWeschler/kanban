@@ -228,10 +228,11 @@ function backtest(U,opt,avance){
 // Ce que rend le serveur : {id, j0, dj, o, h, l, c, v, div, spl, p, t, g}. La
 // séance en cours n'est pas une bougie : elle n'a pas clôturé, un signal lu
 // dessus disparaîtrait peut-être le soir. Son prix reste, à part, en « direct ».
-function deballer(p){
+// Fermée à 17 h 30, à 14 h les 24 et 31 décembre, ou parce que le jour est passé.
+function deballer(p,maintenant){
   const j=[]; let d=p.j0; (p.dj||[]).forEach(x=>{ d+=x; j.push(d); });
   const r={id:p.id,j,o:[...p.o],h:[...p.h],l:[...p.l],c:[...p.c],v:[...p.v],div:p.div||[],spl:p.spl||[],direct:p.p>0&&p.t?{prix:p.p,t:p.t}:null};
-  if(p.t){ const x=p.t+(p.g||3600), jt=Math.floor(x/86400), m=Math.floor((x%86400)/60); if(j.length&&j[j.length-1]===jt&&m<17*60+30)['j','o','h','l','c','v'].forEach(k=>r[k].pop()); }
+  if(p.t){ const x=p.t+(p.g||3600), jt=Math.floor(x/86400), m=Math.floor((x%86400)/60), jn=Math.floor(((maintenant||Date.now()/1000)+(p.g||3600))/86400), fin=/-12-(24|31)$/.test(versIso(jt))?14*60:17*60+30; if(j.length&&j[j.length-1]===jt&&jn===jt&&m<fin)['j','o','h','l','c','v'].forEach(k=>r[k].pop()); }
   return r; }
 // Ajoute les séances neuves. Si les jours communs ne coïncident plus, l'action a
 // été divisée depuis : toute l'histoire est à relire, et on le dit (null).
@@ -261,7 +262,9 @@ function compte(ordres,serie,opt){
   const verser=(m,j,imp)=>{ T.cash+=m; T.verse+=m; if(imp)T.implicite+=m; flux.push([j,-m]); return m; };
   cal.forEach((j,t)=>{ let f=0;
     // Un dividende va à qui détenait l'action la veille du détachement.
-    pos.forEach((o,id)=>{ const s=S.get(id); if(!s)return; s.div.forEach(d=>{ if(d[0]>o.vu&&d[0]<=j){ const m=d[1]*o.q; if(opt.dividendes!==false&&!manuels.some(x=>x.x.valeur===id&&x.j>=d[0]-3&&x.j<=d[0]+60)){ T.cash+=m; T.divs+=m; o.divs+=m; } } }); o.vu=j; });
+    pos.forEach((o,id)=>{ const s=S.get(id); if(!s)return; s.div.forEach(d=>{ if(d[0]>o.vu&&d[0]<=j){ const m=d[1]*o.q; if(opt.dividendes!==false&&!manuels.some(x=>x.x.valeur===id&&x.j>=d[0]-3&&x.j<=d[0]+60)){ T.cash+=m; T.divs+=m; o.divs+=m; } } });
+      // Une action gratuite pour dix : on ne détient que des titres entiers, le reste est payé en espèces.
+      (s.spl||[]).forEach(d=>{ if(!(d[0]>o.vu&&d[0]<=j))return; const c1=coefficient(s,d[0]), reels=o.q/c1, rompu=reels-Math.floor(reels+1e-6); if(rompu<1e-6||rompu>=reels)return; const q=rompu*c1; let i=0; while(i+1<s.n&&s.j[i+1]<=d[0])i++; T.cash+=q*s.c[i]; T.realise+=q*s.c[i]-o.cout*q/o.q; o.cout-=o.cout*q/o.q; o.q-=q; }); o.vu=j; });
     while(k<L.length&&L[k].j<=j){ const {x}=L[k++], g=x.genre, q0=+x.quantite||0, px=+x.prix||0, fr=+x.frais||0, tt=+x.ttf||0;
       if(g==='depot'){ f+=verser(px,j); continue; }
       if(g==='retrait'){ T.cash-=px; T.retire+=px; flux.push([j,px]); f-=px; if(T.cash<-0.005)f+=verser(-T.cash,j,true); continue; }
@@ -275,6 +278,10 @@ function compte(ordres,serie,opt){
     if(avant+f>0.005)p*=v/(avant+f); part[t]=p; avant=v; });
   const valeur=val[val.length-1]||0, positions=[...pos].map(([id,o])=>{ const px=dernier.get(id)||0, v=o.q*px; return {id,q:o.q,pru:o.cout/o.q,cout:o.cout,prix:px,valeur:v,gain:v-o.cout,pc:o.cout?v/o.cout-1:0,divs:o.divs,de:o.de}; }).sort((a,b)=>b.valeur-a.valeur);
   return Object.assign(T,{valeur,positions,ventes,alertes,flux,cal:Int32Array.from(cal),val,versements:verse,part,gain:valeur+T.retire-T.verse,tri:tri([...flux,[cal[cal.length-1],valeur]])}); }
+// Le stop suiveur d'une position : où il est, ou quand il a été touché. Comme dans
+// le backtest, il part de l'entrée et ne redescend jamais. Au-delà de soixante
+// séances, on le reprend de là : un vieux placement n'est pas un trade.
+function stopSuiveur(s,k,de){ const a=atr(s,14); let i=0; while(i<s.n-1&&s.j[i]<de)i++; i=Math.max(i,s.n-60,1); let haut=s.h[i], stop=a[i-1]===a[i-1]?s.o[i]-k*a[i-1]:0, touche=null; for(;i<s.n;i++){ if(stop&&s.l[i]<=stop){ touche=s.j[i]; haut=s.h[i]; stop=s.c[i]-k*a[i]; continue; } if(s.h[i]>haut)haut=s.h[i]; if(a[i]===a[i])stop=Math.max(stop,haut-k*a[i]); } return {stop,touche}; }
 // Le taux annuel qui rend tous les mouvements équivalents. Sous trois mois, il ne veut rien dire.
 function tri(F){ if(F.length<2)return null; const j0=Math.min(...F.map(x=>x[0])), fin=Math.max(...F.map(x=>x[0])); if(fin-j0<90)return null; const f=r=>F.reduce((s,x)=>s+x[1]*Math.pow(1+r,-(x[0]-j0)/365.25),0); let a=-0.999, b=10; if(f(a)*f(b)>0)return null; for(let i=0;i<80;i++){ const m=(a+b)/2; if(f(a)*f(m)<=0)b=m; else a=m; } return (a+b)/2; }
 // Le même argent, aux mêmes dates, placé dans un indice.
@@ -295,7 +302,7 @@ function trier(U,q){ const fin=U.reduce((m,s)=>Math.max(m,s.n?s.j[s.n-1]:0),0), 
     const x=l[l.length-1], r=resumer(operations(s,calculer(s,id,p),Object.assign({frais:q.frais},so)).filter(o=>o.motif!=='ouverte')); e=e||etat(s); L.push({id:s.id,regle:id,sens:x.sens,j:x.j,prix:x.prix,e,n:r.n,reussite:r.reussite||0,moyen:r.moyen||0}); }); });
   return {fin,lignes:L}; }
 
-const M={versJour,versIso,nettoyer,mm,mme,wilder,ecart,rsi,atr,plusHaut,plusBas,macd,bollinger,stochRsi,vague,flux,supertendance,ichimoku,STRATEGIES,strategie,reglages,calculer,FRAIS,courtage,operations,calendrier,marche,portefeuille,mesurer,parAnnee,resumer,mediane,avantage,couper,backtest,deballer,fusionner,compte,tri,memeArgent,cout,coefficient,depister,trier,etat};
+const M={versJour,versIso,nettoyer,mm,mme,wilder,ecart,rsi,atr,plusHaut,plusBas,macd,bollinger,stochRsi,vague,flux,supertendance,ichimoku,STRATEGIES,strategie,reglages,calculer,FRAIS,courtage,operations,calendrier,marche,portefeuille,mesurer,parAnnee,resumer,mediane,avantage,couper,backtest,deballer,fusionner,compte,stopSuiveur,tri,memeArgent,cout,coefficient,depister,trier,etat};
 if(typeof module!=='undefined'&&module.exports)module.exports=M; else racine.BOURSE=M;
 
 // ── En Worker : on lui confie les séries une fois, puis des questions ─────
