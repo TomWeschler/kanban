@@ -53,11 +53,11 @@ node tests/financesformat.js
 | `vivant.js` | Objectifs branchés sur les données, dates de poids, habitudes cochées par les pas, le japonais et Anki. |
 | `cartesconseil.js` | Onglet Conseil des cartes : budget et cartes manquantes, avis sur un prix, doubles à vendre, carte prise dans Telegram, tendances (époques, séries, mes cartes, palmarès, fiche) et contrôle des fichiers de `donnees/`. |
 | `boursemoteur.js` | Les calculs de la Bourse, sans navigateur : nettoyage, indicateurs, aucun regard vers l'avenir, frais et taxe, portefeuille simulé, compte réel (divisions, dividendes, rompus), paquets de cours. Cours inventés. |
-| `bourse.js` | La page Bourse : téléchargement, reprise, action divisée, refus de Yahoo, fichier de secours, ordres, screener, graphique, backtest comparé au moteur, mode discret, téléphone. |
+| `bourse.js` | La page Bourse : menu, actions suivies, semaine, taille d'un ordre, réglage du matin, téléchargement, reprise, action divisée, refus de Yahoo, fichier de secours, ordres, screener, graphique, backtest comparé au moteur, mode discret, téléphone. |
 | `transverse.js` | Ce qui traverse les sujets : chercher partout, une journée, à venir, bouton Retour, corbeille, liens vers une fiche, chiffres des revues, mode discret, dépense ou nouvelles d'un proche en une phrase. |
 | `modeles.js` | Modèles de notes : la fenêtre, chaque modèle, compléter une note, modèles personnels, bilans de trimestre et d'année ; et ce que l'appli lit dans ces notes (capture, rituel du soir, trois choses de la semaine). |
 | `jarvis.js` | Côté appli : opérations notées par le serveur, capture en une phrase, quand et où, réglages. |
-| `chat.js` | Le chat de bout en bout : l'appli dans un navigateur, face au vrai `serveur/Code.gs`, sur le même classeur. Phrases, boutons, annulation, questions, photos, Telegram en miroir, pannes de réseau, serveur ancien, téléphone. |
+| `chat.js` | Le chat de bout en bout (objectifs, habitudes et clés secrètes compris) : l'appli dans un navigateur, face au vrai `serveur/Code.gs`, sur le même classeur. Phrases, boutons, annulation, questions, photos, Telegram en miroir, pannes de réseau, serveur ancien, téléphone. |
 | `faux-google.js` | Pas une suite : Google, Telegram et Claude imités pour exécuter `Code.gs`, partagés par `serveur.js` et `chat.js`. |
 | `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |
 | `lienweb.js` | Poser et rendre un lien vers une page web. |

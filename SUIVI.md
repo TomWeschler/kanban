@@ -218,6 +218,16 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.22.0** (25/12/2026). **Serveur version 13 : à recoller et à redéployer.** Demandé le 25/12/2026 : Bourse d'abord dans « Argent », puis ce qui peut encore s'améliorer.
+- **Menu** : Bourse est le premier onglet d'« Argent », qui s'ouvre dessus à chaque lancement.
+- **Bourse** : bougies en semaine, étoile pour suivre une action, filtre « Mes suivies », taille d'un ordre selon la perte acceptée, stop du Cipher B en un doigt (2,5 ou 10 ATR).
+- **Cipher B mesuré** sur les vrais cours, 72 réglages choisis sur 2007-2016 puis vérifiés sur 2017-2026, frais compris : le stop de 2,5 ATR perd 20 % par an sur la seconde période, celui de 10 ATR en gagne 5,4 %, le marché 7,1 %. Aucun réglage ne bat le marché de façon fiable, les bougies en semaine non plus.
+- **Clés secrètes** : ni notées, ni envoyées, par le bot comme par l'appli (`jvSansCle`, bloc commun). Les tâches qui en contiennent sont masquées pour Claude et Telegram, et l'appli propose de les supprimer.
+- **Objectifs et habitudes** : repousser, mettre en pause, reprendre, d'une phrase ou sur proposition de Jarvis, avec « Annuler ». Avant, « repousse l'objectif » ne donnait qu'une tâche.
+- **Signaux de bourse** : une ligne dans le message du matin, `signaux` et `cours de LVMH` au bot.
+- **Jamais essayé en vrai** : la lecture des cours du soir par le serveur.
+- Passe complète : 29 suites, 2 871 vérifications, aucun échec.
+
 **Publié en v2.21.0** (25/12/2026), serveur inchangé (version 12, collée) : rien à recoller. Demandé le 25/12/2026.
 - **Finances, Tableau** : le compte courant (prévision de fin de mois) est replié, une ligne avec le solde prévu et le nombre de points à voir. Ouvert une fois, il le reste (`FIN_PLIE`).
 - **Bourse** : le screener est le premier onglet, et la page s'ouvre dessus à chaque lancement, sur la dernière séance. Sans signal ce jour-là, un lien élargit aux cinq dernières.

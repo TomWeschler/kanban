@@ -22,6 +22,8 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | **Voir** | `bonjour` · `j'ai quoi demain ?` · `et lundi ?` · `ma semaine` · `toutes mes tâches` · `ma séance` · `mon assiette` · `ma nuit` · `mes objectifs` · `mes habitudes` | tout de suite |
 | **Noter une dépense, un proche** | `payé 12,50 € boulangerie` · `vu Marie hier` · `idée cadeau Marie : un livre` | tout de suite |
 | **Changer** | `c'est fait pour la cantine` · `décale le dentiste à jeudi 10h` · `reporte tout à demain` · `supprime le rendez-vous` | tout de suite |
+| **Objectifs et habitudes** | `repousse l'objectif lire 12 livres à 2028` · `mets l'habitude étirements en pause jusqu'au 15 janvier` · `reprends les étirements` | tout de suite |
+| **La bourse** | `cours de LVMH` · `signaux` | tout de suite |
 | **Tenir** | `mon cap` · `change mon cap` | tout de suite |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
@@ -57,7 +59,7 @@ photos comprises. Sur ordinateur elle se place à côté de la page, sur télép
 - **« / »** ouvre les raccourcis, **↩** répond à un message précis, **Entrée** envoie, **Maj + Entrée** va à la ligne.
 - **Sans réseau**, le message reste avec « Réessayer ». Il ne sera jamais compris deux fois.
 
-Il faut la version 12 du serveur et l'étape 1 bis (l'application web). Telegram, lui, n'est pas nécessaire.
+Il faut la version 12 du serveur ou une plus récente, et l'étape 1 bis (l'application web). Telegram, lui, n'est pas nécessaire.
 
 Ce qui reste dans l'appli : créer un objectif, remplir ton profil et ta fiche, ouvrir l'accès à tes
 finances, faire les exercices de japonais.
@@ -118,6 +120,19 @@ Telegram compris. Cet onglet n'est jamais envoyé à Claude. Pour tout effacer, 
 
 Ce dépôt est public. Aucun jeton n'y figure : ils vont dans les « Propriétés du
 script », visibles de toi seul. Ne les colle jamais ici, ni dans une conversation.
+
+### Une clé secrète envoyée par erreur
+
+Depuis la version 13, un message qui ressemble à une clé (jeton Telegram, Claude, Google, GitHub…) n'est ni noté,
+ni transmis. Le bot efface le message de Telegram et te prévient. L'appli refuse aussi d'en faire une tâche, et
+propose de supprimer celles qui en contiennent déjà, sans passer par la corbeille.
+
+Une clé qui a traîné quelque part se remplace, même si tu l'as effacée :
+
+- **Telegram** : écris `/revoke` à @BotFather, choisis ton bot, puis mets le nouveau jeton dans la propriété `TELEGRAM_JETON`.
+- **Claude** : refais le jeton de la tâche planifiée « Jarvis » (étape 2), puis mets-le dans `CLAUDE_JETON`.
+
+Les propriétés sont dans Apps Script : **⚙ Paramètres du projet** → **Propriétés du script**.
 
 ## Bon à savoir
 
@@ -294,6 +309,11 @@ arrivent une fois, puis seulement les jours neufs à chaque ouverture. Il faut l
 - Yahoo n'a pas de service officiel gratuit : il peut refuser les adresses de Google (« 429 ») ou changer.
   La voie de secours marche sans serveur : `python3 outils/bourse/cours.py` sur un ordinateur, puis dans
   la page, **⋯ → Charger un fichier de cours**.
+
+Depuis la version 13, le serveur regarde aussi les signaux **Cipher B** après la clôture, les jours de semaine, et
+les met en une ligne dans le message du matin suivant. Par défaut, seulement pour les actions que tu suis (l'étoile à
+côté du nom, dans le graphique). Le réglage est sous le screener : **Mes suivies**, **SBF 120** ou **Non**.
+`signaux` les redonne, `cours de LVMH` donne le dernier cours. Un signal dit qu'une règle s'est déclenchée, pas qu'il faut acheter.
 
 ## Étape 3 — Google Health (facultatif, sans serveur)
 
