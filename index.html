@@ -228,6 +228,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .cmd-kind{font-family:var(--font-mono);font-size:max(0.46rem,var(--tx));letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);background:var(--surface3);padding:2px 6px;border-radius:3px;flex-shrink:0;min-width:66px;text-align:center}
 .cmd-row .cmd-kind.k-action{color:var(--accent);background:rgba(124,106,255,0.13)}
 .cmd-lbl{flex:1;font-size:0.82rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-lbl small{display:block;font-size:max(0.68rem,var(--tx));color:var(--text-dim);overflow:hidden;text-overflow:ellipsis}.cmd-lbl mark{background:none;color:var(--accent)}@media(max-width:560px){.cmd-row{flex-wrap:wrap;row-gap:0}.cmd-row .cmd-lbl{flex:1 1 55%}.cmd-row .cmd-meta{flex:1 0 100%;padding-left:calc(5.2em + 12px + 0.6rem)}}
 .cmd-meta{font-family:var(--font-mono);font-size:max(0.5rem,var(--tx));color:var(--text-dim);flex-shrink:0}
 .cmd-hint{font-family:var(--font-mono);font-size:max(0.48rem,var(--tx));letter-spacing:0.1em;color:var(--text-dim);margin-top:0.6rem;text-align:right}
 .cmd-empty{font-family:var(--font-mono);font-size:max(0.6rem,var(--tx));color:var(--text-dim);padding:1.2rem;text-align:center}
@@ -508,7 +509,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 /* ── Vue Aujourd'hui ── */
 #pagetoday{overflow-y:auto;flex-direction:column}
 .td-wrap{position:relative;z-index:1;padding:1.25rem 1.5rem 3rem}
-.td-hdr{font-family:'Space Mono',var(--sys-mono);font-size:0.7rem;letter-spacing:0.18em;color:var(--accent);margin-bottom:1rem}
+.td-hdr button{background:none;border:0;padding:0.4rem 0;margin:-0.4rem 0;min-height:1.7rem;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}.td-hdr{font-family:'Space Mono',var(--sys-mono);font-size:0.7rem;letter-spacing:0.18em;color:var(--accent);margin-bottom:1rem}
 .td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start}
 .td-col{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1rem}
 .td-t{font-family:'Space Mono',var(--sys-mono);font-size:max(0.6rem,var(--tx));letter-spacing:0.14em;text-transform:uppercase;color:var(--text-mid);display:flex;align-items:center;gap:0.5rem;margin-bottom:0.7rem;padding-bottom:0.45rem;border-bottom:1px solid var(--border)}
@@ -2877,6 +2878,10 @@ input.bud-y-e:focus{color:var(--text)}
 .jp-io-a{font-size:0.72rem;color:var(--text-dim);padding-top:0.35rem;min-height:1.4rem}
 textarea.clo-in{line-height:1.5;resize:vertical;margin-top:0.4rem}
 .jv-e input[type=number]{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.35rem 0.5rem;font:inherit;font-size:0.8rem;width:5rem}
+.fi-ment,.jo-s ul{list-style:none;margin:0;padding:0}.fi-ment li,.jo-s li{padding:0.22rem 0;font-size:0.82rem;line-height:1.45;overflow-wrap:anywhere}.fi-ment em,.jo-s em{font-style:normal;font-size:0.72rem;color:var(--text-dim)}.fi-ment .lien,.jo-s .lien{text-align:left;color:var(--text);text-decoration-color:var(--border2)}
+#jourTitre{text-transform:none;letter-spacing:0.02em;font-family:var(--font-body);font-size:0.95rem}#jourTitre::first-letter{text-transform:uppercase}.jo-n{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.7rem;font-size:0.76rem;padding-bottom:0.7rem;border-bottom:1px solid var(--border)}.jo-n input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0.35rem 0.5rem;font:inherit}.jo-q{color:var(--text-dim)}
+.jo-s{display:grid;grid-template-columns:9.5rem 1fr;gap:0 1rem;padding:0.55rem 0;border-bottom:1px solid var(--border)}.jo-s h3{font-size:0.8rem;font-weight:600;margin:0;padding-top:0.22rem;color:var(--text)}.jo-s h3 em{display:block}@media(max-width:560px){.jo-s{grid-template-columns:1fr}.jo-s h3 em{display:inline}}
+.av{max-width:720px}.av-l{display:flex;align-items:baseline;gap:0.7rem;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:0.5rem 0;color:var(--text);font:inherit;font-size:0.86rem;cursor:pointer}.av-l:hover .av-t{color:var(--accent)}.av-d{flex:0 0 3.6rem;font-size:0.76rem;color:var(--text-mid)}.av-i{flex:0 0 1.3rem}.av-t{flex:1;min-width:0;overflow-wrap:anywhere}.av-t small{display:block;font-size:0.72rem;color:var(--text-dim)}.av-n{font-size:0.72rem;color:var(--text-dim);white-space:nowrap}.av-n.tot{color:var(--warn)}.av-p summary{cursor:pointer;font-size:0.78rem;color:var(--text-mid);padding:0.5rem 0}.av button.wk-late{display:block;width:100%;text-align:left;background:none;border:0;padding:0.3rem 0;font:inherit;font-size:0.82rem;letter-spacing:0;text-transform:none}.av h3.mh-sec{margin:1.4rem 0 0.1rem}.av section:first-of-type h3.mh-sec{margin-top:0.7rem}
 .fi-wrap{max-width:980px;width:100%;min-width:0;box-sizing:border-box;margin:0 auto;padding:1.2rem 1rem 4rem}
 .fi-h{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;margin-bottom:0.9rem}
 .fi-h h2{font-size:1.05rem;font-weight:600;margin:0;flex:1 1 12rem;color:var(--text)}
@@ -3549,6 +3554,7 @@ body,body *{font-family:var(--font-body)}
         <button class="om-i" onclick="closeMoreMenu();pickBackup()">⬆ Restaurer une sauvegarde</button>
         <button class="om-i" onclick="closeMoreMenu();discretBasculer()"><span id="discretTxt">🙈 Mode discret</span> <span class="om-v">D</span></button>
         <button class="om-i" onclick="closeMoreMenu();openJarvis()">◉ Jarvis : réglages et état</button>
+        <button class="om-i" onclick="closeMoreMenu();openCorbeille()">🗑 Corbeille</button>
         <button class="om-i" onclick="closeMoreMenu();openSigCfg()">⚙ Seuils des signaux</button>
         <details class="om-det"><summary class="om-i">🎨 Thème</summary>
         <div class="om-themes" id="omThemes">
@@ -4237,10 +4243,10 @@ body,body *{font-family:var(--font-body)}
   <!-- Seule fenêtre sans en-tête ni croix : elle se nomme elle-même. -->
   <div class="modal cmd-modal" aria-label="Palette de commandes">
     <input type="search" id="cmdInput" class="cmd-input" aria-label="Chercher ou lancer une action"
-           placeholder="Chercher une tâche, une note, un objectif… ou lancer une action" autocomplete="off"
-           oninput="renderCmdResults()" onkeydown="cmdKey(event)">
+           placeholder="Chercher partout, une date, ou lancer une action" autocomplete="off"
+           oninput="cmdSel=0;renderCmdResults()" onkeydown="cmdKey(event)">
     <div class="cmd-list" id="cmdList"></div>
-    <div class="cmd-hint">↑ ↓ naviguer · ↵ ouvrir · Échap fermer</div>
+    <div class="cmd-hint" id="cmdAide">↑ ↓ naviguer · ↵ ouvrir · Échap fermer</div>
   </div>
 </div>
 
@@ -4355,6 +4361,24 @@ body,body *{font-family:var(--font-body)}
       <button class="btn-del" id="fiDel" onclick="deleteFiche()">Supprimer</button>
       <button class="btn-primary" onclick="saveFiche()">Enregistrer</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="jourModal">
+  <div class="modal" style="width:min(620px,94vw)">
+    <div class="modal-hdr" id="jourTitre"></div>
+    <button class="modal-close" onclick="jourFermer()">✕</button>
+    <div id="jourCorps"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="cbModal">
+  <div class="modal" style="width:min(560px,94vw)">
+    <div class="modal-hdr">CORBEILLE</div>
+    <button class="modal-close" onclick="closeCorbeille()">✕</button>
+    <div class="fi-v" style="padding-top:0">Ce que tu supprimes attend ici trente jours, puis s'efface pour de bon.</div>
+    <div id="cbCorps"></div>
+    <div class="modal-footer"><button class="btn-del" id="cbVider" onclick="cbViderTout()">Vider</button></div>
   </div>
 </div>
 
@@ -4640,13 +4664,14 @@ const MODAL_FERME={
   sigCfgModal:'closeSigCfg', runLaunchModal:'closeRunLaunch', composeModal:'closeAdpCompose',
   mdHelpModal:'closeMdHelp', emojiModal:'closeEmojiPicker', histModal:'closeHist',
   doneModal:'closeDoneModal', tabModal:'closeTabEd',
-  focusModal:'focusReduire', jvModal:'closeJarvis', cloModal:'closeCloture', fiModal:'closeFiche', exModal:'exFermer', voModal:'jpVoitFin',
+  focusModal:'focusReduire', jvModal:'closeJarvis', cloModal:'closeCloture', fiModal:'closeFiche', jourModal:'jourFermer', cbModal:'closeCorbeille', exModal:'exFermer', voModal:'jpVoitFin',
   caModal:'caFermer', caRevueModal:'caRevueFermer', caVenteModal:'caVenteFermer'
 };
-let modalPile=[];
+let modalPile=[], navPas=0;
 function modalOuvre(id){
   const bg=document.getElementById(id);
   if(!bg)return null;
+  if(!navPas)try{ navPush(); }catch(e){}                 // sans pas en arrière possible, « Retour » quitterait l'appli
   if(!modalPile.some(x=>x.id===id)){
     const src=document.activeElement;
     modalPile.push({id,ouvreur:src instanceof HTMLElement&&src!==document.body?src:null});
@@ -4844,7 +4869,7 @@ const LS_DATA = 'kanban_data_';
 // la tâche ne partait jamais vers Sheets. Plus rien ne jette ici. Quand la
 // place manque, on sacrifie d'abord ce qui se reconstitue tout seul — et
 // jamais le cache des tâches ou des notes, qui est le filet hors ligne.
-const LS_JETABLE = ['nhist'];   // historique local des versions de note : pur confort
+const LS_JETABLE = ['nhist','corbeille'];   // historique local des versions de note, corbeille (le classeur la garde) : pur confort
 let lsSature = false;
 // Tout ce qui n'est qu'un reflet du classeur : ça se reconstruit à la
 // prochaine lecture. La file d'écritures, elle, n'existe nulle part ailleurs.
@@ -8718,7 +8743,7 @@ async function deleteHabit() {
     closeHabitModal();
     await Promise.all([saveHabits(), rewriteHabitsLog()]);
     renderHabitsPage(); updateHStats();
-    offerUndo(`Habitude supprimée · ${h.title}${coches.length?` (${coches.length} coches)`:''}`, async () => {
+    offerJete('habitude',h.title,{h:snapH,l:snapL},`Habitude supprimée · ${h.title}${coches.length?` (${coches.length} coches)`:''}`, async () => {
       habits.push(snapH); habitsLog.push(...snapL);
       await Promise.all([saveHabits(), rewriteHabitsLog()]);
       renderHabitsPage(); updateHStats();
@@ -9029,7 +9054,7 @@ async function deleteTask(){
   const snap=allTasks[idx];            // on garde la tâche pour pouvoir la remettre
   allTasks.splice(idx,1);
   refreshActive();closeModal();render();
-  offerUndo('Tâche supprimée',async()=>{
+  offerJete('tache',snap.title,snap,'Tâche supprimée',async()=>{
     allTasks.splice(Math.min(idx,allTasks.length),0,snap);
     refreshActive();render();await persist();
   });
@@ -9093,9 +9118,11 @@ async function renderTodayPage(){
   if(accessToken&&!sportLoaded){showLoad(true);try{await loadSportData();}catch(e){}showLoad(false);}
   const today=td();
   const pills=document.getElementById('tdPills');
-  if(pills)pills.innerHTML=[['jour',"Aujourd'hui"],['semaine','7 prochains jours']].map(([v,l])=>
+  if(pills)pills.innerHTML=[['jour',"Aujourd'hui"],['semaine','7 prochains jours'],['avenir','À venir']].map(([v,l])=>
     `<button class="gl-pill${todayView===v?' active':''}"${todayView===v?' style="background:var(--accent);border-color:var(--accent)"':''} onclick="setTodayView('${v}')">${l}</button>`).join('');
-  if(todayView==='semaine'&&!discretOn){ renderSignals(); return renderWeekPage(); }   // la semaine montre habitudes et séances
+  // La fenêtre du Système est pour aujourd'hui : les autres vues vont droit à leur liste.
+  const autre=todayView!=='jour'&&!discretOn; document.getElementById('sysBox').style.display=autre?'none':'';
+  if(autre){ renderSignals(); return todayView==='avenir'?renderAvenir():renderWeekPage(); }   // elles montrent aussi le privé
   // La semaine remplace le contenu de la grille : revenir au jour doit donc
   // reconstruire les cartes, elles n'existent plus dans le DOM.
   if(!document.getElementById('tdTasks')){
@@ -9109,8 +9136,7 @@ async function renderTodayPage(){
   renderSysteme();
   if(accessToken&&!sysCharge)sysCharger().then(()=>{ if(curPage==='today'&&todayView==='jour')renderSysteme(); });
   const d=new Date();
-  document.getElementById('tdDate').textContent=
-    d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+  document.getElementById('tdDate').innerHTML=`<button onclick="jourOuvrir()" title="Tout ce qui s'est passé aujourd'hui, hier, il y a un an">${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase()} <span aria-hidden="true">›</span></button>`;
 
   // ── tâches du jour (les retards remontent ici) ──
   const list=tasks.filter(t=>taskColumnFromDate(t.due_date)==="Aujourd'hui"&&!taskBlocked(t))
@@ -9511,13 +9537,13 @@ function mdInline(t){
   ).replace(/\u0001C(\d+)\u0001/g,(m,i)=>`<code>${spans[+i]}</code>`);
 }
 function wlHtml(target,label){
-  const n=noteByTitle(target);
+  const n=noteByTitle(target), s=n?null:lienSujet(target);
   // Deux échappements successifs, dans cet ordre : l'apostrophe est d'abord
   // neutralisée pour la chaîne JS, puis MD_ATT neutralise tout guillemet pour
   // l'attribut. L'analyseur HTML décode avant que JS ne lise : `\&#39;`
   // redevient `\'`, et un guillemet du titre ne peut plus fermer l'attribut.
   const t=MD_ATT(String(target).replace(/'/g,"\\'"));
-  return `<span class="wl${n?'':' miss'}" onclick="openWikiLink('${t}')" title="${n?'Ouvrir':'Créer cette note'}">${label}</span>`;
+  return `<span class="wl${n||s?'':' miss'}" onclick="openWikiLink('${t}')" title="${n?'Ouvrir':s?'Ouvrir : '+s.genre:'Créer cette note'}">${label}</span>`;
 }
 
 // Notes d'une tache : meme moteur que le Second Brain, mais en ligne seulement.
@@ -10434,13 +10460,14 @@ function renderNoteMeta(){
       Les liens <code>[[${tdEsc(n.title)}]]</code> pointent tous vers une seule d'entre elles.
       <button class="adp-act" onclick="openNote('${homonymes.find(x=>x.id!==n.id).id}')">Voir l'autre</button></div>`:'')+
     (back.length?`<div class="sb-mt">Pointent ici (${back.length})</div>`+back.map(o=>lk(o.title)).join(''):'')+
-    (outs.length?`<div class="sb-mt">Liens sortants (${outs.length})</div>`+outs.map(t=>lk(t,noteByTitle(t)?(noteTitreDouble(t)?'⚠ titre en double':''):'note à créer')).join(''):'')+
+    (outs.length?`<div class="sb-mt">Liens sortants (${outs.length})</div>`+outs.map(t=>lk(t,noteByTitle(t)?(noteTitreDouble(t)?'⚠ titre en double':''):(lienSujet(t)||{genre:'note à créer'}).genre)).join(''):'')+
     (()=>{const um=noteUnlinked(n);return um.length?`<div class="sb-mt">Mentions non liées (${um.length})</div>`+
       um.slice(0,8).map(o=>`<div class="sb-um"><span class="sb-lk" onclick="openNote('${o.id}')">${tdEsc(o.title)}</span>
         <button class="sb-umb" onclick="linkMention('${o.id}')" title="Transformer la mention en lien">lier</button></div>`).join(''):'';})()+
     (tags.length?`<div class="sb-mt">Tags</div><div class="sb-tags" style="padding:0;border:none;max-height:none">${tags.map(t=>
       `<button class="sb-tag${noteTag===t?' active':''}" onclick="setNoteTag('${t.replace(/'/g,"\\'")}')">#${tdEsc(t)}</button>`).join('')}</div>`
       :'')+
+    (/^\d{4}-\d\d-\d\d /.test(n.title)?`<div class="sb-mt">Ce jour-là</div><span class="sb-lk" onclick="jourOuvrir('${n.title.slice(0,10)}')">Tâches, séance, repas, dépenses…</span>`:'')+
     `<div class="sb-mt">Informations</div>
      <div class="sb-none">Créée le ${n.created_at||'—'}<br>Modifiée le ${n.updated_at||'—'}<br>${(n.content||'').trim().split(/\s+/).filter(Boolean).length} mots</div>`;
   const b=document.getElementById('sbInfosB'); if(b)b.innerHTML=el.innerHTML;
@@ -10466,7 +10493,10 @@ function acOpen(){
         const ai=a.title.toLowerCase().startsWith(q)?0:1, bi=b.title.toLowerCase().startsWith(q)?0:1;
         return ai-bi||a.title.localeCompare(b.title,'fr');
       }).slice(0,8).map(n=>({label:n.title,sub:noteTags(n).slice(0,2).map(t=>'#'+t).join(' '),insert:n.title+']] '}));
-    if(m[1].trim()&&!notes.some(n=>n.title.toLowerCase()===q))
+    // Une personne, un papier, un objectif : le lien ouvre sa fiche.
+    const su=q.trim()?sujets().filter(x=>chNorm(x.nom).includes(chNorm(q))&&!acItems.some(a=>a.label===x.nom)).slice(0,4):[];
+    su.forEach(x=>acItems.push({label:x.nom,sub:x.genre,insert:x.nom+']] '}));
+    if(m[1].trim()&&!notes.some(n=>n.title.toLowerCase()===q)&&!su.some(x=>x.nom.toLowerCase()===q.trim()))
       acItems.push({label:m[1].trim(),sub:'créer cette note',insert:m[1].trim()+']] '});
   }else{
     // « :caf » propose ☕ — deux lettres minimum, et seulement en debut de mot,
@@ -11377,6 +11407,9 @@ ${liste(faites,t=>`- ${t.title}${t.project?` · ${t.project}`:''}`)}
 **${retard.length} tâche(s) encore en retard**
 ${liste(retard,t=>`- ${t.title} · échue le ${t.due_date}${t.snoozes?` · reportée ${t.snoozes} fois`:''}`)}
 
+**Le reste de ma vie, en chiffres**
+${periodeMd(dl,dd)}
+
 **Mes objectifs, au ${td()}**
 ${objMd()}
 
@@ -11651,6 +11684,9 @@ function bilanFaits(p){
 
 **${n} tâche${n>1?'s':''} terminée${n>1?'s':''}**
 ${n?par.filter(x=>x[1]).map(([m,c])=>`- ${MOIS_FR[m]} : ${c}`).join('\n'):'- _(rien)_'}
+
+**Le reste de ma vie, en chiffres**
+${periodeMd(p.debut,p.fin)}
 
 **Mes objectifs, au ${td()}**
 ${objMd()}
@@ -12034,6 +12070,7 @@ async function newNote(parentId,title,o={}){
 async function openWikiLink(title){
   const n=noteByTitle(title);
   if(n){ if(curPage!=='brain')switchPage('brain'); openNote(n.id); return; }
+  const s=lienSujet(title); if(s){ s.go(); return; }          // une personne, un papier, un objectif
   const cur=noteById(noteCurId);
   const created=await newNote(cur?cur.parent_id:'',String(title).trim());
   toast(`Note créée · ${created.title}`,'ok');
@@ -12047,7 +12084,7 @@ async function deleteNote(){
   if(kids.length)await sheetBatchUpsert('notes',kids.map(noteToRow));
   noteCurId=null;
   renderBrain();
-  offerUndo(`Note supprimée · ${n.title}`,async()=>{
+  offerJete('note',n.title,n,`Note supprimée · ${n.title}`,async()=>{
     notes.push(n);
     snapKids.forEach(({k,parent})=>{ k.parent_id=parent; });
     await sheetBatchUpsert('notes',[n,...snapKids.map(x=>x.k)].map(noteToRow));
@@ -12504,10 +12541,10 @@ const PAGES=[['board','Board'],['today',"Aujourd'hui"],['brain','Notes'],['adp',
 function openCmd(){
   modalOuvre('cmdModal');
   const i=document.getElementById('cmdInput');
-  i.value='';cmdSel=0;renderCmdResults();
+  i.value='';cmdSel=0;chMemo=null;renderCmdResults();
   setTimeout(()=>i.focus(),50);
 }
-function closeCmd(){ modalFerme('cmdModal'); }
+function closeCmd(){ modalFerme('cmdModal'); chMemo=null; }
 
 // La palette ne savait que CHERCHER : taper « nouvelle tâche » ne donnait rien.
 // Les gestes les plus frequents n'avaient aucun equivalent clavier. Le second
@@ -12539,82 +12576,156 @@ const CMD_ACTIONS=[
   ['Mode discret','cacher montrer ecran masquer prive partage',()=>discretBasculer()],
   ['Lancer un focus','minuteur chrono concentration pomodoro',()=>{ const t=prioDu().liste.find(x=>!x.completed_at)||tasks[0]; t?openFocus(t.id):toast('Aucune tâche ouverte','info'); }],
   ['Raccourcis clavier',      'aide touches clavier fiche raccourci', ()=>openShortcuts()],
+  ['Une journée passée',      'hier historique jour date souvenir', ()=>jourOuvrir(plusDays(-1)),'cherche'],
+  ['À venir',                 'echeances dates calendrier prochainement arrive anniversaires', ()=>{switchPage('today');setTodayView('avenir');},'cherche'],
+  ['Corbeille',               'supprime efface restaurer retrouver', ()=>openCorbeille(),'cherche'],
   ['Modèles de notes',        'note modele gabarit template journal revue bilan', ()=>{switchPage('brain');modOuvrir();}],
 ];
 // Chaque modèle se trouve aussi par son nom, mais seulement si on le cherche.
 modTous().forEach(m=>{ if(!MODELES[0][1].slice(0,3).includes(m))CMD_ACTIONS.push([`Modèle : ${m[2]}`,'note modele gabarit '+m[4],()=>modPrendre(m[0]),'cherche']); });
 
+// ════════════════════════════════════════════════════
+// CHERCHER PARTOUT
+// ════════════════════════════════════════════════════
+// Une seule barre pour tous les sujets : les cartes, les dépenses, les séances
+// et le japonais n'y étaient pas. Chaque source rend des lignes {kind, label,
+// meta, corps, date, go} ; le tri se fait à la fin, sur toutes ensemble.
+// Les mots se cherchent dans n'importe quel ordre, sans accent ni casse.
+const chNorm=t=>voNorm(t).replace(/œ/g,'oe').replace(/æ/g,'ae');
+const CH_POIDS={Jour:100,Action:10,Page:10,'Tâche':8,Objectif:6,Note:6,Papier:6,Proche:6,Projet:5,Habitude:5,Carte:4,Abonnement:4,Suivi:4,Carnet:3,Mesure:3,'Décision':3,Terminée:-2,Repas:-1};
+// « 12 mars », « 12/03/2025 », « hier », « lundi » : le jour déjà passé, sauf si l'année dit le contraire.
+function jourLire(q){
+  const p=chNorm(q).replace(/^le /,'').replace(/\s+/g,' '), brut=q.trim().toLowerCase(), auj=td(); let m;
+  if(/^(aujourd'?hui|auj)$/.test(p))return auj; if(p==='hier')return plusDays(-1); if(p==='avant-hier'||p==='avant hier')return plusDays(-2); if(p==='demain')return plusDays(1);
+  const jour=(a,mo,j)=>{ const an=a?+(a.length===2?'20'+a:a):+auj.slice(0,4); if(!jvValide(an,mo,j))return ''; const x=jvIso(an,mo,j); return a||x<=auj?x:jvValide(an-1,mo,j)?jvIso(an-1,mo,j):''; };
+  if((m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(brut)))return jour(m[1],+m[2],+m[3]);
+  if((m=/^(?:le )?(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}|\d{2}))?$/.exec(brut)))return jour(m[3],+m[2],+m[1]);
+  if((m=/^(?:[a-z]+di |dimanche )?(\d{1,2}|1er) ([a-z]{3,9})(?: (\d{4}))?$/.exec(p))){ const k=JV_MOIS.findIndex(x=>x.startsWith(m[2])); return k<0?'':jour(m[3],k+1,parseInt(m[1],10)); }
+  if((m=/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: dernier)?$/.exec(p))){ const k=JV_JOURS.indexOf(m[1]); for(let i=1;i<8;i++)if(jvJourSem(plusDays(-i))===k)return plusDays(-i); }
+  return '';
+}
+// Tout ce qui se cherche. Construit une fois à l'ouverture de la palette, pas à chaque lettre.
+function chIndex(){
+  const out=[], date=d=>d?jvDateFr(d,td()):'', suite=(...x)=>x.filter(Boolean).join(' · ');
+  const ajoute=(kind,label,meta,corps,go,o)=>out.push({kind,label:String(label||''),meta:meta||'',corps:corps||'',go,...o});
+  CMD_ACTIONS.forEach(([l,kw,go,pg])=>ajoute('Action',l,'','',go,{cles:kw,pg}));
+  PAGES.forEach(([id,l])=>ajoute('Page',l,'','',()=>switchPage(id),{pg:id}));
+  tasks.forEach(t=>ajoute('Tâche',t.title,suite(t.project,t.due_date?date(t.due_date):taskColumnFromDate(t.due_date)),t.notes,()=>{switchPage('board');openModal(t.id);},{date:t.due_date,cles:t.project}));
+  // Une tâche terminée porte son propre libellé, pour qu'on ne la confonde pas avec une tâche encore ouverte.
+  allTasks.filter(t=>t.completed_at).forEach(t=>ajoute('Terminée',t.title,suite(t.project,'fait '+date(t.completed_at)),t.notes,()=>jourOuvrir(t.completed_at),{date:t.completed_at,cles:t.project}));
+  goals.forEach(g=>ajoute('Objectif',g.title,suite(g.category,g.status==='done'?'atteint':goalProgress(g)+' %'),g.description,()=>{switchPage('objectifs');openGoalModal(g.id);},{cles:g.category}));
+  notes.forEach(n=>ajoute('Note',n.title,noteTags(n).slice(0,2).map(t=>'#'+t).join(' '),n.content,()=>{switchPage('brain');openNote(n.id);},{date:n.updated_at,cles:n.tags}));
+  habits.filter(h=>h.active).forEach(h=>ajoute('Habitude',h.title,h.category,'',()=>{switchPage('habits');openHabitModal(h.id);},{cles:h.category}));
+  Object.entries(FICHES).forEach(([k,F])=>F.T.lignes.forEach(x=>{ const l=F.ligne(x); ajoute(k==='jarvis_carnets'?'Carnet':F.un[0].toUpperCase()+F.un.slice(1),l.titre,l.sous,
+    F.champs.map(c=>c[0]).filter(c=>!/^\d{4}-\d\d-\d\d$/.test(x[c]||'')).map(c=>x[c]).join('\n'),()=>{switchPage(F.page||k);openFiche(k,x.id);}); }));
+  mesDefs.forEach(d=>{ const l=mesSeries(d.key).slice(-1)[0]; ajoute('Mesure',d.label,l?mesFmt(l.value,d)+' · '+date(l.date):'aucun point','',()=>{switchPage('metrics');openMetric(d.key);},{cles:d.unit}); });
+  adpProjects.forEach(p=>ajoute('Projet',p.name,suite(p.domaine,p.client),'',()=>{switchPage('adp');setAdpView('projets');openAdpProject(p.id);},{cles:[p.client,p.domaine].join(' ')}));
+  adpContacts.forEach(c=>ajoute('Contact',c.name,suite(c.role,c.org),'',()=>{switchPage('adp');setAdpView('suivi');openAdpContModal(c.id);},{cles:[c.org,c.role,c.email].join(' ')}));
+  adpMilestones.forEach(m=>{ const p=adpProjById(m.project_id); ajoute('Jalon',m.title,suite(p&&p.name,date(m.due_date)),'',()=>{switchPage('adp');setAdpView('projets');if(p)openAdpProject(p.id);},{date:m.due_date}); });
+  adpRuns.filter(r=>r.status==='actif').forEach(r=>{ const g=runProgress(r); ajoute('Suivi',r.title,`${g.fait}/${g.n} étapes`,'',()=>{switchPage('adp');setAdpView('procedures');openRun(r.id);},{cles:(r.steps||[]).map(s=>s.label).join(' ')}); });
+  adpTemplates.forEach(t=>ajoute(t.kind==='mail'?'Modèle':'Procédure',t.title,t.category,t.body,()=>{switchPage('adp');setAdpView(t.kind==='mail'?'modeles':'procedures');openAdpTpl(t.id);},{cles:t.category}));
+  if(discretOn)return chPret(out);
+  // Les cartes de la collection, et les vendues : elles restent dans l'historique des ventes.
+  caTout().forEach(c=>{ const v=c.statut==='vendue', l=caLangue(c); ajoute('Carte',c.nom,suite(caTags(c.etiquettes)[0],l&&l[2],v?'vendue':c.statut==='a_vendre'?'à vendre':''),[c.commentaire,c.raison].filter(Boolean).join('\n'),
+    ()=>{ switchPage('cartes'); v?jourOuvrir(c.vendue_le||td()):caOuvrir(c.id); },{date:v?c.vendue_le:'',cles:[caTags(c.etiquettes).join(' '),c.section,l&&l[1]].join(' ')}); });
+  // Les dépenses, un marchand par ligne ; les montants se cherchent aussi (« 12,50 »).
+  if(finDepenses.length){ const par=new Map(); fcTx().forEach(d=>{ if(!d.desc)return; const k=chNorm(d.desc), g=par.get(k); g?g.push(d):par.set(k,[d]); });
+    par.forEach(l=>{ const d=l.reduce((a,x)=>x.date>a.date?x:a), n=l.length; ajoute(l.every(x=>x.amount>0)?'Recette':'Dépense',d.desc,n>1?`${n} fois · ${eur(l.reduce((s,x)=>s+x.amount,0))}`:suite(eur(d.amount),date(d.date)),'',
+      ()=>chFinances(d.desc,+d.date.slice(0,4)),{date:d.date,cles:[...new Set(l.flatMap(x=>[x.cat,x.compte,Math.abs(x.amount).toFixed(2)]))].join(' ')}); });
+    fcActifs(fcAbos()).filter(a=>a.genre==='abo').forEach(a=>ajoute('Abonnement',a.nom,suite(eur(Math.abs(a.montant))+' '+(FC_PERIODES[a.periode]||FC_PERIODES.mois).lib,a.prochaine?date(a.prochaine):''),'',()=>fcAller('abos'))); }
+  sportPlans.forEach(p=>{ if(coRepos(p))return; const l=sportLogFor(p.date), futur=p.date>td(); ajoute('Séance',p.title||p.type,suite(date(p.date),l&&coFait(l)?'faite':''),[p.content,l&&l.comment].filter(Boolean).join('\n'),
+    ()=>futur?(coAller('semaine'),openSportPlanModal(p.date)):jourOuvrir(p.date),{date:p.date,cles:p.type}); });
+  { const par=new Map(); REPAS.lignes.filter(r=>r.statut==='mange').forEach(r=>{ const k=chNorm(r.texte), g=par.get(k); g?g.push(r):par.set(k,[r]); });
+    par.forEach(l=>{ const r=l.reduce((a,x)=>x.date>a.date?x:a); ajoute('Repas',r.texte,suite(l.length>1?l.length+' fois':'',date(r.date)),'',()=>jourOuvrir(r.date),{date:r.date}); }); }
+  JP_ERR.lignes.forEach(x=>ajoute('Japonais',x.point||x.question,'erreur notée '+date(x.date),[x.question,x.juste,x.faux,x.pourquoi].filter(Boolean).join('\n'),()=>{switchPage('jp');jpAller('erreurs');},{date:x.date}));
+  JP_CAR.lignes.forEach(x=>ajoute('Japonais',`${x.recto} · ${x.verso}`,'carte Anki',x.note,()=>{switchPage('jp');jpAller('progres');},{date:x.date}));
+  JP_LEC.lignes.forEach(x=>ajoute('Japonais',x.titre,'fait '+date(x.date),'',()=>jourOuvrir(x.date),{date:x.date}));
+  JV_DEM.lignes.filter(x=>x.type==='question'&&x.reponse).forEach(x=>ajoute('Échange',x.texte,date(String(x.date).slice(0,10)),x.reponse,()=>switchPage('jarvis'),{date:String(x.date).slice(0,10)}));
+  return chPret(out);
+}
+const chPret=l=>{ l.forEach(e=>{ e.t=chNorm(e.label); e.tt=' '+e.t.replace(/[^\p{L}\p{N}]+/gu,' '); e.c=chNorm((e.cles||'')+' '+e.corps); e.k=chNorm(e.kind); }); return l; };
+// Le titre compte plus que le texte, le début d'un mot plus que son milieu, le récent plus que l'ancien.
+function chNote(e,q,mots){
+  let s=0, genre=0;
+  for(const m of mots){
+    if(e.t.includes(m))s+=e.tt.includes(' '+m)?30:18;
+    else if(e.c.includes(m))s+=8;
+    else if(m===e.k||m===e.k+'s')genre++;          // « carte pikachu » : le premier mot dit seulement où chercher
+    else return -1;
+  }
+  if(genre===mots.length)return -1;
+  s/=mots.length-genre;
+  s+=e.t===q?60:e.t.startsWith(q)?35:e.tt.includes(' '+q)?20:e.t.includes(q)||mots.length>1&&e.c.includes(q)?8:0;
+  const j=e.date?Math.abs(jvEcart(td(),e.date)):999;
+  return s+genre*6+(CH_POIDS[e.kind]||0)+(j<=14?5:j<=90?3:j<=365?1:0);
+}
+// Un mot trouvé dans le texte, pas dans le titre : on montre la phrase où il est.
+function chExtrait(e,mots){
+  if(!e.corps||mots.every(m=>e.t.includes(m)))return '';
+  const b=e.corps.normalize('NFC'), p=jvPlat(b); let i=-1; for(const m of mots)if(!e.t.includes(m)&&(i=p.indexOf(m))>=0)break;
+  if(i<0)return '';
+  let a=Math.max(0,i-34); if(a)a=b.indexOf(' ',a)+1||a; if(a>i)a=i; const x=b.slice(a,i+80).replace(/\[\[|\]\]|[#*_`>|]+|- \[.\]/g,'').replace(/\s+/g,' ').trim();
+  return (a?'… ':'')+x+(i+80<b.length?' …':'');
+}
+function chGras(texte,mots){
+  const b=String(texte).normalize('NFC'), p=jvPlat(b), on=new Uint8Array(b.length);
+  mots.forEach(m=>{ if(m)for(let i=p.indexOf(m);i>=0;i=p.indexOf(m,i+m.length))on.fill(1,i,i+m.length); });
+  let h=''; for(let i=0;i<b.length;){ let j=i; while(j<b.length&&on[j]===on[i])j++; const s=tdEsc(b.slice(i,j)); h+=on[i]?`<mark>${s}</mark>`:s; i=j; } return h;
+}
+// Ce qui n'a pas encore été ouvert dans la session se lit en arrière-plan, dès qu'on cherche.
+let chMemo=null, chLu=null, chLit=false, chTotal=0;
+const chOuverte=()=>document.getElementById('cmdModal').classList.contains('open');
+function chCharger(){
+  if(chLu||!accessToken||!navigator.onLine)return chLu;
+  const a=[]; if(!notesLoaded)a.push(loadNotes()); if(!goalsLoaded)a.push(loadGoals());
+  if(!discretOn){ if(!mesLoaded)a.push(loadMetrics()); if(!sportLoaded)a.push(loadSportData()); if(!cartesLoaded)a.push(loadCartes()); if(!finLoaded)a.push(loadFinancesData()); }
+  if(!a.length)return null;
+  chLit=true; chLu=Promise.allSettled(a).then(()=>{ chLit=false; chMemo=null; if(chOuverte())renderCmdResults(); });
+  return chLu;
+}
+// Les Finances, filtrées sur un marchand, l'année où il apparaît.
+function chFinances(q,an){ fcVue='tableau'; if(curPage!=='finances')switchPage('finances'); finAnnee=an;
+  return renderFinancesPage().then(()=>{ finTxFiltrer({q,cat:'',compte:'',mois:'',sens:''}); const t=document.getElementById('finTable'); if(t)t.scrollIntoView({behavior:'smooth',block:'start'}); }); }
+
 function cmdSearch(q){
-  // sans accent ni casse des deux cotes : « reussite » trouve « Réussite ».
-  // voNorm sert deja a la dictee mains libres : meme normalisation partout.
-  const n=voNorm(q.trim());
-  const hit=t=>!n||voNorm(t).includes(n);
-  const out=[];
-  CMD_ACTIONS.filter(([l,kw,,pg])=>(hit(l)||hit(kw))&&(n||!pg||(pg!=='cherche'&&auMenu(pg)))).forEach(([l,,go])=>
-    out.push({kind:'Action',label:l,meta:'',go}));
-  PAGES.filter(([id,l])=>hit(l)&&(n||auMenu(id))).forEach(([id,l])=>out.push({kind:'Page',label:l,meta:'',go:()=>switchPage(id)}));
-  tasks.filter(t=>hit(t.title)||hit(t.notes)||hit(t.project)).slice(0,20).forEach(t=>
-    out.push({kind:'Tâche',label:t.title,meta:t.project||taskColumnFromDate(t.due_date),
-              go:()=>{switchPage('board');openModal(t.id);}}));
-  // Une tâche terminée restait introuvable : il fallait déjà savoir qu'elle
-  // existait pour la retrouver dans l'historique. Elle porte son propre libellé
-  // pour qu'on ne la confonde pas avec une tâche encore ouverte.
-  if(n)allTasks.filter(t=>t.completed_at&&(hit(t.title)||hit(t.notes)||hit(t.project))).slice(0,10).forEach(t=>
-    out.push({kind:'Terminée',label:t.title,meta:[t.project,'fait le '+t.completed_at].filter(Boolean).join(' · '),
-              go:()=>openDoneModal()}));
-  goals.filter(g=>hit(g.title)||hit(g.description)||hit(g.category)).slice(0,20).forEach(g=>
-    out.push({kind:'Objectif',label:g.title,meta:`${g.category} · N${g.level||1}`,
-              go:()=>{switchPage('objectifs');openGoalModal(g.id);}}));
-  notes.filter(n=>hit(n.title)||hit(n.content)||hit(n.tags)).slice(0,20).forEach(n=>
-    out.push({kind:'Note',label:n.title,meta:noteTags(n).slice(0,2).map(t=>'#'+t).join(' '),
-              go:()=>{switchPage('brain');openNote(n.id);}}));
-  habits.filter(h=>h.active&&(hit(h.title)||hit(h.category))).slice(0,20).forEach(h=>
-    out.push({kind:'Habitude',label:h.title,meta:h.category,
-              go:()=>{switchPage('habits');openHabitModal(h.id);}}));
-  adpProjects.filter(p=>hit(p.name)||hit(p.client)||hit(p.domaine)).slice(0,10).forEach(p=>
-    out.push({kind:'Projet',label:p.name,meta:[p.domaine,p.client].filter(Boolean).join(' · '),
-              go:()=>{switchPage('adp');setAdpView('projets');openAdpProject(p.id);}}));
-  adpContacts.filter(c=>hit(c.name)||hit(c.org)||hit(c.role)||hit(c.email)).slice(0,10).forEach(c=>
-    out.push({kind:'Contact',label:c.name,meta:[c.role,c.org].filter(Boolean).join(' · '),
-              go:()=>{switchPage('adp');setAdpView('suivi');openAdpContModal(c.id);}}));
-  adpMilestones.filter(m=>hit(m.title)).slice(0,10).forEach(m=>{
-    const p=adpProjById(m.project_id);
-    out.push({kind:'Jalon',label:m.title,meta:[p&&p.name,m.due_date].filter(Boolean).join(' · '),
-              go:()=>{switchPage('adp');setAdpView('projets');if(p)openAdpProject(p.id);}});});
-  adpRuns.filter(r=>r.status==='actif'&&(hit(r.title)||(r.steps||[]).some(s=>hit(s.label)))).slice(0,10).forEach(r=>{
-    const g=runProgress(r);
-    out.push({kind:'Suivi',label:r.title,meta:`${g.fait}/${g.n} étapes`,
-              go:()=>{switchPage('adp');setAdpView('procedures');openRun(r.id);}});});
-  mesDefs.filter(d=>hit(d.label)||hit(d.unit)).slice(0,10).forEach(d=>{
-    const l=mesSeries(d.key).slice(-1)[0];
-    out.push({kind:'Mesure',label:d.label,meta:l?mesFmt(l.value,d)+' · '+l.date:'aucun point',
-              go:()=>{switchPage('metrics');openMetric(d.key);}});});
-  Object.entries(FICHES).forEach(([k,F])=>F.T.lignes.filter(x=>hit(Object.values(x).join(' '))).slice(0,8).forEach(x=>
-    out.push({kind:F.un[0].toUpperCase()+F.un.slice(1),label:F.ligne(x).titre,meta:F.ligne(x).sous,go:()=>{switchPage(F.page||k);openFiche(k,x.id);}})));
-  adpTemplates.filter(t=>hit(t.title)||hit(t.category)||hit(t.body)).slice(0,10).forEach(t=>
-    out.push({kind:t.kind==='mail'?'Modèle':'Procédure',label:t.title,meta:t.category||'',
-              go:()=>{switchPage('adp');setAdpView(t.kind==='mail'?'modeles':'procedures');openAdpTpl(t.id);}}));
-  // En mode discret, la palette ne connaît que ce que l'écran montre.
-  if(discretOn)return out.filter(o=>o.kind==='Page'?DISCRET_PAGES.some(x=>PAGES.some(([v,l])=>v===x&&l===o.label)):o.kind==='Action'?/discret/i.test(o.label):['Tâche','Projet','Jalon','Suivi'].includes(o.kind)).slice(0,40);
-  // Sans recherche, on ne noie pas l'utilisateur : les actions et les pages
-  if(!n)return out.filter(o=>o.kind==='Action'||o.kind==='Page');
+  // L'index ne vaut que pour cette ouverture de la palette, et pour ce mode : le discret ne doit rien hériter.
+  const n=chNorm(q.trim()), ouv=chOuverte(); if(!ouv||(chMemo&&chMemo.discret!==discretOn))chMemo=null;
+  const idx=chMemo||chIndex(); idx.discret=discretOn; if(ouv)chMemo=idx;
+  const garde=o=>!discretOn||(o.kind==='Page'?DISCRET_PAGES.includes(o.pg):o.kind==='Action'?/discret/i.test(o.label):['Tâche','Projet','Jalon','Suivi'].includes(o.kind));
+  chTotal=0;
+  // Sans recherche, on ne noie pas l'utilisateur : les actions et les pages.
+  if(!n)return idx.filter(o=>garde(o)&&(o.kind==='Action'?!o.pg||(o.pg!=='cherche'&&auMenu(o.pg)):o.kind==='Page'&&auMenu(o.pg)));
+  const mots=[...new Set(n.split(/\s+/))], l=[], par={};
+  idx.forEach(o=>{ if(!garde(o))return; const s=chNote(o,n,mots); if(s>=0)l.push([s,o]); });
+  l.sort((a,b)=>b[0]-a[0]||String(b[1].date||'').localeCompare(String(a[1].date||''))); chTotal=l.length;
+  // Huit par sujet : cent dépenses au même endroit ne doivent pas cacher la note.
+  const out=l.filter(([,o])=>(par[o.kind]=(par[o.kind]||0)+1)<=(o.kind==='Action'?20:8)).slice(0,40).map(([,o])=>({...o,mots,extrait:chExtrait(o,mots)}));
+  const j=jourLire(q); if(j&&!discretOn)out.unshift({kind:'Jour',label:jvDateFr(j,td()).replace(/^./,c=>c.toUpperCase()),meta:j<=td()?'ce qui s\'y est passé':'ce qui est prévu',go:()=>jourOuvrir(j)});
+  if(discretOn)return out;
   // La phrase tapée peut aussi se ranger telle quelle : en premier si rien ne correspond, sinon en dernier.
-  const l=out.slice(0,40); if(n.length>3)l.push({kind:'Ajouter',label:capResume(capLire(q.trim())),meta:'',go:()=>capturer(q.trim())});
-  if(n.length>3&&jvBranche())l.push({kind:'Demander à Jarvis',label:q.trim(),meta:'',go:()=>{ switchPage('jarvis'); jvDemander(jvType(q),q.trim()); }}); return l;
+  if(n.length>3)out.push({kind:'Ajouter',label:capResume(capLire(q.trim())),meta:'',go:()=>capturer(q.trim())});
+  if(n.length>3&&jvBranche())out.push({kind:'Demander à Jarvis',label:q.trim(),meta:'',go:()=>{ switchPage('jarvis'); jvDemander(jvType(q),q.trim()); }});
+  return out;
 }
 function renderCmdResults(){
-  cmdItems=cmdSearch(document.getElementById('cmdInput').value);
+  const q=document.getElementById('cmdInput').value; if(q.trim().length>1)chCharger();
+  cmdItems=cmdSearch(q);
   if(cmdSel>=cmdItems.length)cmdSel=Math.max(0,cmdItems.length-1);
-  const el=document.getElementById('cmdList');
-  if(!cmdItems.length){ el.innerHTML='<div class="cmd-empty">Aucun résultat.</div>'; return; }
+  const el=document.getElementById('cmdList'), aide=document.getElementById('cmdAide'), vus=cmdItems.filter(x=>x.mots).length;
+  if(aide)aide.textContent=chLit?'je lis le reste du classeur…':chTotal>vus?`${chTotal} trouvés, les plus proches d'abord : ajoute un mot pour préciser`:matchMedia('(pointer:coarse)').matches?'':'↑ ↓ naviguer · ↵ ouvrir · Échap fermer';
+  if(!cmdItems.length){ el.innerHTML=`<div class="cmd-empty">${chLit?'Je cherche…':'Aucun résultat.'}</div>`; return; }
   el.innerHTML=cmdItems.map((it,i)=>
-    `<div class="cmd-row${i===cmdSel?' sel':''}" onmouseenter="cmdSel=${i};renderCmdResults()" onclick="cmdRun(${i})">
+    `<div class="cmd-row${i===cmdSel?' sel':''}" onmousemove="cmdMarquer(${i})" onclick="cmdRun(${i})">
        <span class="cmd-kind${it.kind==='Action'?' k-action':''}">${it.kind}</span>
-       <span class="cmd-lbl">${tdEsc(it.label)}</span>
+       <span class="cmd-lbl">${it.mots?chGras(it.label,it.mots):tdEsc(it.label)}${it.extrait?`<small>${chGras(it.extrait,it.mots)}</small>`:''}</span>
        ${it.meta?`<span class="cmd-meta">${tdEsc(it.meta)}</span>`:''}
      </div>`).join('');
-  const sel=el.querySelector('.cmd-row.sel');
-  if(sel)sel.scrollIntoView({block:'nearest'});
+  cmdMarquer(cmdSel,true);
+}
+// Survoler ou descendre d'une ligne ne relance pas la recherche.
+function cmdMarquer(i,voir){
+  if(i===cmdSel&&!voir)return; cmdSel=i;
+  document.querySelectorAll('#cmdList .cmd-row').forEach((r,k)=>{ r.classList.toggle('sel',k===i); if(k===i&&voir)r.scrollIntoView({block:'nearest'}); });
 }
 function cmdRun(i){
   const it=cmdItems[i];
@@ -12623,8 +12734,8 @@ function cmdRun(i){
   it.go();
 }
 function cmdKey(e){
-  if(e.key==='ArrowDown'){e.preventDefault();cmdSel=Math.min(cmdSel+1,cmdItems.length-1);renderCmdResults();}
-  else if(e.key==='ArrowUp'){e.preventDefault();cmdSel=Math.max(cmdSel-1,0);renderCmdResults();}
+  if(e.key==='ArrowDown'){e.preventDefault();cmdMarquer(Math.min(cmdSel+1,cmdItems.length-1),true);}
+  else if(e.key==='ArrowUp'){e.preventDefault();cmdMarquer(Math.max(cmdSel-1,0),true);}
   else if(e.key==='Enter'){e.preventDefault();cmdRun(cmdSel);}
   else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCmd();}
 }
@@ -13164,7 +13275,7 @@ const crDe=roles=>JV_CARNET.lignes.map(x=>CR_ROLES[x.role]?x:{...x,role:'jarvis'
 let crDefaut='tous'; const crOuv={};
 const crLigne=(x,ici)=>`<div class="fi-r cr-r"><button class="fi-m" onclick="openFiche('jarvis_carnets','${tdEsc(x.id)}')" title="Corriger"><b>${tdEsc(x.texte)}</b><span>${jvDateFr(x.date,td())}${ici===true&&x.role==='tous'?' · pour tous':''}${x.source==='assistant'?' · retenu par lui':''}${x.fin?' · '+(x.fin<td()?'passé depuis le '+jvDateFr(x.fin,td()):crJusqua(x.fin,td())):''}</span></button><button class="clo-b" onclick="crEffacer('${tdEsc(x.id)}')" aria-label="Effacer cette ligne" title="Effacer">✕</button></div>`;
 function crAjouter(role){ crDefaut=role; openFiche('jarvis_carnets'); }
-async function crEffacer(id){ const av=JV_CARNET.trouver(id); if(!av)return; const p=JV_CARNET.retirer(id); crRedessiner(); offerUndo('Effacé du carnet',async()=>{ await JV_CARNET.mettre(av); crRedessiner(); }); await p; }
+async function crEffacer(id){ const av=JV_CARNET.trouver(id); if(!av)return; const p=JV_CARNET.retirer(id); crRedessiner(); offerJete('jarvis_carnets',av.texte,av,'Effacé du carnet',async()=>{ await JV_CARNET.mettre(av); crRedessiner(); }); await p; }
 function crRedessiner(){ if(curPage==='jarvis')renderJarvis(); coRedessiner(); if(curPage==='finances')fcRedessiner(); }
 function crRetenir(r,txt){
   const id='c'+uid(), x=JV_CARNET.lignes.find(y=>crActif(y,td())&&y.role===r.role&&jvPlat(y.texte)===jvPlat(r.titre)); if(x){ toast('C\'est déjà dans le carnet','info'); return; }
@@ -13496,6 +13607,77 @@ const FICHES={
     ligne(x){ const e=x.relire?dayDiff(x.relire):null, r={mieux:['ok','mieux que prévu'],prevu:['ok','comme prévu'],moins:['ko','moins bien']}[x.resultat];
       return {titre:x.titre,sous:[jvDateFr(x.date,td()),`confiance ${x.confiance||'?'} %`,x.lecon].filter(Boolean).join(' · '),badge:r||(e==null?null:e<=0?['att','à relire']:['','relire '+jvDateFr(x.relire,td())]),gestes:!r&&e!=null&&e<=0?[['Relire','relire']]:[]}; }}
 };
+// ════════════════════════════════════════════════════
+// LA CORBEILLE — une seule, pour tous les sujets
+// ════════════════════════════════════════════════════
+// « Annuler » ne dure que quelques secondes, et une note ou une carte supprimée
+// perdait son contenu dans le classeur. Ce qu'on supprime attend ici trente
+// jours, en entier, puis s'efface pour de bon.
+const CORBEILLE=tableau('corbeille','Corbeille',['id','date','genre','titre','c1','c2','c3','c4','c5','c6','statut','updated_at']);
+const CB_PART=45000, CB_JOURS=30, CB_COLS=['c1','c2','c3','c4','c5','c6'];
+// Une case de Sheets s'arrête à 50 000 signes. On ne coupe ni sur un blanc (la relecture les rogne) ni au milieu d'un emoji.
+function cbCouper(s){ const l=[]; let a=0; while(a<s.length){ let b=Math.min(s.length,a+CB_PART); while(b<s.length&&b>a+1&&(/\s/.test(s[b-1])||/\s/.test(s[b])||/[\ud800-\udbff]/.test(s[b-1])))b--; l.push(s.slice(a,b)); a=b; } return l; }
+const CB_GENRES={
+  tache:['Tâche',async x=>{ if(!allTasks.some(t=>t.id===x.id))allTasks.push(x); refreshActive(); render(); await persist(); }],
+  note:['Note',async x=>{ if(!notesLoaded)await loadNotes(); if(x.parent_id&&!noteById(x.parent_id))x.parent_id=''; await noteUpsert(x); }],
+  objectif:['Objectif',async x=>{ if(!goalsLoaded)await loadGoals(); if(x.parent_id&&!goals.some(g=>g.id===x.parent_id))x.parent_id=''; await goalUpsert(x); const b=goalRecomputeLevels(); if(b.length)await sheetBatchUpsert('goals',b.map(goalToRow)); cacheSet('goals',goals); }],
+  habitude:['Habitude',async x=>{ if(!habits.some(h=>h.id===x.h.id))habits.push(x.h); const la=new Set(habitsLog.map(l=>l.habit_id+'|'+l.date)); habitsLog.push(...x.l.filter(l=>!la.has(l.habit_id+'|'+l.date))); await Promise.all([saveHabits(),rewriteHabitsLog()]); updateHStats(); }],
+  carte:['Carte',async x=>{ if(!cartesLoaded)await loadCartes(); await caSauver([x],'corbeille'); }],
+  seance:['Séance',async x=>{ if(!sportLoaded)await loadSportData(); if(sportPlanFor(x.date))throw 'Une autre séance est déjà prévue ce jour-là'; await sportUpsertPlan(x); }]};
+const cbGenre=g=>CB_GENRES[g]||[FICHES[g]?FICHES[g].un.replace(/^./,c=>c.toUpperCase()):'Ligne',async x=>{ await tableaux[g].mettre(x); }];
+function jeter(genre,titre,objet){
+  const l=cbCouper(JSON.stringify(objet)); if(l.length>CB_COLS.length)return '';
+  const x={id:'c'+uid(),date:td(),genre,titre:String(titre||'').slice(0,200),statut:'jete'}; CB_COLS.forEach((c,i)=>{ x[c]=l[i]||''; }); CORBEILLE.mettre(x); return x.id;
+}
+// Effacer pour de bon : la ligne reste, vide ; son contenu, non.
+async function cbOter(ids){ const s=new Set(ids); if(!s.size)return true; CORBEILLE.lignes=CORBEILLE.lignes.filter(x=>!s.has(x.id)); cacheSet('corbeille',CORBEILLE.lignes); return sheetBatchUpsert('corbeille',ids.map(id=>CORBEILLE.rang({id,date:td(),statut:'supprime'}))); }
+// Le même « Annuler » qu'avant, et la chose attend dans la corbeille une fois le message parti.
+function offerJete(genre,titre,objet,msg,fn){ const id=jeter(genre,titre,objet); offerUndo(msg,async()=>{ await fn(); if(id)await cbOter([id]); }); }
+async function openCorbeille(){
+  if(discretOn){ toast('Mode discret : la corbeille est masquée','info'); return; }
+  modalOuvre('cbModal'); cbDessiner();
+  if(accessToken&&navigator.onLine)try{ await tableauxCharger(['corbeille']); }catch(e){}
+  const vieux=CORBEILLE.lignes.filter(x=>jvEcart(x.date,td())>CB_JOURS).map(x=>x.id); if(vieux.length)cbOter(vieux); cbDessiner();
+}
+function closeCorbeille(){ modalFerme('cbModal'); }
+function cbDessiner(){
+  const l=CORBEILLE.lignes.slice().sort((a,b)=>b.id.localeCompare(a.id));
+  document.getElementById('cbCorps').innerHTML=l.length?l.map(x=>`<div class="fi-r cr-r"><span class="fi-m"><b>${tdEsc(x.titre||'Sans titre')}</b><span>${cbGenre(x.genre)[0]} · ${jvDateFr(x.date,td())}</span></span><button class="clo-b" onclick="cbRemettre('${tdEsc(x.id)}')">↩ Remettre</button></div>`).join(''):'<div class="td-empty">Rien dans la corbeille.</div>';
+  document.getElementById('cbVider').style.display=l.length?'':'none';
+}
+async function cbRemettre(id){
+  const x=CORBEILLE.trouver(id); if(!x)return; const [nom,remettre]=cbGenre(x.genre);
+  try{ await remettre(JSON.parse(CB_COLS.map(c=>x[c]||'').join(''))); }catch(e){ toast(typeof e==='string'?e:'Impossible de la remettre : son contenu est illisible','err'); return; }
+  await cbOter([id]); cbDessiner(); renderCurrentPage(); toast(`${nom} : « ${x.titre} » est de retour`,'ok');
+}
+async function cbViderTout(){ if(!confirm(`Effacer pour de bon ${CORBEILLE.lignes.length>1?`ces ${CORBEILLE.lignes.length} éléments`:'cet élément'} ?`))return; await cbOter(CORBEILLE.lignes.map(x=>x.id)); cbDessiner(); }
+
+// ════════════════════════════════════════════════════
+// LES LIENS D'UN SUJET À L'AUTRE
+// ════════════════════════════════════════════════════
+// [[Marie]] ou [[Passeport]] ouvrait une note vide : la fiche existait déjà.
+function sujets(){ const l=[]; if(discretOn)return l;
+  ['proches','papiers','decisions'].forEach(k=>FICHES[k].T.lignes.forEach(x=>l.push({nom:x.nom||x.titre,genre:FICHES[k].un,go:()=>{switchPage(k);openFiche(k,x.id);}})));
+  goals.forEach(g=>l.push({nom:g.title,genre:'objectif',go:()=>{switchPage('objectifs');openGoalModal(g.id);}}));
+  return l.filter(x=>x.nom); }
+function lienSujet(t){ const k=chNorm(t); return k&&sujets().find(x=>chNorm(x.nom)===k)||null; }
+// Où parle-t-on de cette personne, de ce papier ? Les notes, les tâches, le carnet.
+function mentionsDe(nom){
+  const m=chNorm(nom); if(m.length<3)return [];
+  const re=new RegExp(`(^|[^\\p{L}\\p{N}])${m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}($|[^\\p{L}\\p{N}])`,'u'), la=t=>re.test(chNorm(t));
+  return [...tasks.filter(t=>la(t.title+' '+(t.notes||''))).slice(0,6).map(t=>['Tâche',t.title,()=>{switchPage('board');openModal(t.id);}]),
+    ...notes.filter(n=>la(n.title+'\n'+n.content)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,8).map(n=>['Note',n.title,()=>{switchPage('brain');openNote(n.id);}]),
+    ...JV_CARNET.lignes.filter(x=>la(x.texte)).slice(0,4).map(x=>['Carnet',x.texte,()=>{switchPage('jarvis');openFiche('jarvis_carnets',x.id);}]),
+    ...allTasks.filter(t=>t.completed_at&&la(t.title)).sort((a,b)=>b.completed_at.localeCompare(a.completed_at)).slice(0,4).map(t=>['Fait '+jvDateFr(t.completed_at,td()),t.title,()=>jourOuvrir(t.completed_at)])];
+}
+let mentActs=[];
+function mentionAller(i){ const f=mentActs[i]; closeFiche(); if(f)f(); }
+async function ficheMentions(k,id){
+  if(!id||!['proches','papiers'].includes(k))return; if(!notesLoaded&&accessToken&&navigator.onLine)try{ await loadNotes(); }catch(e){}
+  if(!ficheCur||ficheCur.x.id!==id||document.getElementById('fiMent'))return; const x=ficheCur.x, l=mentionsDe(x.nom||x.titre); if(!l.length)return; mentActs=l.map(m=>m[2]);
+  document.getElementById('fiCorps').insertAdjacentHTML('beforeend',`<details class="m-plus" id="fiMent"><summary>Où il en est question (${l.length})</summary><ul class="fi-ment">${l.map((m,i)=>`<li><button class="lien" onclick="mentionAller(${i})">${tdEsc(m[1])}</button> <em>${tdEsc(m[0])}</em></li>`).join('')}</ul></details>`);
+}
+
 const ficheTacheTitre=x=>`Renouveler : ${x.titre}`;
 // « 14/03 » ou « 14/03/1985 » ↔ « 03-14 » ou « 1985-03-14 » dans le classeur.
 function annivLire(v){ const t=String(v||'').trim(); if(!t)return ''; const m=/^(\d{1,2})[\/.\- ](\d{1,2})(?:[\/.\- ](\d{4}))?$/.exec(t); if(!m||!jvValide(+(m[3]||2024),+m[2],+m[1]))return null; const j=jvIso(+(m[3]||2024),+m[2],+m[1]); return m[3]?j:j.slice(5); }
@@ -13539,7 +13721,7 @@ function openFiche(k,id){
       :`<input type="text" ${i}${t==='nombre'?' inputmode="decimal"':''} placeholder="${tdEsc(a||'')}" autocomplete="off" value="${tdEsc(t==='anniv'?annivEcrire(v):v)}">`}</div>`; };
   const tous=ficheChamps(), pl=F.plus||[], bloc=l=>`<div class="fi-g">${l.map(rendre).join('')}</div>`;
   document.getElementById('fiCorps').innerHTML=bloc(tous.filter(([c])=>!pl.includes(c)))+(pl.length?`<details class="m-plus"${pl.some(c=>x[c])?' open':''}><summary>${F.plusDit}</summary>${bloc(tous.filter(([c])=>pl.includes(c)))}</details>`:'');
-  document.getElementById('fiDel').style.display=id?'':'none';
+  document.getElementById('fiDel').style.display=id?'':'none'; ficheMentions(k,id);
   modalOuvre('fiModal'); if(!id)setTimeout(()=>{ const e=document.querySelector('#fiCorps input,#fiCorps textarea'); if(e)e.focus(); },70);
 }
 function closeFiche(){ modalFerme('fiModal'); ficheCur=null; }
@@ -13558,7 +13740,7 @@ async function saveFiche(){
 }
 async function deleteFiche(){
   if(!ficheCur)return; const {k,x}=ficheCur, F=FICHES[k], av=F.T.trouver(x.id); closeFiche(); if(!av)return;
-  const p=F.T.retirer(av.id); renderFiches(k); renderSignals(); offerUndo('Supprimé',async()=>{ await F.T.mettre(av); renderFiches(k); renderSignals(); }); await p;
+  const p=F.T.retirer(av.id); renderFiches(k); renderSignals(); offerJete(k,av.titre||av.nom||av.texte,av,'Supprimé',async()=>{ await F.T.mettre(av); renderFiches(k); renderSignals(); }); await p;
 }
 // Ce que les fiches ont à signaler aujourd'hui.
 function ficheSignaux(push){
@@ -17387,7 +17569,7 @@ function renderAdpBudget(el){
 // déjà engagé.
 let todayView='jour';
 const LS_TD_VIEW='kanban_today_view';
-try{ if(localStorage.getItem(LS_TD_VIEW)==='semaine')todayView='semaine'; }catch(e){}
+try{ const v=localStorage.getItem(LS_TD_VIEW); if(v==='semaine'||v==='avenir')todayView=v; }catch(e){}
 function setTodayView(v){
   todayView=v;
   try{ localStorage.setItem(LS_TD_VIEW,v); }catch(e){}
@@ -17395,32 +17577,6 @@ function setTodayView(v){
 }
 const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 
-// Tout ce qui tombe un jour donné, toutes sources confondues
-function weekItems(jour){
-  const out=[];
-  // Les tâches en attente ne se planifient pas : elles attendent quelqu'un.
-  tasks.filter(t=>t.due_date===jour&&!taskBlocked(t)).forEach(t=>out.push({t:'Tâche',ic:'✅',lbl:t.title,
-    sub:t.project||'',imp:t.importance,go:()=>{switchPage('board');openModal(t.id);}}));
-  if(auMenu('adp')){
-  adpMilestones.filter(m=>m.status!=='done'&&m.due_date===jour).forEach(m=>{
-    const p=adpProjById(m.project_id);
-    out.push({t:'Jalon',ic:'⛳',lbl:m.title,sub:p?p.name:'',
-      go:()=>{switchPage('adp');setAdpView('projets');if(p)openAdpProject(p.id);}});});
-  adpContacts.filter(c=>adpDueDay(c)===jour).forEach(c=>out.push({t:'Relance',ic:'✉',lbl:c.name,
-    sub:c.org||'',go:()=>{switchPage('adp');setAdpView('suivi');openAdpCompose(c.id);}}));
-  runActive().forEach(r=>{
-    const {state}=runStates(r);
-    (r.steps||[]).forEach((s,i)=>{ if(state[s.key]==='active'&&s.due===jour)
-      out.push({t:'Étape',ic:runTypeMeta(s.type)[2],lbl:s.label,sub:r.title.split(' — ')[0],
-        go:()=>{switchPage('adp');setAdpView('procedures');openRun(r.id);}}); });});
-  }
-  const pl=sportPlanFor(jour);
-  if(pl&&!/repos/i.test(pl.type))out.push({t:'Séance',ic:'💪',lbl:pl.title||pl.type,
-    sub:pl.duration?pl.duration+' min':'',go:()=>jour===td()?switchPage('seance'):coAller('semaine')});
-  goals.filter(g=>g.status!=='done'&&g.target_date===jour).forEach(g=>out.push({t:'Objectif',ic:'🎯',
-    lbl:g.title,sub:g.category||'',go:()=>{switchPage('objectifs');openGoalModal(g.id);}}));
-  return out.sort((a,b)=>(b.imp||0)-(a.imp||0));
-}
 let weekActs=[];
 function weekRun(i){ const f=weekActs[i]; if(f)f(); }
 function renderWeekPage(){
@@ -17444,6 +17600,112 @@ function renderWeekPage(){
             ${it.sub?`<span class="wk-s">${tdEsc(it.sub)}</span>`:''}</span></div>`;}).join('')
         :'<div class="wk-vide">—</div>'}
     </section>`;}).join('')}</div>`;
+}
+
+// ════════════════════════════════════════════════════
+// CE QUI ARRIVE — toutes les dates, tous les sujets
+// ════════════════════════════════════════════════════
+// Un passeport, un anniversaire, un objectif et une tâche tombent dans la même
+// vie : ils se lisaient sur quatre pages. Rien ne vient d'un agenda extérieur,
+// tout est déjà dans l'appli.
+function arrivees(de,a,o={}){
+  const out=[], met=(date,ic,t,lbl,sub,go,x)=>{ if(date&&date>=de&&date<=a)out.push({date,ic,t,lbl:String(lbl||''),sub:sub||'',go,...x}); };
+  // Les tâches en attente ne se planifient pas : elles attendent quelqu'un.
+  tasks.filter(t=>t.due_date&&!taskBlocked(t)).forEach(t=>met(t.due_date,'✅','Tâche',t.title,t.project,()=>{switchPage('board');openModal(t.id);},{imp:t.importance}));
+  if(auMenu('adp')){
+    adpMilestones.filter(m=>m.status!=='done').forEach(m=>{ const p=adpProjById(m.project_id); met(m.due_date,'⛳','Jalon',m.title,p?p.name:'',()=>{switchPage('adp');setAdpView('projets');if(p)openAdpProject(p.id);}); });
+    adpContacts.forEach(c=>met(adpDueDay(c),'✉','Relance',c.name,c.org,()=>{switchPage('adp');setAdpView('suivi');openAdpCompose(c.id);}));
+    runActive().forEach(r=>{ const {state}=runStates(r); (r.steps||[]).forEach(s=>{ if(state[s.key]==='active')met(s.due,runTypeMeta(s.type)[2],'Étape',s.label,r.title.split(' — ')[0],()=>{switchPage('adp');setAdpView('procedures');openRun(r.id);}); }); });
+  }
+  goals.filter(g=>g.status!=='done'&&g.status!=='paused').forEach(g=>met(g.target_date,'🎯','Objectif',g.title,`${goalProgress(g)} %`,()=>{switchPage('objectifs');openGoalModal(g.id);}));
+  const fiche=(k,x)=>()=>{switchPage(k);openFiche(k,x.id);};
+  FICHES.papiers.T.lignes.forEach(x=>met(x.echeance,'📄','Papier',x.titre,x.type,fiche('papiers',x)));
+  FICHES.proches.T.lignes.forEach(x=>{ const n=anniversaireProchain(x.anniversaire); if(n)met(n.le,'🎂','Anniversaire',x.nom,n.age?`${n.age} ans`:x.lien,fiche('proches',x)); });
+  FICHES.decisions.T.lignes.filter(x=>!x.resultat).forEach(x=>met(x.relire,'⚖','Décision à relire',x.titre,'',fiche('decisions',x)));
+  if(!o.semaine){                                        // la semaine a déjà ses colonnes : ni argent, ni plan de fond
+    jpPlan.forEach(p=>met(p.debut,'🗾','Japonais',p.titre,'début de la phase',()=>switchPage('jp')));
+    if(jpPlan.length)met(JP_EXAMEN,'🗾','Japonais','Examen du JLPT','date à confirmer à l\'inscription',()=>switchPage('jp'));
+    if(finDepenses.length)fcActifs(fcAbos()).filter(x=>!x.solde&&x.decision!=='resilie').forEach(x=>met(x.prochaine,'💶','Prélèvement',x.nom,eur(Math.abs(x.montant)),()=>fcAller('abos'),{somme:Math.abs(x.montant)}));
+  }
+  if(!o.sansSeance)sportPlans.forEach(p=>{ if(!coRepos(p))met(p.date,'💪','Séance',p.title||p.type,p.duration?p.duration+' min':'',()=>p.date===td()?switchPage('seance'):p.date<td()?jourOuvrir(p.date):coAller('semaine')); });
+  return out.sort((x,y)=>x.date.localeCompare(y.date)||(y.imp||0)-(x.imp||0));
+}
+// Tout ce qui tombe un jour donné, toutes sources confondues.
+const weekItems=jour=>arrivees(jour,jour,{semaine:true}).sort((a,b)=>(b.imp||0)-(a.imp||0));
+const avLigne=x=>{ weekActs.push(x.go); const e=dayDiff(x.date); return `<button class="av-l" onclick="weekRun(${weekActs.length-1})"><span class="av-d">${JOURS_TRI[jvJourSem(x.date)]}. ${+x.date.slice(8,10)}</span><span class="av-i" title="${x.t}">${x.ic}</span>
+  <span class="av-t">${tdEsc(x.lbl)}${x.sub?`<small>${tdEsc(x.sub)}</small>`:''}</span><span class="av-n${e<=7?' tot':''}">${e<=0?"aujourd'hui":e===1?'demain':e<100?e+' j':''}</span></button>`; };
+// Par mois. Les dates qui comptent se voient ; les petites tâches et les prélèvements se déplient.
+function renderAvenir(){
+  const el=document.getElementById('tdGrid'); if(!el)return; weekActs=[];
+  const l=arrivees(td(),'2099-12-31',{sansSeance:true}), mois=new Map(), ouverts=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k));
+  l.forEach(x=>{ const m=x.date.slice(0,7); (mois.get(m)||mois.set(m,[]).get(m)).push(x); });
+  const pli=(k,titre,li)=>li.length?`<details class="av-p" data-k="${k}"${ouverts.has(k)?' open':''}><summary>${titre}</summary>${li.map(avLigne).join('')}</details>`:'';
+  const retard=tasks.filter(taskLate).length, perimes=FICHES.papiers.T.lignes.filter(x=>x.echeance&&x.echeance<td());
+  el.innerHTML=`<div class="av">${retard?`<button class="wk-late" onclick="showLate()">${retard} tâche${retard>1?'s':''} en retard</button>`:''}
+    ${perimes.length?`<button class="wk-late" onclick="switchPage('papiers')">Dépassé : ${perimes.slice(0,3).map(x=>tdEsc(x.titre)).join(', ')}${perimes.length>3?` et ${perimes.length-3} de plus`:''}</button>`:''}
+    ${[...mois].map(([m,li])=>{ const petit=x=>x.t==='Tâche'&&(x.imp||0)<4, vus=li.filter(x=>!petit(x)&&x.somme==null), ta=li.filter(petit), pr=li.filter(x=>x.somme!=null);
+      return `<section><h3 class="mh-sec">${fcNomMois(m)}</h3>${vus.map(avLigne).join('')}${pli(m+'t',`${ta.length} ${vus.length?'autre'+(ta.length>1?'s':'')+' ':''}tâche${ta.length>1?'s':''}`,ta)}${pli(m+'p',`${pr.length} prélèvement${pr.length>1?'s':''} · ${eur(pr.reduce((s,x)=>s+x.somme,0))}`,pr)}</section>`; }).join('')||'<div class="td-empty">Aucune date devant toi.</div>'}</div>`;
+}
+
+// ════════════════════════════════════════════════════
+// UNE JOURNÉE — tout ce qui s'y est passé, ou ce qui y est prévu
+// ════════════════════════════════════════════════════
+let jourVu='', jourActs=[];
+async function jourOuvrir(j){
+  if(discretOn){ toast('Mode discret : le détail d\'une journée est masqué','info'); return; }
+  jourVu=/^\d{4}-\d\d-\d\d$/.test(j||'')?j:td(); modalOuvre('jourModal'); jourDessiner();
+  const p=chCharger(); if(p){ await p; if(document.getElementById('jourModal').classList.contains('open'))jourDessiner(); }
+}
+function jourFermer(){ modalFerme('jourModal'); }
+function jourAller(n){ jourVu=typeof n==='number'?plusDaysFrom(jourVu,n):n||jourVu; jourDessiner(); }
+const jourIlYaUnAn=j=>{ const a=+j.slice(0,4)-1; return a+(j.slice(5)==='02-29'?'-02-28':j.slice(4)); };
+// Chaque sujet rend un titre, un résumé et des lignes ; vide, il ne se montre pas.
+function jourFaits(j){
+  const out=[], n=(k,s,p)=>`${k} ${k>1?p||s+'s':s}`, dit=(ic,titre,resume,lignes)=>{ lignes=(lignes||[]).filter(Boolean); if(resume||lignes.length)out.push({ic,titre,resume:resume||'',lignes}); };
+  const L=(txt,sub,go)=>({txt,sub,go}), note=x=>()=>{switchPage('brain');openNote(x.id);};
+  if(j<=td()){
+    const jl=noteByTitle(dailyTitle(new Date(j+'T12:00')))||noteByTitle('Journal '+j);
+    if(jl)dit('📆','Journal','',[...String(jl.content||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(#|---|- \[.\]$|-$)/.test(x)).map(x=>x.replace(/^- (\[.\] )?/,'').replace(/\*\*|\[\[|\]\]/g,'')).filter(x=>x&&!/:$/.test(x)).slice(0,5).map(x=>L(x)),L('Ouvrir le journal','',note(jl))]);
+    const ta=allTasks.filter(t=>t.completed_at===j); dit('✅','Tâches faites',ta.length?String(ta.length):'',ta.map(t=>L(t.title,t.project)));
+    const p=sportPlanFor(j), l=sportLogFor(j); if(l||(p&&!coRepos(p)))dit('💪','Séance',!l?(j<td()?'pas notée':'prévue'):coFait(l)?(l.status==='partial'?'faite en partie':'faite'):'sautée',[p&&L(p.title||p.type,[p.duration?p.duration+' min':'',l&&l.feeling?`ressenti ${l.feeling}/5`:''].filter(Boolean).join(' · ')),l&&l.comment&&L(l.comment)]);
+    const co=new Set(habitsLog.filter(x=>x.date===j).map(x=>String(x.habit_id))), ha=habits.filter(h=>co.has(String(h.id))); dit('🔁','Habitudes',ha.length?String(ha.length):'',ha.length?[L(ha.map(h=>h.title).join(', '))]:[]);
+    const sa=santeJours().find(x=>x.date===j), me=mesActive().filter(d=>!['pas','sommeil'].includes(d.key)).map(d=>{ const v=mesValOn(d.key,j); return v&&`${d.label} ${mesFmt(v.value,d)}`; });
+    dit('🫀','Corps','',[...(sa?[['dodo',saVal(sa,'dodo')],['pas',saVal(sa,'pas')],['pouls',saVal(sa,'pouls')],['effort',saVal(sa,'effort')]].filter(x=>x[1]!=null).map(([k,v])=>`${SA_INFO[k][0]} ${saDit(k,v)}`):[]),...me].filter(Boolean).map(x=>L(x)));
+    const re=coRepasDu(j,'mange'), kc=Math.round(re.reduce((s,r)=>s+(coNb(r.kcal)||0),0)); dit('🍽','Repas',kc?`${kc} kcal`:'',re.map(r=>L(r.texte,(CO_MOMENTS.find(m=>m[0]===r.moment)||[])[1])));
+    if(finDepenses.length){ const tx=fcTx().filter(x=>x.date===j), so=tx.filter(x=>x.amount<0&&finEstFlux(x)).reduce((s,x)=>s-x.amount,0); dit('💶','Argent',so?`${eur(so)} dépensés`:'',tx.map(x=>L(x.desc,`${eur(x.amount)} · ${x.cat}`,()=>chFinances(x.desc,+x.date.slice(0,4))))); }
+    const jj=jpJournal.find(x=>x.date===j), le=JP_LEC.lignes.filter(x=>x.date===j), er=JP_ERR.lignes.filter(x=>x.date===j).length, mi=((jj&&jj.minutes)||0)+le.reduce((s,x)=>s+(+x.minutes||0),0);
+    dit('🗾','Japonais',mi?dureeFr(mi):'',[...le.map(x=>L(x.titre,x.total&&+x.total?`${x.bons}/${x.total}`:'')),er&&L(n(er,'erreur notée','erreurs notées'))]);
+    const fo=focusMinutes(x=>x.date===j); dit('⏱','Concentration',fo?dureeFr(fo):'',[]);
+    const no=notes.filter(x=>x!==jl&&(x.created_at===j||x.updated_at===j)); dit('🗒','Notes',no.length?String(no.length):'',no.slice(0,8).map(x=>L(x.title,x.created_at===j?'créée':'modifiée',note(x))));
+    const ca=cartes.filter(c=>c.created_at===j), cv=cartesVendues.filter(c=>c.vendue_le===j); dit('🃏','Cartes',ca.length>6?`${ca.length} entrées`:'',[...(ca.length>6?[]:ca.map(c=>L(c.nom,'entrée',()=>{switchPage('cartes');caOuvrir(c.id);}))),...cv.map(c=>L(c.nom,`vendue ${c.vendue_prix?eur(+c.vendue_prix):''}`))]);
+    const di=[...FICHES.decisions.T.lignes.filter(x=>x.date===j).map(x=>L(x.titre,'décision',()=>{switchPage('decisions');openFiche('decisions',x.id);})),...JV_CARNET.lignes.filter(x=>x.date===j).map(x=>L(x.texte,'au carnet'))]; dit('🧭','Décidé, retenu','',di);
+  }
+  if(j>=td()){ const a=arrivees(j,j,{sansSeance:j===td()}); dit('📌',j===td()?'Encore aujourd\'hui':'Prévu','',a.map(x=>L(x.lbl,[x.t,x.sub].filter(Boolean).join(' · '),x.go))); }
+  return out;
+}
+function jourFaire(i){ const f=jourActs[i]; if(f){ jourFermer(); f(); } }
+function jourDessiner(){
+  const el=document.getElementById('jourCorps'); if(!el)return; jourActs=[];
+  const j=jourVu, F=jourFaits(j), an=jourIlYaUnAn(j), e=dayDiff(j);
+  document.getElementById('jourTitre').textContent=new Date(j+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const ligne=x=>{ const t=`${tdEsc(x.txt)}${x.sub?` <em>${tdEsc(x.sub)}</em>`:''}`; if(!x.go)return `<li>${t}</li>`; jourActs.push(x.go); return `<li><button class="lien" onclick="jourFaire(${jourActs.length-1})">${tdEsc(x.txt)}</button>${x.sub?` <em>${tdEsc(x.sub)}</em>`:''}</li>`; };
+  el.innerHTML=`<div class="jo-n"><button class="gl-pill" onclick="jourAller(-1)" aria-label="La veille">‹</button><input type="date" value="${j}" aria-label="Choisir une date" onchange="jourAller(this.value)"><button class="gl-pill" onclick="jourAller(1)" aria-label="Le lendemain">›</button>
+      <span class="jo-q">${e===0?"aujourd'hui":e===-1?'hier':e===1?'demain':e<0?`il y a ${-e} jours`:`dans ${e} jours`}</span>${e?`<button class="lien" onclick="jourAller('${td()}')">Aujourd'hui</button>`:''}<button class="lien" onclick="jourAller('${an}')">Un an avant</button></div>
+    ${F.map(s=>`<section class="jo-s"><h3>${s.ic} ${s.titre}${s.resume?` <em>${tdEsc(s.resume)}</em>`:''}</h3>${s.lignes.length?`<ul>${s.lignes.map(ligne).join('')}</ul>`:''}</section>`).join('')||`<div class="td-empty">${chLit?'Je lis le classeur…':j>td()?'Rien de prévu ce jour-là.':'Rien de noté ce jour-là.'}</div>`}`;
+}
+document.addEventListener('keydown',e=>{ const h=modalPile[modalPile.length-1]; if(!h||h.id!=='jourModal'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); jourAller(e.key==='ArrowLeft'?-1:1); } });
+
+// Les chiffres d'une période, tous sujets, pour les revues. Jamais de montant : une note se relit, se partage.
+function periodeMd(de,a){
+  const dans=d=>d>=de&&d<=a, fin=a<td()?a:td(), J=[]; for(let d=de;d<=fin&&J.length<400;d=plusDaysFrom(d,1))J.push(d); if(!J.length)return '- _(rien)_';
+  const r={start:new Date(de+'T00:00'),end:new Date(fin+'T00:00')}, h=rvHabitStats(r), s=rvSportStats(r), L=[], S=santeJours().filter(x=>dans(x.date)), moy=k=>{ const v=S.map(x=>saVal(x,k)).filter(x=>x!=null); return v.length>=Math.min(3,J.length)?saMoy(v):null; };
+  if(h.due)L.push(`Habitudes : **${Math.round(h.rate)} %** (${h.done} sur ${h.due})`);
+  if(s.planned||s.done)L.push(`Séances : **${s.done}** faite${s.done>1?'s':''} sur ${s.planned} prévue${s.planned>1?'s':''}`);
+  const dodo=moy('dodo'), pas=moy('pas'); if(dodo!=null||pas!=null)L.push([dodo!=null?`Sommeil : **${saDuree(dodo)}** par nuit`:'',pas!=null?`${dodo!=null?'pas':'Pas'} : **${saMille(Math.round(pas))}** par jour`:''].filter(Boolean).join(' · '));
+  const jp=JP_LEC.lignes.filter(x=>dans(x.date)), mi=jp.reduce((t,x)=>t+(+x.minutes||0),0)+jpJournal.filter(x=>dans(x.date)).reduce((t,x)=>t+x.minutes,0); if(jp.length||mi)L.push(`Japonais : **${mi?dureeFr(mi):jp.length+' exercice'+(jp.length>1?'s':'')}** sur ${new Set([...jp,...jpJournal.filter(x=>dans(x.date))].map(x=>x.date)).size} jour(s)`);
+  const fo=focusMinutes(x=>dans(x.date)); if(fo)L.push(`Concentration : **${dureeFr(fo)}**`);
+  return L.length?L.map(x=>'- '+x).join('\n'):'- _(rien)_';
 }
 
 // ── Revue : la section qui manquait ───────────────────────────────────────
@@ -22296,7 +22558,7 @@ async function deleteGoal(){
   refresh();
   if(!ok){ toast("ÉCHEC de la suppression — l'objectif est toujours là",'err'); return; }
   // undo plutôt qu'un confirm() qu'on valide machinalement
-  offerUndo(`Objectif supprimé · ${snap.title}${kids.length?` · ${kids.length} enfant${kids.length>1?'s':''} remonté${kids.length>1?'s':''}`:''}`,async()=>{
+  offerJete('objectif',snap.title,snap,`Objectif supprimé · ${snap.title}${kids.length?` · ${kids.length} enfant${kids.length>1?'s':''} remonté${kids.length>1?'s':''}`:''}`,async()=>{
     goals.push(snap);
     snapKids.forEach(({k,parent})=>{ k.parent_id=parent; });
     goalRecomputeLevels();
@@ -22386,14 +22648,16 @@ let navSilence=false;
 const navEtat=()=>({page:curPage,adp:typeof adpView!=='undefined'?adpView:null,
                     note:typeof noteCurId!=='undefined'?noteCurId:null});
 function navPush(){
-  if(navSilence)return;
+  if(navSilence)return; navPas++;
   try{ history.pushState(navEtat(),'',location.pathname+'#'+navHash()); }catch(e){}
 }
 function navHash(){
   const e=navEtat();
   return e.page==='adp'&&e.adp?`adp/${e.adp}`:e.page||'';
 }
+// Sur téléphone, « Retour » veut dire « ferme ça » : une fenêtre ouverte se ferme, la page ne bouge pas.
 window.addEventListener('popstate',ev=>{
+  if(document.querySelector('.modal-bg.open')){ modalFermeHaut(); try{ history.pushState(navEtat(),'',location.pathname+'#'+navHash()); }catch(e){} return; }
   const e=ev.state;
   navSilence=true;
   try{
@@ -27675,7 +27939,7 @@ async function caSupprimer(){
   caCompacter();                                      // le trou laissé se referme
   renderCartes();
   // L'image reste dans Drive : l'annulation la retrouve telle quelle.
-  offerUndo(`« ${c.nom} » supprimée`,async()=>{ await caSauver([c],'annulation'); renderCartes(); });
+  offerJete('carte',c.nom,c,`« ${c.nom} » supprimée`,async()=>{ await caSauver([c],'annulation'); renderCartes(); });
 }
 
 // ── Choisir l'image à la main ─────────────────────────────────────────────
@@ -30345,14 +30609,13 @@ async function sportUpsertPlan(p){
   return sheetUpsertByKey('sport_plan',p.date,[p.date,p.type,String(p.duration||''),p.title,p.content,p.bonus||'']);
 }
 async function sportDeletePlan(date){
-  if(!sportPlanFor(date)) return;
-  if(!confirm(`Supprimer le programme du ${date} ?`)) return;
+  const av=sportPlanFor(date); if(!av)return;
   sportPlans=sportPlans.filter(p=>p.date!==date);
   showLoad(true);
   await sheetUpsertByKey('sport_plan',date,[date,SPORT_DELETED,'','','','']); // tombstone en place
   showLoad(false);
-  toast('Programme supprimé','info');
   renderSportPage();
+  offerJete('seance',`${av.title||av.type}, ${jvDateFr(date,td())}`,av,'Séance supprimée',async()=>{ await sportUpsertPlan(av); renderSportPage(); });
 }
 async function sportDeleteFuturePlans(){
   const today=sportYmd(new Date());
