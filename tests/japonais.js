@@ -41,11 +41,15 @@ await p.evaluate(async()=>{ window.TO=[]; const t0=toast; window.toast=(m,k)=>{ 
 
 // 1. Le retour au menu, le plan
 chk('日本語 est de retour dans le menu',/日本語/.test(await vis('#subTabs'))); let t=await vis('#jpLecon');
-chk('la page dit que le plan s\'arrête trop tôt, et propose le test',/s'arrête avant l'examen/.test(t)&&/test de niveau/.test(t),t);
-await p.evaluate(()=>jpRecalculer()); await attendre(600); let P=F('jp_plan').slice(1).filter(x=>x[0]);
+let P=F('jp_plan').slice(1).filter(x=>x[0]); chk('l\'ancien plan s\'est refait seul à l\'ouverture, et la page ouvre sur la leçon 1',P.length===5&&/leçon 1 sur 40/.test(t)&&!/s'arrête avant/.test(t),[P.length,t]);
+await p.evaluate(()=>UNDO()); await attendre(500); chk('il s\'annule, ne se refait pas de force, et reste proposé',F('jp_plan').slice(1).filter(x=>x[0]).length===1&&/ancienne/.test(F('jp_plan')[1][4])&&/s'arrête avant l'examen/.test(await vis('#jpLecon')));
+await p.evaluate(()=>jpRecalculer()); await attendre(600); P=F('jp_plan').slice(1).filter(x=>x[0]);
 chk('le plan recalculé part d\'aujourd\'hui et finit à l\'examen',P[0][2]===jour(0)&&P[P.length-1][3]==='2028-07-02'&&/N5/.test(P[0][4]),P.map(x=>x.slice(2,5)));
 chk('...sans trou ni chevauchement',P.every((x,i)=>!i||x[2]===new Date(Date.parse(P[i-1][3]+'T12:00Z')+864e5).toISOString().slice(0,10)),P.map(x=>x.slice(2,4)));
-await p.evaluate(()=>UNDO()); await attendre(500); chk('il s\'annule',F('jp_plan').slice(1).filter(x=>x[0]).length===1&&/ancienne/.test(F('jp_plan')[1][4]));
+chk('le plan part des bases, et dit où l\'on doit en être',/40 leçons/.test(P[0][5])&&/environ \d+ mots/.test(P[0][8])&&P[0][6].includes('lecon')&&!P[0][6].includes('anki_g'),P[0]);
+await p.evaluate(()=>{ goals=[{id:'g5',title:'JLPT N5',status:'active',target_date:''},{id:'g4',title:'JLTP N4',status:'active',target_date:''},{id:'g3',title:'JLPT N3',status:'active',target_date:''},{id:'g2',title:'JLPT N2',status:'active',target_date:''}]; openJpPlan(); }); t=await vis('#adpFields');
+chk('le plan se lit : phases, jalons, heures',/Phase 1/.test(t)&&/5 décembre 2027/.test(t)&&/2 juillet 2028/.test(t)&&/h le soir/.test(t)&&/Dater mes 3 objectifs/.test(t),t.slice(0,300)); await p.evaluate(()=>jpDaterObjectifs()); await attendre(400);
+chk('les objectifs JLPT prennent les dates du plan, N2 reste libre',await p.evaluate(()=>goals.map(g=>g.target_date).join())===[P[0][3],'2027-12-05','2028-07-02',''].join(),await p.evaluate(()=>goals.map(g=>g.target_date))); await p.evaluate(()=>closeAdpModal());
 chk('partir de N4 acquis saute les étapes connues',await p.evaluate(()=>jpPlanCalculer('2027-06-01',2).map(x=>x.titre).join()==='Phase 1 — Construire N3,Phase 2 — Annales et point faible,Phase 3 — Rodage'));
 chk('le soir reste dans son budget',await p.evaluate(()=>{ jpPlan=jpPlanCalculer(td(),1); return [0,1,2,3,4,5].every(i=>jpBlocsSoir(jpPlan[0],plusDays(i),false).reduce((s,x)=>s+x.min,0)<=(jpJourLong(plusDays(i))?90:30))&&jpBlocsSoir(jpPlan[0],plusDays(1),false).some(x=>x.code==='lecon'); }));
 
@@ -57,6 +61,25 @@ chk('le test monte tant que ça tient, puis s\'arrête',n===32,n); chk('le nivea
 t=await vis('#exCorps'); chk('le résultat se lit',/N5 acquis, N4 en cours/.test(t)&&/16 bonnes réponses sur 32/.test(t),t.slice(0,250));
 chk('les erreurs vont au carnet, avec la bonne réponse et la règle',F('jp_erreurs').length===17&&F('jp_erreurs').slice(1).every(x=>x[6]&&x[10]===jour(1)),F('jp_erreurs').length);
 chk('l\'écoute est dite à voix haute, en japonais',await p.evaluate(()=>DIT.some(d=>d[0]==='ja-JP'))); await p.evaluate(()=>exFermer());
+
+// 2 bis. Écrire sans clavier japonais
+const J=await p.evaluate(()=>{ const P={'watashi wa gakusei desu.':'私は学生です。','nihongo o benkyoushite imasu':'日本語を勉強しています','TEREBI wo mimasu':'テレビを見ます','koohii to pan':'コーヒーとパン','kaisha ni ikanakereba narimasen':'会社に行かなければなりません','7 ji ni okimasu':'7時に起きます',"kin'you":'金曜','私は gakusei です':'私は学生です','日本語':'日本語','kyou wa ii tenki desu ne':'今日はいい天気ですね','JLPT':'JLPT'}; return Object.entries(P).map(([a,b])=>[a,jpRendu(a),b]).filter(x=>x[1]!==x[2]); });
+chk('les lettres latines deviennent du japonais',!J.length,J);
+chk('kanji ou kana, hiragana ou katakana : même réponse',await p.evaluate(()=>[['食べて','たべて'],['学校へ行きます','がっこうへいきます'],['コーヒー','こおひい'],['家','うち'],['友だち','友達']].every(([a,b])=>jpMemeSon(a,b)&&jpMemeSon(b,a))&&![['行きました','いきます'],['は','わ'],['先生','学生']].some(([a,b])=>jpMemeSon(a,b))));
+// 2 ter. Le cours N5
+const K=await p.evaluate(()=>{ const c=jpCours(), mal=[]; c.L.forEach(o=>{ if(o.e.length!==3||o.q.length!==6||!o.x)mal.push(o.t); o.e.forEach(e=>{ if(/[\u4e00-\u9fff]/.test(jpLireCours(e.ja)))mal.push(e.ja); }); jpItems(o).forEach(q=>{ if(!exPropre(q))mal.push(q.q); if(/[\u4e00-\u9fff]/.test(jpLireCours(q.bon)))mal.push(q.bon); if(q.type==='trou'&&!jpMemeSon(q.bon,jpLireCours(q.bon)))mal.push('kana '+q.bon); }); }); return {l:c.L.length,e:c.E.length,mal}; });
+chk('le cours : 40 leçons et 8 bilans, tout se lit et se joue, chaque réponse passe en kana',K.l===40&&K.e===48&&!K.mal.length,K);
+await p.evaluate(()=>jpCoursOuvrir()); await attendre(150); t=await p.innerHTML('#leCorps'); chk('la leçon montre la lecture au-dessus des kanji seulement',/<ruby>学生<rt>がくせい<\/rt><\/ruby>です/.test(t),t.slice(0,300)); await p.click('.jp-co-m summary'); await p.check('[data-mot="0"]'); await p.click('#leCorps .btn-primary'); await attendre(250);
+chk('six questions et une écoute, le mot coché part vers Anki',await p.evaluate(()=>ex.items.length===7)&&F('jp_cartes').some(x=>x[3]==='私'));
+await p.evaluate(()=>{ while(ex.items[ex.i].type!=='trou'){ exRepondre(ex.items[ex.i].bon); exSuivant(); } }); await p.type('#exIn','desu'); chk('le japonais s\'écrit au-dessus de la saisie',(await vis('#exIn_v'))==='です'); await p.press('#exIn','Enter'); await attendre(60); chk('Entrée valide la réponse en japonais',await p.evaluate(()=>ex.rep[ex.i].ok&&ex.rep[ex.i].v==='です')); await p.evaluate(()=>exSuivant());
+await p.type('#exIn','ga'); await p.press('#exIn','Enter'); await attendre(60); await p.click('.ex-pied .clo-b'); chk('« c\'était juste » rend le point',await p.evaluate(()=>ex.rep[ex.i-1].ok));
+await p.evaluate(()=>{ while(ex.i<ex.items.length&&ex.etat==='question'){ exRepondre(ex.items[ex.i].bon); exSuivant(); } }); await attendre(600); chk('la leçon tenue se note et compte pour la journée',L('jp_lecons','n5-1')[7]==='7'&&/lecon/.test(L('jp_journal',jour(0))[2]),[F('jp_lecons')]);
+await p.evaluate(()=>exFermer()); await attendre(150); chk('la suivante se propose',/leçon 2 sur 40 · 1 faite/.test(await vis('#jpLecon')),await vis('#jpLecon'));
+await p.evaluate(async()=>{ for(const e of jpCours().L.slice(1,5))await jpNoter('cours',e.t,{bons:e.n===3?2:6,total:7,minutes:5},{id:e.id}); }); chk('une leçon sous 60 % revient',await p.evaluate(()=>jpCoursSuivante().id)==='n5-3'); await p.evaluate(async()=>{ await jpNoter('cours','の',{bons:6,total:7,minutes:5},{id:'n5-3'}); jpCoursOuvrir(); }); await attendre(150);
+chk('le chapitre se ferme par douze questions',await p.evaluate(()=>ex&&ex.items.length===12&&/Bilan 1/.test(ex.titre))); await p.evaluate(()=>{ ex.rep=[]; exFermer(); jpProgramme(); }); chk('le programme montre où l\'on en est',await p.evaluate(()=>document.querySelectorAll('#leCorps .jp-co-l').length===48&&document.querySelectorAll('#leCorps .su').length===5)); await p.evaluate(()=>modalFerme('leModal'));
+// Le cours fini, le niveau du test reprend la main
+await p.evaluate(async()=>{ await JP_LEC.mettre(...jpCours().E.map(e=>({id:e.id,date:plusDays(-3),langue:'ja',type:'cours',titre:e.t,section:'',niveau:'N5',bons:'7',total:'7',minutes:'5',statut:'fait'}))); await jpNoter('raz','raz',{bons:0,total:0,minutes:0},{id:'raz'}); }); chk('cours fini : on repart du niveau du test',await p.evaluate(()=>jpDepart()===1&&jpNivCible()==='N4'&&jpCoursSuivante()===null));
+await p.evaluate(()=>{ jpJournal=[]; }); F('jp_journal').splice(1);
 
 // 3. L'entraînement libre et le clavier
 await p.evaluate(()=>jpEntrainer()); await attendre(100); chk('dix questions à ton niveau, sans réseau',await p.evaluate(()=>ex.items.length===10&&ex.items.every(x=>x.niv==='N4')));
@@ -92,7 +115,7 @@ await p.evaluate(()=>{ exVoir(); exRappel(true); exVoir(); exRappel(false); }); 
 await p.evaluate(()=>jpAller('progres')); chk('les progrès montrent le niveau',/N5 acquis/.test(await vis('#jpProgres'))); await p.evaluate(()=>ankiRelier()); await attendre(900);
 { const a=F('jp_anki')[1]||[]; chk('Anki se lit : mots sus sans les kanji, réussite, révisions',a[7]==='40'&&a[6]==='90'&&a[5]==='10',a); chk('les autres paquets ne comptent pas',!A.appels.some(q=>/Anglais/.test(JSON.stringify(q.params)))&&!A.appels.some(q=>q.action==='findCards'&&/Audio/.test(q.params.query)),A.q); }
 chk('le compteur et le bloc du jour suivent',F('jp_mesures').some(x=>x[2]==='vocab_connus'&&x[3]==='40')&&/anki_v/.test(L('jp_journal',jour(0))[2]),F('jp_journal'));
-await p.evaluate(()=>ankiEnvoyer()); await attendre(700); chk('les cartes partent, une fois',A.notes.length===1&&A.notes[0].deckName==='日本語::Kanban'&&F('jp_cartes').some(x=>x[3]==='読んでいる'&&x[6]==='envoyee'),A.notes); await p.evaluate(()=>ankiEnvoyer()); chk('...pas deux',A.notes.length===1);
+await p.evaluate(()=>ankiEnvoyer()); await attendre(700); chk('les cartes partent, une fois',A.notes.length===2&&A.notes[0].deckName==='日本語::Kanban'&&F('jp_cartes').some(x=>x[3]==='読んでいる'&&x[6]==='envoyee'),A.notes); await p.evaluate(()=>ankiEnvoyer()); chk('...pas deux fois',A.notes.length===2);
 
 // 8. Lecture, examen, conversation, voiture
 F('jarvis_demandes').push(['9000000000002',jour(0),'app','jp_lecture','Sujet : trains','repondue',JSON.stringify({titre:'電車',niveau:'N5',phrases:[{ja:'電車が来ました。',kana:'でんしゃがきました。',fr:'Le train est arrivé.'}],vocabulaire:[{mot:'電車',lecture:'でんしゃ',sens:'train'}],questions:[{type:'qcm',q:'Qu\'est-ce qui arrive ?',choix:['Un train','Un bus'],bon:'Un train'}]}),'',''],
