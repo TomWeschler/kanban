@@ -224,13 +224,78 @@ function backtest(U,opt,avance){
     regle:resumer(R),avantage:av,operations:R,actions,nb:V.length};
 }
 
+// ── Les paquets de cours ──────────────────────────────────────────────────
+// Ce que rend le serveur : {id, j0, dj, o, h, l, c, v, div, spl, p, t, g}. La
+// séance en cours n'est pas une bougie : elle n'a pas clôturé, un signal lu
+// dessus disparaîtrait peut-être le soir. Son prix reste, à part, en « direct ».
+function deballer(p){
+  const j=[]; let d=p.j0; (p.dj||[]).forEach(x=>{ d+=x; j.push(d); });
+  const r={id:p.id,j,o:[...p.o],h:[...p.h],l:[...p.l],c:[...p.c],v:[...p.v],div:p.div||[],spl:p.spl||[],direct:p.p>0&&p.t?{prix:p.p,t:p.t}:null};
+  if(p.t){ const x=p.t+(p.g||3600), jt=Math.floor(x/86400), m=Math.floor((x%86400)/60); if(j.length&&j[j.length-1]===jt&&m<17*60+30)['j','o','h','l','c','v'].forEach(k=>r[k].pop()); }
+  return r; }
+// Ajoute les séances neuves. Si les jours communs ne coïncident plus, l'action a
+// été divisée depuis : toute l'histoire est à relire, et on le dit (null).
+function fusionner(vieux,neuf){
+  if(!vieux||!vieux.j.length)return neuf; if(!neuf.j.length)return Object.assign({},vieux,{direct:neuf.direct||vieux.direct});
+  const rang=new Map(); vieux.j.forEach((j,i)=>rang.set(j,i)); let communs=0, faux=0;
+  neuf.j.forEach((j,i)=>{ const k=rang.get(j); if(k===undefined||k===vieux.j.length-1)return; communs++; if(Math.abs(neuf.c[i]/vieux.c[k]-1)>0.004)faux++; });
+  if(faux>communs/3||(!communs&&neuf.j[0]>vieux.j[vieux.j.length-1]+1))return null;
+  const de=neuf.j[0]; let n=0; while(n<vieux.j.length&&vieux.j[n]<de)n++;
+  const r={id:vieux.id,direct:neuf.direct}; ['j','o','h','l','c','v'].forEach(k=>{ r[k]=[...vieux[k].slice(0,n),...neuf[k]]; });
+  ['div','spl'].forEach(k=>{ r[k]=[...vieux[k].filter(x=>x[0]<de),...neuf[k].filter(x=>x[0]>=de)]; });
+  return r; }
+
+// ── Le portefeuille réel ──────────────────────────────────────────────────
+// Des ordres entrent, un compte sort, jour par jour. Tout est compté en actions
+// d'aujourd'hui : une division après l'achat multiplie les titres détenus.
+// Ordre : {id, date, genre, valeur, quantite, prix, frais, ttf}, montants en euros.
+const RANG={depot:0,vente:1,dividende:2,achat:3,retrait:4};
+function coefficient(s,j){ let k=1; ((s&&s.spl)||[]).forEach(x=>{ if(x[0]>j)k*=x[1]; }); return k; }
+function compte(ordres,serie,opt){
+  opt=opt||{}; const auj=opt.auj?versJour(opt.auj):0, L=ordres.map((x,i)=>({x,i,j:versJour(x.date)})).filter(o=>o.j===o.j&&(!auj||o.j<=auj)).sort((a,b)=>a.j-b.j||RANG[a.x.genre]-RANG[b.x.genre]||a.i-b.i);
+  const pos=new Map(), T={cash:0,verse:0,implicite:0,retire:0,frais:0,ttf:0,divs:0,realise:0}, ventes=[], flux=[], alertes=[]; if(!L.length)return null;
+  const ids=[...new Set(L.map(o=>o.x.valeur).filter(Boolean))], S=new Map(ids.map(id=>[id,serie(id)])), jours=new Set(L.map(o=>o.j));
+  S.forEach(s=>{ if(s)for(let i=0;i<s.n;i++)if(s.j[i]>=L[0].j)jours.add(s.j[i]); }); (opt.jours||[]).forEach(j=>{ if(j>=L[0].j)jours.add(j); }); if(auj)jours.add(auj);
+  const cal=[...jours].filter(j=>!auj||j<=auj).sort((a,b)=>a-b), val=new Float64Array(cal.length), verse=new Float64Array(cal.length), part=new Float64Array(cal.length), ix=new Map(ids.map(id=>[id,-1])), dernier=new Map(), manuels=L.filter(o=>o.x.genre==='dividende');
+  let k=0, avant=0, p=1;
+  const verser=(m,j,imp)=>{ T.cash+=m; T.verse+=m; if(imp)T.implicite+=m; flux.push([j,-m]); return m; };
+  cal.forEach((j,t)=>{ let f=0;
+    // Un dividende va à qui détenait l'action la veille du détachement.
+    pos.forEach((o,id)=>{ const s=S.get(id); if(!s)return; s.div.forEach(d=>{ if(d[0]>o.vu&&d[0]<=j){ const m=d[1]*o.q; if(opt.dividendes!==false&&!manuels.some(x=>x.x.valeur===id&&x.j>=d[0]-3&&x.j<=d[0]+60)){ T.cash+=m; T.divs+=m; o.divs+=m; } } }); o.vu=j; });
+    while(k<L.length&&L[k].j<=j){ const {x}=L[k++], g=x.genre, q0=+x.quantite||0, px=+x.prix||0, fr=+x.frais||0, tt=+x.ttf||0;
+      if(g==='depot'){ f+=verser(px,j); continue; }
+      if(g==='retrait'){ T.cash-=px; T.retire+=px; flux.push([j,px]); f-=px; if(T.cash<-0.005)f+=verser(-T.cash,j,true); continue; }
+      if(g==='dividende'){ T.cash+=px; T.divs+=px; const o=pos.get(x.valeur); if(o)o.divs+=px; continue; }
+      const q=q0*coefficient(S.get(x.valeur),j), m=q0*px; if(!(q>0))continue; T.frais+=fr; T.ttf+=tt; if(!dernier.has(x.valeur))dernier.set(x.valeur,m/q);
+      if(g==='achat'){ const c=m+fr+tt; T.cash-=c; if(T.cash<-0.005)f+=verser(-T.cash,j,true); const o=pos.get(x.valeur)||{q:0,cout:0,divs:0,de:j,vu:j}; o.q+=q; o.cout+=c; pos.set(x.valeur,o); }
+      else if(g==='vente'){ const o=pos.get(x.valeur); if(!o||q>o.q+1e-6)alertes.push({id:x.id,valeur:x.valeur,trop:o?q-o.q:q}); const qv=o?Math.min(q,o.q):0, net=qv/q*m-fr-tt, ct=o&&o.q?o.cout*qv/o.q:0; T.cash+=net;
+        if(o){ T.realise+=net-ct; ventes.push({id:x.id,valeur:x.valeur,j,q:qv,net,cout:ct,gain:net-ct,jours:j-o.de}); o.cout-=ct; o.q-=qv; if(o.q<1e-6)pos.delete(x.valeur); } } }
+    ids.forEach(id=>{ const s=S.get(id); if(!s)return; let i=ix.get(id); if(i<0&&s.n){ i=0; while(i+1<s.n&&s.j[i+1]<=j)i++; if(s.j[i]>j)i=-1; } else while(i+1<s.n&&s.j[i+1]<=j)i++; ix.set(id,i); if(i>=0)dernier.set(id,s.c[i]); if(auj&&j===auj&&s.direct>0)dernier.set(id,s.direct); });
+    let v=T.cash; pos.forEach((o,id)=>{ v+=o.q*(dernier.get(id)||0); }); val[t]=v; verse[t]=T.verse-T.retire;
+    if(avant+f>0.005)p*=v/(avant+f); part[t]=p; avant=v; });
+  const valeur=val[val.length-1]||0, positions=[...pos].map(([id,o])=>{ const px=dernier.get(id)||0, v=o.q*px; return {id,q:o.q,pru:o.cout/o.q,cout:o.cout,prix:px,valeur:v,gain:v-o.cout,pc:o.cout?v/o.cout-1:0,divs:o.divs,de:o.de}; }).sort((a,b)=>b.valeur-a.valeur);
+  return Object.assign(T,{valeur,positions,ventes,alertes,flux,cal:Int32Array.from(cal),val,versements:verse,part,gain:valeur+T.retire-T.verse,tri:tri([...flux,[cal[cal.length-1],valeur]])}); }
+// Le taux annuel qui rend tous les mouvements équivalents. Sous trois mois, il ne veut rien dire.
+function tri(F){ if(F.length<2)return null; const j0=Math.min(...F.map(x=>x[0])), fin=Math.max(...F.map(x=>x[0])); if(fin-j0<90)return null; const f=r=>F.reduce((s,x)=>s+x[1]*Math.pow(1+r,-(x[0]-j0)/365.25),0); let a=-0.999, b=10; if(f(a)*f(b)>0)return null; for(let i=0;i<80;i++){ const m=(a+b)/2; if(f(a)*f(m)<=0)b=m; else a=m; } return (a+b)/2; }
+// Le même argent, aux mêmes dates, placé dans un indice.
+function memeArgent(flux,s){ if(!s||!s.n)return null; let q=0; const px=j=>{ let i=0,k=s.n-1; if(s.j[0]>j)return NaN; while(i<k){ const m=(i+k+1)>>1; if(s.j[m]<=j)i=m; else k=m-1; } return s.c[i]; }; flux.forEach(x=>{ q-=x[1]/px(x[0]); }); const v=q*s.c[s.n-1]; return v===v?v:null; }
+// Ce que coûte un ordre, à payer ou à recevoir.
+function cout(genre,q,prix,ttf,f){ f=Object.assign({},FRAIS,f); const m=q*prix, c=Math.round(courtage(m,f)*100)/100, t=genre==='achat'&&ttf?Math.round(m*f.ttf)/100:0; return {montant:m,frais:c,ttf:t,total:genre==='achat'?m+c+t:m-c}; }
+
 // ── Le screener : les signaux des derniers jours ──────────────────────────
 function depister(s,id,p,seances){ const g=calculer(s,id,p), n=s.n, r=[]; for(let i=Math.max(1,n-seances);i<n;i++){ if(g.achat[i])r.push({id:s.id,sens:'achat',i,j:s.j[i],prix:s.c[i]}); if(g.vente[i]&&!g.vente[i-1])r.push({id:s.id,sens:'vente',i,j:s.j[i],prix:s.c[i]}); } return r; }
 // L'état d'une action, pour juger un signal d'un coup d'œil.
 function etat(s){ const n=s.n-1, r=rsi(s.c,14), m2=mm(s.c,200), m5=mm(s.c,50), a=atr(s,14); let ech=0, k=0; for(let i=Math.max(0,n-19);i<=n;i++){ ech+=s.v[i]*s.c[i]; k++; } let haut=0; for(let i=Math.max(0,n-251);i<=n;i++)if(s.h[i]>haut)haut=s.h[i];
   const v=x=>n>=x?s.c[n]/s.c[n-x]-1:NaN; return {prix:s.c[n],j:s.j[n],jour:v(1),semaine:v(5),mois:v(21),six:v(126),an:v(252),rsi:r[n],mm200:s.c[n]/m2[n]-1,mm50:s.c[n]/m5[n]-1,atr:a[n]/s.c[n],echanges:ech/k,haut:s.c[n]/haut-1}; }
 
-const M={versJour,versIso,nettoyer,mm,mme,wilder,ecart,rsi,atr,plusHaut,plusBas,macd,bollinger,stochRsi,vague,flux,supertendance,ichimoku,STRATEGIES,strategie,reglages,calculer,FRAIS,courtage,operations,calendrier,marche,portefeuille,mesurer,parAnnee,resumer,mediane,avantage,couper,backtest,depister,etat};
+// Toutes les actions d'un coup. `R` donne le passé de la règle sur cette action :
+// un signal sans son historique ne dit rien.
+function trier(U,q){ const fin=U.reduce((m,s)=>Math.max(m,s.n?s.j[s.n-1]:0),0), L=[]; const quoi=q.id==='toutes'?STRATEGIES.map(x=>x.id):[q.id];
+  U.forEach(s=>{ if(s.n<260||s.j[s.n-1]<fin-7)return; let e=null; quoi.forEach(id=>{ const st=strategie(id), p=q.id==='toutes'?null:q.params, so=Object.assign({},st.sortie,q.id==='toutes'?null:q.sortie), l=depister(s,id,p,q.seances||5); if(!l.length)return;
+    const x=l[l.length-1], r=resumer(operations(s,calculer(s,id,p),Object.assign({frais:q.frais},so)).filter(o=>o.motif!=='ouverte')); e=e||etat(s); L.push({id:s.id,regle:id,sens:x.sens,j:x.j,prix:x.prix,e,n:r.n,reussite:r.reussite||0,moyen:r.moyen||0}); }); });
+  return {fin,lignes:L}; }
+
+const M={versJour,versIso,nettoyer,mm,mme,wilder,ecart,rsi,atr,plusHaut,plusBas,macd,bollinger,stochRsi,vague,flux,supertendance,ichimoku,STRATEGIES,strategie,reglages,calculer,FRAIS,courtage,operations,calendrier,marche,portefeuille,mesurer,parAnnee,resumer,mediane,avantage,couper,backtest,deballer,fusionner,compte,tri,memeArgent,cout,coefficient,depister,trier,etat};
 if(typeof module!=='undefined'&&module.exports)module.exports=M; else racine.BOURSE=M;
 
 // ── En Worker : on lui confie les séries une fois, puis des questions ─────
@@ -238,6 +303,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&racine instanceof WorkerGlobalScope){
   racine.onmessage=e=>{ const q=e.data||{}; try{
     if(q.t==='series'){ U=q.series; racine.postMessage({n:q.n,ok:true}); }
     else if(q.t==='backtest'){ const r=backtest(q.ids?U.filter(s=>q.ids.includes(s.id)):U,q.opt,x=>racine.postMessage({n:q.n,avance:x})); racine.postMessage({n:q.n,r}); }
-    else if(q.t==='comparer'){ const l=STRATEGIES.map((st,i)=>{ const r=backtest(U,Object.assign({},q.opt,{strategie:st.id,params:null,sortie:null})); racine.postMessage({n:q.n,avance:(i+1)/STRATEGIES.length}); return r&&{id:st.id,pf:r.pf,mm:r.mm,regle:r.regle,avantage:r.avantage,moities:r.moities}; }); racine.postMessage({n:q.n,r:l}); }
+    else if(q.t==='trier')racine.postMessage({n:q.n,r:trier(U,q)});
+    else if(q.t==='comparer'){ const V=q.ids?U.filter(s=>q.ids.includes(s.id)):U, l=STRATEGIES.map((st,i)=>{ const r=backtest(V,Object.assign({},q.opt,{strategie:st.id,params:null,sortie:null})); racine.postMessage({n:q.n,avance:(i+1)/STRATEGIES.length}); return r&&{id:st.id,pf:r.pf,mm:r.mm,regle:r.regle,avantage:r.avantage,moities:r.moities}; }); racine.postMessage({n:q.n,r:l}); }
   }catch(x){ racine.postMessage({n:q.n,erreur:String(x&&x.message||x)}); } }; }
 })(typeof self!=='undefined'?self:globalThis);

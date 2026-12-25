@@ -14,7 +14,7 @@
 // De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
 // budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
 // restreint à certains projets.
-const SV_VERSION='10';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap
+const SV_VERSION='11';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap ; 11 : les cours de bourse
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -1251,12 +1251,30 @@ function doPost(e){
   if(b&&b.type==='reponse'){ v.waitLock(120000); try{ return rendre(recevoir(b)); }catch(x){ noterErreur('réponse',x); return rendre({ok:false,erreur:'échec'}); }finally{ v.releaseLock(); } }
   // L'appli sonne quand elle vient de poser une question ou de changer un réglage : inutile d'attendre le battement.
   if(b&&b.type==='sonnette'&&prop('SECRET')&&b.k===prop('SECRET')){ v.waitLock(120000); try{ reglages(true); demandesEnAttente(); return rendre({ok:true}); }catch(x){ noterErreur('sonnette',x); }finally{ v.releaseLock(); } }
+  // Les cours ne touchent à rien d'autre : pas de verrou, plusieurs paquets peuvent partir ensemble.
+  if(b&&b.type==='cours'&&prop('SECRET')&&b.k===prop('SECRET')){ try{ return rendre(coursBourse(b)); }catch(x){ return rendre({ok:false,erreur:String(x&&x.message||x).slice(0,200)}); } }
   return rendre({ok:false}); }
 // Et une photo, le temps qu'une demande est en route : il faut son numéro et son mot de passe, qui meurent avec la réponse.
 // (Pas de paramètre « c » ni « sid » : Google se les réserve et répond 405.)
 function doGet(e){ const q=e&&e.parameter||{}; if(q.state&&(q.code||q.error))return HtmlService.createHtmlOutput(`<p style="font:18px sans-serif;margin:40px">${html(retourSante(q))}</p>`); if(!q.i)return ContentService.createTextOutput('ok '+SV_VERSION);
   let t='non'; try{ const a=jsonDe(prop('attentes'),{})[q.i], f=a&&a.photos&&a.cle===q.m&&Date.now()-a.le<1800000&&a.photos[+q.n||0]; if(f){ const r=tg('getFile',{file_id:f}); t=Utilities.base64Encode(UrlFetchApp.fetch(`https://api.telegram.org/file/bot${prop('TELEGRAM_JETON')}/${r.file_path}`).getBlob().getBytes()); } }catch(x){ noterErreur('photo',x); }
   return ContentService.createTextOutput(t); }
+
+// ── Les cours de bourse ──
+// Yahoo ne laisse pas une page web lire ses cours : le serveur les demande, les allège et les rend à l'appli.
+// Rien n'est gardé ici, et rien de toi ne part : seulement des noms d'actions et une date.
+const SV_COURS_MAX=40;
+function coursBourse(b){ const ids=[...new Set((Array.isArray(b.ids)?b.ids:[]).map(String))].filter(x=>/^\^?[A-Z0-9][A-Z0-9.\-]{0,14}$/.test(x)).slice(0,SV_COURS_MAX), de=Math.floor((Date.parse(b.de)||Date.UTC(2005,11,1))/1000), a=Math.floor(Date.now()/1000)+86400, cours=[], absents=[]; let reste=ids, code=0;
+  // Yahoo refuse parfois (429) : une seconde adresse, puis une pause, puis on le dit.
+  ['query1','query2','query1'].forEach((h,n)=>{ if(!reste.length)return; if(n)Utilities.sleep(n*1500);
+    const l=UrlFetchApp.fetchAll(reste.map(id=>({url:`https://${h}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(id)}?period1=${de}&period2=${a}&interval=1d&events=div%2Csplits`,headers:{'User-Agent':'Mozilla/5.0'},muteHttpExceptions:true}))), encore=[];
+    l.forEach((r,i)=>{ const c=r.getResponseCode(), x=c===200?coursAlleger(reste[i],jsonDe(r.getContentText(),null)):null; if(x)cours.push(x); else if(c===404||c===200||c===400)absents.push(reste[i]); else { code=c; encore.push(reste[i]); } }); reste=encore; });
+  return {ok:!reste.length||!!cours.length,cours,absents,refus:reste,code:reste.length?code:0}; }
+// Cinq chiffres suffisent pour un prix, trois pour un volume ; les jours en écarts. Trois fois moins lourd.
+function coursAlleger(id,r){ const x=r&&r.chart&&r.chart.result&&r.chart.result[0], q=x&&x.indicators&&x.indicators.quote&&x.indicators.quote[0]; if(!x||!x.meta)return null; const g=+x.meta.gmtoffset||0, p={id,g,j0:0,dj:[],o:[],h:[],l:[],c:[],v:[],div:[],spl:[],p:+x.meta.regularMarketPrice||0,t:+x.meta.regularMarketTime||0}, n=(v,k)=>v>0?Number((+v).toPrecision(k)):0; let av=null;
+  (x.timestamp||[]).forEach((t,i)=>{ if(!q||!(q.close&&q.close[i]>0))return; const j=Math.floor((t+g)/86400); if(av===null){ p.j0=j; p.dj.push(0); } else p.dj.push(j-av); av=j; p.o.push(n(q.open[i],5)); p.h.push(n(q.high[i],5)); p.l.push(n(q.low[i],5)); p.c.push(n(q.close[i],5)); p.v.push(n(q.volume&&q.volume[i],3)); });
+  const e=x.events||{}, jr=d=>Math.floor((d.date+g)/86400), par=(a,b)=>a[0]-b[0]; p.div=Object.keys(e.dividends||{}).map(k=>e.dividends[k]).filter(d=>d.amount>0).map(d=>[jr(d),n(d.amount,5)]).sort(par);
+  p.spl=Object.keys(e.splits||{}).map(k=>e.splits[k]).filter(d=>d.numerator>0&&d.denominator>0).map(d=>[jr(d),d.numerator/d.denominator]).sort(par); return p; }
 
 // ── Google Health, lu d'ici (facultatif) ──
 // Sans ce lien, tes nuits arrivent quand tu ouvres l'appli. Avec lui, elles sont là pour le message du matin.

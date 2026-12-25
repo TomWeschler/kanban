@@ -162,5 +162,5 @@ for x in V.strip().split('\n'):
 assert len({o['id'] for o in L}) == len(L)
 r = {'le': '2026-12-25', 'indice': 'SBF 120 au 21/12/2026', 'ttf': 'liste au 01/12/2026, valable en 2027', 'debut': '2006-01-02', 'valeurs': L}
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'bourse', 'valeurs.json')
-open(f, 'w', encoding='utf-8').write('{"le":"%s","indice":"%s","ttf":"%s","debut":"%s","valeurs":[\n' % (r['le'], r['indice'], r['ttf'], r['debut']) + ',\n'.join(json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in L) + '\n]}\n')
+open(f, 'w', encoding='utf-8').write('{"le":"%s","indice":"%s","ttf":"%s","debut":"%s","indices":[{"id":"C40.PA","nom":"ETF CAC 40, dividendes compris"},{"id":"^FCHI","nom":"CAC 40, sans les dividendes"}],"valeurs":[\n' % (r['le'], r['indice'], r['ttf'], r['debut']) + ',\n'.join(json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in L) + '\n]}\n')
 print(len([o for o in L if 'ancienne' not in o]), 'dans l\'indice,', sum('cac' in o for o in L), 'au CAC 40,', sum('ancienne' in o for o in L), 'anciennes,', sum('ttf' in o for o in L), 'avec TTF')

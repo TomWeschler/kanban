@@ -1,4 +1,4 @@
-{"le":"2026-12-25","indice":"SBF 120 au 21/12/2026","ttf":"liste au 01/12/2026, valable en 2027","debut":"2006-01-02","valeurs":[
+{"le":"2026-12-25","indice":"SBF 120 au 21/12/2026","ttf":"liste au 01/12/2026, valable en 2027","debut":"2006-01-02","indices":[{"id":"C40.PA","nom":"ETF CAC 40, dividendes compris"},{"id":"^FCHI","nom":"CAC 40, sans les dividendes"}],"valeurs":[
 {"id":"AC.PA","nom":"Accor","secteur":"Loisirs","cac":1,"ttf":1},
 {"id":"ADP.PA","nom":"Aéroports de Paris","secteur":"Transport","ttf":1},
 {"id":"AF.PA","nom":"Air France-KLM","secteur":"Transport","ttf":1},
