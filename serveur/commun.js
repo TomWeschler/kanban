@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true,culture:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,change:null,petit:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true,culture:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,change:null,petit:null,depart:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -178,12 +178,46 @@ function jvPaques(a){ const g=a%19, c=Math.floor(a/100), h=(c-Math.floor(c/4)-Ma
   j=(a+Math.floor(a/4)+i+2-c+Math.floor(c/4))%7, l=i-j, m=3+Math.floor((l+40)/44); return jvIso(a,m,l+28-31*Math.floor(m/4)); }
 function jvFerie(j){ const p=jvPaques(+j.slice(0,4)); return ['01-01','05-01','05-08','07-14','08-15','11-01','11-11','12-25'].indexOf(j.slice(5))>=0||[1,39,50].some(n=>jvPlus(p,n)===j); }
 const jvChome=j=>jvJourSem(j)===0||jvJourSem(j)===6||jvFerie(j);
-const jvRepos=(j,c)=>!!c.repos&&jvChome(j);
-function jvReprise(j){ do j=jvPlus(j,1); while(jvChome(j)); return j; }
+// Les congés posés avec la mise en route comptent comme des jours sans travail, jusqu'à la date de reprise.
+const jvRepos=(j,c)=>!!c.repos&&(jvChome(j)||dpConge(c.depart,j));
+function jvReprise(j,c){ do j=jvPlus(j,1); while(jvChome(j)||c&&dpConge(c.depart,j)); return j; }
 const jvAuTravail=(t,c)=>(c.pro||[]).indexOf(t.project)>=0;
 // Ce qui attend la reprise : les tâches du travail dues au plus tard ce jour-là, sauf celles choisies.
 function jvAttendent(taches,j,c,choix){ if(!jvRepos(j,c))return []; const ids=choix&&choix.date===j&&Array.isArray(choix.ids)?choix.ids.map(String):[];
   return taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&t.due_date&&t.due_date<=j&&jvAuTravail(t,c)&&ids.indexOf(String(t.id))<0); }
+
+// ── La mise en route : un départ en douceur, puis le plein régime ──
+// dep : {le, du, plein, conges, h} : posée le, premier jour, plein régime, reprise du travail (ou vide), et le jour où
+// commence chaque habitude. Avant le départ, rien n'est demandé. Ensuite les habitudes arrivent par marches.
+const dpVrai=dep=>!!(dep&&dep.du&&dep.plein);
+const dpConge=(dep,j)=>!!(dpVrai(dep)&&dep.conges&&j<dep.conges&&j>=(dep.le||dep.du));
+function dpEtat(dep,j){ if(!dpVrai(dep)||j>=dep.plein||j<(dep.le||dep.du))return null; const n=jvEcart(dep.du,dep.plein); return j<dep.du?{phase:'avant',dans:jvEcart(j,dep.du),n}:{phase:'montee',jour:jvEcart(dep.du,j)+1,n}; }
+// Les quatre semaines qui suivent : la montée est faite, on ne la refait pas.
+const dpApres=(dep,j)=>dpVrai(dep)&&j>=dep.plein&&jvEcart(dep.plein,j)<28;
+// Les marches : le premier jour, deux paliers, le plein régime.
+const dpMarches=dep=>{ const n=jvEcart(dep.du,dep.plein); return [0,1/3,2/3,1].map(f=>jvPlus(dep.du,Math.round(n*f))).filter((x,i,l)=>l.indexOf(x)===i); };
+// Cette habitude a-t-elle commencé ? Une habitude créée depuis compte tout de suite ; ce qui précède la pose ne change pas.
+const dpHab=(dep,id,j)=>!dpVrai(dep)||j<(dep.le||dep.du)||j>=((dep.h||{})[String(id)]||'');
+// Par quoi commencer : ce qui coûte peu et porte le reste, puis ce qui prend du temps, puis ce qui demande de se priver. Trois nouvelles par marche au plus.
+const DP_RANG=[[/\b(?:sucres?|sucreries?|alcool|tabac|cigarettes?|fumer|achats?|ecrans?|medit\w*)\b/,2],[/\b(?:pas|march\w*|lecture|lire|lis|rituel|eau|coucher|planning|planifi\w*|revue|proches?|appel\w*)\b/,0],[/\b(?:japonais|anglais|langues?|proteines?|rang\w*|menage|nettoy\w*|etir\w*)\b/,1]];
+function dpPlan(habitudes,dep){ const m=dpMarches(dep), der=m.length-1, n=m.map(()=>0), h={}, rang=x=>{ const t=jvPlat(x.title), r=DP_RANG.filter(y=>y[0].test(t))[0]; return r?r[1]:3; };
+  habitudes.map((x,i)=>({x,i,r:rang(x)})).sort((a,b)=>a.r-b.r||a.i-b.i).forEach(y=>{ let k=Math.min(y.r,der); if(String(y.x.frequency||'daily')==='daily'){ while(k<der&&n[k]>2)k++; n[k]++; } h[String(y.x.id)]=m[k]; }); return h; }
+const dpNeuves=(dep,habitudes,j)=>dpVrai(dep)?habitudes.filter(x=>(dep.h||{})[String(x.id)]===j):[];
+// Deux séances courtes par semaine de montée, sur tes jours, jamais un jour férié.
+function dpSeances(dep,jours){ const l=[]; let s=-1, n=0; if(!dpVrai(dep))return l; for(let j=dep.du;j<dep.plein;j=jvPlus(j,1)){ const k=Math.floor(jvEcart(dep.du,j)/7); if(k!==s){ s=k; n=0; } if(n<2&&jours.indexOf(jvJourSem(j))>=0&&!jvFerie(j)){ n++; l.push(j); } } return l; }
+// Ce qui a été tenu depuis le départ, la veille comprise. du : cette fréquence tombe-t-elle ce jour-là ?
+function dpTenu(dep,habitudes,coches,auj,du){ let n=0, f=0; if(dpVrai(dep))for(let j=dep.du;j<auj&&j<dep.plein;j=jvPlus(j,1))habitudes.forEach(h=>{ if(!du(h.frequency||'daily',j)||!dpHab(dep,h.id,j))return; n++; if(coches.some(c=>String(c.habit_id)===String(h.id)&&c.date===j))f++; }); return {du:n,fait:f,pc:n?Math.round(f/n*100):0}; }
+// Le retour au travail : ce qui attendait se répartit sur les quatre jours ouvrés qui suivent, le plus important d'abord.
+const dpAttendait=(taches,auj,c,ids)=>taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&t.due_date&&t.due_date<auj&&jvAuTravail(t,c)&&ids.indexOf(String(t.id))<0).sort((a,b)=>jvScore(b,auj)-jvScore(a,auj));
+function dpEtaler(taches,auj,c,ids){ const l=dpAttendait(taches,auj,c,ids), J=[]; let j=auj; while(J.length<4){ j=jvReprise(j,c); J.push(j); } const n=Math.ceil(l.length/4); return l.map((t,i)=>({id:String(t.id),due:J[Math.floor(i/n)]})); }
+// « Je commence en douceur le 28 décembre, plein régime le 4 janvier » : les deux dates. Une seule : une semaine de montée.
+const DP_MOIS=JV_MOIS.join('|'), DP_JOUR=new RegExp(`\\b(?:(aujourd'hui|demain)|(?:(?:${JV_JOURS.join('|')}) )?(\\d{1,2})(?:er)? (${DP_MOIS})(?: (\\d{4}))?|(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?|(${JV_JOURS.join('|')})(?: prochain)?)(?![\\w/])`,'g');
+function dpDates(p,auj){ const l=[]; let m; DP_JOUR.lastIndex=0; while((m=DP_JOUR.exec(p))){ let j=''; if(m[1])j=jvPlus(auj,m[1]==='demain'?1:0); else if(m[8])j=jvProchain(l[l.length-1]||auj,JV_JOURS.indexOf(m[8]),!l.length);
+    else{ const q=+(m[2]||m[5]), mo=m[3]?JV_MOIS.indexOf(m[3])+1:+m[6], an=+(m[4]||m[7])||0; let a=an||+auj.slice(0,4); if(!jvValide(a,mo,q))continue; j=jvIso(a,mo,q); if(!an&&j<auj){ a++; if(!jvValide(a,mo,q))continue; j=jvIso(a,mo,q); } } l.push(j); } return l; }
+function dpLit(txt,auj){ const p=jvPlat(txt).replace(/\s+/g,' ').trim(); if(p.length>300||/\?/.test(p))return null;
+  if(/^(?:(?:ou en est|montre|voir|affiche)[- ]?(?:moi )?)?(?:(?:ma|la) )?mise en route$/.test(p.replace(/[\s.!…]+$/,'')))return {quoi:'voir'}; if(/^(?:arrete|annule|enleve|supprime|stoppe?)[rz]? (?:ma|la) mise en route\b/.test(p))return {quoi:'fin'};
+  if(!/\b(?:je|on|j')\s?(?:vais |veux |voudrais )?(?:m'y |me )?(?:re)?(?:commence\w*|demarr\w*|repren\w*|repar\w*|mets|lance\w*)\b/.test(p)||!/\b(?:en douceur|doucement|progressi\w*|mise en route|mont\w+ en (?:charge|puissance|regime)|plein regime|a fond|petit a petit)\b/.test(p))return null;
+  const l=dpDates(p,auj), du=l[0], plein=l[1]||du&&jvPlus(du,7); if(!du||du<auj||plein<=du||jvEcart(auj,du)>45||jvEcart(du,plein)>28||jvEcart(du,plein)<2)return null; return {quoi:'poser',du,plein,conges:/\b(?:conges?|vacances|reprise du (?:travail|boulot))\b/.test(p)?plein:''}; }
 
 // ── Les trois priorités du jour ──
 // Choisies la veille ou le matin ; sinon proposées. L'échéance dépassée pèse,
@@ -206,7 +240,7 @@ const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();
 // qui suivent ce qui a été tenu, des besoins, un repas estimé. L'assistant part
 // de ces résultats et les améliore ; s'il se tait, rien ne manque.
 const CO_PROFIL={objectif:'perte',sexe:'',naissance:0,taille:0,cible:0,rythme:0.5,jours:[1,3,5],heure:'',minutes:30,lieu:'machines',maison:['corps'],kb:'',eviter:'',gouts:'',exclus:'',cuisine:'',habSeance:'',habProt:''};
-const coProfil=c=>Object.assign({},CO_PROFIL,c||{});
+const coProfil=(c,depart)=>Object.assign({},CO_PROFIL,c||{},{depart:depart||c&&c.depart||null});
 // Nom, matériel, répétitions (ou secondes), pas en kg (0 : poids du corps).
 const CO_EXOS={
   presse:['Presse horizontale','machines',10,5],legext:['Extension de jambes','machines',12,2.5],goblet:['Kettlebell goblet squat','kettlebell',12,2],squat:['Squat au poids du corps','corps',15,0],fentes:['Fentes alternées','corps',12,0],
@@ -262,14 +296,15 @@ function coReprise(logs,auj){ const f=logs.filter(l=>coFait(l)&&l.date<auj).map(
   if(jvEcart(f[i],auj)>=28)return {trou:jvEcart(f[i],auj),semaine:1}; while(i>0&&jvEcart(f[i-1],f[i])<28)i--;
   return i&&jvEcart(f[i],auj)<21?{trou:jvEcart(f[i-1],f[i]),semaine:Math.floor(jvEcart(f[i],auj)/7)+1}:null; }
 // Les jours de séance ; pendant la reprise, les deux les plus espacés.
-function coJoursDe(p,logs,auj){ const l=p.jours.slice().sort(); if(l.length<3||!coReprise(logs,auj))return l; let b=[l[0],l[1]], m=0;
+function coJoursDe(p,logs,auj){ const l=p.jours.slice().sort(); if(dpEtat(p.depart,auj))return dpSeances(p.depart,l).indexOf(auj)>=0?[jvJourSem(auj)]:[]; if(l.length<3||dpApres(p.depart,auj)||!coReprise(logs,auj))return l; let b=[l[0],l[1]], m=0;
   l.forEach((x,i)=>l.slice(i+1).forEach(y=>{ const e=Math.min(y-x,7-y+x); if(e>m){ m=e; b=[x,y]; } })); return b; }
 // Dans quel état on arrive : le sommeil, les signes de la nuit, le dernier ressenti, la régularité.
 function coForme(o){
   const auj=o.auj, f=o.logs.filter(l=>coFait(l)&&l.date<auj).sort((a,b)=>a.date.localeCompare(b.date)), der=f[f.length-1], trou=der?jvEcart(der.date,auj):null, r=[];
   const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
-  const rep=coReprise(o.logs,auj), reprise=!!rep||!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
-  if(reprise)r.push(!der?'Première séance : on pose les charges.':rep&&trou>=28?`${trou} jours sans séance : trois semaines à deux séances de vingt minutes, puis on remonte.`:rep?`Reprise, semaine ${rep.semaine} sur 3 : vingt minutes, deux séries.`:!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
+  // La mise en route tient lieu de reprise : un quart d'heure, puis vingt minutes ; ensuite, tes jours et ta durée.
+  const dep=o.depart||o.p&&o.p.depart, dm=dpEtat(dep,auj), doux=dm?(dm.phase==='avant'||dm.jour<3?15:20):0, rep=dm||dpApres(dep,auj)?null:coReprise(o.logs,auj), reprise=!!dm||!!rep||!rec.length||(rec.length<3&&(!avant||jvEcart(avant.date,rec[0].date)>=28));
+  if(dm)r.push(`Mise en route : ${doux} minutes${dpConge(dep,auj)?', sans matériel':''}. On installe le rendez-vous, l'effort viendra.`); else if(reprise)r.push(!der?'Première séance : on pose les charges.':rep&&trou>=28?`${trou} jours sans séance : trois semaines à deux séances de vingt minutes, puis on remonte.`:rep?`Reprise, semaine ${rep.semaine} sur 3 : vingt minutes, deux séries.`:!rec.length?`${trou} jours sans séance : on reprend doucement.`:`Reprise, séance ${rec.length+1} : encore deux séries.`);
   const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
   if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
   else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
@@ -281,7 +316,7 @@ function coForme(o){
   const prevues=(o.plans||[]).filter(p=>!/repos/i.test(p.type)&&p.date<auj&&jvEcart(p.date,auj)<=21).sort((a,b)=>a.date.localeCompare(b.date)).slice(-2);
   const lachees=prevues.length===2&&prevues.every(p=>!o.logs.some(l=>l.date===p.date&&l.status==='done'));
   if(lachees)r.push('Deux séances de suite pas terminées : format court, vingt minutes.');
-  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,repos,series:reprise||leger?2:3,minutes:lachees||rep?20:0,raisons:r}; }
+  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,repos,series:reprise||leger?2:3,minutes:doux||(lachees||rep?20:0),raisons:r}; }
 // Combien de mouvements et de séries tiennent dans le temps donné : 90 s pour
 // s'installer et faire une série légère, puis 80 s par série, enchaînées par deux.
 const coDuree=(n,s)=>n*(90+80*s)/60;
@@ -290,9 +325,9 @@ function coFormat(minutes,maxS){ let b=[2,2]; for(let n=2;n<=5;n++)for(let s=2;s
 function coLettre(plans,avant){ const l=plans.filter(p=>p.date<avant&&/^Séance [ABC]\b/.test(p.title||'')).sort((a,b)=>a.date.localeCompare(b.date)).pop(); return l?'ABC'[('ABC'.indexOf(l.title[7])+1)%3]:'A'; }
 // Une séance complète, au format que l'appli sait lire.
 function coSeance(o){
-  const p=coProfil(o.p), lieu=o.lieu||p.lieu, h=coHisto(o.logs), forme=o.forme||coForme(o), lettre=o.lettre||coLettre(o.plans||[],o.auj), S=CO_SEANCES[lieu]||CO_SEANCES.maison, mod=S['ABC'.indexOf(lettre)]||S[0];
+  const p=coProfil(o.p), loin=!o.lieu&&!!dpEtat(p.depart,o.auj)&&dpConge(p.depart,o.auj), lieu=o.lieu||(loin?'maison':p.lieu), h=coHisto(o.logs), forme=o.forme||coForme(o), lettre=o.lettre||coLettre(o.plans||[],o.auj), S=CO_SEANCES[lieu]||CO_SEANCES.maison, mod=S['ABC'.indexOf(lettre)]||S[0];
   const max=Math.min(o.minutes||99,forme.minutes||99,p.minutes||30), [n,s]=coFormat(max,forme.series<3||o.leger?2:4), leger=forme.leger||!!o.leger;
-  const mat=lieu==='machines'?['machines','corps']:['corps'].concat(p.maison), non=jvPlat(p.eviter).split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x.length>2);
+  const mat=lieu==='machines'?['machines','corps']:['corps'].concat(loin?[]:p.maison), non=jvPlat(p.eviter).split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x.length>2);
   // Écarté : ce que tu ne veux pas faire, et ce qui a gêné deux fois de suite.
   const exclu=id=>{ const x=CO_EXOS[id], c=coCle(x[0]), g=h.filter(e=>e.cle===c).slice(-2); return mat.indexOf(x[1])<0||non.some(m=>c.indexOf(m)>=0||jvPlat(coGroupe(x[0])[0])===m)||(g.length===2&&g.every(e=>e.gene)&&jvEcart(g[1].date,o.auj)<21); };
   const pris=[]; mod[2].forEach(id=>{ if(pris.length>=n)return; let x=id; if(exclu(x)||pris.indexOf(x)>=0){ const g=coGroupe(CO_EXOS[id][0])[0]; x=Object.keys(CO_EXOS).filter(k=>coGroupe(CO_EXOS[k][0])[0]===g&&!exclu(k)&&pris.indexOf(k)<0&&mod[2].indexOf(k)<0)[0]; } if(x)pris.push(x); });
@@ -307,7 +342,7 @@ function coBonus(date,p,pas){ const j=jvJourSem(date), but=pas?Math.min(9000,Mat
 // Les jours vides d'une semaine. Ce qui est déjà prévu ne bouge pas.
 function coSemaine(o){ const p=coProfil(o.p), out=[], pris=(o.plans||[]).slice(), forme=o.forme||coForme(o);
   for(let i=0;i<(o.n||7);i++){ const date=jvPlus(o.de||o.auj,i); if(pris.some(x=>x.date===date))continue;
-    const s=coJoursDe(p,o.logs,date).indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
+    const s=coJoursDe(p,o.logs,date).indexOf(jvJourSem(date))>=0?coSeance(Object.assign({},o,{auj:date,plans:pris,forme:dpEtat(p.depart,date)||dpApres(p.depart,date)?coForme(Object.assign({},o,{auj:date})):forme})):{date,type:'Repos',duration:0,title:'Repos',content:'',bonus:coBonus(date,p,o.pas)};
     pris.push(s); out.push(s); } return out; }
 // Une séance vient d'être notée : les suivantes reprennent les bonnes charges.
 function coReviser(contenu,logs,date,o){ const h=coHisto(logs);
@@ -333,10 +368,10 @@ function coArrivee(poids,parSemaine,cible,auj){ const e=cible-poids; if(!cible||
 function coBesoins(p,o){
   const kg=+o.poids, m=(+p.taille||0)/100, age=+o.auj.slice(0,4)-(+p.naissance||0); if(!kg||!m||!p.naissance||!p.sexe)return null;
   const repos=Math.round(10*kg+625*m-5*age+(p.sexe==='h'?5:-161)), pas=+o.pas||0, s=+o.seances||0, act=pas>=7500&&s>=3?1.55:pas>=5000||s>=1?1.375:1.2, dep=Math.round((o.mesure||repos*act)/10)*10;
-  const imc=kg/m/m, bloque=age<18?'Moins de 18 ans : pas de déficit sans l\'avis d\'un médecin.':imc<20?'Ton poids est déjà bas : pas de déficit proposé.':'', perte=p.objectif==='perte'&&!bloque;
+  const imc=kg/m/m, bloque=age<18?'Moins de 18 ans : pas de déficit sans l\'avis d\'un médecin.':imc<20?'Ton poids est déjà bas : pas de déficit proposé.':'', attend=p.objectif==='perte'&&!bloque&&!!dpEtat(p.depart,o.auj)?p.depart.plein:'', perte=p.objectif==='perte'&&!bloque&&!attend;
   const veut=perte?Math.min(+p.rythme||0.5,0.75)*1100:p.objectif==='prise'?-250:0, plancher=p.sexe==='h'?1500:1200, kcal=Math.max(plancher,Math.round((dep-veut)/50)*50);
   const ref=Math.min(kg,+p.cible&&+p.cible<kg?Math.max(+p.cible,20*m*m):Math.max(25*m*m,Math.min(kg,27*m*m)));
-  return {repos,depense:dep,mesuree:!!o.mesure,kcal,prot:Math.round(ref*1.6/5)*5,imc:Math.round(imc*10)/10,parSemaine:Math.round((dep-kcal)/11)/100,bloque,plancher:kcal===plancher&&dep-veut<plancher}; }
+  return {repos,depense:dep,mesuree:!!o.mesure,kcal,prot:Math.round(ref*1.6/5)*5,imc:Math.round(imc*10)/10,parSemaine:attend?0:Math.round((dep-kcal)/11)/100,bloque,attend,plancher:kcal===plancher&&dep-veut<plancher}; }
 const coPasMoyens=(pts,auj)=>{ const l=pts.filter(p=>jvEcart(p[0],auj)>0&&jvEcart(p[0],auj)<=14); return l.length>3?Math.round(l.reduce((t,p)=>t+p[1],0)/l.length):0; };
 // Tout réuni : la pesée lissée, l'activité des quatre dernières semaines, la dépense mesurée si elle existe.
 function coCible(o){ const t=coTendance(o.poids,o.auj); if(!t)return null; const s=o.logs.filter(l=>coFait(l)&&jvEcart(l.date,o.auj)>=0&&jvEcart(l.date,o.auj)<28).length/4, x={auj:o.auj,poids:t.poids,pas:coPasMoyens(o.pas,o.auj),seances:s}, b=coBesoins(o.p,x); if(!b)return null;
@@ -654,7 +689,9 @@ function coUneChose(o){ const b=o.besoins, j=coJours(o.repas||[]), hier=[1,2,3,4
   l.push(['marche',`Tout est en place. Un corps plus léger dépense moins : ajoute dix minutes de marche par jour${b&&!b.plancher?', ou retire 100 kcal':''}.`]);
   const c=o.change, vient=c&&c.k&&jvEcart(c.de,o.auj)<CO_CHANGE+21?c.k:'', x=l.filter(y=>y[0]!==vient)[0]||l[0]; return {k:x[0],titre:CO_CHOSES[x[0]],texte:x[1]}; }
 // o : auj, p (profil), poids, tour, besoins, repas, logs, pas, sommeil, change ({de,k,texte} : la chose en cours). Rend null si l'on ne cherche pas à perdre.
-function coVerdict(o){ const p=o.p; if(p.objectif!=='perte'||o.besoins&&o.besoins.bloque)return null; const t=coTendance(o.poids||[],o.auj,28), dit=(etat,titre,texte,plus)=>Object.assign({etat,titre,texte},plus);
+function coVerdict(o){ const p=o.p, dep=dpVrai(p.depart)&&o.auj>=(p.depart.le||p.depart.du)?p.depart:null; if(p.objectif!=='perte'||o.besoins&&o.besoins.bloque)return null; const dit=(etat,titre,texte,plus)=>Object.assign({etat,titre,texte},plus);
+  // On juge à partir du vrai départ : les pesées d'avant ne disent rien de cet effort-là.
+  if(dep&&o.auj<dep.du)return dit('manque','Pas encore de verdict',`On part ${jvDateFr(dep.du,o.auj)}. La première pesée ce jour-là, le matin, à jeun, avec le tour de taille.`); if(dep)o=Object.assign({},o,{poids:(o.poids||[]).filter(x=>x[0]>=dep.du),tour:(o.tour||[]).filter(x=>x[0]>=dep.du)}); const t=coTendance(o.poids||[],o.auj,28);
   if(!t)return dit('manque','Pas encore de verdict','Une pesée par semaine, le matin, à jeun. Au bout de trois, je te dis si ça avance.');
   if(p.cible&&t.poids<=p.cible)return dit('arrive','Tu y es',`${coFr(t.poids)} kg, sous les ${coFr(p.cible)} visés. Passe ton profil sur « Me maintenir » : garder est un travail à part entière.`);
   if(t.vieux>13)return dit('manque','Pas encore de verdict',`Dernière pesée il y a ${t.vieux} jours. Une seule suffit pour reprendre le fil.`);
@@ -768,7 +805,7 @@ const jmReste=(taches,auj,g)=>taches.filter(t=>!t.completed_at&&!t.blocked_by&&t
 
 // ── Une phrase de vie, avant toute autre lecture ──
 // o : auj, livres. Rend null si elle ne parle de rien de tout cela.
-function jvVie(txt,o){ const p=jvPlat(txt).replace(/[\s.!…]+$/,'').trim(); let m; if(jmDit(txt))return {type:'petite'};
+function jvVie(txt,o){ const p=jvPlat(txt).replace(/[\s.!…]+$/,'').trim(), route=dpLit(txt,o.auj); let m; if(route)return Object.assign({type:'route'},route); if(jmDit(txt))return {type:'petite'};
   if((m=/^(?:(?:mon |le )?tour de taille|tour)\s*:?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:cm|centimetres?)?$/.exec(p)||/^(\d{2,3}(?:[.,]\d)?)\s*(?:cm|centimetres?) (?:de )?tour de taille$/.exec(p))){ const v=coNb(m[1]); return v>=45&&v<=220?{type:'mesure',cle:'tour',valeur:v,titre:CO_TOUR.label}:null; }
   return mdLit(txt,o.auj)||liLit(txt,o); }
 // ── Fin du bloc commun ──
