@@ -28,15 +28,25 @@ anglais, noms japonais, titre affiché) et ses noms français dans `FR`.
 `tendances.py` écrit les deux fichiers de `donnees/` que lit l'onglet Conseil :
 
 ```bash
-pip install py7zr
-python3 outils/cartes/tendances.py relever  <dossier>   # prend les relevés qui manquent, un par mois
-python3 outils/cartes/tendances.py calculer <dossier>   # réécrit donnees/tendances*.json
-node tests/cartesconseil.js                             # vérifier
+python3 outils/cartes/tendances.py relever    # prend les relevés du 24 qui manquent
+python3 outils/cartes/tendances.py frais      # pareil, plus les prix d'hier et leurs points de comparaison
+python3 outils/cartes/tendances.py calculer   # contrôle, puis réécrit donnees/tendances*.json
+node tests/cartesconseil.js                   # vérifier
 ```
 
-Garder `<dossier>` d'une fois sur l'autre : TCGCSV, la source, demande de ne
-jamais retélécharger une archive déjà prise. La méthode et ses limites sont en
-tête du script.
+Il faut 7-Zip (`7z`), ou à défaut `pip install py7zr`. La méthode et ses limites
+sont en tête du script.
+
+**Tout seul, ou à la main.** L'action GitHub « Tendances des cartes »
+(`.github/workflows/tendances.yml`) fait ce travail le 25 de chaque mois. Pour
+la lancer : onglet *Actions* du dépôt → *Tendances des cartes* → *Run workflow*
+(le lien « Mettre à jour » de l'onglet Conseil y mène). Sous sept jours, elle ne
+reprend pas de prix, sauf si la case est cochée. Si le résultat paraît amputé,
+elle s'arrête et l'appli garde les prix d'avant.
+
+**`releves/` ne se vide pas.** TCGCSV, la source, demande de ne jamais
+retélécharger une archive déjà prise : elles sont donc gardées là, compressées,
+environ 0,23 Mo chacune.
 
 ## Pourquoi ces scripts sont ici
 

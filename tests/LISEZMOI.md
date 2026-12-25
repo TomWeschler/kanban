@@ -15,6 +15,7 @@ node tests/quotidien.js
 node tests/vivant.js
 node tests/sante.js
 node tests/cartesconseil.js
+node tests/modeles.js
 node tests/assistant.js
 node tests/japonais.js
 node tests/confort.js
@@ -47,6 +48,7 @@ node tests/financesformat.js
 | `sante.js` | Google Health imité : ce qui est lu, les vues Aujourd'hui, Hier et Semaine, les signes de fatigue, le cap. |
 | `vivant.js` | Objectifs branchés sur les données, dates de poids, habitudes cochées par les pas, le japonais et Anki. |
 | `cartesconseil.js` | Onglet Conseil des cartes : budget et cartes manquantes, avis sur un prix, doubles à vendre, carte prise dans Telegram, tendances (époques, séries, mes cartes, palmarès, fiche) et contrôle des fichiers de `donnees/`. |
+| `modeles.js` | Modèles de notes : la fenêtre, chaque modèle, compléter une note, modèles personnels, bilans de trimestre et d'année ; et ce que l'appli lit dans ces notes (capture, rituel du soir, trois choses de la semaine). |
 | `jarvis.js` | Côté appli : opérations notées par le serveur, capture en une phrase, quand et où, réglages. |
 | `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |
 | `lienweb.js` | Poser et rendre un lien vers une page web. |

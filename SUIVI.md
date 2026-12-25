@@ -218,12 +218,21 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.17.0** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Demandé le 25/12/2026 : relevé automatique des tendances, et modèles de notes.
+- **Tendances, relevé automatique** : action GitHub « Tendances des cartes », le 25 de chaque mois ou à la main (lien « Mettre à jour » dans Conseil). À la main, elle prend les prix d'hier et leurs points de comparaison à 1, 3, 12 et 24 mois. Relevés gardés dans `outils/cartes/releves/`. Contrôle avant publication : un résultat amputé est refusé. Le jeton GitHub n'est donné qu'à l'étape qui publie.
+- **À vérifier au premier lancement** : l'action n'a jamais tourné pour de vrai (la session n'a pas le droit de la lancer). Chaque étape a été essayée séparément, sur un faux dépôt. Point incertain : la demande de mise à jour du site par l'action ; si GitHub la refuse, les prix sont écrits et paraissent à la publication suivante. `donnees/tendances.json` est volontairement resté à l'ancien format (`mois` au lieu de `jours`, que l'appli ne lit pas) : le premier lancement le réécrit et essaie donc toute la chaîne, même sans prix nouveaux.
+- **Notes → Modèles** : journal, revues de semaine et de mois, bilans de trimestre et d'année ; objectif et obstacle, avant de me lancer, après coup, décision, réunion ; vider ma tête, écrire ce qui pèse, lecture ou cours. « ⋯ » d'une note → la compléter. Une note `#modele` devient un modèle. Sources et taille des effets dans la fenêtre.
+- **Journal** : le rituel du soir y est dès le matin, avant le fil du jour (la capture écrit toujours à la fin). **Revues** : état des objectifs, « quel jour, et où », « Si ça coince ». Titres lus par le code inchangés.
+- Corrigé : « _(rien)_ » s'affichait avec ses tirets bas dans les revues.
+- Passe complète : 25 suites, 2 440 vérifications, aucun échec.
+- Connu, laissé tel quel : la page Revue (hors menu) nomme ses notes « Revue 2026-S52 », les Notes « Revue 2026 52 ».
+
 **Publié en v2.16.0** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Tendances des cartes Pokémon (demandé le 25/12/2026).
 - **Cartes → Conseil → Tendances** : 1 mois, 3 mois, 1 an, 2 ans, depuis le premier relevé ; neuf époques qui s'ouvrent sur leurs séries ; mes cartes qui montent et baissent ; palmarès ; international et Japon. La fiche d'une carte porte aussi sa tendance.
 - **Données** : `donnees/tendances.json` (affiché) et `donnees/tendances-cartes.json` (26 000 cartes), écrits par `outils/cartes/tendances.py`. Un relevé par mois, le 24. Source TCGCSV : marché américain, en dollars, depuis février 2024 (Japon : janvier 2025).
 - **Limites trouvées** : pas de cinq ans (aucun historique libre) ; pas de prix par langue pour les cartes occidentales ; seule mesure française, eBay France, arrêtée en juin 2025. Le dépôt tcgdex de 2022 a été essayé et écarté : 8 à 84 % au-dessus pour les mêmes cartes au même moment.
 - **Méthode** : cartes présentes aux deux dates, même finition, aberrations écartées, comparaison directe au dernier relevé (l'indice enchaîné mois par mois dérivait).
-- **À décider** : le relevé automatique (une action GitHub qui écrirait dans le dépôt). Sans elle, il se relance à la main.
+- Relevé automatique : fait en v2.17.0.
 - Passe complète : 24 suites, 2 409 vérifications, aucun échec.
 
 **Publié en v2.15.1** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Vérification téléphone et tablette, sur sept tailles d'écran, sous-onglets et fenêtres compris.
