@@ -3,7 +3,7 @@
 // Règle absolue : on n'intercepte JAMAIS les appels authentifiés à Google
 // (Sheets, identité). Ce sont des données vivantes et personnelles ; les servir
 // depuis un cache afficherait un état périmé, ou pire, après déconnexion.
-const VERSION = 'v2.15.1';
+const VERSION = 'v2.16.0';
 const SHELL   = 'kanban-shell-' + VERSION;
 const ASSETS  = 'kanban-assets-' + VERSION;
 
@@ -71,6 +71,18 @@ self.addEventListener('fetch', e => {
         caches.open(SHELL).then(c => c.put('./index.html', copy));
         return r;
       }).catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
+    );
+    return;
+  }
+
+  // Les relevés de prix se renouvellent sans nouvelle version de l'app : réseau
+  // d'abord, la copie ne sert que hors connexion.
+  if (url.pathname.includes('/donnees/')) {
+    e.respondWith(
+      fetch(req).then(r => {
+        if (r && r.ok) { const copy = r.clone(); caches.open(ASSETS).then(c => c.put(req, copy)); }
+        return r;
+      }).catch(() => caches.match(req).then(hit => hit || Response.error()))
     );
     return;
   }

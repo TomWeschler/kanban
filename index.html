@@ -2056,6 +2056,14 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-ventes-kpis{margin-bottom:0.6rem}
 .fc-photo{display:flex;flex-wrap:wrap;gap:0.6rem 1rem;align-items:center;padding:0.7rem 0.9rem;margin-bottom:0.9rem;border:1px solid var(--accent);border-radius:10px;font-size:0.84rem}.fc-photo span{flex:1;min-width:14rem;line-height:1.5}
 .cc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:1rem;align-items:start}
+/* Les tendances : toute la largeur, un tableau par époque, puis les cartes. */
+.tn{grid-column:1/-1}.tn-v{margin:0.5rem 0 0.2rem;max-width:100%}.cc-r .tn-v{margin:0}.tn-t{width:100%;max-width:62rem;border-collapse:collapse;font-size:0.82rem;margin-top:0.6rem}
+.tn-t th{text-align:left;font-weight:600}.tn-t thead th{font-size:max(0.68rem,var(--tx));color:var(--text-dim);font-weight:500;padding:0.2rem 0.3rem;vertical-align:bottom}.tn-t td,.tn-t thead th+th{text-align:right;padding:0.2rem 0.3rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tn-t tbody tr{border-top:1px solid var(--border)}.tn-e{display:flex;align-items:center;justify-content:space-between;gap:0.8rem;width:100%;min-height:2rem;padding:0.2rem 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.tn-e:hover{color:var(--accent)}.tn-e span::before{content:'▸ ';color:var(--text-dim)}.tn-e[aria-expanded=true] span::before{content:'▾ '}
+.tn-c{width:72px;height:20px;flex:none}.tn-c polyline{fill:none;stroke:currentColor;stroke-width:1.5;opacity:0.65;vector-effect:non-scaling-stroke}.tn-s th{font-weight:400;padding:0.25rem 0.3rem 0.25rem 1rem}.tn-s small{color:var(--text-dim)}
+.tn-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0.9rem 1.4rem;margin-top:0.4rem}.tn-u{white-space:nowrap}.tn-n{cursor:default}.tn-n:hover span{color:inherit}.tn-d{margin-top:0.8rem;font-size:0.8rem}.tn-d summary{cursor:pointer;color:var(--text-dim);padding:0.3rem 0}.tn-d a{color:var(--accent)}
+.tn-f{display:flex;flex-wrap:wrap;gap:0.3rem 1.1rem;font-size:0.82rem}.tn-f small{display:block;color:var(--text-dim);font-size:max(0.66rem,var(--tx))}
+@media (max-width:640px){.tn-c{display:none}.tn-t{font-size:0.76rem}.tn-t td,.tn-t thead th,.tn-t thead th+th{padding:0.2rem 0.15rem}.tn-t thead th:last-child{white-space:normal}.tn-s th{padding-left:0.6rem}.tn-v .ca-vue{padding:0.4rem 0.45rem;font-size:0.76rem}}
 .cc-s{margin:0;min-width:0}.cc-s>.ca-aide{font-size:0.76rem;line-height:1.5;margin:0.5rem 0}.cc-s .ca-lienbtn{font-size:0.8rem;margin-top:0.4rem}.cc-p{font-size:0.82rem;line-height:1.5;margin:0.45rem 0}.cc-t{margin-top:0.8rem}
 .cc-r{display:flex;flex-wrap:wrap;gap:0.5rem 0.8rem;align-items:center;margin:0.5rem 0;font-size:0.8rem}.cc-r select{max-width:100%}.cc-b{width:5rem}.cc-q{flex:1;min-width:11rem}
 .cc-l{display:flex;align-items:center;gap:0.6rem;padding:0.28rem 0;border-top:1px solid var(--border);font-size:0.82rem}.cc-l>b{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
@@ -4063,7 +4071,7 @@ body,body *{font-family:var(--font-body)}
         <div class="ca-info" id="caCaseFiche"></div>
         <div class="field" id="caStatutF"><label>Vente</label><div class="ca-lgs" id="caStatut"></div></div>
         <div class="field" id="caVersionF" hidden><label>Version</label><div class="ca-lgs" id="caVersion"></div></div>
-        <div id="caFicheHist"></div>
+        <div id="caFicheTend"></div><div id="caFicheHist"></div>
         <div class="field"><label>Étiquettes <span class="ca-aide">— la première sert au regroupement</span></label>
           <div class="ca-tags" id="caTagsBox" onclick="document.getElementById('caTagIn').focus()">
             <span id="caTagsListe"></span>
@@ -25900,7 +25908,7 @@ async function caRetirerVente(id){
 // prix viennent de TCGdex, comme la cote ; ceux des cartes qui manquent se
 // gardent une semaine sur l'appareil.
 const LS_CC='kanban_cartes_conseil';
-let ccEtat=(()=>{ try{ const o=JSON.parse(localStorage.getItem(LS_CC)||'{}'); return {set:o.set||'',prix:o.prix||{}}; }catch(e){ return {set:'',prix:{}}; } })(), ccProg=null, ccTout='';
+let ccEtat=(()=>{ try{ const o=JSON.parse(localStorage.getItem(LS_CC)||'{}'); return {set:o.set||'',prix:o.prix||{},tl:o.tl||'int',tp:o.tp||'a1'}; }catch(e){ return {set:'',prix:{},tl:'int',tp:'a1'}; } })(), ccProg=null, ccTout='';
 const ccGarder=()=>{ const lim=plusDaysFrom(td(),-7); Object.keys(ccEtat.prix).forEach(k=>{ if(ccEtat.prix[k][1]<lim)delete ccEtat.prix[k]; }); try{ localStorage.setItem(LS_CC,JSON.stringify(ccEtat)); }catch(e){} };
 const ccPrix=k=>{ const x=ccEtat.prix[k]; return x&&x[1]>=plusDaysFrom(td(),-7)?x[0]:undefined; };   // null : cherchée, sans cote
 const ccBudget=()=>coNb((jvCfg().cartes||{}).budget);
@@ -25937,7 +25945,64 @@ async function ccAviser(e){ if(e)e.preventDefault(); const t=document.getElement
   el().innerHTML=x.map(({c,j,k})=>{ const g=k&&o.prix?poJuger(o.prix,k):null, cle=poCle(poSet(c.id),c.localId), n=cartes.filter(y=>!caHorsTotal(y)&&poMeme(y,cle,c.name,c.localId)).length;
     return `<div class="cc-av">${c.image?`<img src="${MD_ATT(c.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${tdEsc(c.name)}</b> <span class="ca-aide">${tdEsc((S[poSet(c.id)]||{}).name||'')} ${tdEsc(c.localId)}${k&&k.rev?' · reverse':''}</span>
       ${g?`<div class="cc-j cc-${g.ton}">À ${poEur(o.prix)} : ${g.txt}</div>`:''}<div>${k?`Cote ${poEur(k.trend||k.ref)}${k.m30?` · moyenne du mois ${poEur(k.m30)}`:''}${k.bas?` · annonce la plus basse ${poEur(k.bas)}`:''}`:'Pas de cote.'}</div>${k&&poMouv(k)?`<div>${poMouv(k)}</div>`:''}<div class="ca-aide">${n?`Tu l'as déjà${n>1?`, en ${n} exemplaires`:''}.`:'Tu ne l\'as pas.'}</div></div></div>`; }).join(''); }
+// ── LES TENDANCES ─────────────────────────────────────────────────────────
+// Ce que le marché a fait sur un mois, trois mois, un an, deux ans et depuis le premier relevé : par époque, par série, par
+// carte ; à l'international et au Japon. Deux fichiers publics du site, préparés par outils/cartes/tendances.py et lus à
+// l'ouverture du Conseil ou d'une carte, jamais avant. Aucune donnée personnelle n'y entre ni n'en sort.
+const TEND_PER=[['m1','1 mois'],['m3','3 mois'],['a1','1 an'],['a2','2 ans'],['tout','Depuis le début']], TEND_LG=[['int','Français et international'],['ja','Japonais']];
+let tendD=null, tendC=null, tendEtat='', tendOuv='', tendLit=null;
+function tendLire(){
+  if(tendD||tendLit)return tendLit||Promise.resolve();
+  const lire=async f=>{ try{ const r=await fetch(`donnees/${f}.json`); return r.ok?await r.json():null; }catch(e){ return null; } };
+  return tendLit=Promise.all([lire('tendances'),lire('tendances-cartes')]).then(([a,b])=>{ tendLit=null; tendEtat=a&&a.int&&a.ja?'':'ko'; if(!tendEtat){ tendD=a; tendC=(b||{}).c||{}; } tendRedessiner(); }); }
+function tendRedessiner(){ const el=document.getElementById('tend'); if(el)el.innerHTML=tendHtml(); }
+function tendChoisir(k,v){ ccEtat[k]=v; tendOuv=''; ccTout=''; ccGarder(); tendRedessiner(); }
+function tendPlus(k){ ccTout=ccTout===k?'':k; tendRedessiner(); }
+function tendEpoque(id){ tendOuv=tendOuv===id?'':id; tendRedessiner(); }
+const tendMois=m=>new Date(m+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+const tendPct=v=>v==null?'<span class="ca-aide">–</span>':`<span class="${v>0?'ca-gain':v<0?'ca-perte':''}">${v>0?'+':v<0?'−':''}${CA_NF0.format(Math.abs(v))}\u00a0%</span>`;
+// Les pourcentages d'une de mes cartes, ou rien : l'impression exacte, dans sa langue. La reverse et la holo en plus n'ont pas de relevé à elles.
+function tendDe(c){ if(!tendC||/:[rh]$/.test(c.case||''))return null; const k=caCleDe(c)||c.case||'', i=k.lastIndexOf('/'), ja=k.startsWith('ja:'); if(i<0||(c.langue&&(c.langue==='jp')!==ja))return null;
+  const l=(tendC[k.slice(0,i)]||{})[k.slice(i+1).replace(/^0+(?=\d)/,'').toUpperCase()]; return l?Object.fromEntries(TEND_PER.map(([p],n)=>[p,l[n]])):null; }
+// L'image d'une carte du palmarès. Les japonaises se numérotent sur trois chiffres.
+const tendImage=(s,n)=>!n||/^ja:g\d/.test(s)?'':caCaseImage(`${s}/${s.startsWith('ja:')&&/^\d+$/.test(n)?n.padStart(3,'0'):n}`);
+// La courbe d'une époque : la forme seulement, les chiffres sont à côté.
+function tendTrait(c){ const l=c.map((v,i)=>[i,v]).filter(x=>x[1]!=null); if(l.length<3)return ''; const a=l[0][0], b=l[l.length-1][0], hi=Math.max(...l.map(x=>x[1])), lo=Math.min(...l.map(x=>x[1]));
+  return `<svg class="tn-c" viewBox="0 0 72 20" aria-hidden="true"><polyline points="${l.map(([i,v])=>`${(1+(i-a)/(b-a)*70).toFixed(1)},${(18-(v-lo)/((hi-lo)||1)*16).toFixed(1)}`).join(' ')}"/></svg>`; }
+// Les deux questions qui comptent, en toutes lettres : l'ancien prend-il de la valeur, le neuf en perd-il ?
+function tendBref(L){ const w=(L.epoques.find(e=>e.id==='wizard')||{p:{}}).p, an=(w.a1||[])[0], o=[], n=L.neuves[6]||L.neuves[3], mois=L.neuves[6]?'six':'trois';
+  if(an!=null)o.push(`<b>Le Wizard ${an>=5?'prend de la valeur':an<=-5?'perd de la valeur':'ne bouge guère'}</b> : ${tendPct(an)} en un an${w.a2?`, ${tendPct(w.a2[0])} en deux ans`:w.tout?`, ${tendPct(w.tout[0])} depuis ${tendMois(L.debut.slice(0,7))}`:''}.`);
+  if(n){ const an1=L.neuves[12]; o.push(`<b>Les séries neuves ${n[1]*2>n[2]?'en perdent':'n\'en perdent pas'}</b> : ${mois} mois après leur sortie, ${n[1]} sur ${n[2]} avaient baissé${n[0]<0?`, la moitié d'au moins ${-n[0]} %`:''}.${an1?` Au bout d'un an, ${an1[1]} sur ${an1[2]} valaient encore moins qu'au départ.`:''}`); }
+  const t=L.epoques.filter(e=>e.p.m3).sort((a,b)=>b.p.m3[0]-a.p.m3[0]), h=t[0], b=t[t.length-1]; if(t.length>1&&h.p.m3[0]>0&&b.p.m3[0]<0)o.push(`Ces trois derniers mois, la plus forte hausse est ${tdEsc(h.nom)} (${tendPct(h.p.m3[0])}), la plus forte baisse ${tdEsc(b.nom)} (${tendPct(b.p.m3[0])}).`);
+  return o.map(x=>`<p class="cc-p">${x}</p>`).join(''); }
+function tendTable(L){ const per=TEND_PER.filter(([p])=>L.epoques.some(e=>e.p[p])), cel=p=>per.map(([k])=>{ const x=p[k]; return `<td${x?` title="La série entière : ${x[0]} %. La carte du milieu : ${x[1]==null?'?':x[1]} %. ${x[2]} cartes comparées."`:''}>${tendPct(x&&x[0])}</td>`; }).join('');
+  return `<table class="tn-t"><thead><tr><th>Époque</th>${per.map(([k,l])=>`<th>${k==='tout'?`Depuis ${tendMois(L.debut.slice(0,7)).replace(/^(\S{3})\S* /,'$1. ')}`:l}</th>`).join('')}</tr></thead><tbody>${L.epoques.map(e=>{ const ou=tendOuv===e.id;
+    return `<tr><th><button class="tn-e" aria-expanded="${ou}" onclick="tendEpoque('${e.id}')"><span>${tdEsc(e.nom)}</span>${tendTrait(e.courbe)}</button></th>${cel(e.p)}</tr>`+(ou?L.series.filter(s=>s.ep===e.id).map(s=>`<tr class="tn-s"><th>${tdEsc(s.nom)} <small>${s.sortie.slice(0,4)}</small></th>${cel(s.p)}</tr>`).join(''):''); }).join('')}</tbody></table>`; }
+function tendHtml(){
+  if(!tendD)return `<div class="ca-sec-h"><span class="ca-sec-t">Tendances</span></div><p class="cc-p">${tendEtat==='ko'?'Les relevés de prix ne se chargent pas. <button class="ca-lienbtn" onclick="tendLire()">Réessayer</button>':'Je lis les relevés de prix…'}</p>`;
+  const lg=ccEtat.tl==='ja'?'ja':'int', L=tendD[lg], pers=TEND_PER.filter(([p])=>L.cartes[p]), per=(pers.find(x=>x[0]===ccEtat.tp)||pers.find(x=>x[0]==='a1')||pers[0])[0], T=L.cartes[per], noms=new Map(L.series.map(s=>[s.id,s.nom]));
+  const img=u=>`<span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`, us=v=>`${CA_NF0.format(v)}\u00a0$`, court=window.innerWidth<=640?3:5;
+  const carte=([p,nom,s,n,de,a])=>`<div class="cc-l"><span class="cc-n tn-n">${img(tendImage(s,n))}<span>${tdEsc(nom)} <small class="ca-aide">${tdEsc(noms.get(s)||'')} ${tdEsc(n)} · <span class="tn-u">${us(de)} → ${us(a)}</span></small></span></span><b>${tendPct(p)}</b></div>`;
+  const vues=new Set(), miennes=cartes.filter(c=>!caHorsTotal(c)).map(c=>({c,k:caCleDe(c)||c.case||'',t:tendDe(c)})).filter(x=>x.t&&x.t[per]!=null&&x.k.startsWith('ja:')===(lg==='ja')&&!vues.has(x.k)&&vues.add(x.k)).map(x=>({c:x.c,p:x.t[per]})).sort((a,b)=>b.p-a.p);
+  const mienne=({c,p})=>`<div class="cc-l"><button class="cc-n" onclick="caOuvrir('${MD_ATT(c.id)}')">${img(caImmediate(c)||c.image||'')}<span>${tdEsc(c.nom)} <small class="ca-aide">${tdEsc(caSetDe(c)||'')}${caEstimee(c)!=null?` · ${caEur(caEstimee(c))}`:''}</small></span></button><b>${tendPct(p)}</b></div>`;
+  const bloc=(cle,titre,l,f,vide)=>`<div><div class="ca-ind-t">${titre}</div>${l.length?(ccTout===cle?l:l.slice(0,court)).map(f).join(''):`<p class="cc-p ca-aide">${vide}</p>`}${l.length>court?`<button class="ca-lienbtn" onclick="tendPlus('${cle}')">${ccTout===cle?'Réduire':`Voir les ${l.length}`}</button>`:''}</div>`;
+  const mh=miennes.filter(x=>x.p>0), mb=miennes.filter(x=>x.p<0).reverse(), fr=tendD.fr||{};
+  return `<div class="ca-sec-h"><span class="ca-sec-t">Tendances</span><span class="ca-aide">relevé du ${caDateCourte(tendD.maj)}</span></div>
+    <div class="ca-vues tn-v" role="tablist">${TEND_LG.map(([k,l])=>`<button class="ca-vue${k===lg?' on':''}" role="tab" aria-selected="${k===lg}" onclick="tendChoisir('tl','${k}')">${l}</button>`).join('')}</div>
+    ${tendBref(L)}${tendTable(L)}
+    <p class="ca-aide">Touche une époque pour voir ses séries. ${lg==='ja'?`Deux ans : à partir de ${tendMois(plusDaysFrom(L.debut,730).slice(0,7))}. `:''}Cinq ans : aucun historique libre ne remonte si loin, les relevés commencent en ${tendMois(L.debut.slice(0,7))}.</p>
+    <div class="cc-r"><b>Carte par carte</b><div class="ca-vues tn-v" role="tablist">${pers.map(([k,l])=>`<button class="ca-vue${k===per?' on':''}" role="tab" aria-selected="${k===per}" onclick="tendChoisir('tp','${k}')">${k==='tout'?'Tout':l}</button>`).join('')}</div></div>
+    <div class="tn-g">${miennes.length?bloc('tmh','Tes cartes qui montent',mh,mienne,'Aucune sur cette durée.')+bloc('tmb','Tes cartes qui baissent',mb,mienne,'Aucune sur cette durée.'):''}
+      ${bloc('th','Les plus fortes hausses',T.haut,carte,'Aucune.')}${bloc('tb','Les plus fortes baisses',T.bas,carte,'Aucune.')}</div>
+    <details class="tn-d"><summary>D'où viennent ces chiffres</summary>
+      <p class="cc-p">De <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a>, qui archive les prix de TCGplayer : le marché <b>américain</b>, en dollars. Un relevé par mois. Une série vaut la somme de ses cartes, une de chaque ; je ne compare que les cartes présentes aux deux dates, dans la même finition, hors première édition.</p>
+      <p class="cc-p">Une carte française et une anglaise y ont la même fiche : le sens est bon, le niveau en France peut différer.${Object.keys(fr).length?` La seule mesure purement française que j'ai trouvée, les ventes eBay France, s'arrête en juin 2025. Entre début 2023 et début 2025, la carte du milieu y a fait : ${tendD.int.epoques.filter(e=>fr[e.id]).map(e=>`${tdEsc(e.nom.split(',')[0])} ${tendPct(fr[e.id][0])}`).join(', ')}.`:''}</p>
+      <p class="cc-p">Palmarès : cartes à 15 $ ou plus au départ, prix confirmé par le relevé voisin. Une carte rare se vend peu, un seul achat peut faire bouger son prix. Tout cela dit ce qui s'est passé, pas ce qui va suivre.</p></details>`; }
+// Sur la fiche d'une carte : sa tendance, si elle est suivie.
+function tendFiche(c){ const el=document.getElementById('caFicheTend'); if(!el)return; el.innerHTML=''; if(!c)return; const id=c.id;
+  tendLire().then(()=>{ const t=caEd&&caEd.id===id&&tendDe(c); if(t)el.innerHTML=`<div class="ca-fh"><div class="ca-fh-t">Tendance du marché</div><div class="tn-f">${TEND_PER.filter(([p])=>t[p]!=null).map(([p,l])=>`<span><small>${p==='tout'?`Depuis ${tendD[c.langue==='jp'?'ja':'int'].debut.slice(0,4)}`:l}</small>${tendPct(t[p])}</span>`).join('')}</div></div>`; }); }
 function caConseilHtml(){
+  if(!tendD&&tendEtat!=='ko')tendLire();
   const sets=ccSets(), x=ccChoisi(sets), B=ccBudget(), dep=ccDepense(), reste=Math.max(0,B-dep), px=x.manque.map(e=>({e,p:ccPrix(e.k)})), su=px.filter(y=>y.p>0).sort((a,b)=>a.p-b.p), aLire=px.filter(y=>y.p===undefined&&!y.e.k.startsWith('ja:')).length, sans=px.filter(y=>y.p===null||y.e.k.startsWith('ja:')).length;
   let som=0; const pris=su.filter(y=>som+y.p<=reste&&(som+=y.p,true)), suite=su.filter(y=>!pris.includes(y)), total=su.reduce((t,y)=>t+y.p,0), cinq=su.slice(-5).reduce((t,y)=>t+y.p,0);
   const img=u=>`<span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;
@@ -25945,7 +26010,7 @@ function caConseilHtml(){
   const car=(c,droite,bouton)=>`<div class="cc-l"><button class="cc-n" onclick="caOuvrir('${MD_ATT(c.id)}')">${img(caImmediate(c)||c.image||'')}<span>${tdEsc(c.nom)} <small class="ca-aide">${[caSetDe(c),c.condition,(caLangue(c)||[])[2]].filter(Boolean).map(tdEsc).join(' · ')}</small></span></button><b>${droite}</b>${bouton}</div>`;
   const bout=(cle,l,n)=>l.length>n?`<button class="ca-lienbtn" onclick="ccPlus('${cle}')">${ccTout===cle?'Réduire':`Voir les ${l.length}`}</button>`:'', coupe=(cle,l,n)=>ccTout===cle?l:l.slice(0,n);
   const db=ccDoubles(), gros=db.filter(c=>(caEstimee(c)||0)>=1), petits=db.length-gros.length, sc=ccSousCote(), cot=cartes.filter(c=>!caHorsTotal(c)), val=cot.map(c=>caEstimee(c)||0).sort((a,b)=>b-a), tv=val.reduce((a,b)=>a+b,0), dix=val.slice(0,10).reduce((a,b)=>a+b,0), sansCote=cot.filter(c=>c.cote==null).length, deb=[...caHist.values()].flat().reduce((m,p)=>!m||p.date<m?p.date:m,'');
-  return `<div class="cc">
+  return `<div class="cc"><section class="ca-sec cc-s tn" id="tend">${tendHtml()}</section>
     <section class="ca-sec cc-s"><div class="ca-sec-h"><span class="ca-sec-t">Compléter un set</span></div>
       <div class="cc-r"><select class="ca-tri" aria-label="Set" onchange="ccSetChoisir(this.value)">${sets.map(s=>`<option value="${s.col.id}"${s===x?' selected':''}>${tdEsc(s.col.nom)} : ${s.a} / ${s.n}</option>`).join('')}</select>
         <label>Budget du mois <input class="ca-q cc-b" ${CHAMP_DEC} value="${B?caTabNum(B):''}" placeholder="€" onchange="ccBudgetPoser(this.value)" aria-label="Budget cartes du mois, en euros"></label>${B?`<span class="ca-aide">${caEur(dep)} dépensés, il reste ${caEur(reste)}</span>`:''}</div>
@@ -27034,7 +27099,7 @@ function caOuvrir(id){
     .map(o=>`<option value="${MD_ATT(o)}">`).join('');
   caEd.caseFixe=undefined;
   caTagsDessiner(); caLgsDessiner(); caEtatsDessiner(); caCaseFiche(c);
-  document.getElementById('caFicheHist').innerHTML=caFicheHistHtml(c);
+  document.getElementById('caFicheHist').innerHTML=caFicheHistHtml(c); tendFiche(c);
   caEd.statut=c?c.statut||'':''; caStatutDessiner(c);
   caVersionDessiner(c);
   document.getElementById('caSuppr').style.display=c?'':'none';
@@ -30964,7 +31029,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.15.1';
+const APP_VERSION='v2.16.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

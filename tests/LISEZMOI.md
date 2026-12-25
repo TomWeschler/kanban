@@ -46,7 +46,7 @@ node tests/financesformat.js
 | `quotidien.js` | Trois priorités du jour, clôture du soir, papiers, proches, décisions, objectifs qui suivent une donnée. |
 | `sante.js` | Google Health imité : ce qui est lu, les vues Aujourd'hui, Hier et Semaine, les signes de fatigue, le cap. |
 | `vivant.js` | Objectifs branchés sur les données, dates de poids, habitudes cochées par les pas, le japonais et Anki. |
-| `cartesconseil.js` | Onglet Conseil des cartes : budget et cartes manquantes, avis sur un prix, doubles à vendre, carte prise dans Telegram. |
+| `cartesconseil.js` | Onglet Conseil des cartes : budget et cartes manquantes, avis sur un prix, doubles à vendre, carte prise dans Telegram, tendances (époques, séries, mes cartes, palmarès, fiche) et contrôle des fichiers de `donnees/`. |
 | `jarvis.js` | Côté appli : opérations notées par le serveur, capture en une phrase, quand et où, réglages. |
 | `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |
 | `lienweb.js` | Poser et rendre un lien vers une page web. |

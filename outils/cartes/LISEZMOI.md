@@ -23,6 +23,21 @@ node tests/cartes.js                           # vérifier
 **Ajouter une lignée** : une ligne dans `FAMILLES` de `lignees.py` (noms
 anglais, noms japonais, titre affiché) et ses noms français dans `FR`.
 
+## Les tendances de prix
+
+`tendances.py` écrit les deux fichiers de `donnees/` que lit l'onglet Conseil :
+
+```bash
+pip install py7zr
+python3 outils/cartes/tendances.py relever  <dossier>   # prend les relevés qui manquent, un par mois
+python3 outils/cartes/tendances.py calculer <dossier>   # réécrit donnees/tendances*.json
+node tests/cartesconseil.js                             # vérifier
+```
+
+Garder `<dossier>` d'une fois sur l'autre : TCGCSV, la source, demande de ne
+jamais retélécharger une archive déjà prise. La méthode et ses limites sont en
+tête du script.
+
 ## Pourquoi ces scripts sont ici
 
 La première version de `lignees.py` vivait dans un répertoire temporaire. Un
