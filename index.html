@@ -219,7 +219,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .vo-btn.undo{border-color:var(--warn);color:var(--warn)}
 .vo-btn.stop{border-color:var(--danger);color:var(--danger)}
 .vo-help{font-family:var(--font-mono);font-size:max(0.62rem,var(--tx));color:var(--text-dim);margin-top:1.6rem;letter-spacing:0.08em}
-.cmd-modal{width:640px;max-width:94vw;padding:0.9rem}
+.modal.cmd-modal{width:min(640px,94vw);max-width:none;padding:0.9rem}
 .cmd-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--font-body);font-size:0.9rem;padding:0.6rem 0.8rem;outline:none}
 .cmd-input:focus{border-color:var(--accent)}
 .cmd-list{max-height:52vh;overflow-y:auto;margin-top:0.6rem}
@@ -11457,7 +11457,7 @@ async function weeklyNote(d){
   const t=weeklyTitle(d);
   let n=noteByTitle(t);
   if(n)return n;                       // jamais deux fois, jamais écrasée
-  await objCharger();
+  await objCharger(); n=noteByTitle(t); if(n)return n;   // deux appuis pendant la lecture : une seule note
   n={id:'n'+uid(),title:t,content:weeklyTemplate(d),tags:'',parent_id:'',icon:'🗓',
      pinned:false,status:'active',created_at:td(),updated_at:td(),gx:null,gy:null};
   notes.push(n); noteIndexInvalidate(); cacheSet('notes',notes);
@@ -11666,7 +11666,8 @@ function objMd(){
   const l=objEnCours();
   return l.length?l.slice(0,10).map(g=>`- ${g.title} : ${goalProgress(g)} %${g.target_date?` · pour le ${g.target_date}`:''}`).join('\n')+(l.length>10?`\n- _…et ${l.length-10} autres_`:''):'- _(aucun objectif en cours)_';
 }
-async function objCharger(){ if(!goalsLoaded&&accessToken&&navigator.onLine)try{ await loadGoals(); }catch(e){} }
+// Une revue écrit des chiffres qui ne bougeront plus : on lit d'abord ce qui les donne.
+async function objCharger(){ if(!accessToken||!navigator.onLine)return; const a=[]; if(!goalsLoaded)a.push(loadGoals()); if(!sportLoaded)a.push(loadSportData()); if(!mesLoaded)a.push(loadMetrics()); await Promise.allSettled(a); }
 
 // Le trimestre et l'année se regardent quand ils se terminent, ou juste après :
 // en janvier, « le bilan de l'année » parle de celle qui vient de finir.

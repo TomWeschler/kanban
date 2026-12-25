@@ -227,6 +227,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Une phrase** : « payé 12,50 € boulangerie » (attend dans Finances, « Voir et placer »), « vu Marie hier », « idée cadeau Marie : un livre », « fait : étirements » (habitude). **Dans l'appli seulement** : le bot Telegram ne les comprend pas. À mettre dans `serveur/commun.js` si un jour il y a une version 11.
 - **Bouton Retour du téléphone** : ferme la fenêtre ouverte avant de changer de page.
 - **Revues** de semaine, trimestre et année : habitudes, séances, sommeil, pas, japonais, concentration ; jamais de montant.
+- Passe complète : 26 suites, 2 501 vérifications, aucun échec ; puis `transverse` (62), `modeles`, `assistant` et `epure` rejouées après les dernières retouches.
+- **Jamais essayé en vrai** : le bouton Retour sur le téléphone, et la corbeille sur le vrai classeur.
 
 **Publié en v2.17.0** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Demandé le 25/12/2026 : relevé automatique des tendances, et modèles de notes.
 - **Tendances, relevé automatique** : action GitHub « Tendances des cartes », le 25 de chaque mois ou à la main (lien « Mettre à jour » dans Conseil). À la main, elle prend les prix d'hier et leurs points de comparaison à 1, 3, 12 et 24 mois. Relevés gardés dans `outils/cartes/releves/`. Contrôle avant publication : un résultat amputé est refusé. Le jeton GitHub n'est donné qu'à l'étape qui publie.
