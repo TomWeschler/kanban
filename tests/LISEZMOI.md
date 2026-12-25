@@ -36,7 +36,7 @@ node tests/financesformat.js
 | Fichier | Sujet |
 |---|---|
 | `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
-| `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant. |
+| `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant, séance guidée, point du dimanche, cartes, photos. |
 | `confort.js` | L'accueil, les cinq espaces du menu, les pages masquées (ADP, Décisions), le mode discret, le focus, les parades, la prévision de fin de mois, Google Health (imité). |
 | `coach.js` | Le coach : le moteur (charges, forme, semaine, besoins, repas), la page Séance (proposée, cochée, reprise après fermeture, corrigée), le coach et ses quatre vues, la séance guidée, l'assiette, l'assistant (imité). Données inventées. |
 | `japonais.js` | Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, écoute, Anki (imité). |
@@ -53,7 +53,7 @@ node tests/financesformat.js
 | `cartesgestion.js` | Gérer la collection : historique de mes prix, ce qui a bougé, vue tableau, revue rapide, ventes, sauvegarde. |
 | `nba.js` | Le défi NBA : saisons, paris et leur règlement, statistiques d'équipes et de joueurs lues chez ESPN (simulé). |
 | `systeme.js` | Le Système : niveau, rang (G à S), stats, quête quotidienne, annonces. |
-| `finances.js` | Les finances, un onglet par année : colonnes de l'onglet Comptes, transactions rangées par leur mois. |
+| `finances.js` | Les finances, un onglet par année : colonnes de l'onglet Comptes, transactions rangées par leur mois, lignes placées, opérations lues en photo. |
 | `conseil.js` | Le comptable et le conseiller : ce qui revient, clôture, plan de la paie, bilan, simulations, répartition, impôts. Données inventées, horloge fixée au 24 décembre 2026. |
 | `financesformat.js` | Un fichier rangé par année (« 2026 », « 2027 »…) : placement dans l'onglet de l'année, création d'un onglet manquant et de sa colonne dans Comptes, annulation. |
 | `maj.js` | La mise à jour de l'application : les trois paliers, et le refus de boucler en silence. |

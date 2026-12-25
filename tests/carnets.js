@@ -13,7 +13,7 @@ const ctx=await b.newContext({viewport:{width:1400,height:950},locale:'fr-FR',ti
 const maint=new Date(), le=jour(0)+' '+String(maint.getHours()).padStart(2,'0')+':'+String(maint.getMinutes()).padStart(2,'0');
 const C=classeur({tasks:[T,['1','Payer la cantine','x','4',jour(0),jour(-5),'','','Perso','','','0','']],habits:[['id','title','frequency','reward_eur','category','active']],habits_log:[['id','habit_id','date','reward_eur','category','niveau']],
   jarvis_config:[['cle','valeur','updated_at']],jarvis_ops:[OPS],jarvis_demandes:[['id','date','source','type','texte','etat','reponse','actions','updated_at']],
-  jarvis_etat:[['cle','valeur','updated_at'],['battement',JSON.stringify({le,version:'8',web:'8',telegram:true,assistant:true,mode:'instantane'}),'']]});
+  jarvis_etat:[['cle','valeur','updated_at'],['battement',JSON.stringify({le,version:'9',web:'9',telegram:true,assistant:true,mode:'instantane'}),'']]});
 await C.brancher(ctx);
 const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
 await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p.waitForFunction(()=>typeof crVolet==='function');

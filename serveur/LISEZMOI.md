@@ -23,6 +23,10 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | **Changer** | `c'est fait pour la cantine` · `décale le dentiste à jeudi 10h` · `reporte tout à demain` · `supprime le rendez-vous` | tout de suite |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
+| **À la salle** | `je commence ma séance` · `séance à 18h30` | tout de suite, un mouvement à la fois |
+| **Acheter une carte** | `la cote de Dracaufeu 151` · `Dracaufeu 199 à 45 €, bon prix ?` | tout de suite |
+| **Le dimanche** | `point du dimanche`, ou attends 17 h 30 | une question à la fois |
+| **Envoyer une photo** | ta compta, ton assiette, une carte Pokémon | une à trois minutes |
 | **Raconter** | `j'ai mal au genou` · `pas dispo mardi` · `retiens que je préfère le matin` | tout de suite, et il s'en souvient |
 
 Quelques réflexes :
@@ -37,11 +41,25 @@ Quelques réflexes :
   message, utilise « Répondre » de Telegram.
 - **S'il a mal compris** : `tâche : …` force une tâche, `? …` force une question, et le bouton « C'était une
   question » rattrape une tâche créée à tort.
-- **La voix** : prends le micro du clavier, qui écrit ce que tu dis. Un message vocal n'est pas lu.
+- **La voix** : prends le micro du clavier, qui écrit ce que tu dis. Ni message vocal, ni vidéo.
 - **Le menu « / »** garde les raccourcis : `/jour`, `/taches`, `/semaine`, `/seance`, `/repas`…
 
 Ce qui reste dans l'appli : créer un objectif, remplir ton profil et ta fiche, ouvrir l'accès à tes
 finances, faire les exercices de japonais.
+
+## Les photos
+
+Envoie l'image, seule ou avec un mot (`compta`, `mon midi`, `carte à 45 €`). Sans un mot, il demande
+ce que c'est. Plusieurs captures d'un coup partent ensemble.
+
+- **Ta compta.** Il recopie les opérations et te les montre. Tu dis « oui », et elles t'attendent dans l'appli,
+  page **Finances** : elle propose le type d'après ton fichier, tu corriges, tu places. Rien ne s'écrit
+  avant. Un commerçant corrigé une fois l'est pour les suivantes. Cache ce que tu ne veux pas envoyer, le solde par exemple.
+- **Ton assiette.** Calories et protéines estimées, notées comme un repas écrit. `annule` la retire.
+- **Une carte Pokémon.** Il lit le nom et le numéro, puis compare la cote et le prix, et te propose de l'ajouter.
+
+L'image reste chez Telegram : le serveur ne la copie nulle part. Claude la lit par un lien valable pour cette
+seule demande, qui se ferme avec la réponse, ou au bout d'une demi-heure. Il faut l'assistant (étape 2).
 
 ## Ce qui sort, et ce qui ne sort pas
 
@@ -52,7 +70,8 @@ Pour restreindre : ⋯ → **Jarvis** → décoche **Toutes mes tâches**, puis 
 L'onglet ADP, lui, n'est jamais lu : ni projets, ni contacts, ni jalons, ni budgets, ni
 journaux ne partent vers Telegram ou vers l'assistant. `tests/serveur.js` le vérifie.
 
-Exception évidente : ce que **tu** écris au bot passe par Telegram.
+Exception évidente : ce que **tu** écris ou photographies pour le bot passe par Telegram, captures de ta
+banque comprises.
 
 Ce dépôt est public. Aucun jeton n'y figure : ils vont dans les « Propriétés du
 script », visibles de toi seul. Ne les colle jamais ici, ni dans une conversation.
@@ -177,13 +196,27 @@ Rien à installer : remplis ton profil dans l'appli (**Sport** → **Coach** →
 bot ne peut préparer ni séances ni menu, et te le dit.
 
 `ma séance` donne celle du jour avec tes charges, et des boutons pour la raccourcir, la faire à la
-maison ou la noter. `mangé …` estime le repas ; un plat inconnu est estimé par Claude.
+maison ou la noter. `je commence ma séance` te guide mouvement par mouvement : réponds « fait » ou ta charge.
+Donne-lui une heure (`séance à 18h30`) et il te prévient un quart d'heure avant ; pas possible, il te
+propose un autre jour. Le lundi matin, il demande ta pesée. `mangé …` estime le repas ; un plat inconnu est estimé par Claude.
 
 Le dimanche à 18 h, il propose les séances de la semaine, et le menu avec sa liste de
 courses si tu l'as coché (⋯ → Jarvis). Rien ne s'écrit sans ton « oui ».
 
 Les besoins viennent d'une formule (Mifflin-St Jeor), puis de tes propres chiffres après
 deux semaines de repas et de pesées. Ce sont des repères, pas un avis médical.
+
+## Le point du dimanche
+
+À 17 h 30 (à régler dans ⋯ → **Jarvis**), il te propose dix minutes, une question à la fois : les retards, la
+compta, la pesée, les séances de la semaine, le menu, un proche dont tu n'as plus de nouvelles, puis lundi. Il
+saute ce qui n'a pas lieu d'être. Chaque réponse coche l'habitude qui va avec. « Suite » passe, « Arrêter » arrête.
+
+## Tes cartes Pokémon
+
+Les cotes viennent de TCGdex, qui relève Cardmarket. Il compare un prix à la cote, à ce que tu as déjà et à ton
+budget du mois, réglé dans **Cartes** → **Conseil**. Cette page propose aussi les cartes qui manquent à tes sets et les
+doubles à vendre. Une cote n'est pas une promesse de prix ; les cartes japonaises n'en ont pas ici.
 
 ## Ton argent
 
