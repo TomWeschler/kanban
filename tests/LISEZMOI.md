@@ -19,6 +19,7 @@ node tests/modeles.js
 node tests/transverse.js
 node tests/boursemoteur.js   # sans navigateur
 node tests/bourse.js
+node tests/chat.js
 node tests/assistant.js
 node tests/japonais.js
 node tests/confort.js
@@ -56,6 +57,8 @@ node tests/financesformat.js
 | `transverse.js` | Ce qui traverse les sujets : chercher partout, une journée, à venir, bouton Retour, corbeille, liens vers une fiche, chiffres des revues, mode discret, dépense ou nouvelles d'un proche en une phrase. |
 | `modeles.js` | Modèles de notes : la fenêtre, chaque modèle, compléter une note, modèles personnels, bilans de trimestre et d'année ; et ce que l'appli lit dans ces notes (capture, rituel du soir, trois choses de la semaine). |
 | `jarvis.js` | Côté appli : opérations notées par le serveur, capture en une phrase, quand et où, réglages. |
+| `chat.js` | Le chat de bout en bout : l'appli dans un navigateur, face au vrai `serveur/Code.gs`, sur le même classeur. Phrases, boutons, annulation, questions, photos, Telegram en miroir, pannes de réseau, serveur ancien, téléphone. |
+| `faux-google.js` | Pas une suite : Google, Telegram et Claude imités pour exécuter `Code.gs`, partagés par `serveur.js` et `chat.js`. |
 | `classeur.js` | Pas une suite : le classeur Google simulé, au niveau du réseau, que les suites récentes partagent. |
 | `lienweb.js` | Poser et rendre un lien vers une page web. |
 | `curseur.js` | La position du curseur dans l'éditeur de notes, à travers les reconstructions de l'interface. |

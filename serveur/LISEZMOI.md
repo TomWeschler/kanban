@@ -4,7 +4,7 @@ Un petit programme qui tourne chez Google, sur ton compte : toutes les minutes, 
 les cinq minutes si Telegram lui apporte les messages (étape 1 bis).
 Il fait ce que l'appli ne peut pas faire quand elle est fermée :
 
-- **recevoir** tes messages Telegram et les ranger (tâche, note, mesure, coche) ;
+- **recevoir** tes messages, de Telegram ou du chat de l'appli, et les ranger (tâche, note, mesure, coche) ;
 - **envoyer** le brief du matin, le point de midi s'il y a du neuf, la clôture du soir ;
 - **rappeler** une tâche du jour à son heure (« payer la cantine vendredi 18h ») ;
 - **sauvegarder** chaque nuit les deux classeurs (Kanban et Finances) ;
@@ -20,6 +20,7 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 |---|---|---|
 | **Noter** | `payer la cantine vendredi 18h` · `rappelle-moi dans 2 h de sortir le linge` · `mangé 3 œufs et du riz` · `poids 82,4` · `note : …` | tout de suite |
 | **Voir** | `bonjour` · `j'ai quoi demain ?` · `et lundi ?` · `ma semaine` · `toutes mes tâches` · `ma séance` · `mon assiette` · `ma nuit` · `mes objectifs` · `mes habitudes` | tout de suite |
+| **Noter une dépense, un proche** | `payé 12,50 € boulangerie` · `vu Marie hier` · `idée cadeau Marie : un livre` | tout de suite |
 | **Changer** | `c'est fait pour la cantine` · `décale le dentiste à jeudi 10h` · `reporte tout à demain` · `supprime le rendez-vous` | tout de suite |
 | **Tenir** | `mon cap` · `change mon cap` | tout de suite |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
@@ -44,6 +45,19 @@ Quelques réflexes :
   question » rattrape une tâche créée à tort.
 - **La voix** : prends le micro du clavier, qui écrit ce que tu dis. Ni message vocal, ni vidéo.
 - **Le menu « / »** garde les raccourcis : `/jour`, `/taches`, `/semaine`, `/seance`, `/repas`…
+
+### Depuis l'appli
+
+Le bouton 💬 en haut de l'appli (ou la touche **J**) ouvre la même conversation : mêmes phrases, mêmes boutons,
+photos comprises. Sur ordinateur elle se place à côté de la page, sur téléphone elle prend l'écran.
+
+- **Un seul fil, lu dans l'appli.** Elle montre aussi ce qui s'est dit sur Telegram. L'inverse n'est pas vrai :
+  ton téléphone ne sonne pas quand tu écris depuis l'appli.
+- **Plus direct.** Une tâche dictée apparaît aussitôt sur le Board, et `annule` agit tout de suite.
+- **« / »** ouvre les raccourcis, **↩** répond à un message précis, **Entrée** envoie, **Maj + Entrée** va à la ligne.
+- **Sans réseau**, le message reste avec « Réessayer ». Il ne sera jamais compris deux fois.
+
+Il faut la version 12 du serveur et l'étape 1 bis (l'application web). Telegram, lui, n'est pas nécessaire.
 
 Ce qui reste dans l'appli : créer un objectif, remplir ton profil et ta fiche, ouvrir l'accès à tes
 finances, faire les exercices de japonais.
@@ -84,6 +98,9 @@ ce que c'est. Plusieurs captures d'un coup partent ensemble.
 L'image reste chez Telegram : le serveur ne la copie nulle part. Claude la lit par un lien valable pour cette
 seule demande, qui se ferme avec la réponse, ou au bout d'une demi-heure. Il faut l'assistant (étape 2).
 
+Depuis le chat de l'appli, elle ne passe pas par Telegram : elle attend dans la mémoire du script, qui
+l'efface au bout de deux heures.
+
 ## Ce qui sort, et ce qui ne sort pas
 
 Toutes tes tâches sont lues, celles des projets ADP comprises : titre, date, heure,
@@ -95,6 +112,9 @@ journaux ne partent vers Telegram ou vers l'assistant. `tests/serveur.js` le vé
 
 Exception évidente : ce que **tu** écris ou photographies pour le bot passe par Telegram, captures de ta
 banque comprises.
+
+La conversation est gardée dans ton classeur, onglet `jarvis_chat` : les trois cents derniers messages, ceux de
+Telegram compris. Cet onglet n'est jamais envoyé à Claude. Pour tout effacer, vide-le.
 
 Ce dépôt est public. Aucun jeton n'y figure : ils vont dans les « Propriétés du
 script », visibles de toi seul. Ne les colle jamais ici, ni dans une conversation.

@@ -9,7 +9,7 @@ const tout=M=>JSON.stringify(M.envois)+JSON.stringify(M.appels);
 // 1. Installation et liaison
 { const M=monde({props:{TELEGRAM_CHAT:undefined}}); delete M.props.TELEGRAM_CHAT; M.props.CODE&&delete M.props.CODE;
   const t=M.S.installer(), code=(/\/start (\d{6})/.exec(t)||[])[1];
-  ok('installer crée les quatre onglets',['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes'].every(n=>M.t(n).length));
+  ok('installer crée ses onglets, la conversation comprise',['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes','jarvis_chat'].every(n=>(M.t(n)||[]).length));
   ok('installer pose un seul déclencheur, même relancé',(M.S.installer(),M.decl.length===1),M.decl);
   const code2=M.props.CODE;
   ok('un inconnu sans code n\'obtient rien',M.dit('bonjour',99).length===0&&!M.props.TELEGRAM_CHAT);
@@ -538,5 +538,27 @@ ok('aucun secret dans le fichier publié',!/\d{8,}:[A-Za-z0-9_-]{30,}|sk-ant-/.t
   ok('l\'appli attend bien cette version du serveur',new RegExp('const JV_SERVEUR='+VERSION+';').test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')));
   { const h=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'), v=/const APP_VERSION='(v[\d.]+)'/.exec(h)[1]; ok('le numéro de version n\'est écrit qu\'une fois dans l\'appli',h.split(v).length===2,v); }
   ok('le bloc commun est identique dans l\'appli et le serveur',app&&app===bloc(SRC),app?'différent':'absent de index.html'); }
+// Le chat de l'appli : le même bot, une autre sortie (de bout en bout : tests/chat.js)
+{ const props={SECRET:'cle-x',URL:'https://script.google.com/macros/s/X/exec',CLAUDE_URL:'https://api.anthropic.com/v1/x/fire',CLAUDE_JETON:'j'}, onglets=()=>({tasks:[TH,tache('1','Payer EDF','2026-12-24'),tache('2','Appeler le plombier','2026-12-24')]});
+  let k=0; const id=()=>'a'+(1798000000000+(++k)), poster=(M,b)=>JSON.parse(M.S.doPost({postData:{contents:JSON.stringify({type:'chat',k:'cle-x',...b})},parameter:{}}).t||'{}'), monde2=(o={})=>monde({le:'2026-12-24T10:00',onglets:onglets(),...o,props:{...props,...(o.props||{})}});
+  { const M=monde2(); let r={}; try{ r=poster(M,{k:'autre',id:id(),texte:'acheter du pain'}); }catch(e){} ok('chat : sans la clé, rien',!r.ok&&!M.ops().length&&!M.envois.length&&!(M.t('jarvis_chat')||[]).slice(1).length,r);
+    r=poster(M,{id:'pas un numéro',texte:'acheter du pain'}); ok('chat : un numéro illisible est refusé',!r.ok&&!M.ops().length,r); }
+  // La même phrase, des deux côtés : la même réponse.
+  ['payer la cantine vendredi 18h','/taches','/aide','/jour','fait edf','plombier à lundi','retiens que je travaille le samedi','poids 71,2','payé 12,50 € boulangerie','oui'].forEach(t=>{ const A=monde2(), B=monde2(); const i=A.envois.length; A.dit(t); const tel=A.envois.slice(i).map(x=>x.text)[0]; const r=poster(B,{id:id(),texte:t}), app=(r.lignes||[])[0];
+    const net=x=>String(x).replace(/ à la prochaine ouverture de l'appli/g,'').replace(/\d{13}/g,'#'); ok(`chat : « ${t} » répond comme sur Telegram`,r.ok&&app&&net(app.texte)===net(tel),[tel,app&&app.texte]); ok(`chat : « ${t} » ne sonne pas sur Telegram`,!B.envois.length,B.envois); });
+  { const M=monde2(), i=id(); poster(M,{id:i,texte:'acheter du pain demain'}); const r=poster(M,{id:i,texte:'acheter du pain demain'}); ok('chat : renvoyé deux fois, compris une fois',r.ok&&r.deja&&M.ops().filter(o=>o.type==='tache').length===1&&M.t('jarvis_chat').length===3,M.t('jarvis_chat')); }
+  { const M=monde2(), a=poster(M,{id:id(),texte:'acheter du pain demain'}).lignes[0], b=JSON.parse(a.boutons).flat(), x=b.find(y=>/^x:/.test(y.callback_data)); let r=poster(M,{id:id(),bouton:'f:2',ligne:a.id}); ok('chat : un bouton que le message ne porte pas ne fait rien',r.bulle==='Déjà passé'&&!M.ops().some(o=>o.type==='fait'),r);
+    r=poster(M,{id:id(),bouton:x.callback_data,ligne:a.id}); ok('chat : son bouton agit et se met à jour dans le fil',r.ok&&r.retouches.length===1&&r.retouches[0].id===a.id&&!/"x:/.test(M.t('jarvis_chat')[2][5]),[r,M.t('jarvis_chat')[2]]); r=poster(M,{id:id(),bouton:x.callback_data,ligne:a.id}); ok('chat : pressé une deuxième fois, il est passé',r.bulle==='Déjà passé',r); }
+  { const M=monde2({props:{TELEGRAM_CHAT:'',TELEGRAM_JETON:''}}), r=poster(M,{id:id(),texte:'/taches'}); ok('chat : marche sans Telegram',r.ok&&/Payer EDF/.test(r.lignes[0].texte),r); }
+  // Photos : un album fait une seule demande ; une image illisible est refusée sans laisser de trace.
+  { const M=monde2(), g='g1', ph=n=>Buffer.from('image '+n+'x'.repeat(70000*n)).toString('base64'); let r=poster(M,{id:id(),texte:'compta',photo:ph(1),groupe:g}); const r2=poster(M,{id:id(),texte:'',photo:ph(2),groupe:g}), l=r.lignes[0]; ok('chat : un album, une seule question',r2.ok&&!r2.lignes.length&&/Lis-les/.test(l.boutons),[r,r2]); poster(M,{id:id(),bouton:'F:compta',ligne:l.id}); const d=M.appels.filter(a=>/anthropic/.test(a.u)).map(a=>JSON.parse(a.c.text)); ok('chat : deux photos ensemble, une seule demande',d.length===1&&d[0].photos.length===2,d.map(x=>[x.type,(x.photos||[]).length]));
+    const lu=d[0]&&d[0].photos.map(u=>M.S.doGet({parameter:Object.fromEntries(new URL(u).searchParams)}).t); ok('chat : chaque photo revient entière, même longue',lu&&lu[0]===ph(1)&&lu[1]===ph(2),lu&&lu.map(x=>x.length)); ok('chat : les photos s\'effacent d\'elles-mêmes',M.cacheDuree===7200,M.cacheDuree); ok('chat : aucune photo dans le classeur ni sur Telegram',!JSON.stringify(M.classeurs).includes(ph(1).slice(0,300))&&!M.appels.some(a=>/sendPhoto/.test(a.u)));
+    r=poster(M,{id:id(),photo:'<pas une image>'}); ok('chat : une image illisible est refusée',!r.ok&&/illisible/.test(r.erreur),r); }
+  // La conversation ne grossit pas sans fin
+  { const M=monde2(); poster(M,{id:id(),texte:'/taches'}); const t=M.t('jarvis_chat'); for(let i=0;i<400;i++)t.push(['v'+i,'2026-12-23 10:00',i%2?'bot':'moi','app','m'+i,'','','2026-12-23']); M.S.nettoyer(); ok('chat : les trois cents derniers messages restent, les plus vieux partent',t.length===301&&t[0][0]==='id'&&t[300][0]==='v399',[t.length,t[1]&&t[1][0]]); }
+  // Ce qui se dit ici n'est pas envoyé à Claude en plus de la question
+  { const M=monde2(); poster(M,{id:id(),texte:'payé 12,50 € boulangerie'}); poster(M,{id:id(),texte:'par quoi je commence ce matin ?'}); const d=M.appels.filter(a=>/anthropic/.test(a.u)).map(a=>a.c.text).join(''); ok('chat : la conversation reste dans ton classeur, seule la question part',/par quoi/.test(d)&&!/boulangerie|12,50|-12\.5/i.test(d)); }
+  { const M=monde2({props:{TELEGRAM_CHAT:'42'}}); M.dit('acheter du pain demain'); const l=M.t('jarvis_chat').slice(1); ok('chat : ce qui se dit sur Telegram est dans le fil, avec le numéro du message',l.length>=2&&l[0][2]==='moi'&&l[0][3]==='telegram'&&l[1][6]!=='',l); }
+}
 R.forEach(([n,o,d])=>{ console.log((o?'✅ ':'❌ ')+n+(o?'':'  → '+d)); });
 const ko=R.filter(r=>!r[1]).length; console.log(`\n${R.length-ko}/${R.length}`); process.exitCode=ko?1:0;

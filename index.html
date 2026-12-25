@@ -3486,7 +3486,7 @@ body,body *{font-family:var(--font-body)}
 /* ═══ LE CHAT ═══ */
 #chat{display:none;position:fixed;top:56px;right:0;bottom:0;width:24rem;z-index:190;background:var(--bg);border-left:1px solid var(--border);flex-direction:column}
 .chat-la #chat{display:flex}
-.chat-h{position:relative;flex:none;padding:0.75rem 1rem;border-bottom:1px solid var(--border);font-size:0.85rem}.chat-h .modal-close{top:0.45rem;right:0.6rem}
+.chat-h{display:flex;align-items:center;justify-content:space-between;flex:none;padding:0.35rem 0.5rem 0.35rem 1rem;border-bottom:1px solid var(--border);font-size:0.85rem}.chat-h .modal-close{position:static}
 .chat-f{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0.8rem 0.9rem;display:flex;flex-direction:column;gap:0.45rem;outline-offset:-2px}.chat-f>*{flex:none}
 .chat-j{align-self:center;font-size:max(0.66rem,var(--tx));color:var(--text-dim);padding:0.5rem 0 0.2rem}
 .chat-x{max-width:88%;align-self:flex-start;display:flex;flex-direction:column;gap:0.3rem}.chat-x.moi{align-self:flex-end;align-items:flex-end}
@@ -3494,7 +3494,7 @@ body,body *{font-family:var(--font-body)}
 .moi .chat-t{border-radius:12px 4px 12px 12px;background:color-mix(in srgb,var(--accent) 18%,var(--bg));border-color:color-mix(in srgb,var(--accent) 40%,var(--bg))}
 .chat-t a{color:var(--accent)}.chat-t code{font-family:var(--font-mono);font-size:0.92em}.chat-t img{display:block;max-width:12rem;max-height:12rem;border-radius:6px;margin-bottom:0.3rem}
 .chat-sp{background:var(--text-dim);color:transparent;border-radius:3px;cursor:pointer}.chat-sp.vu{background:none;color:inherit;cursor:auto}
-.chat-p{display:flex;gap:0.6rem;align-items:center;font-size:max(0.64rem,var(--tx));color:var(--text-dim)}.chat-p button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0 0.3rem;min-height:27px;text-decoration:underline;text-underline-offset:2px}.chat-p button:hover{color:var(--accent)}.chat-p .ko{color:var(--danger)}
+.chat-p{display:flex;gap:0.6rem;align-items:center;font-size:max(0.64rem,var(--tx));color:var(--text-dim)}.chat-p button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0 0.3rem;min-height:27px;text-decoration:underline;text-underline-offset:2px}.chat-p button:hover{color:var(--accent)}.chat-p .chat-r{text-decoration:none;min-width:2rem;font-size:0.8rem}.chat-p .ko{color:var(--danger)}
 .chat-g{display:flex;flex-wrap:wrap;gap:0.3rem}.chat-g>*{flex:1 1 auto;min-height:2.1rem;padding:0.3rem 0.6rem;font:inherit;font-size:0.78rem;border:1px solid var(--border);border-radius:8px;background:none;color:var(--accent);cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}.chat-g button:hover,.chat-g a:hover{border-color:var(--accent)}.chat-g span{color:var(--text-dim);cursor:default;border-style:dashed}.chat-g .att{opacity:0.45;cursor:wait}
 .chat-w{color:var(--text-dim);font-size:0.8rem;font-style:italic}.chat-v{color:var(--text-mid);font-size:0.86rem;line-height:1.55}.chat-v .chat-g{padding-top:0.7rem}
 .chat-m{flex:none;max-height:45%;overflow-y:auto;border-top:1px solid var(--border);padding:0.3rem 0}.chat-m button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font:inherit;font-size:0.84rem;padding:0.45rem 1rem;min-height:2.2rem;cursor:pointer}.chat-m button:hover,.chat-m button:focus{background:var(--surface)}
@@ -6399,7 +6399,7 @@ async function saveToSheets(force) {
     remoteFingerprint = fingerprint(values);
     conflictPending=false;
     setSyncStatus('ok','SYNCED');
-    toast('💾 Sauvegardé','ok');
+    if(!chatOuvert())toast('💾 Sauvegardé','ok');            // dans le chat, la réponse le dit déjà
     return true;
   } catch(e) { setSyncStatus('error','ERREUR SYNC'); toast('Erreur sauvegarde Sheets','err'); }
 }
@@ -13444,7 +13444,7 @@ const chatNu=s=>String(s).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&
 function chatBulle(x){ const m=x.de==='moi'&&/^\/(\w+)$/.exec(x.texte), nom=m&&(JV_MENU.find(y=>y[0]===m[1])||[])[1], h=x.date.slice(11), img=CHAT.img[x.id];
   return `<div class="chat-t">${img?`<img src="${img}" alt="Photo envoyée">`:''}${nom?tdEsc(nom):chatHtml(img?x.texte.replace(/^📷\s*/,''):x.texte)}</div>
     ${(x.boutons||[]).map((l,i)=>`<div class="chat-g">${l.map((b,j)=>b.url?`<a href="${/^https:\/\//.test(b.url)?tdEsc(b.url):'#'}" target="_blank" rel="noopener">${tdEsc(b.text)}</a>`:/^z:$/.test(b.callback_data||'')?`<span>${tdEsc(b.text)}</span>`:`<button type="button" class="${CHAT.att.has(x.id)?'att':''}" onclick="chatBouton(this,${i},${j})">${tdEsc(b.text)}</button>`).join('')}</div>`).join('')}
-    <div class="chat-p">${x.etat==='envoi'?'envoi…':x.etat==='echec'?`<span class="ko">${tdEsc(x.err||'Pas parti')}</span>${x.q?'<button type="button" onclick="chatRejouer(this)">Réessayer</button>':''}`:`${h}${x.canal==='telegram'?' · Telegram':''}${x.de==='bot'?'<button type="button" onclick="chatCiter(this)">Répondre</button>':''}`}</div>`; }
+    <div class="chat-p">${x.etat==='envoi'?'envoi…':x.etat==='echec'?`<span class="ko">${tdEsc(x.err||'Pas parti')}</span>${x.q?'<button type="button" onclick="chatRejouer(this)">Réessayer</button>':''}`:`${h}${x.canal==='telegram'?' · Telegram':''}${x.de==='bot'?'<button type="button" class="chat-r" onclick="chatCiter(this)" title="Répondre à ce message" aria-label="Répondre à ce message">↩</button>':''}`}</div>`; }
 const CHAT_IDEES=['jour','taches','seance','aide'];
 function chatRendre(bas){ const f=chatEl('chatFil'); if(!f)return; chatPuce(); if(!chatOuvert())return;
   const colle=bas||f.scrollHeight-f.scrollTop-f.clientHeight<90, manque=chatManque(), V=[]; let j='';
@@ -31863,7 +31863,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.19.0';
+const APP_VERSION='v2.20.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

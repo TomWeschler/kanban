@@ -218,6 +218,16 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.20.0** (25/12/2026). **Serveur version 12 : à recoller et à redéployer** (elle contient la 11, donc les cours de bourse). Le chat dans l'appli (demandé le 25/12/2026).
+- **Bouton 💬 en haut**, ou touche **J** : la conversation du bot, avec ses boutons, ses photos, « / », la réponse à un message précis. À côté de la page sur ordinateur, plein écran sur téléphone. La page Jarvis et la barre « Écris une phrase » y envoient leurs questions.
+- **Un seul bot** : l'appli envoie `{type:'chat'}` à l'application web, `chatter` fait passer le message par le même code que Telegram (`ecouter`, `traiterBouton`), et seule la sortie change (`svCanal`, `consigner`). Rien à écrire deux fois : une phrase apprise au bot marche des deux côtés.
+- **Fil** : onglet `jarvis_chat`, 300 derniers messages, Telegram compris. Jamais envoyé à Claude. Ce qui se dit dans l'appli ne sonne pas sur Telegram.
+- **Le bot comprend aussi** « payé 12,50 € boulangerie », « vu Marie hier », « idée cadeau Marie : un livre » (`jvEnPlus`, bloc commun), avec « Annuler ».
+- **Défaut corrigé** : un onglet créé par le serveur après l'ouverture de l'appli n'était pas vu avant le lancement suivant.
+- `tests/chat.js` (nouveau) : l'appli face au vrai `Code.gs`. `tests/faux-google.js` partage l'imitation de Google.
+- Passe complète : 29 suites, 2 766 vérifications, aucun échec.
+- **Jamais essayé en vrai** : le temps de réponse de Google pour un message du chat.
+
 **Publié en v2.19.0** (25/12/2026). **Serveur version 11 : à recoller et à redéployer** pour recevoir les cours. Page Bourse (demandé le 25/12/2026 : fusion de BoursOmega et CryptOmega).
 - **Argent → Bourse** (touche G puis V), quatre onglets. **Portefeuille** : ordres, courtage, TTF, dividendes et divisions calculés, comparaison à un ETF CAC 40, stop suiveur de chaque position, net après prélèvements sociaux. **Screener** : signaux des dernières séances, avec le passé de la règle sur l'action. **Graphique** : chandeliers, volume, dix indicateurs, opérations de la règle et ordres notés. **Backtest** : 2007 à aujourd'hui, 137 actions, réglages, comparaison des huit règles.
 - **Fichiers** : `bourse/moteur.js` (calculs : page, Worker, Node), `bourse/page.js`, `bourse/page.css`, `bourse/graph.js` (Lightweight Charts 5.4.0 de TradingView, Apache 2.0 : garder le logo), `bourse/valeurs.json` (écrit par `outils/bourse/valeurs.py`). Chargés à la première ouverture.
@@ -236,7 +246,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **À venir** (Aujourd'hui, troisième onglet) : tâches, papiers, anniversaires, objectifs, décisions à relire, phases du japonais et JLPT, prélèvements, par mois. Petites tâches et prélèvements repliés. La semaine montre aussi papiers et anniversaires. La fenêtre du Système ne s'affiche plus que dans « Aujourd'hui ».
 - **Corbeille** (« ⋯ ») : trente jours, en entier, pour tâches, notes, objectifs, habitudes, cartes, séances, papiers, proches, décisions, lignes de carnet. Onglet `corbeille`, contenu réparti sur six cases. N'y vont pas : ADP, mesures, repas, paris, abonnements notés à la main (« Annuler » seulement). Supprimer une séance ne demande plus confirmation : elle s'annule.
 - **Liens** : `[[Marie]]` ou `[[Passeport]]` ouvre la fiche au lieu de créer une note vide ; la fiche d'un proche ou d'un papier dit où il en est question.
-- **Une phrase** : « payé 12,50 € boulangerie » (attend dans Finances, « Voir et placer »), « vu Marie hier », « idée cadeau Marie : un livre », « fait : étirements » (habitude). **Dans l'appli seulement** : le bot Telegram ne les comprend pas. À mettre dans `serveur/commun.js` si un jour il y a une version 11.
+- **Une phrase** : « payé 12,50 € boulangerie » (attend dans Finances, « Voir et placer »), « vu Marie hier », « idée cadeau Marie : un livre », « fait : étirements » (habitude). Le bot les comprend aussi depuis la version 12 du serveur.
 - **Bouton Retour du téléphone** : ferme la fenêtre ouverte avant de changer de page.
 - **Revues** de semaine, trimestre et année : habitudes, séances, sommeil, pas, japonais, concentration ; jamais de montant.
 - Passe complète : 26 suites, 2 501 vérifications, aucun échec ; puis `transverse` (62), `modeles`, `assistant` et `epure` rejouées après les dernières retouches.
