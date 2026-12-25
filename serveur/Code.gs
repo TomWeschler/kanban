@@ -8,13 +8,14 @@
 //   • jarvis_config   — écrit par l'appli, lu ici ;
 //   • jarvis_ops      — ajouté ici (« nouvelle tâche », « fait »…), appliqué par l'appli ;
 //   • jarvis_demandes — questions et réponses de l'assistant ;
-//   • jarvis_etat     — écrit ici, lu par l'appli (dernière sauvegarde, erreurs).
+//   • jarvis_etat     — écrit ici, lu par l'appli (dernière sauvegarde, erreurs) ;
+//   • jarvis_chat     — écrit ici, affiché par l'appli : la conversation, où qu'elle ait lieu.
 // Les onglets de l'appli (tasks, habits, jarvis_carnets…) ne sont JAMAIS modifiés d'ici.
 //
 // De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
 // budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
 // restreint à certains projets.
-const SV_VERSION='11';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap ; 11 : les cours de bourse
+const SV_VERSION='12';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap ; 11 : les cours de bourse ; 12 : le chat de l'appli
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -23,7 +24,8 @@ const SV_ENTETES={
   jarvis_config:['cle','valeur','updated_at'],
   jarvis_etat:['cle','valeur','updated_at'],
   jarvis_ops:['id','date','source','type','donnees','etat','updated_at'],
-  jarvis_demandes:['id','date','source','type','texte','etat','reponse','actions','updated_at']};
+  jarvis_demandes:['id','date','source','type','texte','etat','reponse','actions','updated_at'],
+  jarvis_chat:['id','date','de','canal','texte','boutons','mid','updated_at']};
 // Les onglets de l'appli se lisent par position, comme elle le fait : un en-tête retouché à la main ne trompe personne.
 const SV_COLONNES={
   tasks:['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by','quand','ou'],
@@ -332,19 +334,34 @@ function mdHtml(t){ return String(t).split('\n').map(l=>{ let x=html(l);
     .replace(/(^|[\s(«"'])\*([^\s*](?:[^*]*[^\s*])?)\*(?=$|[\s).,;:!?»"'])/g,'$1<i>$2</i>').replace(/(^|[\s(«"'])_([^\s_](?:[^_]*[^\s_])?)_(?=$|[\s).,;:!?»"'])/g,'$1<i>$2</i>');
   return titre?`<b>${x}</b>`:x; }).filter(l=>l!==null).join('\n'); }
 const mdNu=t=>String(t).replace(/^\s*#{1,6}\s+/gm,'').replace(/\*\*/g,'').replace(/^(\s*)[-*+]\s+/gm,'$1• ');
+// ── Une seule conversation, sur Telegram et dans l'appli ──
+// Le chat de l'appli passe par les mêmes fonctions que le bot : seule la sortie change. svCanal vaut « app » le temps
+// d'un message venu de l'appli, ou d'une réponse qu'elle attend. Tout ce qui se dit, d'un côté comme de l'autre,
+// s'ajoute à l'onglet jarvis_chat en une fois, à la fin.
+let svCanal='', svFil=[], svRetouches=[], svBulle='';
+const parle=x=>x==='telegram'||x==='chat';             // posée par écrit, au bot ou dans le chat : même suite
+function consigner(de,texte,boutons,mid,id){ svFil.push({id:id||nouvelId(),date:aujourdhui()+' '+heureQuil(),de,canal:svCanal||'telegram',texte:String(texte).slice(0,8000),boutons:boutons&&boutons.length?JSON.stringify(boutons):'',mid:mid||''}); }
+// Un raté ici ne doit rien casser : le message est déjà parti, il manquera seulement dans l'appli.
+function deposerFil(){ const l=svFil, t=svRetouches; svFil=[]; svRetouches=[]; if(!l.length&&!t.length)return;
+  try{ if(l.length)ajouter('jarvis_chat',l.map(x=>[x.id,x.date,x.de,x.canal,x.texte,x.boutons,x.mid,aujourdhui()]));
+    if(t.length){ const f=lire('jarvis_chat'); t.forEach(x=>{ const o=f.filter(y=>x.id?y.id===String(x.id):y.mid===String(x.mid)).pop(); if(o)majLigne('jarvis_chat',o,{boutons:JSON.stringify(x.boutons)}); }); } }
+  catch(e){ noterErreur('conversation',e); } }
 function dire(texte,boutons,md){ boutons=(boutons||[]).filter(l=>l&&l.length);      // plus rien à proposer sur une ligne : elle ne part pas
-  const chat=prop('TELEGRAM_CHAT'); if(!chat)throw new Error('Telegram n\'est pas encore relié (envoie /start et le code au bot)');
+  const chat=prop('TELEGRAM_CHAT'); if(!chat&&!svCanal)throw new Error('Telegram n\'est pas encore relié (envoie /start et le code au bot)');
   const parts=[]; let t=String(texte); while(t.length>3900){ let k=t.lastIndexOf('\n',3900); if(k<1000)k=3900; parts.push(t.slice(0,k)); t=t.slice(k); } parts.push(t);
   parts.forEach((x,i)=>{ const c={chat_id:chat,text:md===true?mdHtml(x):x,disable_web_page_preview:true,parse_mode:'HTML'};
     if(i===parts.length-1&&boutons.length)c.reply_markup={inline_keyboard:boutons};
     if(c.reply_markup){ const l=boutons.map(k=>/^✓ \d+\. /.test(k[0].text)&&k[0].callback_data.slice(2)).filter(Boolean); if(l.length)poser('liste',JSON.stringify({ids:l,le:Date.now()})); }
-    try{ tg('sendMessage',c); }catch(e){ if(!md||!/pars|entit/i.test(e.message))throw e; delete c.parse_mode; c.text=md===2?x.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):mdNu(x); tg('sendMessage',c); } }); }   // mise en forme refusée : le texte nu, plutôt que rien
+    const k=c.reply_markup?boutons:null; if(svCanal)return consigner('bot',c.text,k); let m=null;
+    try{ m=tg('sendMessage',c); }catch(e){ if(!md||!/pars|entit/i.test(e.message))throw e; delete c.parse_mode; c.text=md===2?x.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):mdNu(x); m=tg('sendMessage',c); }
+    consigner('bot',c.parse_mode?c.text:html(c.text),k,m&&m.message_id); }); }   // mise en forme refusée : le texte nu, plutôt que rien
 const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu parles ni quelle commande utiliser.
 
 <b>Noter</b>
 • <i>payer la cantine vendredi 18h</i>
 • <i>rappelle-moi dans 2 h de sortir le linge</i>
 • <i>mangé 3 œufs et du riz</i> · <i>poids 82,4</i> · <i>note : …</i>
+• <i>payé 12,50 € boulangerie</i> · <i>vu Marie hier</i> · <i>idée cadeau Marie : un livre</i>
 
 <b>À la salle</b>
 • <i>je commence ma séance</i> : je te donne les mouvements un par un, tu réponds « fait » ou ta charge, « 45 »
@@ -377,8 +394,7 @@ const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu
 
 Quand je propose quelque chose, réponds « oui » ou « non ». Le menu « / » garde les raccourcis.`;
 // Le menu « / » de Telegram.
-const SV_MENU=[['jour','Ma journée'],['taches','Mes tâches du jour'],['semaine','Ma semaine'],['seance','Ma séance'],['repas','Mon assiette'],['habitudes','Cocher mes habitudes'],['objectifs','Mes objectifs'],['carnet','Ce que tu as retenu de moi'],['aide','Ce que je peux te dire'],['etat','L\'état du serveur']];
-function poserMenu(){ tg('setMyCommands',{commands:SV_MENU.map(x=>({command:x[0],description:x[1]}))}); poser('menu',SV_VERSION); }
+function poserMenu(){ tg('setMyCommands',{commands:JV_MENU.map(x=>({command:x[0],description:x[1]}))}); poser('menu',SV_VERSION); }
 let svCite='';                                         // le message auquel tu réponds, quand tu utilises « Répondre »
 function traiterMaj(u){
   const m=u.message, cb=u.callback_query, de=String(((m||(cb&&cb.message)||{}).chat||{}).id||''), chat=prop('TELEGRAM_CHAT');
@@ -390,8 +406,11 @@ function traiterMaj(u){
     return; }
   if(de!==chat)return;
   if(cb){ svLus={}; try{ return traiterBouton(cb); }finally{ svLus=null; } }
-  if(m&&(m.photo||m.document)){ svLus={}; try{ if(recevoirPhoto(m,aujourdhui()))return; }catch(e){ noterErreur('photo',e); return dire('Je n\'ai pas réussi à prendre cette photo. Renvoie-la dans une minute.'); }finally{ svLus=null; } }
-  const t=m&&String(m.text||m.caption||'').trim(); if(!t)return dire(m&&(m.voice||m.audio)?'Je ne sais pas écouter. Le micro de ton clavier, lui, écrit ce que tu dictes : je lirai le texte.':'Je lis le texte et les photos, pas le reste.');
+  if(m)ecouter(m); }
+// Un message, d'où qu'il vienne : une photo, une phrase, ou une phrase qui répond à une autre.
+function ecouter(m){ const ph=!!(m.photo||m.document), dit=String(m.text||m.caption||'').trim(); if(ph||dit)consigner('moi',(ph?'📷 ':'')+html(dit),null,m.message_id,m.id);
+  if(ph){ svLus={}; try{ if(recevoirPhoto(m,aujourdhui()))return; }catch(e){ noterErreur('photo',e); return dire('Je n\'ai pas réussi à prendre cette photo. Renvoie-la dans une minute.'); }finally{ svLus=null; } }
+  const t=dit; if(!t)return dire(m.voice||m.audio?'Je ne sais pas écouter. Le micro de ton clavier, lui, écrit ce que tu dictes : je lirai le texte.':'Je lis le texte et les photos, pas le reste.');
   const c=m.reply_to_message||{}; svCite=String(c.text||c.caption||'').slice(0,800); svLus={}; try{ traiterMessage(t,aujourdhui()); }finally{ svCite=''; svLus=null; } }
 // Une panne de Google ne doit rien perdre : ce qui n'a pas été écrit attend ici et
 // repasse à chaque réveil, une heure durant. Ce qui l'a été ne repasse pas, sinon il compterait double.
@@ -403,10 +422,10 @@ function traiterMessage(t,auj,depuis){
       else if((!depuis||Date.now()-depuis<3600000)&&garder(reste,auj,depuis||Date.now())){ if(!depuis)dire('⏳ Google ne répond pas. Je garde ton message et je réessaie tout seul.'); }
       else dire('❌ Je n\'ai pas réussi à ranger ceci. Renvoie-le plus tard :\n'+html(reste)); }
     catch(x){ noterErreur('message',x); } } }
-function garder(t,j,le){ const s=JSON.stringify(jsonDe(prop('aRefaire'),[]).concat({t,j,le})); if(octets(s)>8500)return false; poser('aRefaire',s); return true; }
+function garder(t,j,le){ const s=JSON.stringify(jsonDe(prop('aRefaire'),[]).concat({t,j,le,c:svCanal||undefined})); if(octets(s)>8500)return false; poser('aRefaire',s); return true; }
 function refaire(){ const l=jsonDe(prop('aRefaire'),[]);
-  l.forEach(x=>{ traiterMessage(x.t,x.j,x.le); const r=jsonDe(prop('aRefaire'),[]).slice(1); poser('aRefaire',r.length?JSON.stringify(r):null); }); }
-function noterOp(type,d,source){ const id=nouvelId(); ajouter('jarvis_ops',[[id,aujourdhui(),source||'telegram',type,JSON.stringify(d),'',aujourdhui()]]); svEcrit=true; return id; }
+  l.forEach(x=>{ svCanal=x.c||''; try{ traiterMessage(x.t,x.j,x.le); }finally{ svCanal=''; } const r=jsonDe(prop('aRefaire'),[]).slice(1); poser('aRefaire',r.length?JSON.stringify(r):null); }); }
+function noterOp(type,d,source){ const id=nouvelId(); ajouter('jarvis_ops',[[id,aujourdhui(),source||(svCanal?'chat':'telegram'),type,JSON.stringify(d),'',aujourdhui()]]); svEcrit=true; return id; }
 function traiterTexte(t,auj){
   // Tout autre message qu'un oui ou un non change de sujet : ma question d'avant ne se valide plus sans être remontrée.
   const net=jvPlat(t).replace(/[\s.!?…]+$/,'').trim(), q=jsonDe(prop('propose'),null); if(q&&!q.autre&&!SV_OUI.test(net)&&!SV_NON.test(net))poser('propose',JSON.stringify(Object.assign(q,{autre:1})));
@@ -426,9 +445,10 @@ function traiterTexte(t,auj){
   if(cmd)return dire('Commande inconnue.\n\n'+SV_AIDE);
   if(/^oublie[sz]?\s+(?:que\b|qu'|ca\b|cela\b|ce que\b|le carnet\b)/.test(jvPlat(t)))return direCarnets(auj,'Quelle ligne ?');
   if(jpEcrit(t))return demander('jp_correction',t,'telegram');                 // une phrase en japonais se corrige, d'un bloc
-  const seul=!/\n/.test(t); if(seul){ svEcrit=false; try{ if(entendre(t,auj))return; }catch(e){ if(!svEcrit)throw e; noterErreur('message',e); return; } }      // c'est écrit : seule la réponse a manqué, on ne rejoue pas
+  const seul=!/\n/.test(t), proches=derniers(lire('proches'),'id').filter(p=>p.statut!=='supprime'), plus=x=>jvEnPlus(x,{auj,proches}), un=seul&&!salle()&&plus(t); if(un)return ranger(un,auj,reglages());
+  if(seul){ svEcrit=false; try{ if(entendre(t,auj))return; }catch(e){ if(!svEcrit)throw e; noterErreur('message',e); return; } }      // c'est écrit : seule la réponse a manqué, on ne rejoue pas
   const c=reglages(), mesures=derniers(lire('metric_defs'),'key'), projets=c.projets.concat(derniers(lire('tasks'),'id').map(x=>x.project)).filter((x,i,a)=>x&&a.indexOf(x)===i);
-  const lues=grouper(t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(l=>jvPhrase(l,{auj,projets,mesures,min:minutesDe(heureQuil())})).map(x=>seul?enSuite(x):x)), reste=[]; let panne=null;
+  const lues=grouper(t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(l=>!seul&&plus(l)||jvPhrase(l,{auj,projets,mesures,min:minutesDe(heureQuil())})).map(x=>seul?enSuite(x):x)), reste=[]; let panne=null;
   lues.slice(0,30).forEach(r=>{ svEcrit=false; try{ ranger(r,auj,c); }catch(e){ if(svEcrit)noterErreur('message',e); else{ panne=e; reste.push(r.texte); } } });
   if(lues.length>30)dire(`Je m'arrête à 30 lignes par message. Il en manque ${lues.length-30}, à partir de « ${html(lues[30].texte.slice(0,60))} ».`);
   if(panne){ panne.reste=reste.join('\n'); throw panne; } }
@@ -441,6 +461,11 @@ function ranger(r,auj,c){
   if(r.type==='note'){ const id=noterOp('note',Object.assign({texte:r.titre},r.question?{question:r.question}:{})); return dire('📝 Noté dans le journal du jour.',[(r.devine?[{text:'C\'est une tâche',callback_data:'t:'+id}]:[]).concat({text:'Annuler',callback_data:'x:'+id})]); }
   if(r.type==='mesure'){ const id=noterOp('mesure',{cle:r.cle,valeur:r.valeur,date:auj}); return dire(`📈 ${html(r.titre)} : ${String(r.valeur).replace('.',',')}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   if(r.type==='repas')return noterRepas(r,auj);
+  const defaire=id=>[[{text:'Annuler',callback_data:'x:'+id}]];
+  if(r.type==='depense'){ const id=noterOp('finances',{lignes:[{date:r.date,libelle:r.titre,nom:r.titre,montant:r.montant,compte:''}],main:true}), l=r.montant<0?jvTrouver(r.titre,donnees().taches.filter(t=>!t.completed_at)):[];
+    return dire(`💶 <b>${html(r.titre)}</b>, ${Math.abs(r.montant).toFixed(2).replace('.',',')} € ${r.montant<0?'dépensés':'reçus'}, ${html(jvDateFr(r.date,auj))}\nC'est à placer dans Finances.`,(l.length===1?[[{text:'✓ Terminer « '+l[0].title.slice(0,40)+' »',callback_data:'f:'+l[0].id}]]:[]).concat(defaire(id))); }
+  if(r.type==='nouvelles'){ const p=donnees().proches.filter(x=>x.id===r.id)[0]||{}; if(p.dernier>=r.date)return dire(`👋 C'était déjà noté pour ${html(r.nom)}.`); return dire(`👋 Nouvelles de ${html(r.nom)}, ${html(jvDateFr(r.date,auj))}`,defaire(noterOp('proche',{id:r.id,date:r.date,av:p.dernier||''}))); }
+  if(r.type==='cadeau')return dire(`🎁 Idée de cadeau pour ${html(r.nom)} : ${html(r.titre)}`,defaire(noterOp('cadeau',{id:r.id,texte:r.titre.slice(0,300)})));
   if(r.type==='carnet')return direNote(noterOp('carnet',{role:r.role,texte:r.titre.slice(0,300),fin:r.fin}),r,auj,c);
   if(r.type==='question'){ const v=vers(r.titre); return demander(v.type,r.titre,'telegram',null,{avec:v.avec}); }
   if(r.type==='fait'){ if(SV_SEANCE.test(jvPlat(r.titre)))return noterSeance('done',auj,true);
@@ -607,7 +632,7 @@ function dater(t,r,auj){ if(r.ou&&!r.due&&!r.quand){ const id=noterChange('modif
 // Un changement garde ce qu'il remplace : l'appli peut le défaire, même après l'avoir appliqué.
 function noterChange(type,d,source){ if(d.due&&jsonDe(prop('promis'),{})[d.id])promettre(d.id,d.due,aujourdhui()); const t=type==='reporter'||type==='modifier'||type==='supprimer'?donnees().taches.filter(x=>String(x.id)===String(d.id))[0]:null; if(!t)return noterOp(type,d,source);
   const av={}; if(type==='supprimer')SV_COLONNES.tasks.forEach(k=>{ av[k]=t[k]||''; }); else Object.keys(SV_CHAMPS).forEach(k=>{ if(d[k]!==undefined)av[k]=t[SV_CHAMPS[k]]||''; }); return noterOp(type,Object.assign({},d,{av}),source); }
-const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','habitude','carnet','repas','mesure','note'];     // ce que l'appli sait défaire après coup
+const SV_ANNULABLES=['tache','fait','reporter','modifier','supprimer','habitude','carnet','repas','mesure','note','finances','proche','cadeau'];     // ce que l'appli sait défaire après coup
 function annulerDernier(){ const ops=lire('jarvis_ops'), an={}; ops.forEach(o=>{ if(o.type==='annuler')an[(jsonDe(o.donnees,{})||{}).ref]=1; });
   const libres=ops.filter(x=>x.type!=='annuler'&&x.etat!=='annule'&&!an[x.id]&&ageDe(x)<3600000), o=libres[libres.length-1]; if(!o)return dire('Rien à annuler depuis une heure.');
   const nom=x=>{ const d=jsonDe(x.donnees,{})||{}, n=d.titre||d.texte||(d.av&&(d.av.title||d.av.titre))||(d.id&&nomTache(d.id,x.type==='habitude'?lire('habits'):lire('tasks')))||''; return n&&n!=='?'?html(String(n).slice(0,80)):''; };
@@ -667,10 +692,10 @@ function direCarnets(auj,mot){ const l=carnets(lire('jarvis_ops'),auj), L=[], B=
   dire((mot?`<b>${mot}</b>`:'📒 <b>Ce qui est retenu</b>')+'\n'+L.join('\n')+'\n\nUn bouton efface la ligne. Pour en corriger une, passe par l\'appli.',B); }
 function annulerOp(id){ const o=lire('jarvis_ops').filter(x=>x.id===id)[0]; if(!o)return 'Rien à annuler'; if(o.etat===''){ majLigne('jarvis_ops',o,{etat:'annule'}); return 'Annulé'; }
   if(o.etat==='fait'&&SV_ANNULABLES.indexOf(o.type)<0)return 'Déjà rangé dans l\'appli : c\'est là qu\'il faut le corriger';
-  if(o.etat==='fait'&&!lire('jarvis_ops').some(x=>x.type==='annuler'&&(jsonDe(x.donnees,{})||{}).ref===id)){ noterOp('annuler',{ref:id}); return 'Annulé à la prochaine ouverture'; } return 'Déjà annulé'; }
+  if(o.etat==='fait'&&!lire('jarvis_ops').some(x=>x.type==='annuler'&&(jsonDe(x.donnees,{})||{}).ref===id)){ noterOp('annuler',{ref:id}); return svCanal?'Annulé':'Annulé à la prochaine ouverture'; } return 'Déjà annulé'; }
 function traiterBouton(cb){
   const d=String(cb.data||''), rep=agir(d,aujourdhui()), q=jsonDe(prop('propose'),{}); if(/^[nvR]/.test(d)||q.data===d||q.non===d||/^z:./.test(d))attendre(null); let vu=true, trace=false;
-  try{ tg('answerCallbackQuery',{callback_query_id:cb.id,text:String(rep).slice(0,190)}); }catch(e){ vu=false; }        // pressé il y a trop longtemps : la bulle ne s'affiche plus
+  if(svCanal)svBulle=String(rep).slice(0,190); else try{ tg('answerCallbackQuery',{callback_query_id:cb.id,text:String(rep).slice(0,190)}); }catch(e){ vu=false; }        // pressé il y a trop longtemps : la bulle ne s'affiche plus
   try{ trace=marquer(cb,rep); }catch(e){}                                                                             // message trop vieux pour changer : ce qui est fait reste fait
   if(!vu&&!trace&&rep)dire(html(rep)); }
 // Un geste de bouton, qu'il vienne d'un doigt ou d'un « oui ». Rend la phrase à montrer.
@@ -711,12 +736,14 @@ function agir(data,auj){ const p=data.split(':'); let rep='';
   }catch(e){ rep='Échec : '+sansSecret(e); }
   return rep; }
 // Un bouton utilisé laisse sa trace : ce qui a été fait prend sa place, le reste reste utilisable.
-function marquer(cb,rep){ const m=cb.message||{}, k=(m.reply_markup||{}).inline_keyboard, d=String(cb.data), t=d.split(':')[0]; if(!k||!m.message_id||!rep||t==='w'||t==='a'||t==='P'||rep==='Déjà passé'||/^(?:Échec|Pas envoy)/.test(rep))return false;
+function marquer(cb,rep){ const m=cb.message||{}, k=(m.reply_markup||{}).inline_keyboard, d=String(cb.data), t=d.split(':')[0]; if(!k||!(m.message_id||cb.ligne)||!rep||t==='w'||t==='a'||t==='P'||rep==='Déjà passé'||/^(?:Échec|Pas envoy)/.test(rep))return false;
   const fin=[{text:String(rep).slice(0,60),callback_data:'z:'}], la=l=>l.some(b=>b.callback_data===d), annule=l=>l.filter(b=>/^x:/.test(b.callback_data));
   const coche=b=>Object.assign({},b,{text:'✓ '+b.text.replace(/^[○✓]\s*/,''),callback_data:'z:'});
   if(t==='C'&&/^(?:Trois|Choisis-en)/.test(rep))return false; const ch=t==='C'&&/^C:i:/.test(d)?jsonDe(prop('capChoix'),[]):null;
   const n=ch?k.map(l=>l.map(b=>/^C:i:/.test(b.callback_data)?Object.assign({},b,{text:(ch.indexOf(b.callback_data.slice(4))>=0?'✓ ':'○ ')+b.text.replace(/^[○✓]\s*/,'')}):b)):t==='h'?k.map(l=>l.map(b=>b.callback_data===d||/^h:\*/.test(d)&&/^h:/.test(b.callback_data)?coche(b):b)):t==='B'?k.filter(l=>!/^B:/.test(l[0].callback_data)):t==='C'&&d==='C:go'?k.filter(l=>!/^C:/.test(l[0].callback_data)):/^[ou]$/.test(t)?k.map(l=>l.map(b=>b.callback_data===d?{text:'✓',callback_data:'z:'}:b)):/^[fspdrqmeKDFH]$/.test(t)?k.reduce((r,l)=>r.concat(la(l)?[fin].concat(annule(l).length?[annule(l)]:[]):/^c:/.test(l[0].callback_data)?[]:[l]),[]):[fin];
-  tg('editMessageReplyMarkup',{chat_id:m.chat.id,message_id:m.message_id,reply_markup:{inline_keyboard:n}}); return true; }
+  // Le même message vit des deux côtés : ce qui est fait d'un côté se voit de l'autre.
+  svRetouches.push(cb.ligne?{id:cb.ligne,boutons:n}:{mid:m.message_id,boutons:n});
+  if(!svCanal)tg('editMessageReplyMarkup',{chat_id:m.chat.id,message_id:m.message_id,reply_markup:{inline_keyboard:n}}); else if(m.message_id&&prop('TELEGRAM_CHAT'))try{ tg('editMessageReplyMarkup',{chat_id:prop('TELEGRAM_CHAT'),message_id:m.message_id,reply_markup:{inline_keyboard:n}}); }catch(e){} return true; }
 
 
 
@@ -776,7 +803,7 @@ function gesteDim(p,auj){ if(p[1]==='go'){ ouvrirDim(auj); return '▶️ C\'est
   if(a==='R'){ const l=dimRetards(d,auj), dem=jvPlus(auj,1); lot(l.map(t=>noterChange('reporter',{id:t.id,due:dem}))); rep=`→ ${pluriel(l.length,'tâche')} : demain`; }
   if(a==='C'){ cocherDim(DIM_COMPTA,auj); rep='✅ Compta faite'; }
   if(a==='M')rep=demander('coach_menu','Prépare mon menu de la semaine.','telegram')?'🍽 Je le prépare':'Pas envoyé';
-  if(a==='P'){ noterOp('proche',{id:p[3],date:auj}); rep='✅ Noté'; }
+  if(a==='P'){ noterOp('proche',{id:p[3],date:auj,av:(donnees().proches.filter(x=>x.id===p[3])[0]||{}).dernier||''}); rep='✅ Noté'; }
   if(a==='T'){ const x=d.proches.filter(y=>String(y.id)===p[3])[0]; if(x)noterOp('tache',{titre:'Prendre des nouvelles de '+x.nom,due:jvPlus(auj,1),quand:'',imp:3,proj:'Perso',rec:'',ou:''}); rep='→ demain'; }
   if(a==='h'){ cocherDim(s.l[s.i].slice(2),auj); rep='✅ Coché'; }
   suiteDim(auj); return rep; }
@@ -984,7 +1011,9 @@ function sauvegarder(){
   poser('sauvegarde',JSON.stringify(res)); try{ etat('sauvegarde',res); }catch(e){} return res; }
 // Ce qui est traité depuis longtemps s'en va, une fois la copie de la nuit faite.
 function nettoyer(auj){ [['jarvis_ops',45],['jarvis_demandes',120]].forEach(x=>{ const f=onglet(x[0]); if(!f)return;
-  lire(x[0]).filter(o=>o.etat!==''&&o.etat!=='partie'&&o.etat!=='nouvelle'&&jvEcart(o.date,auj)>x[1]).reverse().forEach(o=>f.deleteRow(o._l)); }); }
+  lire(x[0]).filter(o=>o.etat!==''&&o.etat!=='partie'&&o.etat!=='nouvelle'&&jvEcart(o.date,auj)>x[1]).reverse().forEach(o=>f.deleteRow(o._l)); });
+  const f=onglet('jarvis_chat'), n=f?f.getLastRow()-1-SV_CHAT_MAX:0; if(n>0)f.deleteRows(2,n); }                // les messages les plus anciens s'en vont
+const SV_CHAT_MAX=300;
 const aGarder=(j,auj)=>{ const e=jvEcart(j,auj); return e<14||(j.slice(8)==='01'&&e<=366); };
 function compter(id){ const f=SpreadsheetApp.openById(id).getSheets(); return {onglets:f.length,lignes:f.reduce((t,s)=>t+s.getLastRow(),0)}; }
 
@@ -1059,7 +1088,7 @@ function echanges(id){ const tu=jsonDe(prop('avecArgent'),[]), sou=o=>o.type==='
     if(o.actions)x.proposition={a_valider:'sans réponse',validee:'acceptée',refusee:'refusée'}[o.etat]||''; return x; })}; }
 // « Et si j'en fais deux ? » juste après une question de sport reste une question de sport.
 function suiteDe(t){ const p=jvPlat(t), f=fil(); if(!(f.attend||svCite||/^(et|mais|alors|donc|du coup|sinon|ok|oui|non)\b/.test(p))||/\b(taches?|objectifs?|habitudes?|journee|priorites?|papiers?)\b/.test(p))return null;
-  const d=lire('jarvis_demandes').filter(o=>o.source==='telegram'&&/question$/.test(o.type)&&ageDe(o)<900000).pop(); return d?{type:d.type,avec:f.id===d.id&&f.avec||[]}:null; }
+  const d=lire('jarvis_demandes').filter(o=>parle(o.source)&&/question$/.test(o.type)&&ageDe(o)<900000).pop(); return d?{type:d.type,avec:f.id===d.id&&f.avec||[]}:null; }
 const SV_SUITE=' « echanges » (dans donnees) rappelle vos derniers échanges, du plus ancien au plus récent : sers-t\'en si la demande s\'y rapporte, sans les répéter.';
 const SV_REPOS=' Aujourd\'hui est un jour sans travail (donnees.repos) : ne propose rien sur les projets_du_travail, sauf si la demande en parle.';
 // Il lit son carnet à chaque demande, la préparation du dimanche comprise, et peut y ajouter une ligne.
@@ -1097,7 +1126,7 @@ function japonais(auj){ const l=(n,c,f)=>lire(n).filter(f||(()=>true)).slice(-c)
     lecons:l('jp_lecons',40).map(x=>({date:x.date,type:x.type,titre:x.titre,section:x.section,score:x.bons+'/'+x.total})),journal:l('jp_journal',31).map(x=>({date:x.date,minutes:x.minutes,blocs:x.blocs,ressenti:x.ressenti})),anki:l('jp_anki',8),compteurs:l('jp_mesures',12)}; }
 // « avec » : les autres sujets que la demande touche. « passe » : elle revient de Claude, qui a réclamé d'autres données.
 function demander(type,texte,source,ligne,o){
-  o=o||{}; const qst=/question$/.test(type), ouvert=!qst||reglages(true).finances!=='rien'; if(type==='fin_question'&&!ouvert)type='question';
+  if(svCanal&&source==='telegram')source='chat'; o=o||{}; const qst=/question$/.test(type), ouvert=!qst||reglages(true).finances!=='rien'; if(type==='fin_question'&&!ouvert)type='question';
   let avec=[]; if(type==='question'){ const a=aiguiller(texte); avec=(o.avec&&o.avec.length?o.avec:a.type==='question'?a.avec:[Object.keys(JV_TYPES).filter(k=>JV_TYPES[k]===a.type)[0]]).filter((k,i,l)=>SV_PLUS[k]&&(k!=='finances'||ouvert)&&l.indexOf(k)===i); }
   const url=prop('CLAUDE_URL'), jeton=prop('CLAUDE_JETON'), retour=prop('URL'), auj=aujourdhui(), c=reglages(), muet=source==='app'||source==='auto';
   const refuser=(m,b)=>{ if(ligne)majLigne('jarvis_demandes',ligne,{etat:'echec',reponse:m}); if(!muet)dire(html(m),b); return false; };
@@ -1122,12 +1151,12 @@ function demander(type,texte,source,ligne,o){
   // Une réponse nourrie par l'argent ne resservira pas si l'accès se ferme entre-temps.
   if(argent)poser('avecArgent',JSON.stringify(jsonDe(prop('avecArgent'),[]).concat(String(id)).slice(-60)));
   const att=jsonDe(prop('attentes'),{}); att[id]=Object.assign({cle,le:Date.now(),source},o.passe?{passe:true}:{},type==='question'?{chef:true}:{},o.photos?{photos:o.photos,q:o.q||{}}:{}); poser('attentes',JSON.stringify(att));
-  if(source==='telegram'&&qst)poser('fil',JSON.stringify(Object.assign({id:String(id),avec,le:Date.now()},svCite?{cite:svCite}:{})));
+  if(parle(source)&&qst)poser('fil',JSON.stringify(Object.assign({id:String(id),avec,le:Date.now()},svCite?{cite:svCite}:{})));
   if(!muet&&!o.passe)dire(SV_PREPARE[type]?`🤔 Je prépare ${SV_PREPARE[type]}. Compte une à cinq minutes.`:'🤔 Je regarde. La réponse arrive ici, compte une à trois minutes.'); return true; }
 // La réponse de Claude. Tout est vérifié : le mot de passe unique, le type des
 // actions, et que les tâches visées sont bien de celles qu'on lui avait montrées.
 function recevoir(b){
-  const att=jsonDe(prop('attentes'),{}), a=att[b.id]; if(!a||!b.cle||a.cle!==b.cle)return {ok:false,erreur:'demande inconnue ou déjà servie'};
+  const att=jsonDe(prop('attentes'),{}), a=att[b.id]; if(!a||!b.cle||a.cle!==b.cle)return {ok:false,erreur:'demande inconnue ou déjà servie'}; svCanal=a.source==='chat'?'app':'';
   const l=lire('jarvis_demandes').filter(o=>o.id===String(b.id))[0], lu=l&&SV_COACH[l.type]&&b.contenu&&typeof b.contenu==='object'?SV_COACH[l.type](b.contenu):null;
   if(lu&&!lu.actions.length&&!lu.repas&&!lu.vu&&l.type!=='coach_bilan')return {ok:false,erreur:'« contenu » ne donne rien d\'utilisable : vérifie les dates, les noms de champs et le format demandé'};
   // Il lui manque un sujet : la même demande repart avec, une seule fois, sans que tu aies à la reposer.
@@ -1141,19 +1170,19 @@ function recevoir(b){
   if(l.type==='mot'){ const m=mdNu(rep).replace(/\s+/g,' ').trim().slice(0,320); poser('mot',JSON.stringify({j:l.date,t:m})); poser('mots',JSON.stringify(jsonDe(prop('mots'),[]).concat(m).slice(-6))); majLigne('jarvis_demandes',l,{etat:'validee',reponse:m,actions:''}); return {ok:true,actions:0}; }
   // Un repas estimé se note tout de suite, comme une mesure : tu l'as demandé en l'écrivant.
   if(lu&&lu.carte){ majLigne('jarvis_demandes',l,{etat:'validee',reponse:[lu.carte.nom,lu.carte.num].filter(Boolean).join(' ')}); if(lu.texte)dire(html(lu.texte)); carteVue(lu.carte,a.q||{},auj); return {ok:true,actions:0}; }
-  if(lu&&lu.repas){ const q=a.q||jsonDe(l.texte,{}), r={date:jourOk(q.date)?q.date:auj,moment:SV_MOMENTS[q.moment]?q.moment:'midi',texte:String(lu.repas.texte||q.texte||'Repas').slice(0,200),kcal:lu.repas.kcal,prot:lu.repas.prot}; majLigne('jarvis_demandes',l,{etat:'validee',reponse:`${r.kcal} kcal, ${r.prot} g de protéines. ${lu.texte}`}); if(a.source==='telegram')poserRepas(r,[],auj); else noterOp('repas',r,'assistant'); return {ok:true,actions:0}; }
+  if(lu&&lu.repas){ const q=a.q||jsonDe(l.texte,{}), r={date:jourOk(q.date)?q.date:auj,moment:SV_MOMENTS[q.moment]?q.moment:'midi',texte:String(lu.repas.texte||q.texte||'Repas').slice(0,200),kcal:lu.repas.kcal,prot:lu.repas.prot}; majLigne('jarvis_demandes',l,{etat:'validee',reponse:`${r.kcal} kcal, ${r.prot} g de protéines. ${lu.texte}`}); if(parle(a.source))poserRepas(r,[],auj); else noterOp('repas',r,'assistant'); return {ok:true,actions:0}; }
   const ac=lu?lu.actions:(Array.isArray(b.actions)?b.actions:[]).slice(0,12).map(x=>{ const f=x&&SV_ACTIONS.hasOwnProperty(x.type)&&SV_ACTIONS[x.type], v=f?f(x,ids):false; return v?{type:x.type,d:v}:null; }).filter(Boolean);
   while(JSON.stringify(ac).length>45000)ac.pop();
   const notes=carnetDe(b.actions,a.chef?'question':l.type,auj,d.ops), dites=[];
   majLigne('jarvis_demandes',l,{etat:ac.length?'a_valider':'repondue',reponse:rep,actions:ac.length?JSON.stringify(ac):''});
   try{ notes.forEach(n=>dites.push(Object.assign({op:noterOp('carnet',n,'assistant')},n))); }catch(e){ noterErreur('carnet',e); }      // une note perdue ne doit pas emporter la réponse
   // La leçon se prépare à cinq heures : elle s'annonce dans le brief, pas en pleine nuit.
-  if(a.source!=='app'&&!(l.type==='jp_lecon'&&a.source==='auto')&&prop('TELEGRAM_CHAT')){
+  if(a.source!=='app'&&!(l.type==='jp_lecon'&&a.source==='auto')&&(svCanal||prop('TELEGRAM_CHAT'))){
     // Demandée ici, elle se lit ici en entier. Préparée toute seule, elle s'annonce, et « Lire » l'ouvre.
     if(a.source==='auto'&&SV_LONGUES.test(l.type))dire(String(b.resume||'C\'est prêt.').slice(0,900),[[{text:'📖 Lire',callback_data:'w:'+l.id}]],true); else dire(lisible(l,auj,true),null,2);
     if(ac.length)proposer(l,ac,auj,d.taches);
     dites.forEach(n=>dire(`📒 <b>Je retiens</b> · ${CR_ROLES[n.role]}\n${html(n.texte)}${n.fin?` <i>(${html(crJusqua(n.fin,auj))})</i>`:''}`,[[{text:'Effacer',callback_data:'x:'+n.op}]]));
-    if(a.source==='telegram'&&/question$/.test(l.type)){ const f=fil(); poser('fil',JSON.stringify({id:l.id,avec:f.id===l.id&&f.avec||[],le:Date.now(),attend:!ac.length&&/\?["»*_\s]*$/.test(rep)})); } }
+    if(parle(a.source)&&/question$/.test(l.type)){ const f=fil(); poser('fil',JSON.stringify({id:l.id,avec:f.id===l.id&&f.avec||[],le:Date.now(),attend:!ac.length&&/\?["»*_\s]*$/.test(rep)})); } }
   return {ok:true,actions:ac.length}; }
 // Ce qu'il propose : tout d'un coup, une ligne à la fois, ou rien. « oui » et « non » marchent aussi.
 const SV_LONGUES=/^(jp_lecon|revue|jp_bilan|jp_lecture|jp_examen|coach_bilan)/;
@@ -1179,7 +1208,7 @@ function lisible(l,auj,court){ const o=jsonDe(l.reponse,null), c=o&&typeof o==='
 function demandesEnAttente(){
   lire('jarvis_demandes').filter(o=>o.etat==='nouvelle').slice(0,3).forEach(o=>{ try{ demander(o.type,o.texte,o.source||'app',o); }catch(e){ majLigne('jarvis_demandes',o,{etat:'echec',reponse:sansSecret(e)}); } });
   const att=jsonDe(prop('attentes'),{});
-  Object.keys(att).forEach(id=>{ if(Date.now()-att[id].le>1800000){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(l&&l.etat==='partie')majLigne('jarvis_demandes',l,{etat:'echec',reponse:'Pas de réponse au bout de 30 minutes.'}); if(att[id].source==='auto'&&l)rePreparer(l.type); const tel=att[id].source==='telegram'; delete att[id]; poser('attentes',JSON.stringify(att)); if(tel)dire('Pas de réponse de l\'assistant cette fois-ci. Repose ta question ?'); } }); }
+  Object.keys(att).forEach(id=>{ if(Date.now()-att[id].le>1800000){ const l=lire('jarvis_demandes').filter(o=>o.id===id)[0]; if(l&&l.etat==='partie')majLigne('jarvis_demandes',l,{etat:'echec',reponse:'Pas de réponse au bout de 30 minutes.'}); if(att[id].source==='auto'&&l)rePreparer(l.type); const tel=parle(att[id].source), app=att[id].source==='chat'; delete att[id]; poser('attentes',JSON.stringify(att)); if(tel){ svCanal=app?'app':''; try{ dire('Pas de réponse de l\'assistant cette fois-ci. Repose ta question ?'); }finally{ svCanal=''; } } } }); }
 // Ce qui se prépare tout seul : la revue le dimanche, les séances le dimanche soir, la leçon de japonais le matin, le bilan le 1er.
 // Claude indisponible ou muet : on recommence toutes les demi-heures, quatre essais dans la journée, sur la même ligne.
 const SV_PREPARE={revue:'la revue de ta semaine',jp_lecon:'la leçon du jour',jp_bilan:'le bilan de japonais',jp_lecture:'un texte à lire',coach_bilan:'le point sur ton sport',coach_semaine:'ta semaine de sport',coach_menu:'le menu de la semaine'};
@@ -1239,7 +1268,7 @@ function battement(){
         try{ envoyer(k); faits[k]=auj; }catch(e){ es.n++; noterErreur('envoi du '+k,e); } faits.essais=es; poser('envois',JSON.stringify(faits)); }); }catch(e){ noterErreur('envois',e); }
     if(du('battement',30))try{ battre(); }catch(e){ noterErreur('état',e); }
     const c=consoDuJour(); c.s+=(Date.now()-t0)/1000+1; poser('conso',JSON.stringify(c));
-  }finally{ v.releaseLock(); } }
+  }finally{ svCanal=''; deposerFil(); v.releaseLock(); } }
 // L'application web : la réponse de Claude, et Telegram en mode instantané.
 function doPost(e){
   const b=jsonDe(e&&e.postData&&e.postData.contents,{}), v=LockService.getScriptLock();
@@ -1247,18 +1276,39 @@ function doPost(e){
   if(b&&b.update_id!==undefined){
     // Telegram ne suit pas les redirections de ContentService : on lui répond en HTML.
     const ok=HtmlService.createHtmlOutput('ok'); if(!prop('SECRET')||(e.parameter||{}).k!==prop('SECRET'))return ok;
-    v.waitLock(50000); try{ if(b.update_id>(+prop('offset')||0)){ poser('offset',b.update_id); traiterMaj(b); } }catch(x){ noterErreur('message',x); }finally{ v.releaseLock(); } return ok; }
-  if(b&&b.type==='reponse'){ v.waitLock(120000); try{ return rendre(recevoir(b)); }catch(x){ noterErreur('réponse',x); return rendre({ok:false,erreur:'échec'}); }finally{ v.releaseLock(); } }
+    v.waitLock(50000); try{ if(b.update_id>(+prop('offset')||0)){ poser('offset',b.update_id); traiterMaj(b); } }catch(x){ noterErreur('message',x); }finally{ deposerFil(); v.releaseLock(); } return ok; }
+  if(b&&b.type==='reponse'){ v.waitLock(120000); try{ return rendre(recevoir(b)); }catch(x){ noterErreur('réponse',x); return rendre({ok:false,erreur:'échec'}); }finally{ svCanal=''; deposerFil(); v.releaseLock(); } }
   // L'appli sonne quand elle vient de poser une question ou de changer un réglage : inutile d'attendre le battement.
-  if(b&&b.type==='sonnette'&&prop('SECRET')&&b.k===prop('SECRET')){ v.waitLock(120000); try{ reglages(true); demandesEnAttente(); return rendre({ok:true}); }catch(x){ noterErreur('sonnette',x); }finally{ v.releaseLock(); } }
+  if(b&&b.type==='sonnette'&&prop('SECRET')&&b.k===prop('SECRET')){ v.waitLock(120000); try{ reglages(true); demandesEnAttente(); return rendre({ok:true}); }catch(x){ noterErreur('sonnette',x); }finally{ deposerFil(); v.releaseLock(); } }
+  if(b&&b.type==='chat'&&prop('SECRET')&&b.k===prop('SECRET')){ v.waitLock(50000); try{ return rendre(chatter(b)); }catch(x){ noterErreur('chat',x); return rendre({ok:false,erreur:'Le serveur n\'a pas pu répondre. Réessaie dans une minute.'}); }finally{ svCanal=''; deposerFil(); v.releaseLock(); } }
   // Les cours ne touchent à rien d'autre : pas de verrou, plusieurs paquets peuvent partir ensemble.
   if(b&&b.type==='cours'&&prop('SECRET')&&b.k===prop('SECRET')){ try{ return rendre(coursBourse(b)); }catch(x){ return rendre({ok:false,erreur:String(x&&x.message||x).slice(0,200)}); } }
   return rendre({ok:false}); }
 // Et une photo, le temps qu'une demande est en route : il faut son numéro et son mot de passe, qui meurent avec la réponse.
 // (Pas de paramètre « c » ni « sid » : Google se les réserve et répond 405.)
 function doGet(e){ const q=e&&e.parameter||{}; if(q.state&&(q.code||q.error))return HtmlService.createHtmlOutput(`<p style="font:18px sans-serif;margin:40px">${html(retourSante(q))}</p>`); if(!q.i)return ContentService.createTextOutput('ok '+SV_VERSION);
-  let t='non'; try{ const a=jsonDe(prop('attentes'),{})[q.i], f=a&&a.photos&&a.cle===q.m&&Date.now()-a.le<1800000&&a.photos[+q.n||0]; if(f){ const r=tg('getFile',{file_id:f}); t=Utilities.base64Encode(UrlFetchApp.fetch(`https://api.telegram.org/file/bot${prop('TELEGRAM_JETON')}/${r.file_path}`).getBlob().getBytes()); } }catch(x){ noterErreur('photo',x); }
+  let t='non'; try{ const a=jsonDe(prop('attentes'),{})[q.i], f=a&&a.photos&&a.cle===q.m&&Date.now()-a.le<1800000&&a.photos[+q.n||0]; if(/^cache:/.test(f||''))t=photoCachee(f)||'non'; else if(f){ const r=tg('getFile',{file_id:f}); t=Utilities.base64Encode(UrlFetchApp.fetch(`https://api.telegram.org/file/bot${prop('TELEGRAM_JETON')}/${r.file_path}`).getBlob().getBytes()); } }catch(x){ noterErreur('photo',x); }
   return ContentService.createTextOutput(t); }
+
+// ── Le chat de l'appli ──
+// b : id (choisi par l'appli, pour ne pas traiter deux fois un envoi répété), puis au choix : texte, photo et groupe,
+// ou bouton et ligne (le message qui le porte). Rend ce que le bot vient de dire, sans attendre la relecture du classeur.
+function chatter(b){
+  const id=String(b.id||''), vus=jsonDe(prop('chatVus'),[]), auj=aujourdhui(); if(!/^[a-z]\d{10,20}$/.test(id))return {ok:false,erreur:'demande illisible'};
+  if(vus.indexOf(id)>=0)return {ok:true,deja:true,lignes:[],retouches:[]}; poser('chatVus',JSON.stringify(vus.concat(id).slice(-30)));
+  svCanal='app'; svBulle='';
+  if(b.bouton){ const l=lire('jarvis_chat').filter(x=>x.id===String(b.ligne))[0], k=l&&jsonDe(l.boutons,null), d=String(b.bouton);
+    // Seulement un bouton que ce message porte encore.
+    if(!k||!k.some(r=>r.some(x=>x.callback_data===d)))svBulle='Déjà passé'; else{ svLus={}; try{ traiterBouton({data:d,ligne:l.id,message:{message_id:l.mid||'',reply_markup:{inline_keyboard:k}}}); }finally{ svLus=null; } } }
+  else{ const m={id,text:b.photo?'':String(b.texte||'').slice(0,4000)}; if(b.cite)m.reply_to_message={text:String(b.cite)};
+    if(b.photo){ const f=cacherPhoto(String(b.photo)); if(!f)return {ok:false,erreur:'Cette image est illisible ou trop lourde.'}; m.photo=[{file_id:f,width:1200}]; m.caption=String(b.texte||'').slice(0,1000); m.media_group_id=String(b.groupe||'').slice(0,40); }
+    ecouter(m); }
+  const lignes=svFil.filter(x=>x.id!==id), retouches=svRetouches.filter(x=>x.id); deposerFil();
+  return {ok:true,lignes,retouches,bulle:svBulle}; }
+// La photo n'est copiée nulle part : elle attend Claude deux heures dans la mémoire du script, puis disparaît.
+const SV_BOUT=90000;
+function cacherPhoto(t){ const n=Math.ceil(t.length/SV_BOUT), o={}, cle='ph'+Utilities.getUuid(); if(!n||n>16||!/^[A-Za-z0-9+\/]+=*$/.test(t))return ''; for(let i=0;i<n;i++)o[cle+'.'+i]=t.substr(i*SV_BOUT,SV_BOUT); CacheService.getScriptCache().putAll(o,7200); return `cache:${cle}:${n}`; }
+function photoCachee(f){ const p=f.split(':'), c=CacheService.getScriptCache(); let t=''; for(let i=0;i<+p[2];i++){ const x=c.get(p[1]+'.'+i); if(!x)return ''; t+=x; } return t; }
 
 // ── Les cours de bourse ──
 // Yahoo ne laisse pas une page web lire ses cours : le serveur les demande, les allège et les rend à l'appli.
@@ -1291,7 +1341,7 @@ function retourSante(q){ const l=jsonDe(prop('lienSante'),null), v=LockService.g
     const o=jetonGoogle({code:q.code,redirect_uri:prop('URL'),grant_type:'authorization_code'}); if(!o.refresh_token){ noterErreur('santé','Google : '+(o.error||'pas de jeton')); return 'Google n\'a pas donné l\'accès ('+(o.error||'pas de jeton')+'). Vérifie l\'étape du guide.'; }
     poser('SANTE_JETON',o.refresh_token); poser('santeAcces',o.access_token?JSON.stringify({t:o.access_token,fin:Date.now()+(+o.expires_in||3600)*1000}):null); poser('santeLu',null);
     dire('⌚ Google Health est relié. Tes nuits seront dans le message du matin.'); return 'C\'est relié. Tu peux fermer cette page.';
-  }catch(x){ noterErreur('santé',x); return 'Échec. Redemande un lien au bot.'; }finally{ v.releaseLock(); } }
+  }catch(x){ noterErreur('santé',x); return 'Échec. Redemande un lien au bot.'; }finally{ deposerFil(); v.releaseLock(); } }
 function accesSante(){ const a=jsonDe(prop('santeAcces'),{}); if(a.t&&a.fin>Date.now()+60000)return a.t;
   const o=jetonGoogle({refresh_token:prop('SANTE_JETON'),grant_type:'refresh_token'}); if(o.access_token){ poser('santeAcces',JSON.stringify({t:o.access_token,fin:Date.now()+(+o.expires_in||3600)*1000})); return o.access_token; }
   if(o.error!=='invalid_grant')throw new Error('Google Health : '+(o.error||'pas de réponse'));
@@ -1942,4 +1992,38 @@ function capEtat(cap,habitudes,coches,auj,du){ if(!cap||!cap.de||!(cap.ids||[]).
 // Ce qui a bougé pendant le cap, face aux 28 jours d'avant. Seulement les écarts nets.
 function capEffets(s,cap){ const par={}; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), pr=(k,de,n)=>{ const l=[]; for(let i=0;i<n;i++){ const v=saValS(S,k,jvPlus(de,i)); if(v!==null)l.push(v); } return l; };
   return ['dodo','humeur','pas','vfc','pouls'].map(k=>{ const r=saEcart(pr(k,cap.de,CAP_JOURS),pr(k,jvPlus(cap.de,-28),28),8); return r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=2?{k,texte:`${k==='humeur'?'Humeur':SA_INFO[k][0]} : ${k==='humeur'?coFr(Math.round(r.a*10)/10):saDit(k,r.a)} pendant, ${k==='humeur'?coFr(Math.round(r.b*10)/10):saDit(k,r.b)} avant`}:null; }).filter(Boolean); }
+// ── Le menu « / », le même dans Telegram et dans le chat de l'appli ──
+const JV_MENU=[['jour','Ma journée'],['taches','Mes tâches du jour'],['semaine','Ma semaine'],['seance','Ma séance'],['repas','Mon assiette'],['habitudes','Cocher mes habitudes'],['objectifs','Mes objectifs'],['carnet','Ce que tu as retenu de moi'],['aide','Ce que je peux te dire'],['etat','L\'état du serveur']];
+
+// ── Un jour écrit à la main : « hier », « 12/03/2026 », « 14 mars », « lundi » ──
+// Sans année, le plus récent déjà passé. Rien de reconnu : une chaîne vide.
+function jvJourLu(q,auj){
+  const p=jvPlat(String(q).trim()).replace(/\s+/g,' ').replace(/^le /,''), brut=String(q).trim().toLowerCase(); let m;
+  if(/^(aujourd'?hui|auj)$/.test(p))return auj; if(p==='hier')return jvPlus(auj,-1); if(p==='avant-hier'||p==='avant hier')return jvPlus(auj,-2); if(p==='demain')return jvPlus(auj,1);
+  const jour=(a,mo,j)=>{ const an=a?+(a.length===2?'20'+a:a):+auj.slice(0,4); if(!jvValide(an,mo,j))return ''; const x=jvIso(an,mo,j); return a||x<=auj?x:jvValide(an-1,mo,j)?jvIso(an-1,mo,j):''; };
+  if((m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(brut)))return jour(m[1],+m[2],+m[3]);
+  if((m=/^(?:le )?(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}|\d{2}))?$/.exec(brut)))return jour(m[3],+m[2],+m[1]);
+  if((m=/^(?:[a-z]+di |dimanche )?(\d{1,2}|1er) ([a-z]{3,9})(?: (\d{4}))?$/.exec(p))){ const k=JV_MOIS.findIndex(x=>x.startsWith(m[2])); return k<0?'':jour(m[3],k+1,parseInt(m[1],10)); }
+  if((m=/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: dernier)?$/.exec(p))){ const k=JV_JOURS.indexOf(m[1]); for(let i=1;i<8;i++)if(jvJourSem(jvPlus(auj,-i))===k)return jvPlus(auj,-i); }
+  return ''; }
+
+// ── Une dépense, des nouvelles d'un proche, une idée de cadeau ──
+// Le doute profite à la tâche : « payer 45 € » reste une chose à faire, « payé 45 € cantine » est une dépense.
+// proches : [{id, nom}]. Rend null si la phrase dit autre chose.
+function jvEnPlus(txt,o){
+  const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim(), p=jvPlat(brut), auj=o.auj; let m; if(!brut||/[?#@]|!!/.test(brut))return null;
+  const fin=t=>brut.slice(brut.length-t.length), propre=t=>t.replace(/^[\s,:]+|[\s,:.]+$/g,'').replace(/^./,c=>c.toUpperCase());
+  // La date, si elle termine la phrase : « hier », « lundi », « le 12/12 ».
+  const dater=t=>{ const w=t.split(' '); for(let n=Math.min(4,w.length-1);n>0;n--){ const j=jvJourLu(w.slice(-n).join(' '),auj); if(j)return j>auj?null:[w.slice(0,-n).join(' '),j]; } return [t,auj]; };
+  const cle=t=>jvPlat(String(t||'').trim()), proche=t=>{ const k=cle(t), l=o.proches||[], e=l.filter(x=>cle(x.nom)===k); if(e.length)return e.length===1?e[0]:null; const f=l.filter(x=>cle(x.nom).split(' ')[0]===k); return f.length===1?f[0]:null; };
+  if((m=/^(?:idees? (?:de )?)?cadeau (?:pour )?(.+?)\s*:\s*(.+)$/.exec(p))){ const x=proche(brut.slice(p.indexOf(m[1],p.indexOf('cadeau')+6)).slice(0,m[1].length)); return x&&{type:'cadeau',id:x.id,nom:x.nom,titre:propre(fin(m[2]))}; }
+  if((m=/^(?:j'ai )?(?:vu|appele|parle (?:a|avec)|eu|dine avec|dejeune avec|eu des nouvelles de) (.+)$/.exec(p))){ const d=dater(fin(m[1])), x=d&&proche(d[0].replace(/\s+au t[eé]l[eé]phone$/i,'')); if(x)return {type:'nouvelles',id:x.id,nom:x.nom,titre:x.nom,date:d[1]}; }
+  const N="(\\d{1,6}(?:[.,]\\d{1,2})?)", EU="\\s*(€|euros?\\b)", OU="(?:(?:chez|aux?|a la|a|pour|en|du|de la|de) )?";
+  const verbe=(/^(?:j['’]ai )?(d[ée]pens[ée]|d[ée]pense|payé|réglé|acheté|reçu)\b/i.exec(brut)||/^(?:j['’]ai )?(d[ée]pens[ée]|payé|réglé|acheté|reçu)(?=[\s:])/i.exec(brut)||[])[0], reste=verbe?fin(p.slice(verbe.length)).replace(/^[\s:]+/,''):brut, q=jvPlat(reste);
+  let mt=null, quoi='';
+  if((m=new RegExp('^(?:de )?'+N+'(?:'+EU+')?\\s+'+OU+'(.+)$').exec(q))){ if(!m[2]&&!(verbe&&(/[.,]/.test(m[1])||/^d/i.test(verbe))))return null; mt=m[1]; quoi=reste.slice(reste.length-m[3].length); }
+  else if(verbe&&(m=new RegExp('^'+OU+'(.+?)\\s+(?:pour |a )?'+N+EU+'(\\s.+)?$').exec(q))){ mt=m[2]; const i=q.length-m[0].length+m[0].indexOf(m[1]); quoi=reste.slice(i,i+m[1].length)+(m[4]?reste.slice(reste.length-m[4].length):''); }
+  if(mt===null)return null;
+  const d=dater(quoi); if(!d||!d[0].trim()||(!verbe&&new RegExp('\\b('+JV_JOURS.join('|')+'|demain)\\b').test(jvPlat(quoi))))return null;
+  const v=+mt.replace(',','.'); return v?{type:'depense',titre:propre(d[0]),montant:/re[çc]u$/i.test(verbe||'')?v:-v,date:d[1]}:null; }
 // ── Fin du bloc commun ──

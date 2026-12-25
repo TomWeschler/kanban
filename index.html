@@ -3483,6 +3483,31 @@ body,body *{font-family:var(--font-body)}
 }
 
 
+/* ═══ LE CHAT ═══ */
+#chat{display:none;position:fixed;top:56px;right:0;bottom:0;width:24rem;z-index:190;background:var(--bg);border-left:1px solid var(--border);flex-direction:column}
+.chat-la #chat{display:flex}
+.chat-h{position:relative;flex:none;padding:0.75rem 1rem;border-bottom:1px solid var(--border);font-size:0.85rem}.chat-h .modal-close{top:0.45rem;right:0.6rem}
+.chat-f{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0.8rem 0.9rem;display:flex;flex-direction:column;gap:0.45rem;outline-offset:-2px}.chat-f>*{flex:none}
+.chat-j{align-self:center;font-size:max(0.66rem,var(--tx));color:var(--text-dim);padding:0.5rem 0 0.2rem}
+.chat-x{max-width:88%;align-self:flex-start;display:flex;flex-direction:column;gap:0.3rem}.chat-x.moi{align-self:flex-end;align-items:flex-end}
+.chat-t{background:var(--surface);border:1px solid var(--border);border-radius:4px 12px 12px 12px;padding:0.5rem 0.7rem;font-size:0.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.moi .chat-t{border-radius:12px 4px 12px 12px;background:color-mix(in srgb,var(--accent) 18%,var(--bg));border-color:color-mix(in srgb,var(--accent) 40%,var(--bg))}
+.chat-t a{color:var(--accent)}.chat-t code{font-family:var(--font-mono);font-size:0.92em}.chat-t img{display:block;max-width:12rem;max-height:12rem;border-radius:6px;margin-bottom:0.3rem}
+.chat-sp{background:var(--text-dim);color:transparent;border-radius:3px;cursor:pointer}.chat-sp.vu{background:none;color:inherit;cursor:auto}
+.chat-p{display:flex;gap:0.6rem;align-items:center;font-size:max(0.64rem,var(--tx));color:var(--text-dim)}.chat-p button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0 0.3rem;min-height:27px;text-decoration:underline;text-underline-offset:2px}.chat-p button:hover{color:var(--accent)}.chat-p .ko{color:var(--danger)}
+.chat-g{display:flex;flex-wrap:wrap;gap:0.3rem}.chat-g>*{flex:1 1 auto;min-height:2.1rem;padding:0.3rem 0.6rem;font:inherit;font-size:0.78rem;border:1px solid var(--border);border-radius:8px;background:none;color:var(--accent);cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}.chat-g button:hover,.chat-g a:hover{border-color:var(--accent)}.chat-g span{color:var(--text-dim);cursor:default;border-style:dashed}.chat-g .att{opacity:0.45;cursor:wait}
+.chat-w{color:var(--text-dim);font-size:0.8rem;font-style:italic}.chat-v{color:var(--text-mid);font-size:0.86rem;line-height:1.55}.chat-v .chat-g{padding-top:0.7rem}
+.chat-m{flex:none;max-height:45%;overflow-y:auto;border-top:1px solid var(--border);padding:0.3rem 0}.chat-m button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font:inherit;font-size:0.84rem;padding:0.45rem 1rem;min-height:2.2rem;cursor:pointer}.chat-m button:hover,.chat-m button:focus{background:var(--surface)}
+.chat-c{flex:none;display:flex;align-items:center;gap:0.5rem;border-top:1px solid var(--border);padding:0.35rem 0.6rem 0.35rem 1rem;font-size:0.76rem;color:var(--text-dim)}.chat-c span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-m[hidden],.chat-c[hidden]{display:none}
+.chat-s{flex:none;display:flex;align-items:flex-end;gap:0.3rem;border-top:1px solid var(--border);padding:0.55rem 0.6rem;padding-bottom:max(0.55rem,env(safe-area-inset-bottom))}
+.chat-s textarea{flex:1;min-width:0;resize:none;max-height:9rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;font-size:max(16px,0.86rem);line-height:1.4;padding:0.45rem 0.65rem}
+.chat-i{flex:none;width:2.3rem;height:2.4rem;background:none;border:none;color:var(--text-mid);font-size:1rem;cursor:pointer}.chat-e,.chat-i:hover{color:var(--accent)}
+.chat-o{position:relative}.chat-o i{position:absolute;top:-4px;right:-4px;min-width:1.05rem;height:1.05rem;border-radius:1rem;background:var(--danger);color:#fff;font:700 0.6rem/1.05rem var(--sys-sans);letter-spacing:0;text-align:center}.chat-o i[hidden]{display:none}
+.discret .chat-o{display:none}
+@media (min-width:1200px){ .chat-la .page.active,.chat-la .subtabs{margin-right:24rem} }
+@media (min-width:641px){ .chat-la .toasts{right:25.2rem} }
+@media (max-width:640px){ #chat{top:0;width:100%;border:none;z-index:210}.chat-x{max-width:92%}.chat-la .toasts{bottom:auto;top:3.6rem} }
+
 /* ═══ AU DOIGT (téléphone, tablette) ═══ Rien ici ne touche au PC, sauf l'en-tête étroit.
    --tx : plancher des petits textes. Les boutons gardent leur dessin ; les plus petits
    reçoivent une zone de toucher invisible, plus grande qu'eux (::after). */
@@ -3544,6 +3569,7 @@ body,body *{font-family:var(--font-body)}
     <div class="hstats" id="hStats"></div>
     <div class="sync-status"><div class="sync-dot ok" id="syncDot"></div><span id="syncLabel">PRÊT</span></div>
     <button class="btn-theme" onclick="openCmd()" title="Rechercher partout (Ctrl+K)" aria-label="Rechercher">🔍</button>
+    <button class="btn-theme chat-o" id="chatBtn" onclick="chatBascule()" title="Parler à Jarvis (J)" aria-label="Parler à Jarvis">💬<i id="chatNb" hidden></i></button>
     <button class="btn-theme sc-btn" onclick="openShortcuts()" title="Raccourcis clavier (?)" aria-label="Raccourcis clavier"><svg viewBox="0 0 24 16" width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5 5h1M9 5h1M13 5h1M17 5h2M5 8.5h1M9 8.5h1M13 8.5h1M17 8.5h2M7 12h10" stroke-linecap="round"/></svg></button>
     <button class="btn-nav" id="hAction" title="Nouvelle tâche (N)">+ TÂCHE</button>
     <div class="more-wrap">
@@ -4428,6 +4454,21 @@ body,body *{font-family:var(--font-body)}
     <div class="vo-b"><button class="btn-secondary" id="voPause" onclick="jpVoitPause()">Pause</button><button class="btn-secondary" onclick="jpVoitSaut()">Suivante</button><button class="btn-primary" onclick="jpVoitFin()">Terminer</button></div>
   </div>
 </div>
+
+<!-- Le chat : la même conversation que sur Telegram. Sur PC, à côté de la page ; sur téléphone, par-dessus. -->
+<aside id="chat" role="complementary" aria-label="Conversation avec Jarvis">
+  <div class="chat-h"><b>Jarvis</b><button class="modal-close" type="button" onclick="chatFermer()" aria-label="Fermer" title="Fermer (Échap)">✕</button></div>
+  <div class="chat-f" id="chatFil" role="log" aria-label="Messages" tabindex="0"></div>
+  <div class="chat-m" id="chatMenu" hidden></div>
+  <div class="chat-c" id="chatCite" hidden></div>
+  <form class="chat-s" id="chatForm" onsubmit="chatPartir(event)">
+    <button type="button" class="chat-i" onclick="chatMenu()" title="Raccourcis" aria-label="Raccourcis">/</button>
+    <textarea id="chatIn" rows="1" placeholder="Écris-lui…" aria-label="Ton message" autocomplete="off" oninput="chatSaisie()" onkeydown="chatTouche(event)" onpaste="chatColle(event)"></textarea>
+    <button type="button" class="chat-i" onclick="document.getElementById('chatPh').click()" title="Une photo : compta, assiette, carte" aria-label="Joindre une photo">📷</button>
+    <button class="chat-i chat-e" title="Envoyer (Entrée)" aria-label="Envoyer">➤</button>
+  </form>
+  <input type="file" id="chatPh" accept="image/*" multiple hidden onchange="chatPhotos(this.files);this.value=''">
+</aside>
 
 <div class="modal-bg" id="jvModal">
   <div class="modal" style="width:min(560px,94vw)">
@@ -5888,6 +5929,40 @@ function capEtat(cap,habitudes,coches,auj,du){ if(!cap||!cap.de||!(cap.ids||[]).
 // Ce qui a bougé pendant le cap, face aux 28 jours d'avant. Seulement les écarts nets.
 function capEffets(s,cap){ const par={}; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), pr=(k,de,n)=>{ const l=[]; for(let i=0;i<n;i++){ const v=saValS(S,k,jvPlus(de,i)); if(v!==null)l.push(v); } return l; };
   return ['dodo','humeur','pas','vfc','pouls'].map(k=>{ const r=saEcart(pr(k,cap.de,CAP_JOURS),pr(k,jvPlus(cap.de,-28),28),8); return r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=2?{k,texte:`${k==='humeur'?'Humeur':SA_INFO[k][0]} : ${k==='humeur'?coFr(Math.round(r.a*10)/10):saDit(k,r.a)} pendant, ${k==='humeur'?coFr(Math.round(r.b*10)/10):saDit(k,r.b)} avant`}:null; }).filter(Boolean); }
+// ── Le menu « / », le même dans Telegram et dans le chat de l'appli ──
+const JV_MENU=[['jour','Ma journée'],['taches','Mes tâches du jour'],['semaine','Ma semaine'],['seance','Ma séance'],['repas','Mon assiette'],['habitudes','Cocher mes habitudes'],['objectifs','Mes objectifs'],['carnet','Ce que tu as retenu de moi'],['aide','Ce que je peux te dire'],['etat','L\'état du serveur']];
+
+// ── Un jour écrit à la main : « hier », « 12/03/2026 », « 14 mars », « lundi » ──
+// Sans année, le plus récent déjà passé. Rien de reconnu : une chaîne vide.
+function jvJourLu(q,auj){
+  const p=jvPlat(String(q).trim()).replace(/\s+/g,' ').replace(/^le /,''), brut=String(q).trim().toLowerCase(); let m;
+  if(/^(aujourd'?hui|auj)$/.test(p))return auj; if(p==='hier')return jvPlus(auj,-1); if(p==='avant-hier'||p==='avant hier')return jvPlus(auj,-2); if(p==='demain')return jvPlus(auj,1);
+  const jour=(a,mo,j)=>{ const an=a?+(a.length===2?'20'+a:a):+auj.slice(0,4); if(!jvValide(an,mo,j))return ''; const x=jvIso(an,mo,j); return a||x<=auj?x:jvValide(an-1,mo,j)?jvIso(an-1,mo,j):''; };
+  if((m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(brut)))return jour(m[1],+m[2],+m[3]);
+  if((m=/^(?:le )?(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}|\d{2}))?$/.exec(brut)))return jour(m[3],+m[2],+m[1]);
+  if((m=/^(?:[a-z]+di |dimanche )?(\d{1,2}|1er) ([a-z]{3,9})(?: (\d{4}))?$/.exec(p))){ const k=JV_MOIS.findIndex(x=>x.startsWith(m[2])); return k<0?'':jour(m[3],k+1,parseInt(m[1],10)); }
+  if((m=/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: dernier)?$/.exec(p))){ const k=JV_JOURS.indexOf(m[1]); for(let i=1;i<8;i++)if(jvJourSem(jvPlus(auj,-i))===k)return jvPlus(auj,-i); }
+  return ''; }
+
+// ── Une dépense, des nouvelles d'un proche, une idée de cadeau ──
+// Le doute profite à la tâche : « payer 45 € » reste une chose à faire, « payé 45 € cantine » est une dépense.
+// proches : [{id, nom}]. Rend null si la phrase dit autre chose.
+function jvEnPlus(txt,o){
+  const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim(), p=jvPlat(brut), auj=o.auj; let m; if(!brut||/[?#@]|!!/.test(brut))return null;
+  const fin=t=>brut.slice(brut.length-t.length), propre=t=>t.replace(/^[\s,:]+|[\s,:.]+$/g,'').replace(/^./,c=>c.toUpperCase());
+  // La date, si elle termine la phrase : « hier », « lundi », « le 12/12 ».
+  const dater=t=>{ const w=t.split(' '); for(let n=Math.min(4,w.length-1);n>0;n--){ const j=jvJourLu(w.slice(-n).join(' '),auj); if(j)return j>auj?null:[w.slice(0,-n).join(' '),j]; } return [t,auj]; };
+  const cle=t=>jvPlat(String(t||'').trim()), proche=t=>{ const k=cle(t), l=o.proches||[], e=l.filter(x=>cle(x.nom)===k); if(e.length)return e.length===1?e[0]:null; const f=l.filter(x=>cle(x.nom).split(' ')[0]===k); return f.length===1?f[0]:null; };
+  if((m=/^(?:idees? (?:de )?)?cadeau (?:pour )?(.+?)\s*:\s*(.+)$/.exec(p))){ const x=proche(brut.slice(p.indexOf(m[1],p.indexOf('cadeau')+6)).slice(0,m[1].length)); return x&&{type:'cadeau',id:x.id,nom:x.nom,titre:propre(fin(m[2]))}; }
+  if((m=/^(?:j'ai )?(?:vu|appele|parle (?:a|avec)|eu|dine avec|dejeune avec|eu des nouvelles de) (.+)$/.exec(p))){ const d=dater(fin(m[1])), x=d&&proche(d[0].replace(/\s+au t[eé]l[eé]phone$/i,'')); if(x)return {type:'nouvelles',id:x.id,nom:x.nom,titre:x.nom,date:d[1]}; }
+  const N="(\\d{1,6}(?:[.,]\\d{1,2})?)", EU="\\s*(€|euros?\\b)", OU="(?:(?:chez|aux?|a la|a|pour|en|du|de la|de) )?";
+  const verbe=(/^(?:j['’]ai )?(d[ée]pens[ée]|d[ée]pense|payé|réglé|acheté|reçu)\b/i.exec(brut)||/^(?:j['’]ai )?(d[ée]pens[ée]|payé|réglé|acheté|reçu)(?=[\s:])/i.exec(brut)||[])[0], reste=verbe?fin(p.slice(verbe.length)).replace(/^[\s:]+/,''):brut, q=jvPlat(reste);
+  let mt=null, quoi='';
+  if((m=new RegExp('^(?:de )?'+N+'(?:'+EU+')?\\s+'+OU+'(.+)$').exec(q))){ if(!m[2]&&!(verbe&&(/[.,]/.test(m[1])||/^d/i.test(verbe))))return null; mt=m[1]; quoi=reste.slice(reste.length-m[3].length); }
+  else if(verbe&&(m=new RegExp('^'+OU+'(.+?)\\s+(?:pour |a )?'+N+EU+'(\\s.+)?$').exec(q))){ mt=m[2]; const i=q.length-m[0].length+m[0].indexOf(m[1]); quoi=reste.slice(i,i+m[1].length)+(m[4]?reste.slice(reste.length-m[4].length):''); }
+  if(mt===null)return null;
+  const d=dater(quoi); if(!d||!d[0].trim()||(!verbe&&new RegExp('\\b('+JV_JOURS.join('|')+'|demain)\\b').test(jvPlat(quoi))))return null;
+  const v=+mt.replace(',','.'); return v?{type:'depense',titre:propre(d[0]),montant:/re[çc]u$/i.test(verbe||'')?v:-v,date:d[1]}:null; }
 // ── Fin du bloc commun ──
 
 // ── Capture rapide depuis le telephone ────────────────────────────────────
@@ -12488,7 +12563,7 @@ function openShortcuts(){
   const T=rows=>`<table class="mh-tbl"><tbody>${rows.map(([k,d])=>`<tr><td class="mh-k2">${k.split(' · ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</td><td>${d}</td></tr>`).join('')}</tbody></table>`, sec=(t,rows)=>`<div class="mh-sec">${t}</div>${T(rows)}`, nom=(PAGES.find(x=>x[0]===curPage)||['','cette page'])[1], voisines=espPages(espaceDe(curPage)).length>1;
   const ici=[['N',nouveauIci()[0]],['/',pageSearchInput()?'Chercher dans la page':'Chercher partout'],curPage==='board'&&['Maj + 0 … '+Math.min(9,projTags().length),`Filtrer par projet : ${['tous',...projTags().slice(0,9).map(tdEsc)].join(', ')}`],voisines&&['← · →','Page voisine : '+espPages(espaceDe(curPage)).map(x=>tdEsc(x[1])).join(', ')]].filter(Boolean);
   document.getElementById('scList').innerHTML=sec('Ici · '+tdEsc(nom),ici)
-    +sec('Partout',[['T','Nouvelle tâche'],['Ctrl + K','Tout chercher, tout lancer'],['1 … 5',ESPACES.slice(0,5).map(e=>e[1]).join(', ')],['Ctrl + Entrée','Enregistrer la fenêtre ouverte'],['Échap','Fermer'],['Ctrl + Z','Annuler'],['D','Mode discret']])
+    +sec('Partout',[['T','Nouvelle tâche'],['J','Parler à Jarvis'],['Ctrl + K','Tout chercher, tout lancer'],['1 … 5',ESPACES.slice(0,5).map(e=>e[1]).join(', ')],['Ctrl + Entrée','Enregistrer la fenêtre ouverte'],['Échap','Fermer'],['Ctrl + Z','Annuler'],['D','Mode discret']])
     +`<div class="mh-sec">G puis une lettre</div><div class="sc-g">${NAV_G.map(([k,,l])=>`<span><kbd>${k.toUpperCase()}</kbd>${l}</span>`).join('')}</div>
     <details class="sc-p"><summary>Pendant un exercice, une revue de cartes, une note</summary>`
     +sec('Exercices de japonais',[['1 … 4','Choisir une réponse'],['Entrée','Valider, puis continuer'],['↓','Autre écriture du dernier mot']])
@@ -12556,6 +12631,7 @@ function closeCmd(){ modalFerme('cmdModal'); chMemo=null; }
 const CMD_ACTIONS=[
   ['+ Nouvelle tâche',        'creer ajouter nouveau todo',      ()=>{switchPage('board');openModal(null);}],
   ['+ Nouvelle note',         'creer ajouter nouveau brain',     ()=>{switchPage('brain');newNote(null);}],
+  ['Parler à Jarvis',         'chat bot telegram conversation message ecrire demander question', ()=>chatOuvrir()],
   ['Journal du jour',         'note quotidien capture aujourd',  ()=>openDailyNote()],
   ['Noter un ordre de bourse','achat vente action pea portefeuille dividende versement', ()=>{ switchPage('bourse'); if(curPage==='bourse')bourseOuvrir().then(()=>boOrdre()); }, 'bourse'],
   ['Revue de la semaine',     'note hebdo semaine revue bilan planification', ()=>openWeeklyNote()],
@@ -12597,16 +12673,7 @@ modTous().forEach(m=>{ if(!MODELES[0][1].slice(0,3).includes(m))CMD_ACTIONS.push
 const chNorm=t=>voNorm(t).replace(/œ/g,'oe').replace(/æ/g,'ae');
 const CH_POIDS={Jour:100,Action:10,Page:10,'Tâche':8,Objectif:6,Note:6,Papier:6,Proche:6,Projet:5,Habitude:5,Carte:4,Abonnement:4,Suivi:4,Carnet:3,Mesure:3,'Décision':3,Terminée:-2,Repas:-1};
 // « 12 mars », « 12/03/2025 », « hier », « lundi » : le jour déjà passé, sauf si l'année dit le contraire.
-function jourLire(q){
-  const p=chNorm(q).replace(/^le /,'').replace(/\s+/g,' '), brut=q.trim().toLowerCase(), auj=td(); let m;
-  if(/^(aujourd'?hui|auj)$/.test(p))return auj; if(p==='hier')return plusDays(-1); if(p==='avant-hier'||p==='avant hier')return plusDays(-2); if(p==='demain')return plusDays(1);
-  const jour=(a,mo,j)=>{ const an=a?+(a.length===2?'20'+a:a):+auj.slice(0,4); if(!jvValide(an,mo,j))return ''; const x=jvIso(an,mo,j); return a||x<=auj?x:jvValide(an-1,mo,j)?jvIso(an-1,mo,j):''; };
-  if((m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(brut)))return jour(m[1],+m[2],+m[3]);
-  if((m=/^(?:le )?(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}|\d{2}))?$/.exec(brut)))return jour(m[3],+m[2],+m[1]);
-  if((m=/^(?:[a-z]+di |dimanche )?(\d{1,2}|1er) ([a-z]{3,9})(?: (\d{4}))?$/.exec(p))){ const k=JV_MOIS.findIndex(x=>x.startsWith(m[2])); return k<0?'':jour(m[3],k+1,parseInt(m[1],10)); }
-  if((m=/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: dernier)?$/.exec(p))){ const k=JV_JOURS.indexOf(m[1]); for(let i=1;i<8;i++)if(jvJourSem(plusDays(-i))===k)return plusDays(-i); }
-  return '';
-}
+const jourLire=q=>jvJourLu(q,td());
 // Tout ce qui se cherche. Construit une fois à l'ouverture de la palette, pas à chaque lettre.
 function chIndex(){
   const out=[], date=d=>d?jvDateFr(d,td()):'', suite=(...x)=>x.filter(Boolean).join(' · ');
@@ -13036,6 +13103,9 @@ const JV_OPS={
     if(v.type==='habitude'){ const i=habitsLog.findIndex(l=>String(l.id)===v.id); if(i<0)return ''; const [l]=habitsLog.splice(i,1); if(!await rewriteHabitsLog()){ habitsLog.splice(i,0,l); throw new Error('habitudes non enregistrées'); } cacheSet('habitsLog',habitsLog); return 'habitude décochée'; }
     if(v.type==='finances'){ const l=FC_PHOTO.lignes.filter(x=>x.id.startsWith(`j${v.id}.`)&&x.statut==='attente'); if(!l.length)return ''; await FC_PHOTO.mettre(...l.map(x=>({...x,statut:'jete'}))); fcPhotoDire(); return 'opérations retirées'; }
     if(v.type==='carte'){ if(!cartesLoaded)await loadCartes(); const id='j'+v.id; if(!caParId(id))return ''; cartes=cartes.filter(c=>c.id!==id); cartesVendues=cartesVendues.filter(c=>c.id!==id); delete caAttenteEcr[id]; cacheSet('cartes',caTout()); if(accessToken)await sheetBatchUpsert(CA_SHEET,[caTombe(id)]); return 'carte retirée'; }
+    if(v.type==='proche'||v.type==='cadeau'){ const T=FICHES.proches.T; if(!T.trouver(w.id))await tableauxCharger(['proches']); const x=T.trouver(w.id); if(!x)return '';
+      if(v.type==='proche'){ if(x.dernier!==w.date||w.av===undefined)return ''; await T.mettre({...x,dernier:w.av}); return 'nouvelles retirées'; }
+      const l=String(x.idees||'').split('\n'), i=l.lastIndexOf(w.texte); if(i<0)return ''; l.splice(i,1); await T.mettre({...x,idees:l.join('\n')}); return 'idée retirée'; }
     if(v.type==='repas')return REPAS.trouver('j'+v.id)&&await REPAS.retirer('j'+v.id)?'repas retiré':'';
     if(v.type==='mesure'){ if(!mesLoaded)await loadMetrics(); if(!mesVals.some(x=>x.id==='j'+v.id))return ''; await mesDeleteVal('j'+v.id); return 'mesure retirée'; }
     if(v.type==='note'){ const n=await jvNoteDu(v.date), av=n.content||'', ap=av.split('\n').filter(l=>!(l.startsWith('- ')&&l.endsWith(`${jvHeure(v.id)} · ${w.question?`*${w.question}* `:''}${w.texte}`))).join('\n'); if(ap===av)return ''; n.content=ap; await noteUpsert(n); return 'note retirée'; }
@@ -13044,9 +13114,10 @@ const JV_OPS={
 Object.assign(JV_OPS,{
   async cartes(o,d){ const n=await jpCartesAjouter(d.cartes); return n?'lot de cartes':''; },
   async proche(o,d){ const T=FICHES.proches.T; if(!T.trouver(d.id))await tableauxCharger(['proches']); const x=T.trouver(d.id); if(!x||x.dernier>=d.date)return ''; await T.mettre({...x,dernier:d.date}); return 'nouvelles prises'; },
+  async cadeau(o,d){ const T=FICHES.proches.T; if(!T.trouver(d.id))await tableauxCharger(['proches']); const x=T.trouver(d.id), l=x?String(x.idees||'').split('\n').filter(Boolean):[]; if(!x||!d.texte||l.includes(d.texte))return ''; await T.mettre({...x,idees:[...l,d.texte].join('\n')}); return 'idée de cadeau notée'; },
   // Deux captures se chevauchent souvent : une opération déjà lue ailleurs (même jour, même montant, même libellé) n'entre pas deux fois.
   async finances(o,d){ await tableauxCharger(['fin_a_placer']); const cle=x=>[x.date,fcNb(x.montant),fcLibelle(x.libelle)].join('|'), vues=FC_PHOTO.lignes.filter(x=>x.statut!=='jete'&&!x.id.startsWith(`j${o.id}.`)).map(cle), neuve=x=>{ const k=vues.indexOf(cle(x)); if(k>=0)vues.splice(k,1); return k<0; };
-    const l=(d.lignes||[]).map((x,i)=>({id:`j${o.id}.${i}`,date:x.date,libelle:x.libelle||x.nom,nom:x.nom||x.libelle,montant:String(x.montant),compte:x.compte||'',desc:'',type:'',statut:'attente'})).filter(x=>!FC_PHOTO.trouver(x.id)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&fcNb(x.montant)&&neuve(x)); if(!l.length)return ''; await FC_PHOTO.mettre(...l); fcPhotoDire(); return `${l.length>1?l.length+' opérations':'une opération'} à placer dans Finances`; },
+    const l=(d.lignes||[]).map((x,i)=>({id:`j${o.id}.${i}`,date:x.date,libelle:x.libelle||x.nom,nom:x.nom||x.libelle,montant:String(x.montant),compte:x.compte||'',desc:'',type:'',statut:'attente'})).filter(x=>!FC_PHOTO.trouver(x.id)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&fcNb(x.montant)&&(d.main||neuve(x))); if(!l.length)return ''; await FC_PHOTO.mettre(...l); fcPhotoDire(); return `${l.length>1?l.length+' opérations':'une opération'} à placer dans Finances`; },
   // Une carte prise depuis Telegram : elle arrive avec son image et sa cote.
   async carte(o,d){ if(!cartesLoaded)await loadCartes(); const id='j'+o.id; if(!d.nom||caParId(id))return ''; const k=poCle(d.set||'',d.num||'')+(d.rev?':r':''), c={id,section:'',nom:String(d.nom),url:'',prix:coNb(d.prix)||null,vente:null,tags:[],langue:'',image:/^https:\/\/assets\.tcgdex\.net\//.test(d.image||'')?d.image+'/high.webp':'',drive_id:'',ref:`${d.ext||''} ${d.num||''}`.trim(),
       cote:coNb(d.cote)||null,case:d.rev&&CA_CLES_SUIVIES.has(k)?k:'',ordre:0,etat:'',raison:'',created_at:o.date,updated_at:td(),condition:'',commentaire:'',statut:'',vendue_prix:null,vendue_le:''}; caEnDernier(c); await caSauver([c],'depart'); return 'carte ajoutée'; },
@@ -13070,14 +13141,14 @@ async function jvAppliquer(rows,premier){
   const maj=faites.filter(o=>li[o.id]).map(o=>({range:`jarvis_ops!F${li[o.id]}:G${li[o.id]}`,values:[['fait',td()]]}));
   if(maj.length)await sheetWriteRows('jarvis_ops',maj);
   const txt=Object.entries(vus).map(([k,n])=>n>1?`${n} ${k.split(' ').map(m=>/s$/.test(m)?m:m+'s').join(' ')}`:`1 ${k}`).join(', ');
-  if(txt)toast('Jarvis : '+txt,'ok');
+  if(txt&&!chatOuvert())toast('Jarvis : '+txt,'ok');            // dans le chat, il vient de le dire
   if(faites.some(o=>o.type==='fait'))autoTachesImportantes();
   render(); renderCurrentPage(); updateHStats();
   return faites.length;
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=11;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=12;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -13089,14 +13160,15 @@ async function jvSync(premier){
   if(!accessToken||!navigator.onLine||jvEnCours)return false;
   jvEnCours=true;
   try{
-    const t=await sheetTitres(), la=['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes','jarvis_carnets'].filter(n=>t.includes(n)), ecr=crCours||writeQueue.length?-1:crEcrit;
+    const t=await sheetTitres(), la=['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes','jarvis_carnets','jarvis_chat'].filter(n=>t.includes(n)), ecr=crCours||writeQueue.length?-1:crEcrit;
     jvDerniere=Date.now(); if(!la.length)return false;
-    const r=await sheetBatchGet(la.map(n=>n+(n==='jarvis_demandes'?'!A:I':n==='jarvis_carnets'?'!A:H':'!A:G'))), de=n=>r[la.indexOf(n)]||[];
+    const r=await sheetBatchGet(la.map(n=>n+(n==='jarvis_demandes'?'!A:I':/^jarvis_c(?:arnets|hat)$/.test(n)?'!A:H':'!A:G'))), de=n=>r[la.indexOf(n)]||[];
     if(la.includes('jarvis_config'))JV_CONFIG.lire(de('jarvis_config'));
     if(la.includes('jarvis_carnets')&&ecr===crEcrit){ const av=JSON.stringify(JV_CARNET.lignes); JV_CARNET.lire(de('jarvis_carnets')); if(av!==JSON.stringify(JV_CARNET.lignes))crRedessiner(); }
     jvEtat={}; de('jarvis_etat').slice(1).forEach(x=>{ jvEtat[String(x[0])]=jvJson(x[1],null); }); cacheSet('jarvis_etat',jvEtat);
+    if(la.includes('jarvis_chat'))chatLire(de('jarvis_chat'));
     if(la.includes('jarvis_demandes')){ const avant=new Set(JV_DEM.lignes.filter(x=>x.etat==='nouvelle'||x.etat==='partie').map(x=>x.id));
-      JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); if(avant.size){ coRedessiner(); if(curPage==='finances')fcRedessiner(); } jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); }
+      JV_DEM.lire(de('jarvis_demandes')); jvArrivees(avant); if(curPage==='jarvis')renderJarvis(); if(curPage==='jp'&&!ex)renderJp(); if(avant.size){ coRedessiner(); if(curPage==='finances')fcRedessiner(); } jvRevues().catch(e=>console.warn('revue',e)); if(avant.size)jvGuetter(); if(chatOuvert())chatRendre(); }
     await jvToutesMaj().catch(e=>console.warn('toutes',e));
     await jvAppliquer(de('jarvis_ops'),premier);
     if(document.getElementById('jvModal').classList.contains('open'))jvRendreEtat();
@@ -13110,26 +13182,8 @@ document.addEventListener('visibilitychange',jvPasse);
 setInterval(jvPasse,180000);
 
 // ── Une phrase, rangée au bon endroit ──
-// Ce que l'appli range en plus du serveur : une dépense, des nouvelles d'un
-// proche, une idée de cadeau. Le doute profite à la tâche : « payer 45 € »
-// reste une chose à faire, « payé 45 € cantine » est une dépense.
-function capPlus(txt){
-  const brut=String(txt||'').normalize('NFC').replace(/\s+/g,' ').trim(), p=jvPlat(brut); let m; if(!brut||discretOn||/[?#@]|!!/.test(brut))return null;
-  const fin=t=>brut.slice(brut.length-t.length), propre=t=>t.replace(/^[\s,:]+|[\s,:.]+$/g,'').replace(/^./,c=>c.toUpperCase());
-  // La date, si elle termine la phrase : « hier », « lundi », « le 12/12 ».
-  const dater=t=>{ const w=t.split(' '); for(let n=Math.min(4,w.length-1);n>0;n--){ const j=jourLire(w.slice(-n).join(' ')); if(j)return j>td()?null:[w.slice(0,-n).join(' '),j]; } return [t,td()]; };
-  const proche=t=>{ const k=chNorm(t), l=FICHES.proches.T.lignes, e=l.filter(x=>chNorm(x.nom)===k); if(e.length)return e.length===1?e[0]:null; const f=l.filter(x=>chNorm(x.nom).split(' ')[0]===k); return f.length===1?f[0]:null; };
-  if((m=/^(?:idees? (?:de )?)?cadeau (?:pour )?(.+?)\s*:\s*(.+)$/.exec(p))){ const x=proche(brut.slice(p.indexOf(m[1],p.indexOf('cadeau')+6)).slice(0,m[1].length)); return x&&{type:'cadeau',id:x.id,nom:x.nom,titre:propre(fin(m[2]))}; }
-  if((m=/^(?:j'ai )?(?:vu|appele|parle (?:a|avec)|eu|dine avec|dejeune avec|eu des nouvelles de) (.+)$/.exec(p))){ const d=dater(fin(m[1])), x=d&&proche(d[0].replace(/\s+au t[eé]l[eé]phone$/i,'')); if(x)return {type:'nouvelles',id:x.id,nom:x.nom,titre:x.nom,date:d[1]}; }
-  const N="(\\d{1,6}(?:[.,]\\d{1,2})?)", EU="\\s*(€|euros?\\b)", OU="(?:(?:chez|aux?|a la|a|pour|en|du|de la|de) )?";
-  const verbe=(/^(?:j['’]ai )?(d[ée]pens[ée]|d[ée]pense|payé|réglé|acheté|reçu)\b/i.exec(brut)||/^(?:j['’]ai )?(d[ée]pens[ée]|payé|réglé|acheté|reçu)(?=[\s:])/i.exec(brut)||[])[0], reste=verbe?fin(p.slice(verbe.length)).replace(/^[\s:]+/,''):brut, q=jvPlat(reste);
-  let mt=null, quoi='';
-  if((m=new RegExp('^(?:de )?'+N+'(?:'+EU+')?\\s+'+OU+'(.+)$').exec(q))){ if(!m[2]&&!(verbe&&(/[.,]/.test(m[1])||/^d/i.test(verbe))))return null; mt=m[1]; quoi=reste.slice(reste.length-m[3].length); }
-  else if(verbe&&(m=new RegExp('^'+OU+'(.+?)\\s+(?:pour |a )?'+N+EU+'(\\s.+)?$').exec(q))){ mt=m[2]; const i=q.length-m[0].length+m[0].indexOf(m[1]); quoi=reste.slice(i,i+m[1].length)+(m[4]?reste.slice(reste.length-m[4].length):''); }
-  if(mt===null)return null;
-  const d=dater(quoi); if(!d||!d[0].trim()||(!verbe&&new RegExp('\\b('+JV_JOURS.join('|')+'|demain)\\b').test(jvPlat(quoi))))return null;
-  const v=fcNb(mt); return v?{type:'depense',titre:propre(d[0]),montant:/re[çc]u$/i.test(verbe||'')?v:-v,date:d[1]}:null;
-}
+// Une dépense, des nouvelles d'un proche, une idée de cadeau : la même lecture que le bot (bloc commun).
+const capPlus=txt=>discretOn?null:jvEnPlus(txt,{auj:td(),proches:FICHES.proches.T.lignes});
 const capTache=txt=>jvPhrase(txt,{auj:td(),min:new Date().getHours()*60+new Date().getMinutes(),projets:projTags(),mesures:mesDefs.filter(d=>d.active)});
 const capLire=txt=>capPlus(txt)||capTache(txt);
 function capResume(r){
@@ -13155,6 +13209,7 @@ async function capturer(txt,o={}){
   if(r.type==='nouvelles'||r.type==='cadeau'){ const T=FICHES.proches.T, av={...T.trouver(r.id)}, x={...av}; if(r.type==='cadeau')x.idees=[av.idees,r.titre].filter(Boolean).join('\n'); else if(!av.dernier||av.dernier<r.date)x.dernier=r.date;
     await T.mettre(x); if(curPage==='proches')renderFiches('proches'); renderSignals(); offerUndo(capResume(r),async()=>{ await T.mettre(av); if(curPage==='proches')renderFiches('proches'); renderSignals(); }); return {type:r.type}; }
   if(r.type==='carnet'){ crRetenir(r,txt); return {type:'carnet'}; }
+  if(r.type==='question'&&jvBranche()&&!chatManque()){ chatDire(r.texte); return {type:'question'}; }
   if(r.type==='question'&&jvBranche()){ const co=coIA()&&(jvVersion()>=8?jvType(r.texte)==='coach_question':coDemande(r.texte)), x=await jvDemander(co?'coach_question':jvType(r.texte),r.texte); if(x&&co)coVue='semaine'; if(x)switchPage(co?'sport':'jarvis'); if(x&&co)setTimeout(()=>document.getElementById('coQuestion').scrollIntoView({block:'center'}),60); return x&&{type:'question'}; }
   if(r.type==='repas'){ const moment=r.moment||coMomentNow(), x=coAliments(r.titre); if(x.inconnus.length&&coIA())return await jvDemander('coach_repas',JSON.stringify({date:td(),moment,texte:r.titre}))&&{type:'repas'};
     if(!await coNoter(r.titre,{moment})){ toast('Aliment inconnu : note-le sur la page Coach','info'); return null; } toast(capResume(r),'ok'); return {type:'repas'}; }
@@ -13185,7 +13240,7 @@ function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
   if(!b)return [['','Serveur','pas encore installé']];
   const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000, v=Number(b.version)||1;
-  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
+  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
   if(jvWebVieux())L.push(['ko','Une étape manque','le nouveau code est collé, mais l\'application web sert encore l\'ancien. Dans Apps Script : Déployer → Gérer les déploiements → crayon → Nouvelle version']);
   L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
   L.push([b.assistant?'ok':'','Assistant',b.assistant?'branché sur ton abonnement Claude':'pas encore branché (étape 2 du guide)']);
@@ -13245,8 +13300,8 @@ const JV_IDEES=['Par quoi je commence ?','Qu\'est-ce qui traîne depuis trop lon
 const jvBranche=()=>!!(jvEtat.battement&&jvEtat.battement.assistant);
 const jvAttend=()=>JV_DEM.lignes.some(x=>(x.etat==='nouvelle'||x.etat==='partie')&&x.date>=plusDays(-1));
 let jvVeille=null;
-// Tant qu'une réponse est attendue, on relit toutes les vingt secondes, dix minutes au plus.
-function jvGuetter(n=30){ clearTimeout(jvVeille); if(n<=0||!jvAttend())return; jvVeille=setTimeout(async()=>{ if(!document.hidden)await jvSync(); jvGuetter(n-1); },20000); }
+// Tant qu'une réponse est attendue, on relit toutes les vingt secondes (huit, si le chat est ouvert), dix minutes au plus.
+function jvGuetter(s=600){ clearTimeout(jvVeille); if(s<=0||!jvAttend())return; const p=chatOuvert()?8:20; jvVeille=setTimeout(async()=>{ if(!document.hidden)await jvSync(); jvGuetter(s-p); },p*1000); }
 async function jvDemander(type,texte){
   if(!accessToken||!navigator.onLine){ toast('Il faut du réseau pour interroger Jarvis','err'); return null; }
   if(!jvBranche()){ toast('L\'assistant n\'est pas encore branché : étape 2 du guide','info'); return null; }
@@ -13255,6 +13310,7 @@ async function jvDemander(type,texte){
   jvSonner(); jvGuetter(); if(curPage==='jarvis')renderJarvis(); else toast('Question envoyée à Jarvis','ok'); return x;
 }
 async function jvPoser(e){ if(e)e.preventDefault(); const i=document.getElementById('jvQ'), v=i.value.trim(); if(!v)return; i.value='';
+  if(!chatManque())return void chatDire(v);
   if(CR_RETIENS.test(jvPlat(v)))return void await capturer(v);
   if(!await jvDemander(jvVersion()<8&&coIA()&&coDemande(v)?'coach_question':jvType(v),v)){ const j=document.getElementById('jvQ'); if(j&&!j.value)j.value=v; } }
 
@@ -13334,7 +13390,7 @@ function renderJarvis(){
   const l=JV_DEM.lignes.filter(x=>!/^jp_(?!question)/.test(x.type)).sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,20);
   el.innerHTML=`<div class="fi-h"><h2>Jarvis</h2><button class="clo-b" onclick="openJarvis()">⚙ Réglages et état</button></div>
     <form class="cap" onsubmit="jvPoser(event)"><input type="text" id="jvQ" placeholder="Une question, ou ce que tu veux changer" autocomplete="off" aria-label="Question à Jarvis" value="${tdEsc(q)}"><button class="cap-b" title="Envoyer (Entrée)">➤</button></form>
-    ${jvBranche()?`<div class="clo-h jv-id">${JV_IDEES.map((t,i)=>`<button class="clo-b" type="button" onclick="jvDemander('question',JV_IDEES[${i}])">${t}</button>`).join('')}</div>`
+    ${jvBranche()?`<div class="clo-h jv-id">${JV_IDEES.map((t,i)=>`<button class="clo-b" type="button" onclick="chatManque()?jvDemander('question',JV_IDEES[${i}]):chatDire(JV_IDEES[${i}])">${t}</button>`).join('')}</div>`
       :`<div class="fi-t">L'assistant n'est pas encore branché. Il tourne sur ton abonnement Claude, sans clé à payer : c'est l'étape 2 du <a href="${JV_GUIDE}" target="_blank" rel="noopener">guide du serveur</a>.</div>`}
     ${l.map(x=>jvEchange(x,jvActions(x).map(coDetail).join(''))).join('')}
     <details class="fc-d jv-sait"${jvSaitOuv||saisie!=null?' open':''} ontoggle="jvSaitOuv=this.open"><summary>Ce que Jarvis sait de toi${(n=>n?` (${n})`:'')(crDe(Object.keys(CR_ROLES)).filter(x=>crActif(x,td())).length+(jvCfg().fiche?1:0))}</summary>
@@ -13351,8 +13407,103 @@ async function jvFicheGarder(){ const f=document.getElementById('jvFiche'); dele
 // Ce qui a changé depuis la dernière lecture : une réponse arrivée se signale, où que tu sois.
 function jvArrivees(avant){
   const n=JV_DEM.lignes.filter(x=>avant.has(x.id)&&['repondue','a_valider','echec'].includes(x.etat)); if(!n.length)return;
+  if(n.every(x=>x.source==='chat')){ if(!chatOuvert()&&!discretOn)offerChoice('Jarvis a répondu',[['Lire',()=>chatOuvrir()]],7000,'ok'); return; }
   if(curPage!=='jarvis')toast(n.some(x=>x.etat!=='echec')?'Jarvis a répondu':'Jarvis n\'a pas pu répondre',n.some(x=>x.etat!=='echec')?'ok':'err');
 }
+
+// ════════════════════════════════════════════════════
+// LE CHAT — la même conversation que sur Telegram
+// ════════════════════════════════════════════════════
+// Une phrase, un bouton ou une photo partent au serveur, qui les traite avec le code du bot et répond aussitôt.
+// Le fil est tenu par le serveur dans l'onglet jarvis_chat : on y retrouve aussi ce qui s'est dit sur Telegram.
+const CHAT={l:cacheGet('chat',[]).map(x=>x.etat==='envoi'?{...x,etat:'echec'}:x),lu:cacheGet('chat_lu',''),file:Promise.resolve(),cite:null,img:{},att:new Set()};
+const chatOuvert=()=>document.documentElement.classList.contains('chat-la');
+const chatEtroit=()=>matchMedia('(max-width:640px)').matches;
+const chatEl=id=>document.getElementById(id);
+// Ce qui manque pour que le serveur réponde ici ; vide si tout est en place.
+function chatManque(){ const b=jvEtat.battement, w=jvEtat.web||{}, v=b?Number(b.version)||0:0, lien=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  if(!b)return `Il me faut d'abord le serveur : ${lien(JV_GUIDE,'l\'installer, pas à pas')}.`;
+  if(v<12)return `Pour parler ici, le serveur doit passer en version 12 (tu as la ${v||1}). Recolle ${lien('https://raw.githubusercontent.com/TomWeschler/kanban/main/serveur/Code.gs','Code.gs')} dans Apps Script, puis <b>Déployer → Gérer les déploiements → crayon → Nouvelle version</b>.`;
+  if(jvVersion()<12)return 'Le nouveau code est collé, il reste à le redéployer. Dans Apps Script : <b>Déployer → Gérer les déploiements → crayon → Nouvelle version</b>.';
+  if(!/^https:\/\/script\.google\.com\//.test(w.url||''))return `Il manque l'application web du serveur : ${lien(JV_GUIDE,'étape 1 bis du guide')}.`;
+  return ''; }
+function chatGarder(){ cacheSet('chat',CHAT.l.slice(-80).map(x=>x.q&&x.q.photo?{...x,q:null}:x)); }
+// Le fil relu dans le classeur. Ce qui part, ou vient d'arriver par l'autre chemin, reste en bas.
+const chatLigne=x=>({id:String(x.id),date:String(x.date||''),de:x.de==='moi'?'moi':'bot',canal:String(x.canal||''),texte:String(x.texte||''),boutons:typeof x.boutons==='string'?jvJson(x.boutons,null):x.boutons||null});
+function chatLire(rows){ const l=rows.slice(1).filter(r=>r[0]&&r[4]).map(r=>chatLigne({id:r[0],date:r[1],de:r[2],canal:r[3],texte:r[4],boutons:r[5]})), la=new Set(l.map(x=>x.id));
+  CHAT.l=[...l,...CHAT.l.filter(x=>!la.has(x.id)&&(x.etat||Date.now()-(x.vu||0)<60000))].slice(-300); chatGarder(); chatRendre(); }
+// Non lus : ce que le bot a répondu ici, panneau fermé. Ce qui est parti sur Telegram a déjà sonné là-bas.
+function chatPuce(){ const e=chatEl('chatNb'), fin=CHAT.l[CHAT.l.length-1]; if(!e)return; if(fin&&(chatOuvert()&&!document.hidden||!CHAT.lu)&&CHAT.lu!==fin.id){ CHAT.lu=fin.id; cacheSet('chat_lu',CHAT.lu); }
+  const i=CHAT.l.findIndex(x=>x.id===CHAT.lu), n=i<0?0:CHAT.l.slice(i+1).filter(x=>x.de==='bot'&&x.canal==='app').length; e.hidden=!n; e.textContent=n>9?'9+':n||''; }
+// Le bot écrit dans le HTML de Telegram : six balises et des liens, rien d'autre ne passe. Mal fermées, elles tombent.
+function chatHtml(s){ const p=[]; let bon=true, t=String(s).split(/(<\/?(?:b|i|code|tg-spoiler)>|<a href="https?:\/\/[^"<>\s]+">|<\/a>)/);
+  t.forEach((x,i)=>{ if(!(i%2))return; const n=/^<\/?([a-z-]+)/.exec(x)[1]; if(x[1]!=='/')p.push(n); else if(p.pop()!==n)bon=false; }); if(p.length)bon=false;
+  return t.map((x,i)=>i%2?(!bon?'':x==='<tg-spoiler>'?'<span class="chat-sp" role="button" tabindex="0" title="Voir" onclick="this.classList.add(\'vu\')" onkeydown="if(event.key===\'Enter\')this.classList.add(\'vu\')">':x==='</tg-spoiler>'?'</span>':x.startsWith('<a ')?x.slice(0,-1)+' target="_blank" rel="noopener">':x)
+    :x.replace(/&(?!(?:amp|lt|gt|quot|#39);)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')).join(''); }
+const chatNu=s=>String(s).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+function chatBulle(x){ const m=x.de==='moi'&&/^\/(\w+)$/.exec(x.texte), nom=m&&(JV_MENU.find(y=>y[0]===m[1])||[])[1], h=x.date.slice(11), img=CHAT.img[x.id];
+  return `<div class="chat-t">${img?`<img src="${img}" alt="Photo envoyée">`:''}${nom?tdEsc(nom):chatHtml(img?x.texte.replace(/^📷\s*/,''):x.texte)}</div>
+    ${(x.boutons||[]).map((l,i)=>`<div class="chat-g">${l.map((b,j)=>b.url?`<a href="${/^https:\/\//.test(b.url)?tdEsc(b.url):'#'}" target="_blank" rel="noopener">${tdEsc(b.text)}</a>`:/^z:$/.test(b.callback_data||'')?`<span>${tdEsc(b.text)}</span>`:`<button type="button" class="${CHAT.att.has(x.id)?'att':''}" onclick="chatBouton(this,${i},${j})">${tdEsc(b.text)}</button>`).join('')}</div>`).join('')}
+    <div class="chat-p">${x.etat==='envoi'?'envoi…':x.etat==='echec'?`<span class="ko">${tdEsc(x.err||'Pas parti')}</span>${x.q?'<button type="button" onclick="chatRejouer(this)">Réessayer</button>':''}`:`${h}${x.canal==='telegram'?' · Telegram':''}${x.de==='bot'?'<button type="button" onclick="chatCiter(this)">Répondre</button>':''}`}</div>`; }
+const CHAT_IDEES=['jour','taches','seance','aide'];
+function chatRendre(bas){ const f=chatEl('chatFil'); if(!f)return; chatPuce(); if(!chatOuvert())return;
+  const colle=bas||f.scrollHeight-f.scrollTop-f.clientHeight<90, manque=chatManque(), V=[]; let j='';
+  CHAT.l.forEach(x=>{ const d=x.date.slice(0,10); if(d!==j){ j=d; const n=jvDateFr(d,td()); V.push(['j'+d,'chat-j',n[0].toUpperCase()+n.slice(1)]); } V.push([x.id,'chat-x '+x.de,chatBulle(x)]); });
+  if(!CHAT.l.length&&!manque)V.push(['vide','chat-v',`Écris-moi comme sur Telegram : une tâche, un repas, une question. C'est la même conversation.<div class="chat-g">${CHAT_IDEES.map(k=>`<button type="button" onclick="chatEnvoyer('/${k}')">${tdEsc(JV_MENU.find(x=>x[0]===k)[1])}</button>`).join('')}</div>`]);
+  if(manque)V.push(['manque','chat-v',manque]);
+  else if(CHAT.l.some(x=>x.etat==='envoi'))V.push(['att','chat-w','Jarvis écrit…']); else if(JV_DEM.lignes.some(x=>x.source==='chat'&&x.etat==='partie'&&x.date>=plusDays(-1)))V.push(['att','chat-w','Jarvis réfléchit…']);
+  const cles=new Set(V.map(x=>x[0]));                     // on ne touche qu'à ce qui change : une sélection ou un mot dévoilé restent
+  V.forEach(([k,c,h],i)=>{ let n=f.children[i]; while(n&&n._k!==k&&!cles.has(n._k)){ n.remove(); n=f.children[i]; } if(!n||n._k!==k){ const e=document.createElement('div'); e._k=k; f.insertBefore(e,n||null); n=e; } if(n._h!==c+h){ n._h=c+h; n.className=c; n.innerHTML=h; } });
+  while(f.children.length>V.length)f.lastElementChild.remove(); chatEl('chatForm').style.display=manque?'none':''; if(colle)f.scrollTop=f.scrollHeight; }
+function chatCadre(){ const e=chatEl('chat'), v=window.visualViewport, p=chatOuvert()&&chatEtroit()&&v; e.style.top=p?v.offsetTop+'px':''; e.style.height=p?v.height+'px':''; }      // le clavier du téléphone ne cache pas la saisie
+if(window.visualViewport)['resize','scroll'].forEach(k=>window.visualViewport.addEventListener(k,()=>{ if(chatOuvert())chatCadre(); }));
+function chatOuvrir(){ if(discretOn){ toast('Mode discret : la conversation est masquée','info'); return; }
+  if(!chatOuvert()){ if(chatEtroit()&&!navPas)try{ navPush(); }catch(e){} document.documentElement.classList.add('chat-la'); chatCadre(); chatRendre(true); jvSync(); jvGuetter(); }
+  if(!matchMedia('(pointer:coarse)').matches)chatEl('chatIn').focus(); }
+function chatFermer(){ if(!chatOuvert())return; const la=chatEl('chat').contains(document.activeElement); document.documentElement.classList.remove('chat-la'); chatMenu(false); chatCadre(); if(la)chatEl('chatBtn').focus(); }
+const chatBascule=()=>chatOuvert()?chatFermer():chatOuvrir();
+// Depuis ailleurs dans l'appli : la question part, et le panneau s'ouvre sur la réponse.
+function chatDire(t){ chatOuvrir(); if(chatOuvert())chatEnvoyer(t); }
+
+// ── Envoyer ──
+async function chatPoster(q){ const w=jvEtat.web, c=new AbortController(), t=setTimeout(()=>c.abort(),70000);
+  try{ const r=await fetch(w.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'chat',k:w.k,...q}),signal:c.signal}); return await r.json(); }finally{ clearTimeout(t); } }
+// Un message après l'autre, dans l'ordre où tu les écris.
+const chatFile=f=>CHAT.file=CHAT.file.then(f).catch(e=>console.warn('chat',e));
+const chatId=()=>'a'+uid();
+function chatEnvoyer(texte,o={}){ texte=String(texte||'').trim().slice(0,4000); if(!texte&&!o.photo)return; if(chatManque())return chatRendre(true);
+  const id=chatId(), q={id,texte,...(o.photo?{photo:o.photo,groupe:o.groupe||''}:{}),...(CHAT.cite?{cite:CHAT.cite}:{})}; if(o.img)CHAT.img[id]=o.img; chatCiter(null);
+  const x={id,date:`${td()} ${new Date().toTimeString().slice(0,5)}`,de:'moi',canal:'app',texte:(o.photo?'📷 ':'')+tdEsc(texte),boutons:null,etat:'envoi',q}; CHAT.l.push(x); chatRendre(true); chatFile(()=>chatTour(x)); }
+async function chatTour(x){
+  let r=null; try{ if(!navigator.onLine)throw new Error('Pas de réseau'); if(accessToken&&!conflictPending&&jvTachesSales())await saveToSheets(); r=await chatPoster(x.q); }
+  catch(e){ x.etat='echec'; x.err=navigator.onLine?'Pas de réponse du serveur':'Pas de réseau'; chatGarder(); chatRendre(); return; }      // même numéro au prochain essai : le serveur ne le traitera pas deux fois
+  if(!r||!r.ok){ x.etat='echec'; x.err=r&&r.erreur||'Le serveur a refusé'; const id=chatId(); if(CHAT.img[x.id])CHAT.img[id]=CHAT.img[x.id]; x.id=id; x.q={...x.q,id}; chatGarder(); chatRendre(); return; }
+  delete x.etat; delete x.q; delete x.err; x.vu=Date.now(); chatRecu(r); await chatSuite(); }
+function chatRecu(r){ const la=new Set(CHAT.l.map(x=>x.id)); (r.lignes||[]).map(chatLigne).filter(x=>!la.has(x.id)).forEach(x=>CHAT.l.push({...x,vu:Date.now()}));
+  (r.retouches||[]).forEach(t=>{ const x=CHAT.l.find(y=>y.id===String(t.id)); if(x)x.boutons=t.boutons; }); if(r.bulle&&!(r.retouches||[]).length&&!(r.lignes||[]).length)toast(r.bulle,'info'); chatGarder(); chatRendre(true); }
+// Ce qu'il vient de noter s'applique tout de suite : le Board bouge pendant qu'on parle.
+async function chatSuite(){ if(sheetTitresCache&&!['jarvis_chat','jarvis_ops','jarvis_demandes'].every(n=>sheetTitresCache.includes(n)))sheetTitresOublie();      // le serveur crée ses onglets au premier besoin
+  for(let i=0;i<40&&jvEnCours;i++)await new Promise(f=>setTimeout(f,250)); await jvSync(); jvGuetter(); chatRendre(); }
+const chatDe=e=>{ const b=e.closest('.chat-x'); return b&&CHAT.l.find(x=>x.id===b._k); };
+function chatRejouer(e){ const x=chatDe(e); if(!x||!x.q||x.etat!=='echec')return; x.etat='envoi'; chatRendre(); chatFile(()=>chatTour(x)); }
+function chatBouton(e,i,j){ const x=chatDe(e), b=x&&x.boutons&&x.boutons[i]&&x.boutons[i][j]; if(!b||CHAT.att.has(x.id)||chatManque())return; CHAT.att.add(x.id); chatRendre();
+  chatFile(async()=>{ try{ if(accessToken&&!conflictPending&&jvTachesSales())await saveToSheets(); const r=await chatPoster({id:chatId(),bouton:b.callback_data,ligne:x.id}); CHAT.att.delete(x.id); if(!r.ok){ toast(r.erreur||'Pas passé','err'); return chatRendre(); } chatRecu(r); await chatSuite(); }
+    catch(err){ CHAT.att.delete(x.id); chatRendre(); toast('Pas de réponse du serveur : réessaie','err'); } }); }
+function chatPartir(e){ if(e)e.preventDefault(); const i=chatEl('chatIn'), v=i.value.trim(); if(!v)return; i.value=''; chatSaisie(); chatEnvoyer(v); }
+function chatTouche(e){ if(e.isComposing)return; if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); return chatEl('chatMenu').hidden?CHAT.cite?chatCiter(null):chatFermer():chatMenu(false); }
+  if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){ e.preventDefault(); const m=!chatEl('chatMenu').hidden&&/^\/\w*$/.test(e.target.value)&&chatEl('chatMenu').querySelector('button'); m?m.click():chatPartir(); } }
+function chatSaisie(){ const i=chatEl('chatIn'); i.style.height=''; i.style.height=Math.min(i.scrollHeight+2,150)+'px'; const m=/^\/(\w*)$/.exec(i.value); if(m)chatMenu(true,m[1]); else if(!chatEl('chatMenu').hidden)chatMenu(false); }
+function chatMenu(on,filtre=''){ const m=chatEl('chatMenu'); if(on===undefined)on=m.hidden; const l=JV_MENU.filter(x=>x[0].startsWith(filtre.toLowerCase())); m.innerHTML=on?l.map(x=>`<button type="button" onclick="chatChoisir('${x[0]}')">${tdEsc(x[1])}</button>`).join(''):''; m.hidden=!on||!l.length; }
+function chatChoisir(k){ chatMenu(false); const i=chatEl('chatIn'); if(/^\/\w*$/.test(i.value)){ i.value=''; chatSaisie(); } chatEnvoyer('/'+k); }
+function chatCiter(e){ const x=e&&chatDe(e), c=chatEl('chatCite'); CHAT.cite=x?chatNu(x.texte).slice(0,800):null; c.hidden=!x; c.innerHTML=x?`<span>En réponse à « ${tdEsc(CHAT.cite.slice(0,90))} »</span><button type="button" class="chat-i" onclick="chatCiter(null)" aria-label="Ne plus répondre à ce message">✕</button>`:''; if(x)chatEl('chatIn').focus(); }
+
+// ── Une photo : réduite ici, lue par Claude, gardée nulle part ──
+async function chatReduire(f){ const b=await createImageBitmap(f), k=Math.min(1,1600/Math.max(b.width,b.height)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(b.width*k)); c.height=Math.max(1,Math.round(b.height*k));
+  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(b,0,0,c.width,c.height); for(const q of [0.85,0.7,0.5,0.35]){ const u=c.toDataURL('image/jpeg',q); if(u.length<1300000)return u; } return ''; }
+async function chatPhotos(l){ if(chatManque())return chatRendre(true); const fs=[...l].filter(f=>/^image\//.test(f.type)).slice(0,6), i=chatEl('chatIn'), leg=i.value.trim(), groupe=fs.length>1?chatId():''; if(!fs.length)return; i.value=''; chatSaisie();
+  for(let k=0;k<fs.length;k++){ let u=''; try{ u=await chatReduire(fs[k]); }catch(e){} if(!u){ toast('Image illisible : '+fs[k].name,'err'); continue; } chatEnvoyer(k?'':leg,{photo:u.slice(u.indexOf(',')+1),groupe,img:u}); } }
+function chatColle(e){ const l=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type)); if(l.length){ e.preventDefault(); chatPhotos(l); } }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden)chatPuce(); });
 
 // ════════════════════════════════════════════════════
 // MODE DISCRET — l'écran qu'on peut montrer
@@ -13363,6 +13514,7 @@ function jvArrivees(avant){
 function discretAppliquer(){
   discretOn=localStorage.getItem(LS_DISCRET)===td();
   document.documentElement.classList.toggle('discret',discretOn);
+  if(discretOn&&document.getElementById('chat'))chatFermer();
   const b=document.getElementById('discretTxt'); if(b)b.textContent=discretOn?'🙈 Quitter le mode discret':'🙈 Mode discret';
 }
 function discretBasculer(){
@@ -22703,6 +22855,7 @@ function navHash(){
 }
 // Sur téléphone, « Retour » veut dire « ferme ça » : une fenêtre ouverte se ferme, la page ne bouge pas.
 window.addEventListener('popstate',ev=>{
+  if(chatOuvert()&&chatEtroit()&&!document.querySelector('.modal-bg.open')){ chatFermer(); try{ history.pushState(navEtat(),'',location.pathname+'#'+navHash()); }catch(e){} return; }
   if(document.querySelector('.modal-bg.open')){ modalFermeHaut(); try{ history.pushState(navEtat(),'',location.pathname+'#'+navHash()); }catch(e){} return; }
   const e=ev.state;
   navSilence=true;
@@ -31624,6 +31777,7 @@ document.addEventListener('keydown',e=>{
     // emportait aussi la fiche qui l'avait ouvert.
     closeMoreMenu();
     if(modalFermeHaut())return;
+    if(chatOuvert())return chatFermer();
     if(document.getElementById('graphOverlay').classList.contains('open'))closeGraph();
   }
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
@@ -31660,6 +31814,7 @@ document.addEventListener('keydown',e=>{
   }
   if(e.key==='t'||e.key==='T'){ e.preventDefault(); nouvelleTache(); return; }
   if(e.key==='d'||e.key==='D'){ e.preventDefault(); discretBasculer(); return; }
+  if(e.key==='j'||e.key==='J'){ e.preventDefault(); chatOuvrir(); return; }
   // Les chiffres : un espace du menu ; avec Maj sur le Board, un projet.
   const c=toucheChiffre(e);
   if(c!==null&&e.shiftKey&&curPage==='board'){ e.preventDefault(); setBoardFilter(c===0?'all':(projTags()[c-1]||'all')); return; }
