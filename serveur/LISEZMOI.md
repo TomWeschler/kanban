@@ -23,7 +23,7 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | **Noter une dépense, un proche** | `payé 12,50 € boulangerie` · `vu Marie hier` · `idée cadeau Marie : un livre` | tout de suite |
 | **Changer** | `c'est fait pour la cantine` · `décale le dentiste à jeudi 10h` · `reporte tout à demain` · `supprime le rendez-vous` | tout de suite |
 | **Objectifs et habitudes** | `repousse l'objectif lire 12 livres à 2028` · `mets l'habitude étirements en pause jusqu'au 15 janvier` · `reprends les étirements` | tout de suite |
-| **La bourse** | `cours de LVMH` · `signaux` | tout de suite |
+| **La bourse** | `cours de LVMH` · `signaux` · `mes stops` · `bilan bourse` · `bilan bourse de novembre` | tout de suite |
 | **Tenir** | `mon cap` · `change mon cap` | tout de suite |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
@@ -102,6 +102,17 @@ seule demande, qui se ferme avec la réponse, ou au bout d'une demi-heure. Il fa
 
 Depuis le chat de l'appli, elle ne passe pas par Telegram : elle attend dans la mémoire du script, qui
 l'efface au bout de deux heures.
+
+### Les photos de suivi du coach (facultatif)
+
+Pour que le coach juge une évolution, crée dans ton Drive un dossier nommé exactement `Kanban — suivi du coach`, et mets-y des
+photos nommées avec la date et la vue : `AAAA-MM-JJ face.jpg`, `profil`, `dos`. Il ouvre la première série et la dernière, quand
+tu demandes un `bilan sport` ou que tu lui parles de ton physique. Il faut la version 14.
+
+- Elles restent dans ce dossier. L'appli ne les montre pas, le classeur et Telegram ne les reçoivent pas.
+- Claude, lui, les voit : il les ouvre par un lien valable pour cette seule demande. Il a pour consigne de ne pas les décrire
+  dans sa réponse, qui reste dans la conversation.
+- Pour arrêter, vide le dossier ou renomme-le.
 
 ## Ce qui sort, et ce qui ne sort pas
 
@@ -314,6 +325,23 @@ Depuis la version 13, le serveur regarde aussi les signaux **Cipher B** après l
 les met en une ligne dans le message du matin suivant. Par défaut, seulement pour les actions que tu suis (l'étoile à
 côté du nom, dans le graphique). Le réglage est sous le screener : **Mes suivies**, **SBF 120** ou **Non**.
 `signaux` les redonne, `cours de LVMH` donne le dernier cours. Un signal dit qu'une règle s'est déclenchée, pas qu'il faut acheter.
+
+### Tes stops et ton bilan du mois
+
+Depuis la version 14, le serveur lit aussi tes ordres (`bourse_ordres`) pour deux messages :
+
+- **Un stop touché.** Il regarde tous les quarts d'heure pendant la séance, puis une dernière fois après 18 h 20 avec
+  les cours complets. Yahoo peut avoir un quart d'heure de retard. Le message part une seule fois, avec le nom de l'action,
+  le stop et le cours. **Rien n'est vendu** : l'ordre se passe chez ton courtier. Si tu vends, note-le dans l'appli.
+- **Le bilan du mois**, une ligne dans le message du matin, le premier jour de semaine du mois : ta performance, celle d'un ETF
+  CAC 40, l'action qui a le plus aidé et celle qui a le plus freiné. Le détail et les montants sont dans l'appli.
+
+Le stop se choisit dans **Bourse → Portefeuille**, sous le nom de l'action : **Large** (dix fois l'amplitude moyenne d'une séance
+sous le plus haut depuis ton achat), **Serré** (deux fois et demie), **Prix fixe** ou **Aucun**. Celui par défaut et la case qui
+coupe ces messages sont dans **⋯ → Mon PEA**. L'appli et le serveur font le même calcul : il n'est écrit qu'une fois, dans
+`bourse/moteur.js`, et recopié ici par `outils/bourse/partage.py`.
+
+Ce qui part chez Yahoo : le symbole des actions que tu détiens. Chez Claude : rien, même si tu réponds à l'un de ces messages.
 
 ## Étape 3 — Google Health (facultatif, sans serveur)
 

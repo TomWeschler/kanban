@@ -95,7 +95,7 @@ console.log('=== 3. 2027 AVEC SA COLONNE (QUI NE DIT PAS LA MÊME CHOSE) ===');
   chk('...la revue de la semaine lit l\'année en cours',rev==='15160.9|18460.9',rev);
   await choisir(p,2026);
   const v=await p.evaluate(()=>document.querySelector('#finBanner .fin-kpi .fin-kpi-val').textContent.trim());
-  chk('...et l\'onglet 2026 garde sa fin d\'année',v.replace(/[\u202f\u00a0]/g,' ')==='15 161 €',v);
+  chk('...et l\'onglet 2026 garde sa fin d\'année',v.replace(/[\u202f\u00a0]/g,' ')==='15 161 €',v+', année active : '+await p.evaluate(()=>finAnnee+', '+(document.querySelector('#finAnnees .ca-vue.on')||{}).textContent));
   errs.push(...e); await ctx.close(); }
 
 console.log('=== 4. LE CRYPTOBOT EN JANVIER 2027 ===');

@@ -218,6 +218,17 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.23.0** (25/12/2026). **Serveur version 14 : à recoller et à redéployer** (elle contient la 13). Demandé le 25/12/2026 : l'alerte de stop et le bilan mensuel du portefeuille.
+- **Stop de chaque action**, écrit sous son nom dans le portefeuille : large (10 ATR, par défaut), serré (2,5), prix fixe ou aucun. Il suit l'action depuis l'achat et ne redescend pas, sauf s'il est touché. Un champ « Stop » à l'achat, rempli par « Noter cet ordre ». Réglages `stops`, `stop_k`, `avis` dans `bourse_reglages`.
+- **Alerte** (`veilleStops`) : chaque quart d'heure de 9 h 05 à 17 h 45, puis après 18 h 20 sur les cours complets, une fois par stop touché. Le jour de l'achat, le plus bas de la séance ne compte pas. Commande `mes stops`.
+- **Bilan du mois** : dans le portefeuille, replié, son titre dit la performance et l'écart à l'ETF CAC 40 ; dedans, ce que chaque action a rapporté et les douze derniers mois. Le bot en dit une ligne le premier jour de semaine du mois (`bilanMois`), sans montant. Commande `bilan bourse`.
+- **Un seul calcul** : les zones « ▼ serveur » de `bourse/moteur.js` sont recopiées dans `Code.gs` par `outils/bourse/partage.py` ; `tests/serveur.js` vérifie la copie.
+- **Rien du portefeuille chez Claude**, même quand on répond à l'un de ces messages (`sansPortefeuille`).
+- **Coach** : photos de suivi facultatives, dans un dossier privé du Drive (`photosSuivi`), ouvertes par le lien à usage unique pour un bilan ou une question sur le physique. Ni l'appli, ni le dépôt, ni le classeur, ni Telegram ne les reçoivent.
+- **Retiré** : la phrase « ce qu'en dit la règle » et son menu sous le portefeuille ; un signal récent s'écrit à côté du stop. **Défaut corrigé** : les champs inutiles d'un versement restaient affichés.
+- **Jamais essayé en vrai** : l'alerte en séance, le bilan du matin et la lecture du dossier Drive par le serveur.
+- Passe complète : 29 suites, 2 967 vérifications. Un échec isolé dans `finances.js` (quatre navigateurs à la fois), réussi aux trois passages suivants ; son message dit maintenant l'année active.
+
 **Publié en v2.22.0** (25/12/2026). **Serveur version 13 : à recoller et à redéployer.** Demandé le 25/12/2026 : Bourse d'abord dans « Argent », puis ce qui peut encore s'améliorer.
 - **Menu** : Bourse est le premier onglet d'« Argent », qui s'ouvre dessus à chaque lancement.
 - **Bourse** : bougies en semaine, étoile pour suivre une action, filtre « Mes suivies », taille d'un ordre selon la perte acceptée, stop du Cipher B en un doigt (2,5 ou 10 ATR).

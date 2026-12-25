@@ -32,4 +32,4 @@
 @media(max-width:700px){.bo-f .bo-per{display:flex;gap:0.3rem;overflow:visible}.bo-f .bo-per .gl-pill{flex:1 1 auto;min-width:0;padding-left:0.2rem;padding-right:0.2rem;letter-spacing:0}}
 /* Le stop, sous le nom d'une position, et le bilan du mois. */
 .bo-t em button.lien{font:inherit;color:var(--text-dim);font-weight:400;text-decoration:underline;text-decoration-color:var(--border2);text-underline-offset:3px}.bo-t em button.lien.r{color:var(--danger)}
-.bo-seg .gl-pill:disabled{opacity:0.35;cursor:default}.bo-mens{margin-top:1rem}#boBi .bo-t{max-width:34rem}
+.bo-m [hidden]{display:none!important}.bo-seg .gl-pill:disabled{opacity:0.35;cursor:default}.bo-mens{margin-top:1rem}#boBi .bo-t{max-width:34rem}
