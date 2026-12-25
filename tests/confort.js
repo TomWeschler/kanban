@@ -75,7 +75,7 @@ chk('la séance s\'écrit, la tâche se termine',fo[2]==='1'&&fo[5]==='26'&&fo[7
 await p.evaluate(async()=>{ await openFocus(2); await focusFinir(false); }); chk('moins d\'une minute : rien',F('focus').length===3); chk('le total du jour s\'affiche',/⏱ 51 min/.test(await vis('#tdTasks')),(await vis('#tdTasks')).slice(0,160));
 
 // 4. Obstacle et parade
-chk('les en-têtes manquants sont complétés',F('goals')[0][16]==='parade',F('goals')[0]); await p.evaluate(()=>{ switchPage('objectifs'); openGoalModal('g1'); }); await attendre(150); await p.fill('#gfObstacle','il pleut'); await p.fill('#gfParade','tapis de course'); await p.evaluate(()=>saveGoal()); await attendre(600);
+chk('les en-têtes manquants sont complétés',F('goals')[0][16]==='parade',F('goals')[0]); await p.evaluate(()=>{ switchPage('objectifs'); openGoalModal('g1'); }); await attendre(150); await p.click('#gfPlus>summary'); await p.fill('#gfObstacle','il pleut'); await p.fill('#gfParade','tapis de course'); await p.evaluate(()=>saveGoal()); await attendre(600);
 const g=F('goals').filter(l=>l[0]==='g1').pop(); chk('la parade s\'enregistre et se lit sur la carte',g[15]==='il pleut'&&g[16]==='tapis de course'&&/Si il pleut → tapis de course/.test(await vis('#glTree')),g); chk('le signal de retard la rappelle',await p.evaluate(()=>computeSignals().some(s=>s.id==='g.g1'&&/tapis de course/.test(s.hint)))); await p.evaluate(()=>loadGoals()); chk('...et se relit',await p.evaluate(()=>goals[0].parade)==='tapis de course');
 
 // 5. La prévision, sur une compta inventée

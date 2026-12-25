@@ -1334,7 +1334,7 @@ html:has(#pageseance.active #seBarre:not(:empty)) .toasts{bottom:5.2rem}
 .sys-fen{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.3fr);gap:0.9rem;padding:0.9rem 1rem;border-radius:6px;
   background:linear-gradient(160deg,rgba(14,30,62,.92),rgba(8,14,32,.95));border:1px solid #4fa3ff;
   box-shadow:0 0 0 1px rgba(79,163,255,.25),0 0 22px rgba(79,163,255,.35),inset 0 0 30px rgba(79,163,255,.08);color:#dbe9ff}
-@media (max-width:760px){ .sys-fen{grid-template-columns:1fr} }
+@media (max-width:760px){ .sys-fen{grid-template-columns:minmax(0,1fr)} .sys-fen>*,.sys-ligne-w .sys-ligne{min-width:0} }
 .sys-bar{grid-column:1/-1;display:flex;align-items:center;gap:0.7rem;width:100%;background:none;border:0;padding:0;color:#c9d8f5;font-size:0.76rem;cursor:pointer;text-align:left;min-height:1.8rem}
 .sys-bar b{font-family:var(--font-mono);font-size:1rem;color:#8ec5ff}.sys-bar .sys-xp-b{flex:0 1 9rem;min-width:2.5rem}.sys-bar span{white-space:nowrap}
 .sys-bar em{font-style:normal;color:#ffd45e;font-size:0.7rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sys-bar u{margin-left:auto;text-decoration:none;color:#7f99c2}
@@ -1898,7 +1898,7 @@ td.nba-qt-faible{color:var(--danger)}
 @media (max-width:640px){ .nba-cl>span:first-child{width:100%} .nba-cn{width:100%!important;flex:1!important} }
 .nba-pari.st-poker .nba-pari-m{color:var(--perso)}
 .nba-form .nba-large{grid-column:1/-1}
-@media (max-width:640px){ .nba-form{grid-template-columns:1fr} .nba-maj{margin-left:0} .nba-pari-p{min-width:3.6rem} }
+@media (max-width:640px){ .nba-form>*{min-width:0} .ca-apercu:has(.ca-apercu-vide){aspect-ratio:auto;max-width:none;margin:0;min-height:3.4rem} .nba-maj{margin-left:0} .nba-pari-p{min-width:3.6rem} }
 /* ── 日本語 ────────────────────────────────────────────────────────────────
    Le japonais s'affiche avec les polices du systeme : Hiragino sur Mac, Yu
    Gothic sur Windows, Noto sur Android et Linux. Embarquer une fonte
@@ -3247,6 +3247,14 @@ body,body *{font-family:var(--font-body)}
 .menu-p{position:relative;flex:none}.menu-p>summary{list-style:none;cursor:pointer}.menu-p>summary::-webkit-details-marker{display:none}
 .menu-p>div{position:absolute;right:0;top:calc(100% + 0.35rem);z-index:40;min-width:12.5rem;display:flex;flex-direction:column;gap:0.15rem;padding:0.35rem;background:var(--surface);border:1px solid var(--border2);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,0.55)}
 .menu-p>div>button,.menu-p>div>a{display:flex;align-items:center;gap:0.5rem;width:100%;justify-content:flex-start;text-align:left;border:0!important;transform:none!important;clip-path:none!important;padding:0.6rem 0.7rem;font-size:0.82rem;border-radius:7px;white-space:nowrap}.menu-p>div>button:hover:not(:disabled){background:var(--surface2)}
+.menu-p.haut>div{top:auto;bottom:calc(100% + 0.35rem);right:auto;left:0}
+.m-plus{margin:0.2rem 0 0.85rem}.m-plus>summary{cursor:pointer;list-style:none;padding:0.45rem 0;font-size:0.78rem;color:var(--text-mid);border-top:1px solid var(--border)}.m-plus>summary::-webkit-details-marker{display:none}.m-plus>summary::before{content:'▸';display:inline-block;width:1.1em;color:var(--accent)}.m-plus[open]>summary::before{content:'▾'}.m-plus[open]>summary{margin-bottom:0.5rem}
+.fi-g{display:grid;grid-template-columns:1fr 1fr;gap:0 0.7rem}.fi-g>.field{grid-column:1/-1;min-width:0}.fi-g>.field.c{grid-column:auto}.fi-q[hidden]{display:none}
+.sb-tags:empty,.sb-retour,.sb-infos{display:none}.sb-icone{font-size:0.95rem;padding:0.15rem 0.45rem}
+@media (max-width:1100px){.sb-infos{display:block;flex:none;border-top:1px solid var(--border);padding:0 0.9rem}.sb-infos>summary{cursor:pointer;padding:0.6rem 0;font-size:0.74rem;color:var(--text-dim)}.sb-infos>div{max-height:38vh;overflow-y:auto;padding-bottom:0.8rem}}
+@media (max-width:760px){.sb-bar{padding:0.5rem 0.7rem}.sb-bar .sb-btn{font-family:inherit;font-size:0.76rem;letter-spacing:0;padding:0.4rem 0.6rem}.sb-retour{display:block;margin-right:auto}.sb-icone{order:2}.sb-bar .sb-title{order:3;flex:1 1 calc(100% - 4rem);min-width:0}.sb-len{order:4}.sb-foot-btn{font-size:0.76rem;padding:0.4rem 0.7rem}.sb-ord{font-size:0.72rem;padding:0.4rem 0}.sb-row{padding-top:0.45rem;padding-bottom:0.45rem}}
+.ca-fiche-img:has(.ca-apercu-vide) .ca-img-act>button:nth-of-type(3){display:none}.cat-row>*{flex:1 1 auto;min-width:0}
+.modal-footer>.btn-del{order:-1}
 .gl-plus{display:inline-flex}.gl-plus summary{list-style:none}.gl-plus summary::-webkit-details-marker{display:none}.gl-plus[open]{gap:0.4rem;flex-wrap:wrap}.gl-plus>div{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem}
 .gl-toolbar{display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap}
 .gl-filter-lbl{font-family:var(--font-mono);font-size:0.52rem;letter-spacing:0.18em;color:var(--text-mid);text-transform:uppercase;margin-right:0.4rem}
@@ -3434,6 +3442,10 @@ body,body *{font-family:var(--font-body)}
   .sante>span{flex-basis:100%}
   #pagemetrics .adp-hdr{flex-wrap:nowrap}#pagemetrics .adp-hdr>div:nth-child(2){display:none}
   .nba-wrap .jp-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:0.6rem 0.8rem}.nba-wrap .jp-kpi-v{font-size:1rem}.nba-wrap .jp-kpi-l{letter-spacing:0.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nba-wrap .jp-kpi-v small{display:block}
+  /* Les objectifs : le parent, puis ses enfants dessous, décalés ; l'arbre horizontal du PC ne tient pas ici. */
+  .gl-forest{align-items:stretch;overflow-x:visible;gap:0.7rem}.gl-node{flex-direction:column;align-items:stretch}.gl-node>.gl-link{display:none}.gl-forest .gl-card{width:auto}
+  .gl-subtree{padding:0.6rem 0 0 1.1rem;gap:0.6rem}.gl-subtree::before{left:0.35rem;right:auto;top:0;bottom:1.6rem}.gl-subtree:has(>.gl-node:only-child)::before{display:block}.gl-subtree>.gl-node::before{left:-0.75rem;right:auto;top:1.6rem;width:0.7rem}
+  .gl-wrap{padding-left:0.9rem;padding-right:0.9rem}.gl-toolbar .gl-search{flex:1 1 8rem;min-width:0;width:auto}
   #mesRanges,.jv-id,.nba-vues{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0}#mesRanges>*,.jv-id>*,.nba-vues>*{flex:none;white-space:nowrap}
   #sportHistory .fit-stats-table{min-width:0}#sportHistory th:nth-child(4),#sportHistory td:nth-child(4){display:none}
 
@@ -3546,17 +3558,17 @@ body,body *{font-family:var(--font-body)}
     <aside class="sb-side" id="sbSide">
       <div class="sb-side-top">
         <input type="search" id="sbSearch" class="sb-search" placeholder="Rechercher…  ( / )" autocomplete="off" oninput="setNoteSearch(this.value)">
-        <button class="sb-new" onclick="newNote(null)" title="Nouvelle note (N)">+</button>
       </div>
       <div class="sb-order" id="sbOrder"></div>
       <div class="sb-tags" id="sbTags"></div>
       <div class="sb-tree" id="sbTree"></div>
       <div class="sb-side-foot">
-        <button class="sb-foot-btn" onclick="openDailyNote()" title="Note du jour — boîte de réception">📆 Jour</button>
-        <button class="sb-foot-btn" onclick="openWeeklyNote()" title="Revue de la semaine et planification de la suivante">🗓 Sem</button>
-        <button class="sb-foot-btn" onclick="openMonthlyNote()" title="Revue du mois : ce qui a bougé, ce qui vient">🗒 Mois</button>
-        <button class="sb-foot-btn" onclick="openGraph()" title="Vue graphe des liens">◍ Graphe</button>
-        <button class="sb-foot-btn" onclick="exportNotesMarkdown()" title="Exporter toutes les notes en .md (ouvrable dans Obsidian)">⬇ .md</button>
+        <button class="sb-foot-btn" onclick="openDailyNote()" title="Note du jour — boîte de réception">📆 Note du jour</button>
+        <details class="menu-p haut"><summary class="sb-foot-btn" title="Revues, graphe, export" aria-label="Revues, graphe, export">⋯</summary><div>
+          <button class="btn-nav out" onclick="openWeeklyNote()" title="Revue de la semaine et planification de la suivante">🗓 Revue de la semaine</button>
+          <button class="btn-nav out" onclick="openMonthlyNote()" title="Ce qui a bougé, ce qui vient">🗒 Revue du mois</button>
+          <button class="btn-nav out" onclick="openGraph()" title="Les liens entre les notes">◍ Graphe des liens</button>
+          <button class="btn-nav out" onclick="exportNotesMarkdown()" title="Toutes les notes en .md, ouvrables dans Obsidian">⬇ Exporter tout</button></div></details>
         <span class="sb-count" id="sbCount"></span>
       </div>
     </aside>
@@ -3687,30 +3699,30 @@ body,body *{font-family:var(--font-body)}
           <option value="Autre">Autre</option>
         </select>
       </div>
-      <div class="field"><label>Échéance <span style="color:var(--text-dim);font-weight:400">→ horizon auto</span></label><input type="date" id="gfTarget"></div>
+      <div class="field"><label>Échéance</label><input type="date" id="gfTarget"></div>
     </div>
+    <div class="field"><label>Avance tout seul avec</label><select id="gfSrc" onchange="gfSource()"><option value="">— rien, je le règle moi-même —</option><option value="mesure">une mesure (poids, sommeil…)</option><option value="habitude">une habitude (nombre de fois)</option><option value="compte">un compte (épargne)</option><option value="epargne">l'argent mis de côté dans l'année</option><option value="seances">mes séances de sport</option><option value="jlpt">mon niveau de japonais</option><option value="enfants">ses sous-objectifs</option></select></div>
+    <div id="gfSrcCh"></div>
+    <div class="field" id="gfProgL"><label title="Ignorée dès qu'il y a des étapes">Progression (%)</label><input type="text" inputmode="numeric" id="gfProgress" placeholder="0"></div>
+    <details class="m-plus" id="gfPlus"><summary>Étapes, obstacle, récompense, icône, rattachement</summary>
+    <div class="field"><label>Description</label><input type="text" id="gfDesc" placeholder="Détail / pourquoi..." autocomplete="off"></div>
+    <div class="tk-qo"><div class="field"><label>Si… <span style="color:var(--text-dim);font-weight:400">ce qui risque de bloquer</span></label><input type="text" id="gfObstacle" placeholder="Je rentre fatigué du travail" autocomplete="off"></div>
+      <div class="field"><label>Alors… <span style="color:var(--text-dim);font-weight:400">ce que je fais à la place</span></label><input type="text" id="gfParade" placeholder="Je mets mes chaussures et je marche dix minutes" autocomplete="off"></div></div>
+    <div class="field"><label>Étapes <span class="hf-aide">— une par ligne, « [x] » si faite</span></label>
+      <textarea id="gfCheckpoints" class="fit-input" rows="5" style="width:100%" placeholder="[x] Première étape faite&#10;[ ] Étape suivante&#10;[ ] Dernière étape | récompense étape"></textarea></div>
+    <div class="tk-qo"><div class="field"><label>Récompense 🎁</label><input type="text" id="gfReward" placeholder="Ma récompense en atteignant l'objectif..." autocomplete="off"></div>
+    <div class="field"><label title="Négatif si l'objectif est un achat">Euros</label>
+      <input type="text" inputmode="decimal" id="gfEuro" placeholder="0" autocomplete="off"></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.7rem">
       <div class="field"><label>Rattaché à (parent)</label><select id="gfParent"><option value="">— Aucun (racine) —</option></select></div>
       <div class="field"><label>Statut</label><select id="gfStatus"><option value="active">En cours</option><option value="done">Atteint</option><option value="paused">En pause</option></select></div>
     </div>
-    <div class="field"><label>Description</label><input type="text" id="gfDesc" placeholder="Détail / pourquoi..." autocomplete="off"></div>
-    <div class="tk-qo"><div class="field"><label>Si… <span style="color:var(--text-dim);font-weight:400">ce qui risque de bloquer</span></label><input type="text" id="gfObstacle" placeholder="Je rentre fatigué du travail" autocomplete="off"></div>
-      <div class="field"><label>Alors… <span style="color:var(--text-dim);font-weight:400">ce que je fais à la place</span></label><input type="text" id="gfParade" placeholder="Je mets mes chaussures et je marche dix minutes" autocomplete="off"></div></div>
-    <div class="field"><label>Avance tout seul avec</label><select id="gfSrc" onchange="gfSource()"><option value="">— rien, je le règle moi-même —</option><option value="mesure">une mesure (poids, sommeil…)</option><option value="habitude">une habitude (nombre de fois)</option><option value="compte">un compte (épargne)</option><option value="epargne">l'argent mis de côté dans l'année</option><option value="seances">mes séances de sport</option><option value="jlpt">mon niveau de japonais</option><option value="enfants">ses sous-objectifs</option></select></div>
-    <div id="gfSrcCh"></div>
-    <div class="field"><label>Progression % <span style="color:var(--text-dim);font-weight:400">(ignoré si checkpoints ou suivi automatique)</span></label><input type="text" inputmode="numeric" id="gfProgress" placeholder="0"></div>
     <div class="field"><label>Icône</label><input type="hidden" id="gfIcon"><div class="gl-emoji-grid" id="gfEmojiGrid"></div></div>
-    <div class="field"><label>Récompense 🎁</label><input type="text" id="gfReward" placeholder="Ma récompense en atteignant l'objectif..." autocomplete="off"></div>
-    <div class="field"><label>Euro <span style="color:var(--text-dim);text-transform:none;letter-spacing:0">— négatif si l'objectif est un achat</span></label>
-      <input type="text" inputmode="decimal" id="gfEuro" placeholder="0" autocomplete="off"></div>
-    <div class="field"><label>Checkpoints <span style="color:var(--text-dim);font-weight:400">(un par ligne — coche en préfixant par [x])</span></label>
-      <textarea id="gfCheckpoints" class="fit-input" rows="5" style="width:100%" placeholder="[x] Première étape faite&#10;[ ] Étape suivante&#10;[ ] Dernière étape | récompense étape"></textarea></div>
-    <div style="display:flex;gap:0.5rem;justify-content:space-between;margin-top:0.5rem">
-      <button class="btn-nav out" id="gbtnDel" onclick="deleteGoal()" style="display:none;color:var(--danger);border-color:rgba(248,113,113,0.4)">Supprimer</button>
-      <div style="display:flex;gap:0.5rem;margin-left:auto">
-        <button class="btn-nav out" onclick="closeGoalModal()">Annuler</button>
-        <button class="btn-nav" onclick="saveGoal()">Enregistrer</button>
-      </div>
+    </details>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeGoalModal()">Annuler</button>
+      <button class="btn-del" id="gbtnDel" onclick="deleteGoal()" style="display:none">Supprimer</button>
+      <button class="btn-primary" onclick="saveGoal()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -3890,9 +3902,9 @@ body,body *{font-family:var(--font-body)}
       <div class="field"><label>Fin</label><input type="date" id="nbaSaisonFin"></div></div>
     <label class="nba-coche"><input type="checkbox" id="nbaSaisonProt"> Protection NBA de Winamax : un pari « vainqueur » est gagné si l'équipe a mené de 20 points, même battue</label>
     <div class="ca-aide">Les dates bornent aussi les statistiques lues chez ESPN.</div>
-    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.8rem">
-      <button class="btn-nav out" onclick="modalFerme('nbaSaisonModal')">Annuler</button>
-      <button class="btn-nav" onclick="nbaSaisonEnregistrer()">Enregistrer</button></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="modalFerme('nbaSaisonModal')">Annuler</button>
+      <button class="btn-primary" onclick="nbaSaisonEnregistrer()">Enregistrer</button></div>
   </div>
 </div>
 <div class="modal-bg" id="nbaPokerModal">
@@ -3903,10 +3915,10 @@ body,body *{font-family:var(--font-body)}
     <div class="field"><label>Montant gagné</label><input type="text" inputmode="decimal" id="nbaPkMontant" placeholder="ex : 12,50"></div>
     <div class="field"><label>Notes</label><input type="text" id="nbaPkNotes" placeholder="ex : Expresso gratuit"></div>
     <div class="ca-aide">Il va sur le compte Winamax, sans entrer dans les chiffres des paris.</div>
-    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.8rem">
-      <button class="btn-nav out" id="nbaPkSuppr" onclick="nbaPokerSupprimer()" style="margin-right:auto;color:var(--danger)">Supprimer</button>
-      <button class="btn-nav out" onclick="modalFerme('nbaPokerModal')">Annuler</button>
-      <button class="btn-nav" onclick="nbaPokerEnregistrer()">Enregistrer</button></div>
+    <div class="modal-footer">
+      <button class="btn-del" id="nbaPkSuppr" onclick="nbaPokerSupprimer()">Supprimer</button>
+      <button class="btn-secondary" onclick="modalFerme('nbaPokerModal')">Annuler</button>
+      <button class="btn-primary" onclick="nbaPokerEnregistrer()">Enregistrer</button></div>
   </div>
 </div>
 <div class="modal-bg" id="nbaPariModal">
@@ -3941,10 +3953,10 @@ body,body *{font-family:var(--font-body)}
       <div class="field nba-large"><label>Notes <span class="ca-aide">— pourquoi ce pari</span></label><input type="text" id="nbaPNotes"></div>
       <div class="nba-large ca-aide" id="nbaPConseil"></div>
     </div>
-    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.6rem">
-      <button class="btn-nav out" id="nbaPSuppr" onclick="nbaPariSupprimer()" style="margin-right:auto;color:var(--danger)">Supprimer</button>
-      <button class="btn-nav out" onclick="modalFerme('nbaPariModal')">Annuler</button>
-      <button class="btn-nav" onclick="nbaPariEnregistrer()">Enregistrer</button></div>
+    <div class="modal-footer">
+      <button class="btn-del" id="nbaPSuppr" onclick="nbaPariSupprimer()">Supprimer</button>
+      <button class="btn-secondary" onclick="modalFerme('nbaPariModal')">Annuler</button>
+      <button class="btn-primary" onclick="nbaPariEnregistrer()">Enregistrer</button></div>
   </div>
 </div>
 
@@ -4034,11 +4046,11 @@ body,body *{font-family:var(--font-body)}
           </div><datalist id="caOuListe"></datalist></div>
       </div>
     </div>
-    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.5rem">
-      <button class="btn-nav out" id="caSuppr" onclick="caSupprimer()" style="margin-right:auto;color:var(--danger)">Supprimer</button>
-      <button class="btn-nav out" onclick="caFermer()">Annuler</button>
-      <button class="btn-nav out" id="caSuivante" onclick="caEnregistrer(true)" title="Enregistrer, puis ouvrir une nouvelle fiche avec les mêmes étiquettes et la même langue">Enregistrer + suivante</button>
-      <button class="btn-nav" onclick="caEnregistrer()">Enregistrer</button>
+    <div class="modal-footer">
+      <button class="btn-del" id="caSuppr" onclick="caSupprimer()">Supprimer</button>
+      <button class="btn-secondary" onclick="caFermer()">Annuler</button>
+      <button class="btn-secondary" id="caSuivante" onclick="caEnregistrer(true)" title="Enregistrer, puis ouvrir une nouvelle fiche avec les mêmes étiquettes et la même langue">+ suivante</button>
+      <button class="btn-primary" onclick="caEnregistrer()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -4159,9 +4171,9 @@ body,body *{font-family:var(--font-body)}
       <textarea id="spfContent" class="fit-input" rows="9" placeholder="# Échauffement&#10;- 5 min vélo&#10;&#10;# Bloc principal&#10;- Développé couché **4×8**&#10;- Squat **4×6**&#10;..."></textarea>
     </div>
     <div class="field"><label>Activité bonus du jour</label><input type="text" id="spfBonus" class="fit-input" style="width:100%" placeholder="ex : Marche 8000 pas · Rameur 15 min · Étirements 10 min" autocomplete="off"></div>
-    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.5rem">
-      <button class="btn-nav out" onclick="closeSportPlanModal()">Annuler</button>
-      <button class="btn-nav" onclick="saveSportPlan()">Enregistrer</button>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeSportPlanModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveSportPlan()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -4471,10 +4483,7 @@ body,body *{font-family:var(--font-body)}
         <button type="button" class="mic-btn" id="micBtn" onclick="toggleDictation()" title="Dicter le titre">🎤</button>
       </div>
     </div>
-    <div class="field"><label>Projet</label>
-      <select id="fProj"></select>
-    </div>
-    <div class="field"><label>Colonne</label>
+    <div class="tk-qo"><div class="field"><label>Pour</label>
       <select id="fCol" onchange="syncDueFromCol()">
         <option value="BackLog">BackLog</option>
         <option value="Ce mois">Ce mois</option>
@@ -4482,6 +4491,10 @@ body,body *{font-family:var(--font-body)}
         <option value="Demain">Demain</option>
         <option value="Aujourd'hui">Aujourd'hui</option>
       </select>
+    </div>
+    <div class="field"><label>Échéance</label><input type="date" id="fDue" onchange="syncColFromDue()" oninput="syncColFromDue()"/></div></div>
+    <div class="field"><label>Projet</label>
+      <select id="fProj"></select>
     </div>
     <div class="field"><label>Importance</label>
       <div class="imp-row">
@@ -4492,9 +4505,9 @@ body,body *{font-family:var(--font-body)}
         <button class="imp-btn" data-v="5" onclick="setImp(5)">●●●●●</button>
       </div>
     </div>
-    <div class="field"><label>Date d'échéance</label><input type="date" id="fDue" onchange="syncColFromDue()" oninput="syncColFromDue()"/></div>
     <div class="tk-qo"><div class="field"><label>Quand</label><input type="text" id="fQuand" placeholder="18h, après le café…" autocomplete="off"/></div>
       <div class="field"><label>Où</label><input type="text" id="fOu" placeholder="Bureau, garage…" autocomplete="off"/></div></div>
+    <details class="m-plus" id="fPlus"><summary>Récurrence, attente, sous-tâches, notes</summary>
     <div class="field"><label>Récurrence</label>
       <select id="fRec">
         <option value="">Aucune</option>
@@ -4504,15 +4517,16 @@ body,body *{font-family:var(--font-body)}
         <option value="yearly">Tous les ans</option>
       </select>
     </div>
-    <div class="field"><label>En attente de <span style="color:var(--text-dim);text-transform:none;letter-spacing:0">— qui ou quoi bloque ? vide = rien ne bloque</span></label>
-      <input type="text" id="fBlock" placeholder="Ex : retour de M. Renard, validation DSI…" autocomplete="off"/></div>
-    <div class="field"><label>Sous-tâches <span style="color:var(--text-dim);text-transform:none;letter-spacing:0">— une par ligne, « [x] » si faite</span></label>
+    <div class="field"><label title="Vide : rien ne bloque">En attente de</label>
+      <input type="text" id="fBlock" placeholder="Retour de M. Renard, validation…" autocomplete="off"/></div>
+    <div class="field"><label>Sous-tâches <span class="hf-aide">— une par ligne, « [x] » si faite</span></label>
       <textarea id="fCheck" placeholder="[ ] Première étape&#10;[x] Étape déjà faite"></textarea></div>
-    <div class="field"><label>Notes <span style="color:var(--text-dim);text-transform:none;letter-spacing:0">— **gras**, *italique*, #tag et <span style="color:var(--accent)">[[lien vers une note]]</span> sont reconnus</span></label><textarea id="fNotes" placeholder="Notes optionnelles… &#10;Prépare [[Entretien Dupont]] · #urgent"></textarea></div>
+    <div class="field"><label>Notes</label><textarea id="fNotes" title="**gras**, *italique*, #tag et [[lien vers une note]] sont reconnus" placeholder="**gras**, #tag, [[lien vers une note]]…"></textarea></div>
+    </details>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeModal()">Annuler</button>
       <button class="btn-del" id="btnDel" style="display:none" onclick="deleteTask()">Supprimer</button>
-      <button class="btn-secondary" id="btnFocus" style="display:none" onclick="const i=document.getElementById('fId').value;closeModal();openFocus(i)">▶ Focus</button>
+      <button class="btn-secondary" id="btnFocus" style="display:none" onclick="const i=document.getElementById('fId').value;closeModal();openFocus(i)" title="Se concentrer sur cette tâche, minuteur en main" aria-label="Focus">▶</button>
       <button class="btn-primary" onclick="saveTask()">Enregistrer</button>
     </div>
   </div>
@@ -4525,15 +4539,16 @@ body,body *{font-family:var(--font-body)}
     <button class="modal-close" onclick="closeHabitModal()">✕</button>
     <input type="hidden" id="hfId">
     <div class="field"><label>Titre</label><input type="text" id="hfTitle" placeholder="Ex: Méditation 10 min..." autocomplete="off"/></div>
-    <div class="field"><label>Fréquence</label>
+    <div class="tk-qo"><div class="field"><label>Fréquence</label>
       <select id="hfFreq"></select>
-    </div>
-    <div class="field"><label>Catégorie</label>
-      <div class="cat-row" id="catRow"></div>
     </div>
     <div class="field"><label>Récompense (€)</label>
       <input type="text" inputmode="decimal" id="hfReward" placeholder="Ex: 2,00"/>
+    </div></div>
+    <div class="field"><label>Catégorie</label>
+      <div class="cat-row" id="catRow"></div>
     </div>
+    <details class="m-plus" id="hfPlus"><summary>Version minimale, moment de la journée</summary>
     <div class="field"><label>Version minimale <span class="hf-aide">— les jours difficiles, la faire suffit (case « Mini »)</span></label>
       <input type="text" id="hfMini" placeholder="Ex: 10 cartes, 2 pages, 3 minutes" autocomplete="off"/>
     </div>
@@ -4541,6 +4556,7 @@ body,body *{font-family:var(--font-body)}
       <div class="hf-quand"><select id="hfMoment"><option value="">—</option></select>
         <input type="text" id="hfDecl" placeholder="Ex: après le café, dans le métro" autocomplete="off"/></div>
     </div>
+    </details>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeHabitModal()">Annuler</button>
       <button class="btn-del" id="hbtnDel" style="display:none" onclick="deleteHabit()">Supprimer</button>
@@ -8591,6 +8607,7 @@ function openHabitModal(id) {
     hm.value=sysQuand(h.id).m||''; document.getElementById('hfDecl').value=sysQuand(h.id).t||'';
   }
 
+  plusVolet('hfPlus','hfMini','hfMoment','hfDecl');
   modalOuvre('habitModal');
   setTimeout(() => { const i = document.getElementById('hfTitle'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }, 70);
 }
@@ -8995,6 +9012,7 @@ function openModal(id, prefill, proj){
     document.getElementById('modalTitle').textContent='ÉDITER LA TÂCHE';
   }
   if(prefill)document.getElementById('fTitle').value=prefill;
+  plusVolet('fPlus','fRec','fBlock','fCheck','fNotes');
   modalOuvre('taskModal');
   setTimeout(()=>{const inp=document.getElementById('fTitle');
     // Le focus est différé : entre-temps, un autre formulaire a pu remplacer
@@ -10160,9 +10178,7 @@ function updateHStats(){
      +(curPage==='board'?kpi('ACTIVES',tasks.length,'var(--text-dim)'):'');
   } else if(curPage==='brain'){
     const orph=notes.filter(n=>!noteOutLinks(n).length&&!noteBacklinks(n).length).length;
-    h=kpi('NOTES',notes.length,'',"switchPage('brain')",'Ouvrir les notes')
-     +(orph?kpi('ORPHELINES',orph,'var(--warn)',"showOrphans()",'Voir le graphe des notes non reliées'):'')
-     +kpi('TAGS',allNoteTags().length,'var(--accent)');
+    h=(orph?kpi('ORPHELINES',orph,'var(--warn)',"showOrphans()",'Voir le graphe des notes non reliées'):'');
   } else if(!['review','seance','sport','nba','adp'].includes(curPage)){
     const atteints=goals.filter(g=>g.status==='done'||goalProgress(g)>=100).length;
     const c=cagnotte();
@@ -10193,7 +10209,8 @@ function updateHStats(){
 async function renderBrain(){
   if(accessToken&&!notesLoaded){showLoad(true);try{await loadNotes();}catch(e){}showLoad(false);}
   else { try{ await refreshNotesIfStale(); }catch(e){} }
-  if(!noteCurId||!noteById(noteCurId)){
+  const choisie=!!noteById(noteCurId);
+  if(!choisie){
     const first=notes.slice().sort(noteSort)[0];
     noteCurId=first?first.id:null;
     // Sélectionner une note sans poser sa référence anti-conflit laissait celle
@@ -10204,6 +10221,8 @@ async function renderBrain(){
     noteTakeBase(noteById(noteCurId));
   }
   renderNoteTree();renderNoteMain();renderNoteMeta();
+  if(!choisie)noteListe(true);             // personne n'a demandé cette note-là : d'abord la liste
+  updateHStats();
 }
 // Les epinglees restent en tete quel que soit le tri choisi.
 const noteSort=(a,b)=>{
@@ -10226,10 +10245,10 @@ function renderNoteTree(){
   // pastilles de tags
   document.getElementById('sbTags').innerHTML=allNoteTags().slice(0,24).map(([t,c])=>
     `<button class="sb-tag${noteTag===t?' active':''}" onclick="setNoteTag('${t.replace(/'/g,"\\'")}')">#${tdEsc(t)} ${c}</button>`).join('')
-    ||'<span class="sb-none">Aucun tag</span>';
+;
   document.getElementById('sbOrder').innerHTML=NOTE_ORDERS.map(([v,l])=>
     `<button class="sb-ord${noteOrder===v?' active':''}" onclick="setNoteOrder('${v}')">${l}</button>`).join('');
-  if(!notes.length){ el.innerHTML='<div class="sb-none" style="padding:0.6rem">Aucune note. Crée la première avec +</div>'; return; }
+  if(!notes.length){ el.innerHTML='<div class="sb-none" style="padding:0.6rem">Aucune note. Crée la première avec « + NOTE ».</div>'; return; }
   // une recherche affiche des resultats classes avec extraits, pas un arbre elague
   if(noteSearch.trim()){ renderSearchResults(el); return; }
 
@@ -10276,6 +10295,8 @@ function sbCaretGarder(){
   if(!ta||!sbEditNote)return;
   sbCaret.set(sbEditNote,{a:ta.selectionStart,z:ta.selectionEnd,h:ta.scrollTop});
 }
+// Sur téléphone, la liste OU la note : « ‹ Toutes les notes » ramène à la liste.
+const noteListe=oui=>document.querySelector('.sb-layout').classList.toggle('show-side',oui);
 function renderNoteMain(){
   sbCaretGarder();                         // le champ va disparaitre : on note ou en etait le curseur
   const el=document.getElementById('sbMain');
@@ -10285,22 +10306,25 @@ function renderNoteMain(){
   const ttl=document.getElementById('sbTitle');
   const gardeTitre=ttl&&sbMainNote===noteCurId&&document.activeElement===ttl
     ?{a:ttl.selectionStart,z:ttl.selectionEnd}:null;
+  if(n&&sbMainNote!==noteCurId)noteListe(false);
   sbMainNote=noteCurId;
   if(!n){ el.innerHTML='<div class="sb-empty"><div>Aucune note sélectionnée</div><button class="sb-btn" onclick="newNote(null)">+ Créer une note</button></div>'; return; }
   el.innerHTML=`
     <div class="sb-bar">
-      <button class="sb-btn" onclick="pickNoteIcon()" title="Changer l'icône" style="font-size:0.95rem;padding:0.15rem 0.45rem">${n.icon||'📄'}</button>
+      <button class="sb-btn sb-retour" onclick="noteListe(true)">‹ Toutes les notes</button>
+      <button class="sb-btn sb-icone" onclick="pickNoteIcon()" title="Changer l'icône">${n.icon||'📄'}</button>
       <input class="sb-title" id="sbTitle" value="${tdEsc(n.title)}" oninput="onNoteTitle(this.value)" placeholder="Titre de la note">
-      <button class="sb-btn${noteMode==='read'?' on':''}" onclick="setNoteMode('read')">Lecture</button>
-      <button class="sb-btn${noteMode==='edit'?' on':''}" onclick="setNoteMode('edit')">Écrire</button>
-      <button class="sb-btn${n.pinned?' on':''}" onclick="toggleNotePin()" title="Épingler">★</button>
-      <button class="sb-btn" onclick="newNote('${n.id}')" title="Créer une note enfant">+ Enfant</button>
-      <button class="sb-btn" onclick="pickAttachment()" title="Joindre une image ou un fichier">📎 Joindre</button>
-      <button class="sb-btn" onclick="openHist()" title="Versions antérieures">Historique</button>
-      <button class="sb-btn danger" onclick="deleteNote()">Supprimer</button>
+      <button class="sb-btn on" onclick="setNoteMode('${noteMode==='read'?'edit':'read'}')">${noteMode==='read'?'✎ Écrire':'✓ Lire'}</button>
+      <button class="sb-btn${n.pinned?' on':''}" onclick="toggleNotePin()" title="Épingler" aria-label="Épingler">★</button>
+      <details class="menu-p"><summary class="sb-btn" title="Joindre, historique, supprimer…" aria-label="Autres gestes">⋯</summary><div>
+        <button class="btn-nav out" onclick="newNote('${n.id}')">+ Note enfant</button>
+        <button class="btn-nav out" onclick="pickAttachment()">📎 Joindre une image, un fichier</button>
+        <button class="btn-nav out" onclick="openHist()">↶ Versions antérieures</button>
+        <button class="btn-nav out" style="color:var(--danger)" onclick="deleteNote()">Supprimer</button></div></details>
       <span class="sb-len" id="sbLen"></span>
     </div>
-    <div class="sb-body" id="sbBody"></div>`;
+    <div class="sb-body" id="sbBody"></div>
+    <details class="sb-infos"><summary>Liens et infos</summary><div id="sbInfosB">${(document.getElementById('sbMeta')||{}).innerHTML||''}</div></details>`;
   if(gardeTitre){
     const t2=document.getElementById('sbTitle'), max=t2.value.length;
     t2.focus(); t2.setSelectionRange(Math.min(gardeTitre.a,max),Math.min(gardeTitre.z,max));
@@ -10356,19 +10380,17 @@ function renderNoteMeta(){
     (homonymes.length>1?`<div class="sb-dup">⚠ ${homonymes.length} notes portent ce titre.
       Les liens <code>[[${tdEsc(n.title)}]]</code> pointent tous vers une seule d'entre elles.
       <button class="adp-act" onclick="openNote('${homonymes.find(x=>x.id!==n.id).id}')">Voir l'autre</button></div>`:'')+
-    `<div class="sb-mt">Rétroliens ${back.length?`(${back.length})`:''}</div>`+
-    (back.length?back.map(o=>lk(o.title)).join(''):'<div class="sb-none">Aucune note ne pointe ici.</div>')+
-    `<div class="sb-mt">Liens sortants ${outs.length?`(${outs.length})`:''}</div>`+
-    (outs.length?outs.map(t=>lk(t,noteByTitle(t)?(noteTitreDouble(t)?'⚠ titre en double':''):'note à créer')).join(''):'<div class="sb-none">Aucun lien.</div>')+
+    (back.length?`<div class="sb-mt">Pointent ici (${back.length})</div>`+back.map(o=>lk(o.title)).join(''):'')+
+    (outs.length?`<div class="sb-mt">Liens sortants (${outs.length})</div>`+outs.map(t=>lk(t,noteByTitle(t)?(noteTitreDouble(t)?'⚠ titre en double':''):'note à créer')).join(''):'')+
     (()=>{const um=noteUnlinked(n);return um.length?`<div class="sb-mt">Mentions non liées (${um.length})</div>`+
       um.slice(0,8).map(o=>`<div class="sb-um"><span class="sb-lk" onclick="openNote('${o.id}')">${tdEsc(o.title)}</span>
         <button class="sb-umb" onclick="linkMention('${o.id}')" title="Transformer la mention en lien">lier</button></div>`).join(''):'';})()+
-    `<div class="sb-mt">Tags</div>`+
-    (tags.length?`<div class="sb-tags" style="padding:0;border:none;max-height:none">${tags.map(t=>
+    (tags.length?`<div class="sb-mt">Tags</div><div class="sb-tags" style="padding:0;border:none;max-height:none">${tags.map(t=>
       `<button class="sb-tag${noteTag===t?' active':''}" onclick="setNoteTag('${t.replace(/'/g,"\\'")}')">#${tdEsc(t)}</button>`).join('')}</div>`
-      :'<div class="sb-none">Aucun tag.</div>')+
+      :'')+
     `<div class="sb-mt">Informations</div>
      <div class="sb-none">Créée le ${n.created_at||'—'}<br>Modifiée le ${n.updated_at||'—'}<br>${(n.content||'').trim().split(/\s+/).filter(Boolean).length} mots</div>`;
+  const b=document.getElementById('sbInfosB'); if(b)b.innerHTML=el.innerHTML;
 }
 
 
@@ -11585,6 +11607,7 @@ function pickNoteIcon(){
   });
 }
 function openNote(id){
+  noteListe(false);
   if(noteCurId===id)return;
   clearTimeout(noteSaveTimer);
   const prev=noteById(noteCurId);
@@ -13041,10 +13064,11 @@ const FICHES={
     champs:[['titre','Nom','texte','Passeport, assurance auto…'],['type','Type','choix',['Identité','Assurance','Véhicule','Logement','Abonnement','Banque','Santé','Impôts','Garantie','Autre'].map(x=>[x,x])],
       ['echeance','Échéance','date'],['preavis','Me prévenir','choix',JOURS_AV,'30'],['tous','Se renouvelle','choix',[['','non'],['1','tous les mois'],['3','tous les trois mois'],['12','tous les ans'],['24','tous les deux ans'],['60','tous les cinq ans'],['120','tous les dix ans']]],
       ['reference','Référence','texte','Numéro de contrat, de dossier…'],['lieu','Où il est rangé','texte','Classeur bleu, Drive…'],['montant','Montant (€)','nombre'],['notes','Notes','long']],
+    plus:['reference','lieu','montant','notes'], plusDit:'Référence, rangement, montant, notes',
     tri:(a,b)=>(a.echeance||'9').localeCompare(b.echeance||'9'),
     ligne(x){ const e=x.echeance?dayDiff(x.echeance):null, av=+x.preavis||30; return {titre:x.titre,sous:[x.type,x.lieu,x.montant?`${x.montant} €`:'',x.reference].filter(Boolean).join(' · '),
       badge:e==null?['','sans date']:e<0?['ko',`dépassé de ${-e} j`]:[e<=7?'ko':e<=av?'att':'',e===0?'aujourd\'hui':jvDateFr(x.echeance,td())],
-      gestes:[...(x.tous?[['↻ Renouvelé','renouveler']]:[]),...(x.echeance&&!tasks.some(t=>t.title===ficheTacheTitre(x))?[['＋ Tâche','tache']]:[])]}; }},
+      gestes:e==null||e>av?[]:[...(x.tous?[['↻ Renouvelé','renouveler']]:[]),...(x.echeance&&!tasks.some(t=>t.title===ficheTacheTitre(x))?[['＋ Tâche','tache']]:[])]}; }},
   proches:{titre:'Proches',un:'proche',genre:'',vide:'Les anniversaires, les idées de cadeau notées au vol, et depuis quand vous ne vous êtes pas parlé.',
     T:tableau('proches','Proches',['id','nom','lien','anniversaire','cadence','dernier','idees','notes','statut','updated_at']),
     champs:[['nom','Prénom ou nom','texte'],['lien','Lien','choix',[['Famille','Famille'],['Ami','Ami·e'],['Autre','Autre']]],['anniversaire','Anniversaire','anniv','14/03 ou 14/03/1985'],
@@ -13083,6 +13107,7 @@ function renderFiches(k){
   const F=FICHES[k], el=document.getElementById('fi_'+k); if(!el)return; const q=voNorm(ficheFiltre[k]||'');
   const l=F.T.lignes.filter(x=>!q||voNorm(Object.values(x).join(' ')).includes(q)).sort(F.tri), tete=F.tete?F.tete(F.T.lignes):'';
   if(!el.firstChild)el.innerHTML=`<div class="fi-h"><h2>${F.titre}</h2><input type="search" class="fi-q" placeholder="Chercher" aria-label="Chercher" oninput="ficheFiltre['${k}']=this.value;renderFiches('${k}')"><button class="btn-nav" onclick="openFiche('${k}')">＋ ${F.un[0].toUpperCase()+F.un.slice(1)}</button></div><div class="fi-l"></div>`;
+  el.querySelector('.fi-q').hidden=F.T.lignes.length<6&&!q;   // chercher parmi trois lignes ne sert à rien
   el.lastChild.innerHTML=(tete?`<div class="fi-t">${tete}</div>`:'')+(l.length?l.map(x=>{ const v=F.ligne(x);
     return `<div class="fi-r"><button class="fi-m" onclick="openFiche('${k}','${tdEsc(x.id)}')"><b>${tdEsc(v.titre)}</b><span>${tdEsc(v.sous)}</span></button>
       ${v.badge?`<span class="fi-b ${v.badge[0]}">${tdEsc(v.badge[1])}</span>`:''}${v.gestes.map(([t,g])=>`<button class="clo-b" onclick="ficheGeste('${k}','${tdEsc(x.id)}','${g}')">${t}</button>`).join('')}</div>`; }).join(''):`<div class="fi-v">${q?'Rien ne correspond.':F.vide}</div>`);
@@ -13102,12 +13127,14 @@ const ficheChamps=()=>{ const F=FICHES[ficheCur.k]; return [...F.champs,...(F.re
 function openFiche(k,id){
   const F=FICHES[k], x=id?{...F.T.trouver(id)}:{}; if(id&&!x.id)return; ficheCur={k,x};
   document.getElementById('fiTitre').textContent=(id?'':'Nouve'+(F.genre==='e'?'lle ':'au ')) .toUpperCase()+F.un.toUpperCase();
-  document.getElementById('fiCorps').innerHTML=ficheChamps().map(([c,l,t,a,def])=>{ let v=x[c]; if(v==null)v=!id&&def?(typeof def==='function'?def():def):''; const i=`id="fi_c_${c}"`;
-    return `<div class="field"><label for="fi_c_${c}">${l}</label>${
+  const court=t=>/^(choix|date|nombre|anniv)$/.test(t), rendre=([c,l,t,a,def])=>{ let v=x[c]; if(v==null)v=!id&&def?(typeof def==='function'?def():def):''; const i=`id="fi_c_${c}"`;
+    return `<div class="field${court(t)?' c':''}"><label for="fi_c_${c}">${l}</label>${
       t==='choix'?`<select ${i}>${a.map(([o,n])=>`<option value="${tdEsc(o)}"${String(v)===o?' selected':''}>${tdEsc(n)}</option>`).join('')}</select>`
       :t==='long'?`<textarea ${i} rows="3" placeholder="${tdEsc(a||'')}">${tdEsc(v)}</textarea>`
       :t==='date'?`<input type="date" ${i} value="${tdEsc(v)}">`
-      :`<input type="text" ${i}${t==='nombre'?' inputmode="decimal"':''} placeholder="${tdEsc(a||'')}" autocomplete="off" value="${tdEsc(t==='anniv'?annivEcrire(v):v)}">`}</div>`; }).join('');
+      :`<input type="text" ${i}${t==='nombre'?' inputmode="decimal"':''} placeholder="${tdEsc(a||'')}" autocomplete="off" value="${tdEsc(t==='anniv'?annivEcrire(v):v)}">`}</div>`; };
+  const tous=ficheChamps(), pl=F.plus||[], bloc=l=>`<div class="fi-g">${l.map(rendre).join('')}</div>`;
+  document.getElementById('fiCorps').innerHTML=bloc(tous.filter(([c])=>!pl.includes(c)))+(pl.length?`<details class="m-plus"${pl.some(c=>x[c])?' open':''}><summary>${F.plusDit}</summary>${bloc(tous.filter(([c])=>pl.includes(c)))}</details>`:'');
   document.getElementById('fiDel').style.display=id?'':'none';
   modalOuvre('fiModal'); if(!id)setTimeout(()=>{ const e=document.querySelector('#fiCorps input,#fiCorps textarea'); if(e)e.focus(); },70);
 }
@@ -13119,7 +13146,7 @@ async function saveFiche(){
     if(t==='nombre'&&v){ v=nbFr(v,NaN); if(isNaN(v)){ faute=[e,l+' : un nombre est attendu']; v=''; } v=String(v); }
     x[c]=v; });
   const [c0]=champs[0]; if(!x[c0])faute=[document.getElementById('fi_c_'+c0),F.manque||'Il manque le nom'];
-  if(faute){ toast(faute[1],'err'); faute[0].focus(); return; }
+  if(faute){ toast(faute[1],'err'); const d=faute[0].closest('details'); if(d)d.open=true; faute[0].focus(); return; }
   F.T.entete.forEach(h=>{ if(x[h]==null)x[h]=''; });
   if(!x.id){ x.id=String(uid()); if('date' in x)x.date=td(); }
   x.statut='actif'; closeFiche(); const p=F.T.mettre(x); renderFiches(k); renderSignals();
@@ -13172,7 +13199,7 @@ async function goalSourcesMaj(){
 async function goalComptesCharger(){ if(!finLoaded&&accessToken&&goals.some(g=>['compte','epargne'].includes((goalSource(g)||{}).t))){ await loadFinancesData(); await goalSourcesMaj(); if(curPage==='objectifs')renderObjectifs(); } }
 // Le formulaire : le choix de la source, puis ses bornes.
 function gfSource(s){
-  s=s||{}; const t=document.getElementById('gfSrc').value, el=document.getElementById('gfSrcCh'); if(!t){ el.innerHTML=''; return; }
+  s=s||{}; const t=document.getElementById('gfSrc').value, el=document.getElementById('gfSrcCh'); document.getElementById('gfProgL').hidden=!!t; if(!t){ el.innerHTML=''; return; }
   const num=(id,l,v)=>`<div class="field"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v==null?'':String(v).replace('.',',')}" autocomplete="off"></div>`;
   const opt=(l,v)=>`<select id="gfSrcK" onchange="gfSourceDefaut()">${l.map(([a,b])=>`<option value="${tdEsc(a)}"${String(v)===String(a)?' selected':''}>${tdEsc(b)}</option>`).join('')}</select>`;
   if(t==='enfants'){ el.innerHTML='<div class="gl-src">Son avancement est la moyenne de ses sous-objectifs.</div>'; return; }
@@ -21801,6 +21828,7 @@ function openGoalModal(id,parentId){
   document.getElementById('gfEuro').value=g&&g.reward_eur?g.reward_eur:'';
   document.getElementById('gfCheckpoints').value=g?goalCheckpointsToText(goalCheckpoints(g)):'';
   const src=goalSource(g); document.getElementById('gfSrc').value=src?src.t:''; gfSource(src);
+  plusVolet('gfPlus','gfDesc','gfObstacle','gfParade','gfReward','gfEuro','gfCheckpoints',g&&g.parent_id?'gfParent':'',g&&g.status!=='active'?'gfStatus':'');
   document.getElementById('gbtnDel').style.display=g?'block':'none';
   document.getElementById('goalModalTitle').textContent=g?"ÉDITER L'OBJECTIF":(pp?'NOUVEL OBJECTIF ENFANT':'NOUVEL OBJECTIF');
   modalOuvre('goalModal');
@@ -30796,6 +30824,8 @@ const pageSearchInput=()=>[...document.querySelectorAll('#page'+curPage+' input[
 // Un menu « ⋯ » : <details class="menu-p">. Il se ferme quand on clique ailleurs, ou une fois le choix fait.
 document.addEventListener('click',e=>document.querySelectorAll('details.menu-p[open]').forEach(d=>{ if(!d.contains(e.target)||e.target.closest('.menu-p>div button,.menu-p>div a'))d.open=false; }));
 const menuPlus=(titre,corps,cls='')=>`<details class="menu-p ${cls}"><summary class="btn-nav out" title="${titre}" aria-label="${titre}">⋯</summary><div>${corps}</div></details>`;
+// Le volet « plus » d'une fenêtre de saisie : ouvert d'office dès qu'un de ses champs est rempli.
+function plusVolet(id,...champs){ document.getElementById(id).open=champs.some(c=>c&&!/^0?$/.test(String(document.getElementById(c).value).trim())); }
 function focusPageSearch(){ const el=pageSearchInput(); if(el){ el.focus(); el.select(); }else openCmd(); }
 
 document.addEventListener('keydown',e=>{
