@@ -359,7 +359,7 @@ const g8=await p.evaluate(async()=>{
   caOu=''; caRecherche=''; caEtatFiltre=''; caTabTri={col:'prix',dir:-1};
   caGrouper('tableau');
   out.dabord=document.querySelectorAll('.ca-tab tbody tr').length;
-  await attendre(150);
+  for(let i=0;i<40&&document.querySelectorAll('.ca-tab tbody tr').length<230;i++)await attendre(50);
   out.ensuite=document.querySelectorAll('.ca-tab tbody tr').length;
   out.ordre=[...document.querySelectorAll('.ca-tab tbody tr')].slice(58,62).map(t=>t.dataset.k).join();
   out.pied=document.getElementById('caTabPied').textContent.replace(/\s+/g,' ').trim().slice(0,10);

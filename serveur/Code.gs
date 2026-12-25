@@ -230,11 +230,11 @@ function mdHtml(t){ return String(t).split('\n').map(l=>{ let x=html(l);
     .replace(/(^|[\s(«"'])\*([^\s*](?:[^*]*[^\s*])?)\*(?=$|[\s).,;:!?»"'])/g,'$1<i>$2</i>').replace(/(^|[\s(«"'])_([^\s_](?:[^_]*[^\s_])?)_(?=$|[\s).,;:!?»"'])/g,'$1<i>$2</i>');
   return titre?`<b>${x}</b>`:x; }).filter(l=>l!==null).join('\n'); }
 const mdNu=t=>String(t).replace(/^\s*#{1,6}\s+/gm,'').replace(/\*\*/g,'').replace(/^(\s*)[-*+]\s+/gm,'$1• ');
-function dire(texte,boutons,md){
+function dire(texte,boutons,md){ boutons=(boutons||[]).filter(l=>l&&l.length);      // plus rien à proposer sur une ligne : elle ne part pas
   const chat=prop('TELEGRAM_CHAT'); if(!chat)throw new Error('Telegram n\'est pas encore relié (envoie /start et le code au bot)');
   const parts=[]; let t=String(texte); while(t.length>3900){ let k=t.lastIndexOf('\n',3900); if(k<1000)k=3900; parts.push(t.slice(0,k)); t=t.slice(k); } parts.push(t);
   parts.forEach((x,i)=>{ const c={chat_id:chat,text:md===true?mdHtml(x):x,disable_web_page_preview:true,parse_mode:'HTML'};
-    if(i===parts.length-1&&boutons&&boutons.length)c.reply_markup={inline_keyboard:boutons};
+    if(i===parts.length-1&&boutons.length)c.reply_markup={inline_keyboard:boutons};
     if(c.reply_markup){ const l=boutons.map(k=>/^✓ \d+\. /.test(k[0].text)&&k[0].callback_data.slice(2)).filter(Boolean); if(l.length)poser('liste',JSON.stringify({ids:l,le:Date.now()})); }
     try{ tg('sendMessage',c); }catch(e){ if(!md||!/pars|entit/i.test(e.message))throw e; delete c.parse_mode; c.text=md===2?x.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):mdNu(x); tg('sendMessage',c); } }); }   // mise en forme refusée : le texte nu, plutôt que rien
 const SV_AIDE=`Écris-moi comme à quelqu'un. Tu n'as pas à préciser à qui tu parles ni quelle commande utiliser.
@@ -1154,7 +1154,7 @@ function modeInstantane(){
 function verifier(){ const i=tg('getWebhookInfo',{}), mal=prop('mode')==='instantane'&&(i.last_error_message||i.pending_update_count>3);
   if(mal){ tg('deleteWebhook',{}); poser('mode',null); reveil(1); } const t=etatTexte().replace(/<[^>]+>/g,'')+(mal?`\nTelegram a refusé le mode instantané (${i.last_error_message||'messages en attente'}) : retour à la relève chaque minute.`:''); console.log(t); return t; }
 function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_ops').filter(o=>o.etat==='').length;
-  return [`<b>État</b>`,`Sauvegarde : ${s?(s.ok?`${html(jvDateFr(s.date,aujourdhui()))} à ${s.heure}, relue`:'échec — '+html(s.erreur)):'pas encore'}`,`En attente de l'appli : ${a}`,`Assistant : ${prop('CLAUDE_URL')?'branché':'pas branché'}`,`Mode : ${prop('mode')==='instantane'?'instantané':'relève chaque minute'}`,...(prop('aRefaire')?[`Messages à reprendre : ${jsonDe(prop('aRefaire'),[]).length}`]:[]),`Version du serveur : ${SV_VERSION}${maj().web==='0'||+maj().web&&maj().web!==SV_VERSION?' (application web à redéployer)':''}`].join('\n'); }
+  return [`<b>État</b>`,`Sauvegarde : ${s?(s.ok?`${html(jvDateFr(s.date,aujourdhui()))}${s.heure?' à '+s.heure:''}, relue`:'échec — '+html(s.erreur)):'pas encore'}`,`En attente de l'appli : ${a}`,`Assistant : ${prop('CLAUDE_URL')?'branché':'pas branché'}`,`Mode : ${prop('mode')==='instantane'?'instantané':'relève chaque minute'}`,...(prop('aRefaire')?[`Messages à reprendre : ${jsonDe(prop('aRefaire'),[]).length}`]:[]),`Version du serveur : ${SV_VERSION}${maj().web==='0'||+maj().web&&maj().web!==SV_VERSION?' (application web à redéployer)':''}`].join('\n'); }
 
 // ── Bloc commun à l'appli et au serveur (copié tel quel dans les deux ; tests/serveur.js vérifie qu'ils sont identiques) ──
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en

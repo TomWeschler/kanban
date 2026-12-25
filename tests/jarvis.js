@@ -79,7 +79,7 @@ chk('un seul message résume',(await p.evaluate(()=>TO.filter(x=>/^Jarvis/.test(
 // 2. Une phrase
 await p.evaluate(()=>switchPage('today')); await attendre(400);
 await p.fill('#capIn','réserver le train samedi 9h30 !! @gare'); const ap=await p.textContent('#capAp');
-chk('l\'aperçu dit ce qui sera rangé',/Réserver le train/.test(ap)&&/samedi/.test(ap)&&/9h30/.test(ap)&&/gare/.test(ap)&&/importance 4/.test(ap),ap);
+chk('l\'aperçu dit ce qui sera rangé',/Réserver le train/.test(ap)&&/samedi|demain|aujourd'hui/.test(ap)&&/9h30/.test(ap)&&/gare/.test(ap)&&/importance 4/.test(ap),ap);
 await p.press('#capIn','Enter'); await attendre(1100);
 { const l=F('tasks').find(x=>x[1]==='Réserver le train')||[]; chk('Entrée crée la tâche et vide la ligne',l[13]==='09:30'&&l[14]==='gare'&&l[3]==='4'&&(await p.inputValue('#capIn'))==='',l); }
 await p.fill('#capIn','poids 81,9'); await p.press('#capIn','Enter'); await attendre(300); chk('« poids 81,9 » est une mesure',await p.evaluate(()=>mesVals.some(v=>v.value===81.9)));

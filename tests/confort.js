@@ -48,7 +48,8 @@ await p.keyboard.press('2'); chk('Sport s\'ouvre sur la séance',await p.evaluat
 // 2. Le mode discret
 await p.evaluate(()=>switchPage('finances')); await attendre(200); await p.keyboard.press('d'); await attendre(250);
 chk('D quitte une page privée',await p.evaluate(()=>curPage==='board'&&discretOn)); chk('il ne reste que Jour',await onglets()==='JOUR*',await onglets()); chk('...sans Habitudes ni Jarvis',await sous()==="BoardAujourd'hui",await sous()); await p.evaluate(()=>switchPage('today')); await attendre(200);
-let tx=await p.evaluate(()=>document.body.innerText); chk('ni tâche perso, ni habitude, ni montant à l\'écran',/Préparer le comité/.test(tx)&&!/médecin|Impôts personnels|Lire|CAGNOTTE/i.test(tx),tx.slice(0,400));
+let tx=await p.evaluate(()=>document.body.innerText); // Un week-end ou un jour férié, la tâche du travail attend, et la page le dit.
+chk('ni tâche perso, ni habitude, ni montant à l\'écran',/Préparer le comité|1 tâche du travail attend/i.test(tx)&&!/médecin|Impôts personnels|Lire|CAGNOTTE/i.test(tx),tx.slice(0,400));
 await p.evaluate(()=>setTodayView('semaine')); await attendre(200); chk('la vue semaine non plus ne montre rien de privé',await p.evaluate(()=>!!document.getElementById('tdTasks')&&!/Lire|médecin/.test(document.getElementById('pagetoday').innerText))); await p.evaluate(()=>setTodayView('jour'));
 await p.evaluate(()=>switchPage('finances')); chk('une page privée ne s\'ouvre pas',await p.evaluate(()=>curPage)==='today'); chk('la palette non plus ne la montre pas',await p.evaluate(()=>!cmdSearch('médecin').length&&!cmdSearch('finances').length&&!cmdSearch('impots').length&&cmdSearch('comite').length===1));
 const avant=JSON.stringify(F('tasks')); await p.evaluate(()=>saveToSheets()); chk('enregistrer en mode discret ne perd rien',F('tasks').slice(1).filter(l=>l[0]).length===3,F('tasks').length+' '+avant.length);
