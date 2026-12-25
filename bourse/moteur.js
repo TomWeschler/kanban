@@ -232,7 +232,7 @@ function backtest(U,opt,avance){
 function deballer(p,maintenant){
   const j=[]; let d=p.j0; (p.dj||[]).forEach(x=>{ d+=x; j.push(d); });
   const r={id:p.id,j,o:[...p.o],h:[...p.h],l:[...p.l],c:[...p.c],v:[...p.v],div:p.div||[],spl:p.spl||[],direct:p.p>0&&p.t?{prix:p.p,t:p.t}:null};
-  if(p.t){ const x=p.t+(p.g||3600), jt=Math.floor(x/86400), m=Math.floor((x%86400)/60), jn=Math.floor(((maintenant||Date.now()/1000)+(p.g||3600))/86400), fin=/-12-(24|31)$/.test(versIso(jt))?14*60:17*60+30; if(j.length&&j[j.length-1]===jt&&jn===jt&&m<fin)['j','o','h','l','c','v'].forEach(k=>r[k].pop()); }
+  if(p.t){ const x=p.t+(p.g||3600), jt=Math.floor(x/86400), m=Math.floor((x%86400)/60), y=(maintenant||Date.now()/1000)+(p.g||3600), jn=Math.floor(y/86400), fin=/-12-(24|31)$/.test(versIso(jt))?14*60:17*60+30; if(j.length&&j[j.length-1]===jt&&jn===jt&&m<fin&&y%86400<18*3600)['j','o','h','l','c','v'].forEach(k=>r[k].pop()); }
   return r; }
 // Ajoute les séances neuves. Si les jours communs ne coïncident plus, l'action a
 // été divisée depuis : toute l'histoire est à relire, et on le dit (null).
