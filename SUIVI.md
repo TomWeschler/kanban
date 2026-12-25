@@ -224,6 +224,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Limites trouvées** : pas de cinq ans (aucun historique libre) ; pas de prix par langue pour les cartes occidentales ; seule mesure française, eBay France, arrêtée en juin 2025. Le dépôt tcgdex de 2022 a été essayé et écarté : 8 à 84 % au-dessus pour les mêmes cartes au même moment.
 - **Méthode** : cartes présentes aux deux dates, même finition, aberrations écartées, comparaison directe au dernier relevé (l'indice enchaîné mois par mois dérivait).
 - **À décider** : le relevé automatique (une action GitHub qui écrirait dans le dépôt). Sans elle, il se relance à la main.
+- Passe complète : 24 suites, 2 409 vérifications, aucun échec.
 
 **Publié en v2.15.1** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Vérification téléphone et tablette, sur sept tailles d'écran, sous-onglets et fenêtres compris.
 - **En-tête** : entre 641 et 1 140 px (tablette, téléphone couché, fenêtre étroite sur PC), la loupe, « + TÂCHE » et « ⋯ » sortaient de l'écran, jusqu'à 496 px. Les compteurs s'effacent, les raccourcis de projet défilent, les boutons restent.
