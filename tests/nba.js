@@ -93,7 +93,7 @@ chk('NBA est dans Argent, Séance et Coach dans Sport',menus.argent.includes('NB
 console.log('=== 2. LA SAISON ===');
 const sa=await p.evaluate(async()=>{
   const out={};
-  switchPage('nba'); await new Promise(r=>setTimeout(r,250));
+  switchPage('nba'); for(let i=0;i<100;i++){ await new Promise(r=>setTimeout(r,50)); if(i>=4&&T_CREES.filter(t=>/^nba_/.test(t)).length>=6&&/créer la saison/i.test(document.getElementById('nbaWrap').textContent))break; }
   out.onglets=T_CREES.filter(t=>/^nba_/.test(t)).sort().join(',');
   out.entetes=T_ONGLETS.nba_paris&&T_ONGLETS.nba_paris[0]&&T_ONGLETS.nba_paris[0].join(',');
   out.vide=/créer la saison/i.test(document.getElementById('nbaWrap').textContent);
@@ -350,7 +350,7 @@ const pa=await p.evaluate(async()=>{
   out.bilan=[bl.regles,bl.gagnes,bl.perdus,bl.rembourses,bl.mise,bl.profit,Math.round(bl.roi)].join('|');
   out.kpis=[...document.querySelectorAll('.jp-kpi')].map(k=>k.textContent.replace(/\s+/g,' ').trim()).join(' / ');
   out.courbe=!!document.querySelector('.nba-courbe polyline');
-  out.lienPerf=!!document.querySelector('.nba-corps a, #nbaCorps a[onclick*="perf"]');
+  out.lienPerf=!!document.querySelector('.nba-corps a, #nbaCorps button[onclick*="perf"]');
   nbaVueChoisir('perf'); await new Promise(r=>setTimeout(r,120));
   out.parMarche=([...document.querySelectorAll('.ca-ind-b')].find(x=>/Par type de pari/.test(x.textContent))||{textContent:''}).textContent.replace(/\s+/g,' ');
   out.perfKpis=[...document.querySelectorAll('.jp-kpi .jp-kpi-l')].map(k=>k.textContent).join('|');
@@ -1031,13 +1031,14 @@ chk('...tes paris par situation, et tes choix comparés au conseil',/Selon la si
 
 console.log('=== 9. ESPN NE RÉPOND PAS ===');
 const ko=await p.evaluate(async()=>{
-  window.fetch=async()=>{ throw new TypeError('Failed to fetch'); };
+  let appels=0; window.fetch=async()=>{ appels++; throw new TypeError('Failed to fetch'); };
   T_TOASTS.length=0; nbaMatchs=nbaMatchs.filter(m=>m.date!=='2026-10-23');
   localStorage.removeItem('kanban_nba_jours');
   await nbaMettreAJour();
-  return {msg:T_TOASTS.join('|'),fini:nbaMaj===null,bouton:!!document.querySelector('.nba-maj button:not([disabled])')||nbaVue==='defi'};
+  return {appels,msg:T_TOASTS.join('|'),fini:nbaMaj===null,bouton:!!document.querySelector('.nba-maj button:not([disabled])')||nbaVue==='defi'};
 });
 chk('Sans réponse d\'ESPN, on le dit, et l\'on peut relancer',/sans réponse|ne répond pas/i.test(ko.msg)&&ko.fini,JSON.stringify(ko));
+chk('...au bout de quelques essais, pas de trois cents',ko.appels>=16&&ko.appels<=30,String(ko.appels));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();

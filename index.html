@@ -828,19 +828,18 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
    CRYPTOBOT PAGE
 ═══════════════════════════════ */
 #pagecrypto{overflow-y:auto;padding:1.25rem 1.5rem 3rem;gap:1rem;flex-direction:column}
-.crp-filters{display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;padding:0.65rem 0.85rem;background:var(--surface);border:1px solid var(--border);margin-bottom:-0.2rem}
+.crp-filters{display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap}
 .crp-filter-lbl{font-family:'Space Mono',var(--sys-mono);font-size:0.52rem;letter-spacing:0.18em;color:var(--text-dim);text-transform:uppercase;margin-right:0.45rem}
 .crp-filter{font-family:'Space Mono',var(--sys-mono);font-size:0.6rem;letter-spacing:0.12em;font-weight:700;padding:0.32rem 0.85rem;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all 0.12s;text-transform:uppercase}
 .crp-filter:hover{color:var(--text);border-color:var(--text-mid)}
 .crp-filter.active{color:var(--bg);background:var(--accent);border-color:var(--accent)}
 .crp-filter-count{font-size:0.5rem;opacity:0.7;margin-left:0.35rem;letter-spacing:0.08em}
-.crp-banner{display:grid;grid-template-columns:repeat(5,1fr);gap:0.85rem;background:linear-gradient(135deg,var(--accent-dim) 0%,rgba(124,106,255,0.03) 100%);border:1px solid var(--border2);padding:0.85rem;border-left:3px solid var(--accent);position:relative;box-shadow:0 4px 24px rgba(0,0,0,0.25)}
-.crp-banner::before{content:'GLOBAL';position:absolute;top:8px;right:14px;font-family:'Space Mono',var(--sys-mono);font-size:0.46rem;letter-spacing:0.25em;color:var(--accent);font-weight:700;opacity:0.7}
-.crp-kpi{background:rgba(0,0,0,0.18);border:1px solid var(--border);padding:1rem 1.2rem;backdrop-filter:blur(6px)}
+.crp-banner{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.85rem;background:linear-gradient(135deg,var(--accent-dim) 0%,rgba(124,106,255,0.03) 100%);border:1px solid var(--border2);padding:0.85rem;border-left:3px solid var(--accent);position:relative;box-shadow:0 4px 24px rgba(0,0,0,0.25)}
+.crp-kpi{padding:0.5rem 0.7rem;min-width:0}.crp-sans{grid-column:1/-1;font-size:0.74rem;color:var(--text-dim)}
 .crp-kpi-lbl{font-family:'Space Mono',var(--sys-mono);font-size:0.5rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:0.4rem}
 .crp-kpi-val{font-family:'Space Mono',var(--sys-mono);font-size:1.65rem;font-weight:700;line-height:1}
 .crp-kpi-sub{font-size:0.67rem;color:var(--text-dim);margin-top:0.25rem}
-.crp-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:0.85rem}
+.crp-cards{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:0.85rem}
 .crp-card{background:var(--surface);border:1px solid var(--border);padding:1rem 1.1rem;position:relative;overflow:hidden;display:flex;flex-direction:column;transition:border-color 0.15s}
 .crp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
 .crp-card.ada::before{background:#3b82f6}.crp-card.sol::before{background:#a855f7}
@@ -892,7 +891,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 /* ═══════════════════════════════
    FINANCES PAGE
 ═══════════════════════════════ */
-#pagefinances{overflow-y:auto;padding:1.25rem 1.5rem 3rem;gap:1rem;flex-direction:column}
+#pagefinances{overflow-y:auto;padding:1.25rem 1.5rem 3rem;gap:1rem;flex-direction:column}#pagefinances>*,#pagecrypto>*{flex-shrink:0}#fcPhoto:empty,#finPrevision:empty,#finMilestone:empty{display:none}
 .fin-banner{display:grid;grid-template-columns:repeat(4,1fr);gap:0.85rem}
 .fin-kpi{background:var(--surface);border:1px solid var(--border);padding:1rem 1.2rem}
 .fin-kpi-lbl{font-family:'Space Mono',var(--sys-mono);font-size:0.5rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:0.4rem}
@@ -1695,9 +1694,10 @@ body.sys-codex-ouvert{overflow:hidden}
 .nba-tete{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;justify-content:space-between}
 .nba-saisons{display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center}
 .nba-saisons .sb-tag{font-size:0.62rem;padding:3px 9px}
-.nba-vues{display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;border-bottom:1px solid var(--border);padding-bottom:0.5rem}
+.nba-vues{display:flex;flex-shrink:0;flex-wrap:wrap;gap:0.35rem;align-items:center;border-bottom:1px solid var(--border);padding-bottom:0.5rem}
 .nba-maj{margin-left:auto;display:flex;gap:0.5rem;align-items:center}
-.nba-act{display:flex;flex-wrap:wrap;gap:0.5rem}
+.nba-act{display:flex;flex-wrap:wrap;gap:0.5rem}#nbaCorps{display:flex;flex-direction:column;gap:0.9rem;min-width:0}#nbaCorps>*{min-width:0}
+#nbaCorps .nba-act:not(:first-child){margin:0}.nba-wrap .jp-kpis{gap:0.4rem 1.2rem}.nba-wrap .jp-kpi{background:none;border:0;padding:0.1rem 0}.nba-courbe-b .ca-ind-t{display:flex;justify-content:space-between;gap:1rem}.nba-courbe-b .lien{font-size:0.74rem;font-weight:400}
 .nba-tab{width:100%;border-collapse:collapse;font-size:0.74rem}
 .nba-tab th{font-family:var(--font-mono);font-size:0.56rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);
   text-align:left;padding:0.3rem 0.4rem;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -1926,9 +1926,8 @@ td.nba-qt-faible{color:var(--danger)}
   padding:0.36rem 0.85rem;border-radius:7px;cursor:pointer;white-space:nowrap}
 .ca-vue:hover{color:var(--text)}
 .ca-vue.on{background:var(--accent);color:#09090e}
-.fin-annees{margin-bottom:0.9rem}
-.fin-tete{display:flex;align-items:flex-start;gap:0.6rem;flex-wrap:wrap}.fin-tete .fin-annees{flex:1 1 auto}
-.fin-imp-btn{flex:none;margin-top:0.25rem}
+.fin-tete{display:flex;align-items:center;gap:0.5rem}.fin-tete .fin-annees{flex:0 1 auto;width:auto;margin:0 auto 0 0;overflow-x:auto;scrollbar-width:none}.fin-tete .seule{visibility:hidden}
+.fin-imp-btn{flex:none;white-space:nowrap}
 .fin-imp-aide{font-size:0.78rem;color:var(--text-mid);margin-bottom:0.6rem}.fin-imp-aide code{font-family:var(--font-mono);font-size:0.72rem}
 .fin-imp-saisie{display:flex;gap:0.5rem;align-items:flex-start}
 .fin-imp-saisie textarea{flex:1;min-width:0;font-family:var(--font-mono);font-size:0.72rem;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:0.5rem;resize:vertical}
@@ -1955,12 +1954,15 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-account-lien{cursor:pointer}.fin-account-lien:hover{border-color:var(--border2)}
 .fin-account-ecart{color:var(--warn)!important}
 .fin-an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.6rem;margin-bottom:0.8rem}
-.fin-an-kpi{background:var(--surface);border:1px solid var(--border);padding:0.6rem 0.75rem;min-width:0}
+.fin-an-kpi{padding:0.1rem 0;min-width:0}#fcPage .fin-an-kpi{background:var(--surface);border:1px solid var(--border);padding:0.6rem 0.75rem}
 .fin-an-kpi-l{font-family:'Space Mono',var(--sys-mono);font-size:0.52rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim)}
 .fin-an-kpi-v{font-family:'Space Mono',var(--sys-mono);font-size:1.15rem;font-weight:700;color:var(--text);margin:0.25rem 0 0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fin-an-kpi-s{font-size:0.62rem;color:var(--text-dim)}
 .fin-an-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0.8rem;margin-bottom:0.8rem;align-items:start}
 .fin-an-g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.fin-pli{display:flex;justify-content:space-between;gap:1rem;width:100%;background:none;border-width:0 0 1px;text-align:left;cursor:pointer}.fin-pli span::before{content:'▾';display:inline-block;width:1.3em}.plie>.fin-pli span::before{content:'▸'}.fin-pli em{font-style:normal;letter-spacing:0;text-transform:none;font-size:0.74rem;color:var(--text)}.fin-pli:hover{color:var(--text)!important}
+.fin-section.plie>*:not(.fin-pli){display:none}.fin-section.plie>.fin-pli{margin-bottom:0}
+.fp-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0.6rem 2.4rem;align-items:start}.fin-pv.vide{align-self:start}
 .fin-box-aide{font-size:0.58rem;color:var(--text-dim)}
 .fin-mois{width:100%;border-collapse:collapse;font-size:0.7rem}
 .fin-mois th{text-align:right;font-family:'Space Mono',var(--sys-mono);font-size:0.5rem;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);padding:0.25rem 0.4rem;border-bottom:1px solid var(--border)}
@@ -1987,6 +1989,7 @@ td.nba-qt-faible{color:var(--danger)}
 .fin-rep-l b{font-family:'Space Mono',var(--sys-mono);color:var(--text)}.fin-rep-l em{font-style:normal;text-align:right;font-family:'Space Mono',var(--sys-mono);color:var(--text-dim)}
 .fin-tx-barre{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem}
 .fin-tx-barre .fin-tx-q{flex:1 1 14rem;min-width:0}.fin-tx-barre .ca-tri{flex:0 1 auto;width:auto;max-width:12rem}
+.fin-tx-plus .ca-lienbtn{font-size:0.78rem}
 .fin-tx-res{font-size:0.68rem;color:var(--text-mid);margin-bottom:0.5rem}.fin-tx-res .g{color:var(--green)}.fin-tx-res .r{color:var(--danger)}
 .fin-tx-th{cursor:pointer;user-select:none}.fin-tx-th:hover,.fin-tx-th.on{color:var(--text)}.fin-tx-th.d{text-align:right}
 .fin-tx-desc{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2192,7 +2195,7 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-img img{width:100%;height:100%;object-fit:cover;display:block}
 .ca-img.attente{border:1px dashed var(--border2)}
 .ca-img-nom{padding:0.5rem;font-size:0.72rem;color:var(--text-dim);text-align:center}
-.ca-etat{font-size:0.7rem;color:var(--text-dim);min-height:1.1rem}
+.ca-etat{font-size:0.7rem;color:var(--text-dim)}.ca-etat:empty,#caKpis:empty,#caInd:empty{display:none}.ca-fb{display:none;background:var(--surface2);border:1px solid var(--border);color:var(--text-mid);font:inherit;font-size:0.78rem;padding:0.4rem 0.6rem;border-radius:8px}.ca-vue i{font-style:normal}
 .ca-etat b{color:var(--text)}
 .ca-lienbtn{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 .ca-img-nom small.ca-att{color:var(--text-dim)}
@@ -2399,10 +2402,9 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
   /* Les filtres (étiquettes comme sets) défilent sur une seule ligne, du doigt. */
   .ca-tete .ca-lieux{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .ca-tete .ca-lieux .sb-tag{flex:none}
-  /* Les boutons du bandeau : l'icône seule, sauf « + Carte ». */
-  .ca-actions{gap:0.3rem}
+  /* Le titre et ses boutons s'en vont au défilement ; restent les vues, la recherche, les filtres. */
+  .ca-tete{top:-3.4rem}.ca-hdr{flex-wrap:nowrap}.ca-hdr .jp-sous{display:none}.ca-actions{gap:0.3rem}
   .ca-act{padding-left:0.55rem;padding-right:0.55rem}
-  .ca-act:not(:last-child) .ca-act-l{display:none}
   .ca-titre{font-size:1.2rem}
   .ca-tete .jp-kpis{grid-template-columns:repeat(4,1fr);gap:0.3rem}
   .ca-tete .jp-kpi{padding:0.3rem 0.4rem}
@@ -2411,8 +2413,8 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .ca-tete .jp-kpi-v small{display:block;font-size:0.6rem;line-height:1.1}
   .ca-q{min-width:0}.ca-apercu{max-width:220px;margin:0 auto}
   /* La recherche prend toute la ligne, les deux menus se partagent la suivante. */
-  .ca-barre>.ca-q{flex:1 1 100%}.ca-barre>.ca-tri{flex:1 1 0;min-width:0;width:auto}
-  .ca-vues{width:100%}.ca-vue{flex:1;padding:0.36rem 0.4rem}.ca-vues-c{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ca-barre>.ca-q{flex:1 1 calc(100% - 8rem)}.ca-barre>.ca-tri{flex:1 1 40%;min-width:0;width:auto}.ca-barre>.ca-fb{display:block;flex:none}.ca-barre:not(.ouverte)>select{display:none}
+  .ca-vues{width:100%}.ca-vue{flex:1;padding:0.36rem 0.2rem}.ca-vues-c .ca-vue{flex:auto;font-size:0.72rem}.ca-vues-c .ca-vue i{display:none}.ca-vues-c .ca-vue::first-letter{text-transform:uppercase}
   .ca-grille{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
 .jp-wrap{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:1.25rem 1.5rem 3rem;
   gap:0.9rem;position:relative;z-index:1}
@@ -3242,6 +3244,9 @@ body,body *{font-family:var(--font-body)}
 .gl-kpi-val{font-family:var(--font-mono);font-size:1.7rem;font-weight:700;line-height:1}
 #glBr .btn-primary{flex:none;padding:0.45rem 1.3rem;width:auto}
 .gl-ligne{display:flex;flex-wrap:wrap;gap:0.3rem 1.4rem;font-size:0.8rem;color:var(--text-mid)}.gl-ligne b{color:var(--text)}
+.menu-p{position:relative;flex:none}.menu-p>summary{list-style:none;cursor:pointer}.menu-p>summary::-webkit-details-marker{display:none}
+.menu-p>div{position:absolute;right:0;top:calc(100% + 0.35rem);z-index:40;min-width:12.5rem;display:flex;flex-direction:column;gap:0.15rem;padding:0.35rem;background:var(--surface);border:1px solid var(--border2);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,0.55)}
+.menu-p>div>button,.menu-p>div>a{display:flex;align-items:center;gap:0.5rem;width:100%;justify-content:flex-start;text-align:left;border:0!important;transform:none!important;clip-path:none!important;padding:0.6rem 0.7rem;font-size:0.82rem;border-radius:7px;white-space:nowrap}.menu-p>div>button:hover:not(:disabled){background:var(--surface2)}
 .gl-plus{display:inline-flex}.gl-plus summary{list-style:none}.gl-plus summary::-webkit-details-marker{display:none}.gl-plus[open]{gap:0.4rem;flex-wrap:wrap}.gl-plus>div{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem}
 .gl-toolbar{display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap}
 .gl-filter-lbl{font-family:var(--font-mono);font-size:0.52rem;letter-spacing:0.18em;color:var(--text-mid);text-transform:uppercase;margin-right:0.4rem}
@@ -3392,20 +3397,21 @@ body,body *{font-family:var(--font-body)}
   .charts-row{grid-template-columns:1fr;gap:0.8rem}
 
   /* CRYPTOBOT */
-  .crp-banner{grid-template-columns:1fr 1fr;gap:0.55rem;padding:0.7rem}
-  .crp-banner::before{display:none}
+  .crp-banner{grid-template-columns:1fr 1fr;gap:0.55rem;padding:0.5rem}.crp-kpi-val{font-size:1.3rem!important;white-space:nowrap}.crp-kpi-sub{font-size:0.68rem!important}.crp-card{padding:0.75rem 0.8rem}.crp-sym{font-size:1.1rem;margin-bottom:0.55rem}
   .crp-cards{grid-template-columns:1fr 1fr;gap:0.6rem}
   .crp-charts-b{grid-template-columns:1fr}
-  .crp-filters{padding:0.55rem 0.6rem}
   #crpTradeTable{overflow-x:auto}
   .crp-table{min-width:420px}
 
   /* FINANCES */
-  .fin-banner{grid-template-columns:1fr 1fr;gap:0.55rem}
+  .fin-banner{grid-template-columns:1fr 1fr;gap:0.55rem}.fin-kpi{padding:0.75rem 0.85rem}.fin-kpi-val{font-size:1.25rem!important;white-space:nowrap}.fin-kpi-sub{font-size:0.68rem!important}
+  .fp-2{grid-template-columns:1fr}.fin-an-kpis{grid-template-columns:1fr 1fr;gap:0.8rem 0.6rem}.fc-ong button{padding:0.4rem 0.7rem}
   .fin-charts{grid-template-columns:1fr;gap:0.8rem}
   .fin-milestones{grid-template-columns:repeat(3,1fr)}
-  #finTable .fin-box{overflow-x:auto}
-  .fin-table{min-width:460px}
+  /* Le montant se lit sans défiler : l'année et le compte s'effacent, les filtres se rangent par deux */
+  #finTable .fin-tx-an,#finTable .fin-table th:nth-child(4),#finTable .fin-table td:nth-child(4){display:none}
+  #finTable .fin-table th,#finTable .fin-table td{padding-left:0.25rem;padding-right:0.25rem}#finTable .fin-tx-desc{max-width:8.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fin-tx-barre{display:grid;grid-template-columns:1fr 1fr}.fin-tx-barre .fin-tx-q{grid-column:1/-1}.fin-tx-barre .ca-tri{max-width:none;min-width:0}
 
   /* HABITUDES — grille hebdo : scroll horizontal + en-tête souple */
   .hg-wrap{padding:0.8rem 0.7rem 4rem}
@@ -3427,6 +3433,7 @@ body,body *{font-family:var(--font-body)}
   /* Une rangée de choix défile du doigt au lieu de s'empiler */
   .sante>span{flex-basis:100%}
   #pagemetrics .adp-hdr{flex-wrap:nowrap}#pagemetrics .adp-hdr>div:nth-child(2){display:none}
+  .nba-wrap .jp-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:0.6rem 0.8rem}.nba-wrap .jp-kpi-v{font-size:1rem}.nba-wrap .jp-kpi-l{letter-spacing:0.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nba-wrap .jp-kpi-v small{display:block}
   #mesRanges,.jv-id,.nba-vues{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0}#mesRanges>*,.jv-id>*,.nba-vues>*{flex:none;white-space:nowrap}
   #sportHistory .fit-stats-table{min-width:0}#sportHistory th:nth-child(4),#sportHistory td:nth-child(4){display:none}
 
@@ -3733,7 +3740,6 @@ body,body *{font-family:var(--font-body)}
   <div class="crp-box" id="crpTableBox">
     <div class="crp-box-hdr">
       <span class="crp-box-ttl">HISTORIQUE DES TRADES</span>
-      <button class="crp-btn" onclick="reloadCryptoData()">↻ RAFRAÎCHIR</button>
     </div>
     <div id="crpTradeTable"></div>
   </div>
@@ -3749,6 +3755,7 @@ body,body *{font-family:var(--font-body)}
   <div id="finPrevision" class="fin-section" data-fv="tableau"></div>
   <div id="finAccounts" class="fin-section" data-fv="tableau"></div>
   <div id="finCharts" class="fin-section" data-fv="tableau"></div>
+  <div id="finPatri" class="fin-section" data-fv="tableau"></div>
   <div id="finMilestone" class="fin-section" data-fv="tableau"></div>
   <div id="finTable" class="fin-section" data-fv="tableau"></div>
 </div>
@@ -13661,7 +13668,7 @@ const mesFmt=(v,d)=>v==null?'—':`${Math.round(v*100)/100}${d&&d.unit?' '+tdEsc
 // Dessinée à la main : Chart.js n'est qu'opportunément en cache, et une série
 // illisible hors ligne serait une donnée perdue.
 function mesChart(d,points,w,h){
-  w=w||520; h=h||150;
+  w=gxLarg(w||520); h=h||150;
   if(points.length<1)return `<div class="mes-nochart">Aucun point sur la période.</div>`;
   const pad={l:34,r:8,t:10,b:18};
   const xs=points.map(p=>new Date(p.date).getTime());
@@ -23190,11 +23197,15 @@ async function nbaMettreAJour(){
     if(pDeb&&pFin)ajouter(pDeb,pFin<s.debut?pFin:s.debut);
     ajouter(s.debut,fin);
     nbaMaj.total=jours.length;
+    // Huit échecs de suite : ESPN est coupé. On le dit tout de suite, au lieu d'essayer trois cents jours ; ce qui est lu reste acquis.
+    let suite=0; const coupe=()=>suite>=8;
     await nbaParLots(jours,async k=>{
-      try{ const l=await nbaJour(k); if(l.every(m=>m.statut==='final'))lus[k]=1; }catch(e){ nbaMaj.erreurs++; }
+      if(coupe())return;
+      try{ const l=await nbaJour(k); suite=0; if(l.every(m=>m.statut==='final'))lus[k]=1; }catch(e){ nbaMaj.erreurs++; suite++; }
       nbaMaj.fait++; nbaMajAfficher();
     });
     try{ localStorage.setItem(LS_NBA_JOURS,JSON.stringify(lus)); }catch(e){}
+    if(coupe())throw new Error('relance plus tard');
     // Les effectifs : le poste de chaque joueur, une fois par jour.
     await nbaEffectifs();
     // Les feuilles de match : toute la saison en cours, et la fin de la
@@ -23215,8 +23226,9 @@ async function nbaMettreAJour(){
       await nbaIdb.set('joueurs',nbaJoueurs); await nbaIdb.set('matchs',nbaMatchs);
     };
     await nbaParLots(aLire,async m=>{
+      if(coupe())return;
       try{
-        const j=await nbaGet(`${NBA_ESPN}/summary?event=${encodeURIComponent(m.id)}`);
+        const j=await nbaGet(`${NBA_ESPN}/summary?event=${encodeURIComponent(m.id)}`); suite=0;
         // Sans déroulé chez ESPN, on le note (−1) : inutile de le redemander.
         const mn=nbaMenesDe(j);
         m.mene_dom=mn?mn.dom:-1; m.mene_ext=mn?mn.ext:-1;
@@ -23229,7 +23241,7 @@ async function nbaMettreAJour(){
             if(lotM.length>=20)await vider();
           }
         }
-      }catch(e){ nbaMaj.erreurs++; }
+      }catch(e){ nbaMaj.erreurs++; suite++; }
       nbaMaj.fait++; nbaMajAfficher();
     });
     await vider();
@@ -23395,10 +23407,9 @@ async function renderNba(){
   const vues=[['defi','Défi'],['perf','Performance'],['matchs','Matchs'],['equipes','Équipes'],['croise','Croisements'],['joueurs','Joueurs'],['test','Test du modèle']];
   el.innerHTML=`<div class="nba-tete">
       <div class="jp-titre"><span class="ca-titre">NBA</span><span class="jp-sous">${s?tdEsc(s.nom):'aucune saison'}</span></div>
-      <div class="nba-saisons">${nbaSaisons.slice().sort((a,b)=>String(b.debut).localeCompare(String(a.debut))).map(x=>
+      <div class="nba-saisons">${(nbaSaisons.length>1?nbaSaisons.slice():[]).sort((a,b)=>String(b.debut).localeCompare(String(a.debut))).map(x=>
         `<button class="sb-tag${s&&x.id===s.id?' active':''}" onclick="nbaSaisonChoisir('${MD_ATT(x.id)}')">${tdEsc(x.nom)}</button>`).join('')}
-        ${s?`<button class="btn-nav out" onclick="nbaSaisonOuvrir('${MD_ATT(s.id)}')" title="Nom, dates, mise de départ">⚙ Saison</button>`:''}
-        <button class="btn-nav out" onclick="nbaSaisonOuvrir(null)">+ Saison</button></div>
+        ${menuPlus('Les saisons',`${s?`<button class="btn-nav out" onclick="nbaSaisonOuvrir('${MD_ATT(s.id)}')" title="Nom, dates, mise de départ">⚙ Régler la saison</button>`:''}<button class="btn-nav out" onclick="nbaSaisonOuvrir(null)">+ Nouvelle saison</button>`)}</div>
     </div>
     <div class="nba-vues">${vues.map(([v,l])=>`<button class="subtab${nbaVue===v?' active':''}" onclick="nbaVueChoisir('${v}')">${l}</button>`).join('')}
       ${nbaVue!=='defi'&&nbaVue!=='perf'?`<span class="nba-maj"><button class="btn-nav out" onclick="nbaMettreAJour()" ${nbaMaj?'disabled':''} title="Lire chez ESPN les matchs et les feuilles de match de la saison">↻ Mettre à jour les stats</button>
@@ -23439,8 +23450,7 @@ function nbaDefiHtml(s){
     <div class="nba-act"><button class="btn-nav" onclick="nbaPariOuvrir(null)">+ Pari</button>
       <button class="btn-nav out" onclick="nbaPokerOuvrir(null)" title="Un gain des parties de poker gratuites : il va sur le compte Winamax">♠ + Gain poker</button>
       ${aRegler?`<button class="btn-nav out" onclick="nbaRegler()" title="Les matchs sont finis : régler les paris décrits champ par champ">✓ Régler ${aRegler} pari${aRegler>1?'s':''} avec les résultats</button>`:''}</div>
-    ${b.regles||pk.length?`<div class="ca-ind-b nba-courbe-b"><div class="ca-ind-t">Compte Winamax</div>${nbaCourbeSvg(nbaCourbe(s),depart)}</div>`:''}
-    ${b.regles?`<div class="ca-aide">Le détail — par équipe, par type de pari, domicile ou extérieur… — est dans <a href="#" onclick="nbaVueChoisir('perf');return false">Performance</a>.</div>`:''}
+    ${b.regles||pk.length?`<div class="ca-ind-b nba-courbe-b"><div class="ca-ind-t">Compte Winamax${b.regles?` <button class="lien" onclick="nbaVueChoisir('perf')" title="Par équipe, par type de pari, à domicile ou à l'extérieur">le détail</button>`:''}</div>${nbaCourbeSvg(nbaCourbe(s),depart)}</div>`:''}
     <div class="nba-paris">${jours.length?jours.map(([d,ps])=>`<div class="nba-jour"><div class="nba-jour-t">${tdEsc(nbaDateLib(d))}
         <span>${nbaSigne(duJour(ps))}</span></div>
       ${ps.map(p=>{
@@ -25468,18 +25478,20 @@ async function renderCartes(){
           :parVentes?`${cartesVendues.length} vendue${cartesVendues.length>1?'s':''}`
           :`${secs.length} groupe${secs.length>1?'s':''}`}</span></div>
       <div class="ca-actions">
-        ${bascule(caDeplacement,parEtiq&&!caReordonner,'caDeplacementBascule()',parEtiq?(caDeplacement?'Fin du déplacement':'Changer l\'ordre des cartes dans leur section'):'Seulement dans la vue par étiquette','✥','Déplacer')}
-        ${bascule(caReordonner,parEtiq||parSet,'caOrdreBascule()',parEtiq||parSet?(caReordonner?'Terminer':'Choisir l\'ordre des groupes'):'Seulement dans les vues par étiquette et par set','⇅','Ordre')}
-        <button class="btn-nav out ca-act" onclick="caRevueOuvrir()" title="Revoir les cartes une à une : état, mon prix, à vendre"><span class="ca-act-i">⚡</span><span class="ca-act-l">Revue</span></button>
+        ${(()=>{ const dep=()=>bascule(caDeplacement,parEtiq&&!caReordonner,'caDeplacementBascule()',parEtiq?(caDeplacement?'Fin du déplacement':'Changer l\'ordre des cartes dans leur section'):'Seulement dans la vue par étiquette','✥','Déplacer');
+        const ord=()=>bascule(caReordonner,parEtiq||parSet,'caOrdreBascule()',parEtiq||parSet?(caReordonner?'Terminer':'Choisir l\'ordre des groupes'):'Seulement dans les vues par étiquette et par set','⇅','Ordre');
+        return (caDeplacement?dep():'')+(caReordonner?ord():'')+menuPlus('Ranger, cotes, chiffres',`${caDeplacement?'':dep()}${caReordonner?'':ord()}
         <button class="btn-nav out ca-act" id="caCoteBtn" onclick="caCoteSynchro()" ${caCoteEnCours?'disabled':''} title="Synchroniser la cote de toutes les cartes : la tendance Cardmarket de chaque impression, lue chez TCGdex. Mon prix ne bouge pas."><span class="ca-act-i">↻</span><span class="ca-act-l">Cotes</span></button>
-        ${bascule(caChiffres,true,'caChiffresBascule()',`${caChiffres?'Masquer':'Afficher'} les totaux et les indicateurs`,'Σ','Chiffres')}
+        ${bascule(caChiffres,true,'caChiffresBascule()',`${caChiffres?'Masquer':'Afficher'} les totaux et les indicateurs`,'Σ','Chiffres')}`,'ca-plus'); })()}
+        <button class="btn-nav out ca-act" onclick="caRevueOuvrir()" title="Revoir les cartes une à une : état, mon prix, à vendre"><span class="ca-act-i">⚡</span><span class="ca-act-l">Revue</span></button>
         <button class="btn-nav ca-act" onclick="caOuvrir(null)" title="Ajouter une carte"><span class="ca-act-i">+</span><span class="ca-act-l">Carte</span></button></div>
     </div>
     <div class="ca-vues ca-vues-c" role="tablist" aria-label="Vue">${CA_VUES.map(([v,l])=>
-      `<button class="ca-vue${caGroupe===v?' on':''}" role="tab" aria-selected="${caGroupe===v}" onclick="caGrouper('${v}')">${l}</button>`).join('')}</div>
-    <div class="ca-barre">
+      `<button class="ca-vue${caGroupe===v?' on':''}" role="tab" aria-selected="${caGroupe===v}" onclick="caGrouper('${v}')">${l.replace(/^Par /,'<i>Par </i>')}</button>`).join('')}</div>
+    <div class="ca-barre${caEtatFiltre||caTri!=='ordre'?' ouverte':''}">
       <input type="search" class="ca-q" id="caQ" placeholder="Chercher une carte…" value="${MD_ATT(caRecherche)}"
         oninput="caRecherche=this.value;caRedessinerBientot()">
+      <button type="button" class="ca-fb" onclick="this.parentNode.classList.toggle('ouverte')">Trier, filtrer</button>
       <select class="ca-tri ca-tri-t" onchange="caTri=this.value;caRedessiner()" ${parEtiq||parEtat?'':'disabled'}
         title="${parEtiq||parEtat?'Trier les cartes de chaque groupe':parTab?'Dans le tableau, on trie par les titres de colonnes':'Sans objet dans cette vue'}">
         ${[['ordre',parEtat?'Prix estimé ↓':'Ordre'],['prix-','Prix ↓'],['prix+','Prix ↑'],['nom','Nom A→Z']].map(([v,l])=>
@@ -25490,13 +25502,13 @@ async function renderCartes(){
         <option value="${CA_SANS_ETAT}"${caEtatFiltre===CA_SANS_ETAT?' selected':''}>Sans état (${cartes.filter(c=>!c.condition).length})</option></select>
     </div>
     <div class="ca-lieux${parSet?' ca-setf':''}">${puces}</div>
-    <div class="ca-etat" id="caEtat"></div>
-    <div class="ca-etat" id="caCoteEtat">${caCoteEtatHtml()}</div>
     ${caReordonner?`<div class="ca-aide-dep">Range les groupes avec les flèches, puis « ⇅ Ordre » pour finir.${(caOrdre[modeOrdre]||[]).length?` <button class="ca-lienbtn" onclick="caOrdreRaz('${modeOrdre}')">Revenir ${modeOrdre==='set'?'à l\'ordre de sortie':'à l\'ordre alphabétique'}</button>`:''}</div>`
       :caDeplacement&&parEtiq&&(caTri!=='ordre'||caRecherche.trim())?'<div class="ca-aide-dep">Pour déplacer des cartes, retire la recherche : on déplace une carte parmi TOUTES celles de sa section.</div>'
       :caDeplacement&&parEtiq&&caOu?`<div class="ca-aide-dep">Seule la section « ${tdEsc(caOu===CA_SANS_ET?'Sans étiquette':caOu)} » se déplace : les autres n'en montrent qu'une partie.</div>`:''}
     <div id="caKpis">${caKpisHtml(vues)}</div>
     </div>
+    <div class="ca-etat" id="caEtat"></div>
+    <div class="ca-etat" id="caCoteEtat">${caCoteEtatHtml()}</div>
     <div id="caInd">${caChiffres&&!parVentes&&!parConseil?caIndicateursHtml(vues.filter(c=>!caHorsTotal(c))):''}</div>
     ${parSet?`<div class="ca-cocher-l">
       <label class="ca-manq"><input type="checkbox" ${caManquantes?'checked':''} onchange="caManquantes=this.checked;caRedessiner()"> manquantes seulement</label>
@@ -27618,7 +27630,7 @@ function renderCryptoFilters() {
     const cls = cryptoFilter === f.id ? 'crp-filter active' : 'crp-filter';
     return `<button class="${cls}" onclick="setCryptoFilter('${f.id}')">${f.label}<span class="crp-filter-count">(${count})</span></button>`;
   }).join('');
-  el.innerHTML = `<span class="crp-filter-lbl">PÉRIODE</span>${buttons}`;
+  el.innerHTML = `${buttons}<button class="crp-btn" style="margin-left:auto" onclick="reloadCryptoData()" title="Relire le classeur et les cours" aria-label="Rafraîchir">↻</button>`;
 }
 
 // ── Graphes SVG ───────────────────────────────────────────────────────────
@@ -27635,8 +27647,10 @@ const gxNum=v=>Math.round(v*100)/100;
 
 // Courbe (avec aire) : pts = [{lbl, val, col?, info?}]
 // `fmt` formate l'axe et les infobulles. Un seul point ne trace pas de ligne.
+// Sur téléphone, un graphe est dessiné à sa largeur : étiré, ses chiffres devenaient illisibles.
+const gxLarg=w=>innerWidth<=640?Math.min(w,innerWidth-62):w;
 function gxLine(pts,opts){
-  const o=Object.assign({w:640,h:190,fmt:v=>gxNum(v),col:'var(--accent)',zero:false},opts||{});
+  const o=Object.assign({w:640,h:190,fmt:v=>gxNum(v),col:'var(--accent)',zero:false},opts||{}); o.w=gxLarg(o.w);
   if(!pts.length)return `<div class="fin-empty">Aucune donnée</div>`;
   const pad={l:52,r:10,t:12,b:24};
   const ys=pts.map(p=>p.val);
@@ -27695,7 +27709,7 @@ function gxDonut(items,opts){
 // Barres groupees : groupes = [libellés], series = [{lbl, col, bord?, vals:[]}]
 // Une valeur null laisse un trou : « pas de donnée » n'est pas « zéro ».
 function gxBars(groupes,series,opts){
-  const o=Object.assign({w:640,h:200,fmt:v=>gxNum(v),legende:false},opts||{});
+  const o=Object.assign({w:640,h:200,fmt:v=>gxNum(v),legende:false},opts||{}); o.w=gxLarg(o.w);
   if(!groupes.length)return `<div class="fin-empty">Aucune donnée</div>`;
   const pad={l:52,r:10,t:12,b:22};
   const vals=series.flatMap(s=>s.vals).filter(v=>v!=null);
@@ -27765,30 +27779,29 @@ function renderCryptoBanner() {
 
   document.getElementById('crpBanner').innerHTML = `
     <div class="crp-kpi">
-      <div class="crp-kpi-lbl">P&L NET TOTAL</div>
+      <div class="crp-kpi-lbl">Résultat net</div>
       <div class="crp-kpi-val" style="color:${crpCol(g.totalNet)}">${crpFmt(g.totalNet)}</div>
-      <div class="crp-kpi-sub">après taxes · moy. ${crpFmt(g.avgNet)} / trade</div>
+      <div class="crp-kpi-sub">après taxes · ${crpFmt(g.avgNet)} par trade</div>
     </div>
     <div class="crp-kpi">
-      <div class="crp-kpi-lbl">TRADES TOTAL</div>
+      <div class="crp-kpi-lbl">Trades</div>
       <div class="crp-kpi-val" style="color:var(--accent)">${g.count}</div>
       <div class="crp-kpi-sub">${g.wins} gagnants · ${g.losses} perdants</div>
     </div>
     <div class="crp-kpi">
-      <div class="crp-kpi-lbl">WIN RATE</div>
+      <div class="crp-kpi-lbl">Réussite</div>
       <div class="crp-kpi-val" style="color:${g.winRate>=50?'var(--green)':'var(--warn)'}">${g.winRate}%</div>
       <div class="crp-kpi-sub">
-        ${g.avgGainPct!=null?`moy. gain ${crpSign(g.avgGainPct)}${g.avgGainPct.toFixed(2)}%`:''}&nbsp;
-        ${g.avgLossPct!=null?`· perte ${g.avgLossPct.toFixed(2)}%`:''}
+        ${[g.avgGainPct!=null?`gain moyen ${crpSign(g.avgGainPct)}${g.avgGainPct.toFixed(2)}%`:'',g.avgLossPct!=null?`perte ${g.avgLossPct.toFixed(2)}%`:''].filter(Boolean).join(' · ')}
       </div>
     </div>
-    <div class="crp-kpi">
-      <div class="crp-kpi-lbl">PORTEFEUILLE GLOBAL</div>
+    ${portfolio>0?`<div class="crp-kpi">
+      <div class="crp-kpi-lbl">Portefeuille</div>
       <div class="crp-kpi-val" style="color:var(--gld);font-size:1.3rem">${portfolioStr}${portfolioPct!=null?`<span style="font-size:0.9rem;margin-left:0.4rem;color:${portfolioPct>=0?'var(--green)':'var(--danger)'}">${crpSign(portfolioPct)}${portfolioPct.toFixed(2)}%</span>`:''}</div>
-      <div class="crp-kpi-sub">vs première Position Finale · col M×F</div>
-    </div>
+      <div class="crp-kpi-sub" title="La dernière position finale de chaque crypto (colonnes M × F), comparée à la première">depuis la première position</div>
+    </div>`:''}
     <div class="crp-kpi">
-      <div class="crp-kpi-lbl">MEILLEURE CRYPTO</div>
+      <div class="crp-kpi-lbl">Meilleure crypto</div>
       <div class="crp-kpi-val" style="color:${best ? CRYPTOS.find(c=>c.sym===best.c.sym).hex : 'var(--text-dim)'}">${best ? best.c.sym : '—'}</div>
       <div class="crp-kpi-sub">${best ? crpFmt(best.n)+' net' : 'aucune donnée'}</div>
     </div>`;
@@ -27806,7 +27819,10 @@ function firstBuyPrice(sym) {
 }
 
 function renderCryptoCards() {
-  document.getElementById('crpCards').innerHTML = CRYPTOS.map(c => {
+  // Une crypto sans trade sur la période ne prend pas une carte : une ligne la nomme.
+  const sans = CRYPTOS.filter(c => !getCryptoStats(c.sym).count);
+  document.getElementById('crpCards').style.setProperty('--n', Math.max(1, CRYPTOS.length - sans.length));
+  document.getElementById('crpCards').innerHTML = CRYPTOS.filter(c => !sans.includes(c)).map(c => {
     const g = getCryptoStats(c.sym);
     const hasData = g.count > 0;
     const price = cryptoPrices[c.sym];
@@ -27835,17 +27851,13 @@ function renderCryptoCards() {
     ` : '';
 
     const statsBlock = hasData ? `
-      <div class="crp-stat"><span class="crp-stat-l">P&L NET</span>
+      <div class="crp-stat"><span class="crp-stat-l">NET</span>
         <span class="crp-stat-v" style="color:${crpCol(g.totalNet)}">${crpFmt(g.totalNet)}</span></div>
       <div class="crp-stat"><span class="crp-stat-l">TRADES</span>
-        <span class="crp-stat-v">${g.count} <span style="color:var(--text-dim);font-size:0.62rem">(${g.wins}W/${g.losses}L)</span></span></div>
-      <div class="crp-stat"><span class="crp-stat-l">WIN RATE</span>
-        <span class="crp-stat-v" style="color:${g.winRate>=50?'var(--green)':'var(--warn)'}">${g.winRate}%</span></div>
-      ${g.avgGainPct!=null?`<div class="crp-stat"><span class="crp-stat-l">MOY. GAINS %</span>
-        <span class="crp-stat-v" style="color:var(--green)">${crpSign(g.avgGainPct)}${g.avgGainPct.toFixed(2)}%</span></div>`:''}
-      ${g.avgLossPct!=null?`<div class="crp-stat"><span class="crp-stat-l">MOY. PERTES %</span>
-        <span class="crp-stat-v" style="color:var(--danger)">${g.avgLossPct.toFixed(2)}%</span></div>`:''}
-      ${g.pricePct!=null?`<div class="crp-stat"><span class="crp-stat-l">P&L PRIX (B)</span>
+        <span class="crp-stat-v" title="${g.wins} gagnants, ${g.losses} perdants">${g.count} · <span style="color:${g.winRate>=50?'var(--green)':'var(--warn)'}">${g.winRate}%</span></span></div>
+      ${g.avgGainPct!=null||g.avgLossPct!=null?`<div class="crp-stat" title="Le gain moyen et la perte moyenne d'un trade"><span class="crp-stat-l">MOYENNES</span>
+        <span class="crp-stat-v">${[g.avgGainPct!=null?`<span style="color:var(--green)">${crpSign(g.avgGainPct)}${g.avgGainPct.toFixed(1)}%</span>`:'',g.avgLossPct!=null?`<span style="color:var(--danger)">${g.avgLossPct.toFixed(1)}%</span>`:''].filter(Boolean).join(' ')}</span></div>`:''}
+      ${g.pricePct!=null?`<div class="crp-stat" title="L'évolution du prix d'achat (colonne B)"><span class="crp-stat-l">PRIX</span>
         <span class="crp-stat-v" style="color:${crpCol(g.pricePct)}">${crpSign(g.pricePct)}${g.pricePct.toFixed(2)}%</span></div>`:''}
     ` : `<div class="crp-empty" style="padding:1.2rem 0;font-size:0.62rem">AUCUN TRADE</div>`;
 
@@ -27853,7 +27865,7 @@ function renderCryptoCards() {
       <div class="crp-sym" style="color:${c.hex}">${c.sym}</div>
       ${statsBlock}${priceBlock}
     </div>`;
-  }).join('');
+  }).join('')+(sans.length?`<div class="crp-sans">${sans.length<CRYPTOS.length?`Sans trade sur la période : ${sans.map(c=>c.sym).join(', ')}`:'Aucun trade sur la période.'}</div>`:'');
 }
 
 // ────────────────────────────────────────────────────
@@ -28535,9 +28547,9 @@ async function renderFinancesPage() {
   const annees=finAnnees();
   if(!annees.includes(finAnnee))finAnnee=finAnneeCourante();
   const enCours=finAnnee===finAnneeCourante();
-  document.getElementById('finAnnees').innerHTML=`<div class="fin-tete"><div class="ca-vues fin-annees" role="tablist" aria-label="Année">${annees.map(a=>
+  document.getElementById('finAnnees').innerHTML=`<div class="fin-tete"><div class="ca-vues fin-annees${annees.length<2?' seule':''}" role="tablist" aria-label="Année">${annees.map(a=>
     `<button class="ca-vue${a===finAnnee?' on':''}" role="tab" aria-selected="${a===finAnnee}" onclick="finChoisirAnnee(${a})">${a}</button>`).join('')}</div>
-    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 PLACER DES LIGNES</button></div>`;
+    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 Placer des lignes</button><button class="crp-btn fin-imp-btn" onclick="reloadFinancesData()" title="Relire le classeur Finances" aria-label="Rafraîchir">↻</button></div>`;
   // Ni Crypto ni Winamax au tableau de bord : leurs comptes, ni les
   // mouvements passés par eux. Les cartes Pokémon, elles, sont un actif.
   const comptes  = parseComptes(finAnnee).filter(c=>!FIN_EXCLUS.test(c.name));
@@ -28630,11 +28642,9 @@ function renderFinPrevision(enCours){
     ...p.hausses.map(x=>`<b>${E(x.nom)}</b> a augmenté : ${finEur2(-x.de)} → ${finEur2(-x.a)}`),
     ...p.hauts.map(x=>`<b>${E(x.cat)}</b> : ${finEur0(x.v)}, contre ${finEur0(x.hab)} d'habitude à cette date`),
     ...p.absents.map(x=>`<b>${E(x.nom)}</b>, attendu vers le ${x.jour}, n'est pas passé`)];
-  el.innerHTML=`<div class="fin-section-lbl">FIN ${nomMois.toUpperCase()}</div><div class="fin-an-g">
-    <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">${E(p.compte.toUpperCase())}</span><span class="fin-box-aide">saisi jusqu'au ${jvDateFr(p.dernier)}</span></div>
-      <div class="fp-v ${p.fin<0?'r':''}">≈ ${finEur0(p.fin)}</div><div class="clo-p">entre ${finEur0(p.bas)} et ${finEur0(p.haut)}, selon les ${p.nMois} derniers mois</div>
-      ${li('Solde actuel',finEur0(p.solde))}${p.attendus.map(x=>li(`${E(x.nom)} <em>vers le ${x.jour}</em>`,finEurS(x.montant),x.montant>0?'g':'r')).join('')}${li('Dépenses courantes <em>d\'ici la fin du mois</em>',finEurS(-p.courant),'r')}</div>
-    <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">À REGARDER</span></div>${oeil.length?oeil.map(x=>`<div class="fp-o">${x}</div>`).join(''):'<div class="clo-p">Rien d\'inhabituel ce mois-ci.</div>'}</div></div>`;
+  el.innerHTML=`<div class="fin-section-lbl">FIN ${nomMois.toUpperCase()}</div><div class="fin-box"><div class="fp-2"><div><div class="fin-box-hdr"><span class="fin-box-ttl">${E(p.compte.toUpperCase())}</span><span class="fin-box-aide">saisi jusqu'au ${jvDateFr(p.dernier)}</span></div>
+      <div class="fp-v ${p.fin<0?'r':''}">≈ ${finEur0(p.fin)}</div><div class="clo-p">entre ${finEur0(p.bas)} et ${finEur0(p.haut)}, selon les ${p.nMois} derniers mois</div>${oeil.map(x=>`<div class="fp-o">${x}</div>`).join('')}</div>
+      <div>${li('Solde actuel',finEur0(p.solde))}${p.attendus.map(x=>li(`${E(x.nom)} <em>vers le ${x.jour}</em>`,finEurS(x.montant),x.montant>0?'g':'r')).join('')}${li('Dépenses courantes <em>d\'ici la fin du mois</em>',finEurS(-p.courant),'r')}</div></div></div>`;
 }
 
 // ════════════════════════════════════════════════════
@@ -28718,8 +28728,7 @@ function finPlusValuesHtml(comptes,depenses){
   const annee=finComptesInfo.annee, l=(depenses||[]).filter(d=>finEstPlusValue(d.cat));
   const eur=v=>`${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR',{maximumFractionDigits:0})} €`;
   const cls=v=>v>0?'gain':v<0?'perte':'';
-  if(!l.length)return `<div class="fin-pv"><div class="fin-pv-t">Plus-value Bourse ${annee}</div><div class="fin-pv-v">—</div>
-    <div class="fin-pv-sub">Rien pour ${annee} : les lignes de Type « Plus-value » (la mise à jour des placements, en fin d'année) s'additionnent ici.</div></div>`;
+  if(!l.length)return `<div class="fin-pv vide" title="La mise à jour des placements, en fin d'année : les lignes de Type « Plus-value » s'additionnent ici"><div class="fin-pv-t">Plus-value Bourse ${annee}</div><div class="fin-pv-v">—</div><div class="fin-pv-sub">Les lignes de Type « Plus-value », en fin d'année</div></div>`;
   const par={}; l.forEach(d=>{ const k=d.compte||'—'; par[k]=par[k]||{v:0,n:0}; par[k].v+=d.amount; par[k].n++; });
   const total=l.reduce((t,d)=>t+d.amount,0);
   const base=Object.keys(par).reduce((t,k)=>{ const c=comptes.find(x=>x.name.toLowerCase()===k.toLowerCase()); return t+(c&&c.initial>0?c.initial:0); },0);
@@ -28781,6 +28790,13 @@ function finBilan(depenses){
   const mois={}; f.forEach(d=>{ const k=d.date.slice(0,7); const m=mois[k]=mois[k]||{rent:0,dep:0,n:0}; if(d.amount>0)m.rent+=d.amount; else m.dep-=d.amount; m.n++; });
   return {rent,dep,parCat,mois};
 }
+// Une section repliée garde son titre et l'essentiel ; ton choix est retenu.
+const LS_FIN_PLIS='kanban_fin_plis', FIN_PLIE={finPatri:1,finMilestone:1};
+const finPlis=()=>{ try{ return {...FIN_PLIE,...JSON.parse(localStorage.getItem(LS_FIN_PLIS)||'{}')}; }catch(e){ return {...FIN_PLIE}; } };
+function finTitre(id,titre,dit){ const p=!!finPlis()[id]; document.getElementById(id).classList.toggle('plie',p);
+  return `<button type="button" class="fin-section-lbl fin-pli" aria-expanded="${!p}" onclick="finPlier('${id}')"><span>${titre}</span><em>${dit}</em></button>`; }
+function finPlier(id){ const e=document.getElementById(id), p=!e.classList.contains('plie'); e.classList.toggle('plie',p); e.querySelector('.fin-pli').setAttribute('aria-expanded',String(!p));
+  try{ localStorage.setItem(LS_FIN_PLIS,JSON.stringify({...finPlis(),[id]:p?1:0})); }catch(x){} }
 function renderFinCharts(comptes, depenses) {
   const annee=finComptesInfo.annee, B=finBilan(depenses), nbMois=finMoisEcoules(annee);
   const epargne=B.rent-B.dep, taux=B.rent>0?epargne/B.rent*100:null;
@@ -28825,9 +28841,11 @@ function renderFinCharts(comptes, depenses) {
     <div class="fin-an-g">
       <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">MOIS PAR MOIS</span><span class="fin-box-aide">un mois cliqué filtre les transactions</span></div>${moisHtml}</div>
       <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl" style="color:var(--danger)">OÙ VA L'ARGENT</span><span class="fin-box-aide">part des dépenses · moyenne par mois</span></div><div class="fin-cats">${catsHtml}</div></div>
-    </div>
+    </div>`;
+  document.getElementById('finPatri').innerHTML=`
+    ${finTitre('finPatri','PATRIMOINE',`${finEurS(totalCurrent-comptes.reduce((t,c)=>t+(c.initial||0),0))} en ${annee}`)}
     <div class="fin-an-g fin-an-g2">
-      <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">ÉVOLUTION DU PATRIMOINE</span><button class="crp-btn" onclick="reloadFinancesData()">↻ RAFRAÎCHIR</button></div>
+      <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">ÉVOLUTION DU PATRIMOINE</span></div>
         <div class="fin-wrap" style="height:230px" id="finChartArea"></div></div>
       <div class="fin-box"><div class="fin-box-hdr"><span class="fin-box-ttl">RÉPARTITION DES COMPTES</span></div>
         <div style="height:14px;border-radius:4px;overflow:hidden;display:flex;margin-bottom:0.8rem">${breakdownBar}</div>
@@ -28899,7 +28917,7 @@ function renderFinMilestone(comptes, depenses) {
   const fmtEur = v => v.toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:0})+' €';
 
   document.getElementById('finMilestone').innerHTML = `
-    <div class="fin-section-lbl">PLAN D'ÉPARGNE · OBJECTIF 1 MILLION €</div>
+    ${finTitre('finMilestone','OBJECTIF 1 MILLION €',`${pct1M.toFixed(2).replace('.',',')} %`)}
     <div class="fin-milestone">
       <div class="fin-ms-top">
         <div>
@@ -28931,7 +28949,7 @@ function renderFinMilestone(comptes, depenses) {
 // Toutes les transactions de l'année, filtrables (recherche, catégorie,
 // compte, mois, sens) et triables par colonne ; 100 à la fois. Les filtres
 // restent d'une année à l'autre, sauf le mois.
-let finTx={q:'',cat:'',compte:'',mois:'',sens:'',tri:'date',desc:true,n:100}, finTxData=[], finTxT=null;
+let finTx={q:'',cat:'',compte:'',mois:'',sens:'',tri:'date',desc:true,n:25}, finTxData=[], finTxT=null;
 const finCatCouleur=cat=>{ const c=tabSansAccent(String(cat||'')).toLowerCase();
   if(/loyer|logement/.test(c))return '#38bdf8'; if(/essence|transport|voiture|carburant/.test(c))return '#fbbf24';
   if(/cantine|course|aliment|sortie|resto/.test(c))return '#4ade80'; if(/sante|medecin|pharma/.test(c))return '#22d3ee';
@@ -28948,16 +28966,17 @@ function finTxFiltres(){
   return l.map((d,i)=>({d,i})).sort((a,b)=>{ const x=cle(a.d), y=cle(b.d); return (x<y?-1:x>y?1:0)*s||(b.d.date<a.d.date?-1:b.d.date>a.d.date?1:0)||a.i-b.i; }).map(x=>x.d);
 }
 function finTxFiltrer(o){
-  Object.assign(finTx,o,{n:100});
+  Object.assign(finTx,o); finTx.n=finTxPas();
   renderFinTable(finTxData);
   // Le mois par mois et les postes montrent ce qui filtre.
   document.querySelectorAll('.fin-mois tbody tr').forEach(tr=>tr.classList.toggle('on',(tr.getAttribute('onclick')||'').includes(`'${finTx.mois}'`)&&!!finTx.mois));
   document.querySelectorAll('.fin-cat-l').forEach(x=>x.classList.toggle('on',!!finTx.cat&&x.querySelector('.fin-cat-n').textContent===finTx.cat));
   if(o&&(o.mois||o.cat)){ const t=document.getElementById('finTable'); if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'}); }
 }
-function finTxTrier(col){ if(finTx.tri===col)finTx.desc=!finTx.desc; else { finTx.tri=col; finTx.desc=col==='date'||col==='montant'; } finTx.n=100; finTxMaj(); }
+function finTxTrier(col){ if(finTx.tri===col)finTx.desc=!finTx.desc; else { finTx.tri=col; finTx.desc=col==='date'||col==='montant'; } finTx.n=finTxPas(); finTxMaj(); }
 function finTxPlus(tout){ finTx.n=tout?1e9:finTx.n+100; finTxMaj(); }
-function finTxRecherche(v){ finTx.q=v; finTx.n=100; clearTimeout(finTxT); finTxT=setTimeout(finTxMaj,150); }
+const finTxPas=()=>finTx.q||finTx.cat||finTx.compte||finTx.mois||finTx.sens?100:25;
+function finTxRecherche(v){ finTx.q=v; finTx.n=finTxPas(); clearTimeout(finTxT); finTxT=setTimeout(finTxMaj,150); }
 function finTxMaj(){
   const el=document.getElementById('finTxCorps'); if(!el)return;
   const l=finTxFiltres(), vus=l.slice(0,finTx.n);
@@ -28968,7 +28987,7 @@ function finTxMaj(){
   el.innerHTML=`<div class="fin-tx-res">${l.length} transaction${l.length>1?'s':''}${l.length?` · sorties <b class="r">${finEur0(dep)}</b> · entrées <b class="g">${finEur0(rent)}</b> · solde <b class="${rent-dep>=0?'g':'r'}">${finEurS(rent-dep)}</b>`:''}
       ${filtre?` · <button class="ca-lienbtn" onclick="finTxFiltrer({q:'',cat:'',compte:'',mois:'',sens:''});document.getElementById('finTxQ').value=''">effacer les filtres</button>`:''}</div>
     ${l.length?`<table class="fin-table"><thead><tr>${th('date','DATE')}${th('desc','DESCRIPTION')}${th('cat','CATÉGORIE')}${th('compte','COMPTE')}${th('montant','MONTANT',true)}</tr></thead><tbody>${vus.map(d=>{ const col=finCatCouleur(d.cat);
-      return `<tr><td style="white-space:nowrap">${d.date.slice(8,10)}/${d.date.slice(5,7)}/${d.date.slice(0,4)}</td>
+      return `<tr><td style="white-space:nowrap">${d.date.slice(8,10)}/${d.date.slice(5,7)}<span class="fin-tx-an">/${d.date.slice(0,4)}</span></td>
         <td class="fin-tx-desc" title="${MD_ATT(d.desc||'')}">${tdEsc(d.desc)||'—'}</td>
         <td><button class="fin-cat-pill" style="color:${col};border-color:${col}44;background:${col}11" onclick="finTxFiltrer({cat:'${MD_ATT(d.cat).replace(/'/g,"\\'")}'})" title="Filtrer sur « ${MD_ATT(d.cat)} »">${tdEsc(d.cat)||'—'}</button></td>
         <td style="color:var(--text-dim);white-space:nowrap">${tdEsc(d.compte)||'—'}</td>
@@ -30388,7 +30407,7 @@ function renderSportHistory(){
 // dessinée à la main, comme les Mesures et la trajectoire budgétaire : la page
 // SPORT n'a plus aucune dépendance réseau.
 function sportWeightChart(w,wd,h){
-  wd=wd||620; h=h||170;
+  wd=gxLarg(wd||620); h=h||170;
   const pad={l:40,r:10,t:12,b:20};
   const xs=w.map(x=>new Date(x.date+'T12:00:00').getTime());
   const ys=w.map(x=>x.weight);
@@ -30774,6 +30793,9 @@ new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) clavM
 clavMarque(document.body);
 // La recherche visible de la page ; à défaut, la recherche générale.
 const pageSearchInput=()=>[...document.querySelectorAll('#page'+curPage+' input[type=search]')].find(x=>x.offsetParent)||null;
+// Un menu « ⋯ » : <details class="menu-p">. Il se ferme quand on clique ailleurs, ou une fois le choix fait.
+document.addEventListener('click',e=>document.querySelectorAll('details.menu-p[open]').forEach(d=>{ if(!d.contains(e.target)||e.target.closest('.menu-p>div button,.menu-p>div a'))d.open=false; }));
+const menuPlus=(titre,corps,cls='')=>`<details class="menu-p ${cls}"><summary class="btn-nav out" title="${titre}" aria-label="${titre}">⋯</summary><div>${corps}</div></details>`;
 function focusPageSearch(){ const el=pageSearchInput(); if(el){ el.focus(); el.select(); }else openCmd(); }
 
 document.addEventListener('keydown',e=>{

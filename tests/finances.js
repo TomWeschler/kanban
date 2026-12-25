@@ -318,7 +318,7 @@ console.log('=== 7. LE TABLEAU DE BORD : SANS CRYPTO NI WINAMAX, AVEC LES CARTES
     out.comptes=cartesC.map(x=>x.querySelector('.fin-account-name').textContent).join(',');
     const pk=cartesC.find(x=>x.querySelector('.fin-account-name').textContent==='Pokémon');
     out.pokemon=pk?[pk.querySelector('.fin-account-val').textContent,pk.querySelector('.fin-account-delta').textContent,pk.textContent.replace(/\s+/g,' ')].join(' | '):'';
-    out.repartition=[...document.querySelectorAll('#finCharts span[title]')].map(x=>x.textContent).join(',');
+    out.repartition=[...document.querySelectorAll('#finPatri span[title]')].map(x=>x.textContent).join(',');
     out.total=document.querySelector('#finBanner .fin-kpi-val').textContent.replace(/[\u202f\u00a0]/g,' ');
     out.table=document.getElementById('finTable').textContent;
     pk.click(); await att(150); out.page=curPage;
@@ -355,7 +355,7 @@ console.log('=== 8. LES PLUS-VALUES DE L\'ANNÉE, À CÔTÉ DU GIF ===');
   chk('...rapportée à la valeur de ces comptes en début d\'année, avec le nombre de lignes',/\+8,1 % sur ces comptes · 4 lignes « Plus-value »/.test(o.y26),o.y26);
   chk('...compte par compte, du plus gros au plus petit',/PEE ADP ?\+800 € ?PEA ?\+300 € ?Assurance Vie ?−50 € ?Livret A ?\+20 €$/.test(o.y26),o.y26);
   chk('...chaque année les siennes',/^Plus-value Bourse 2025 \+150 € /.test(o.y25)&&/\+3,8 % sur ces comptes · 1 ligne « Plus-value » PEA ?\+150 €$/.test(o.y25),o.y25);
-  chk('...et sans ligne, il dit quoi saisir',/^Plus-value Bourse 2026 ?— ?Rien pour 2026 : les lignes de Type « Plus-value »/.test(o.vide),o.vide);
+  chk('...et sans ligne, il dit quoi saisir',/^Plus-value Bourse 2026 ?— ?Les lignes de Type « Plus-value », en fin d'année/.test(o.vide),o.vide);
   errs.push(...e); await ctx.close(); }
 
 console.log('=== 9. L\'ANALYSE DE L\'ANNÉE ET LES TRANSACTIONS (FILTRES, TRI) ===');
@@ -378,6 +378,7 @@ console.log('=== 9. L\'ANALYSE DE L\'ANNÉE ET LES TRANSACTIONS (FILTRES, TRI) =
     const lignes=()=>[...document.querySelectorAll('#finTxCorps tbody tr')];
     out.debut=lignes().length+'|'+txt(document.querySelector('.fin-tx-res'))+'|'+!!document.querySelector('.fin-tx-plus');
     out.premiere=txt(lignes()[0]);
+    const pl=()=>['finPatri','finMilestone'].map(x=>document.getElementById(x).classList.contains('plie')?'r':'o').join(''); out.plis=[pl(),txt(document.querySelector('#finPatri .fin-pli'))]; document.querySelector('#finPatri .fin-pli').click(); await renderFinancesPage(); out.plis.push(pl()); finPlier('finPatri');
     // Un mois cliqué dans le mois par mois filtre les transactions.
     document.querySelectorAll('.fin-mois tbody tr')[1].click(); await att(50);
     out.fevrier=lignes().map(t=>txt(t.children[1])).join(',')+'|'+document.querySelectorAll('.fin-mois tbody tr')[1].classList.contains('on');
@@ -403,7 +404,8 @@ console.log('=== 9. L\'ANALYSE DE L\'ANNÉE ET LES TRANSACTIONS (FILTRES, TRI) =
     o.mois==='Janvier 3 000 € 1 030 € +1 970 € 66 % | Février 3 000 € 1 200 € +1 800 € 60 % | Mars 1 500 € 165 € +1 335 € 89 % || 2026 7 500 € 2 395 € +5 105 € 68 %',o.mois);
   chk('...les postes de dépense du plus gros au plus petit, avec leur part',o.cats==='Loyer 2 000 € 84 % | Poker 200 € 8 % | Cantine 150 € 6 % | Sortie 45 € 2 %',o.cats);
   chk('...et la courbe du patrimoine',o.courbe===true);
-  chk('Transactions : 100 d\'abord, le total de ce qui est filtré, de quoi voir la suite',/^100\|160 transactions · sorties 6 095 € · entrées 7 800 €/.test(o.debut)&&/\|true$/.test(o.debut),o.debut);
+  chk('Transactions : 25 d\'abord, le total de ce qui est filtré, de quoi voir la suite',/^25\|160 transactions · sorties 6 095 € · entrées 7 800 €/.test(o.debut)&&/\|true$/.test(o.debut),o.debut);
+  chk('Patrimoine et objectif repliés, l\'essentiel sur la ligne ; ouvrir se retient',o.plis[0]==='rr'&&/PATRIMOINE .*€ en 2026/i.test(o.plis[1])&&o.plis[2]==='or',JSON.stringify(o.plis));
   chk('...les plus récentes d\'abord, la date en jj/mm/aaaa',/^31\/03\/2026 Mise à jour/.test(o.premiere),o.premiere);
   chk('...un mois cliqué dans le mois par mois les filtre (et s\'allume)',o.fevrier==='Salaire,Poker,Loyer|true',o.fevrier);
   chk('...un poste cliqué aussi',o.sortie==='McDo,Pizza',o.sortie);

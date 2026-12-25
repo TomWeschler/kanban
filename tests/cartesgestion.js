@@ -386,8 +386,10 @@ const b9=await p.evaluate(async()=>{
   // Activer un mode remplit le bouton, sans changer son libellé.
   caGrouper('etiquette'); await attendre(80);
   const dep=()=>[...document.querySelectorAll('.ca-actions button')].find(b=>/Déplacer/.test(b.textContent));
-  const w0=dep().getBoundingClientRect().width; caDeplacementBascule(); await attendre(80);
-  out.mode=dep().getAttribute('aria-pressed')+'|'+dep().textContent+'|'+(dep().getBoundingClientRect().width===w0);
+  const m=()=>document.querySelector('.ca-plus'), vu=()=>!!dep().offsetParent&&dep().getBoundingClientRect().width>0;
+  out.menu=[!!dep().closest('.ca-plus>div'),m().open]; m().querySelector('summary').click(); await attendre(40); out.menu.push(m().open,vu()); dep().click(); await attendre(80);
+  out.mode=dep().getAttribute('aria-pressed')+'|'+dep().textContent+'|'+(vu()&&!dep().closest('.ca-plus')); out.menu.push(m().open);
+  m().querySelector('summary').click(); await attendre(30); document.querySelector('.ca-titre').click(); await attendre(30); out.menu.push(m().open);
   caDeplacementBascule(); await attendre(60);
   // Le lien Cardmarket dans le tableau.
   const a=caParId('a'); a.url='https://www.cardmarket.com/fr/Pokemon/Products/Singles/Base-Set/Charizard-BS4';
@@ -407,8 +409,9 @@ const b9=await p.evaluate(async()=>{
   return out;
 });
 chk('Les boutons, les onglets, la recherche et les filtres restent à la même place dans les cinq vues',b9.stables===true,b9.diff);
-chk('...les mêmes boutons partout, grisés quand ils n\'ont pas d\'objet',b9.grises==='✥Déplacer(gris)|⇅Ordre(gris)|⚡Revue|↻Cotes|ΣChiffres|+Carte',b9.grises);
-chk('...un mode actif remplit le bouton sans changer son libellé ni sa largeur',b9.mode==='true|✥Déplacer|true',b9.mode);
+chk('...les mêmes boutons partout, grisés quand ils n\'ont pas d\'objet',b9.grises==='✥Déplacer(gris)|⇅Ordre(gris)|↻Cotes|ΣChiffres|⚡Revue|+Carte',b9.grises);
+chk('...un mode en cours sort du menu, rempli, sous le même nom',b9.mode==='true|✥Déplacer|true',b9.mode);
+chk('...le menu « ⋯ » s\'ouvre, se ferme au choix et au clic ailleurs',b9.menu.join()==='true,false,true,true,false,false',b9.menu);
 chk('Le tableau a un lien Cardmarket qui ouvre un nouvel onglet',b9.lien==='Cardmarket ↗|https://www.cardmarket.com/fr/Pokemon/Products/Singles/Base-Set/Charizard-BS4|_blank|noopener noreferrer'&&b9.sansLien,JSON.stringify([b9.lien,b9.sansLien]));
 chk('La revue rappelle l\'état noté et son commentaire',b9.rappel==='État noté : NM Near Mint · coin haut gauche blanchi',b9.rappel);
 chk('...et donne le lien pour vérifier le prix sur Cardmarket',b9.lienRevue==='Vérifier sur Cardmarket ↗|_blank',b9.lienRevue);
