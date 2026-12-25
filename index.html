@@ -2032,6 +2032,7 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .g-aide b{color:var(--text);font-weight:700}
 .g-aide .g-aide-p{opacity:0.7}
 .sc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:0.3rem 0.8rem;font-size:0.78rem;margin:0.3rem 0 0.2rem}
+.modal:focus{outline:none}.sc-p{padding-top:0.9rem;font-size:0.8rem;color:var(--text-mid)}.sc-p summary{cursor:pointer;padding:0.4rem 0}
 .sc-g span{display:flex;align-items:center;gap:0.45rem;white-space:nowrap}
 .sc-g kbd{font-family:var(--font-mono);font-size:0.66rem;min-width:1.5rem;text-align:center;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px;color:var(--text)}
 @media (hover:none),(max-width:760px){.sc-btn{display:none}}
@@ -4170,7 +4171,7 @@ body,body *{font-family:var(--font-body)}
 </div>
 
 <div class="modal-bg" id="scModal">
-  <div class="modal" style="width:min(620px,94vw)">
+  <div class="modal" style="width:min(520px,94vw)">
     <div class="modal-hdr">RACCOURCIS CLAVIER</div>
     <button class="modal-close" onclick="closeShortcuts()">✕</button>
     <div class="mh-wrap" id="scList"></div>
@@ -4581,8 +4582,9 @@ function modalOuvre(id){
   // sert de secours qu'aux autres, une fois leur contenu posé.
   setTimeout(()=>{
     if(!bg.classList.contains('open')||!box||box.contains(document.activeElement))return;
-    const f=box.querySelector(FOCUSABLE);
-    if(f)try{ f.focus(); }catch(e){}
+    // Quand rien n'est à remplir, c'est la fenêtre qui prend le focus, pas sa croix.
+    let f=box.querySelector(FOCUSABLE); if(!f||f.classList.contains('modal-close')){ box.tabIndex=-1; f=box; }
+    try{ f.focus({preventScroll:true}); }catch(e){}
   },80);
   return bg;
 }
@@ -11984,41 +11986,27 @@ document.addEventListener('click',e=>{
   if(m&&m.classList.contains('open')&&!m.contains(e.target)&&!e.target.closest('.more-wrap'))closeMoreMenu();
 });
 
-// ── Aide-memoire des raccourcis ───────────────────────────────────────────
-// La fiche se construit à l'ouverture : elle reprend les lettres de NAV_G et
-// les états des cartes tels qu'ils sont, sans copie à tenir à jour.
-const SHORTCUTS=()=>[
-  ['Partout',[['?','Cette fiche'],
-              ['Ctrl + K','Palette : chercher partout, ou lancer une action'],
-              ['1 … 5',ESPACES.slice(0,5).map(e=>e[1]).join(' · ')],
-              ['[ et ]','Page précédente / suivante dans l\'espace'],
-              ['D','Mode discret : l\'écran qu\'on peut montrer'],
-              ['N','Nouvel élément selon la page (tâche, note, objectif)'],
-              ['/','Aller à la recherche de la page'],
-              ['Ctrl + Z','Annuler la dernière action']]],
-  ['Formulaires',[['Ctrl + Entrée','Enregistrer (tâche, habitude, objectif, plan de sport)'],
-                  ['Échap','Quitter la recherche, puis fermer la fenêtre du dessus'],
-                  ['Tab','Champ suivant, sans sortir de la fenêtre'],
-                  ['Entrée ou Espace','Activer le bouton sélectionné']]],
-  ['Palette (Ctrl + K)',[['↑ ↓','Choisir un résultat'],['Entrée','L\'ouvrir']]],
-  ['Board',[['Maj + 0 … 4','Filtrer par projet (tous, DCB, GLD, Airside, Perso)']]],
-  ['Cartes — revue rapide',[['1 … 6',`Choisir l'état (${CA_ETATS.map(e=>e[0]).join(', ')})`],
-                            ['Entrée','Valider et passer à la suivante'],
-                            ['→ / ←','Passer / revenir à la précédente']]],
-  ['Cartes — vue tableau',[['Entrée, ↑ ↓','Même colonne, ligne suivante / précédente']]],
-  ['Éditeur de note',[['Ctrl + B / I / U','Gras · italique · souligné'],
-                      ['Ctrl + E','Code'],
-                      ['[[','Suggestions de liens vers une autre note']]],
-  ['Tableau dans une note',[['Entrée / Maj + Entrée','Cellule du dessous / du dessus'],['↑ ↓','Monter / descendre d\'une ligne']]]
-];
+// ── Les raccourcis ────────────────────────────────────────────────────────
+// Peu de touches, les mêmes partout, et valables sur un clavier français comme
+// sur un clavier américain : un chiffre se lit à sa place, avec ou sans Maj.
+const toucheChiffre=e=>{ const m=/^Digit(\d)$/.exec(e.code||''); return m?+m[1]:/^\d$/.test(e.key)?+e.key:null; };
+// Ce que « N » crée sur chaque page. Ailleurs, une tâche.
+const NOUVEAU={brain:['Nouvelle note',()=>newNote(null)],objectifs:['Nouvel objectif',()=>openGoalModal()],habits:['Nouvelle habitude',()=>openHabitModal(null)],papiers:['Nouveau papier',()=>openFiche('papiers')],proches:['Nouveau proche',()=>openFiche('proches')],
+  decisions:['Nouvelle décision',()=>openFiche('decisions')],metrics:['Nouvelle mesure',()=>openMesDefModal(null)],cartes:['Nouvelle carte',()=>caOuvrir(null)],finances:['Placer des lignes',()=>finImpOuvrir()],jp:['La leçon suivante',()=>jpCoursSuivante()?jpCoursOuvrir():jpEntrainer()],jarvis:['Écrire à Jarvis',()=>{ const q=document.getElementById('jvQ'); if(q)q.focus(); }]};
+const nouveauIci=()=>NOUVEAU[curPage]||['Nouvelle tâche',()=>openModal()];
+// La fiche se construit à l'ouverture, avec la page où l'on est en premier.
 function openShortcuts(){
   closeMoreMenu(); gFin();
-  document.getElementById('scList').innerHTML=
-    `<div class="mh-sec">Aller à une page — G puis une lettre</div><div class="sc-g">${NAV_G.map(([k,,l])=>`<span><kbd>${k.toUpperCase()}</kbd>${l}</span>`).join('')}</div>`+
-    SHORTCUTS().map(([sec,rows])=>
-    `<div class="mh-sec">${sec}</div><table class="mh-tbl"><tbody>`+
-    rows.map(([k,d])=>`<tr><td class="mh-k2"><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')+
-    '</tbody></table>').join('');
+  const T=rows=>`<table class="mh-tbl"><tbody>${rows.map(([k,d])=>`<tr><td class="mh-k2">${k.split(' · ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</td><td>${d}</td></tr>`).join('')}</tbody></table>`, sec=(t,rows)=>`<div class="mh-sec">${t}</div>${T(rows)}`, nom=(PAGES.find(x=>x[0]===curPage)||['','cette page'])[1], voisines=espPages(espaceDe(curPage)).length>1;
+  const ici=[['N',nouveauIci()[0]],['/',pageSearchInput()?'Chercher dans la page':'Chercher partout'],curPage==='board'&&['Maj + 0 … '+Math.min(9,projTags().length),`Filtrer par projet : ${['tous',...projTags().slice(0,9).map(tdEsc)].join(', ')}`],voisines&&['← · →','Page voisine : '+espPages(espaceDe(curPage)).map(x=>tdEsc(x[1])).join(', ')]].filter(Boolean);
+  document.getElementById('scList').innerHTML=sec('Ici · '+tdEsc(nom),ici)
+    +sec('Partout',[['T','Nouvelle tâche'],['Ctrl + K','Tout chercher, tout lancer'],['1 … 5',ESPACES.slice(0,5).map(e=>e[1]).join(', ')],['Ctrl + Entrée','Enregistrer la fenêtre ouverte'],['Échap','Fermer'],['Ctrl + Z','Annuler'],['D','Mode discret']])
+    +`<div class="mh-sec">G puis une lettre</div><div class="sc-g">${NAV_G.map(([k,,l])=>`<span><kbd>${k.toUpperCase()}</kbd>${l}</span>`).join('')}</div>
+    <details class="sc-p"><summary>Pendant un exercice, une revue de cartes, une note</summary>`
+    +sec('Exercices de japonais',[['1 … 4','Choisir une réponse'],['Entrée','Valider, puis continuer'],['↓','Autre écriture du dernier mot']])
+    +sec('Revue rapide des cartes',[['1 … 6',CA_ETATS.map(e=>e[0]).join(', ')],['Entrée','Valider et passer à la suivante'],['← · →','Revenir, passer']])
+    +sec('Tableaux',[['Entrée · Maj + Entrée','Case du dessous, du dessus'],['↑ · ↓','Ligne voisine']])
+    +sec('Notes',[['Ctrl + B · Ctrl + I · Ctrl + U','Gras, italique, souligné'],['Ctrl + E','Code'],['[[','Lien vers une autre note']])+'</details>';
   modalOuvre('scModal');
 }
 function closeShortcuts(){ modalFerme('scModal'); }
@@ -12051,7 +12039,7 @@ document.addEventListener('keydown',e=>{
   const els=[...box.querySelectorAll(FOCUSABLE)].filter(el=>el.offsetParent!==null||el===document.activeElement);
   if(!els.length)return;
   const first=els[0], last=els[els.length-1];
-  if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+  if(e.shiftKey&&(document.activeElement===first||document.activeElement===box)){ e.preventDefault(); last.focus(); }
   else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
   else if(!box.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
 },true);
@@ -18820,7 +18808,7 @@ async function exFinir(){
   document.getElementById('exCorps').innerHTML=(html||'')+(rates.length&&!e.muet?`<div class="mh-sec">À revoir</div>${rates.map(r=>`<div class="ex-rate"><span lang="ja">${tdEsc((r.x.texte?'':r.x.ja)||r.x.q)}</span><b lang="ja">${tdEsc(r.x.bon)}</b>${r.x.pourquoi?`<em>${tdEsc(r.x.pourquoi)}</em>`:''}</div>`).join('')}`:'')
     +'<div class="ex-pied"><button class="btn-nav" onclick="exFermer()">Terminer</button></div>'; }
 function exFermer(){ if(ex&&ex.etat!=='fin'&&ex.rep.length>2&&!confirm('Arrêter maintenant ? Les réponses déjà données ne seront pas gardées.'))return; clearInterval(exMinuteur); if('speechSynthesis' in window)speechSynthesis.cancel(); ex=null; modalFerme('exModal'); renderCurrentPage(); }
-document.addEventListener('keydown',e=>{ if(!ex||ex.etat!=='question'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return; const x=ex.items[ex.i], n=+e.key; if(x&&x.choix&&n>=1&&n<=x.choix.length){ e.preventDefault(); e.stopPropagation(); exRepondre(x.choix[n-1]); } },true);
+document.addEventListener('keydown',e=>{ if(!ex||ex.etat!=='question'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return; const x=ex.items[ex.i], n=toucheChiffre(e); if(x&&x.choix&&n>=1&&n<=x.choix.length){ e.preventDefault(); e.stopPropagation(); exRepondre(x.choix[n-1]); } },true);
 
 // ── Le carnet d'erreurs ──
 // Une erreur revient après 1, 3, 7, 21 puis 60 jours. Cinq réussites de suite,
@@ -26007,7 +25995,8 @@ document.addEventListener('keydown',e=>{
   const champ=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox';
   if(e.key==='Enter'&&!e.target.closest('button,a')){ e.preventDefault(); caRevueValider(); return; }
   if(champ)return;
-  if(/^[1-6]$/.test(e.key)){ e.preventDefault(); caRevueEtat(CA_ETATS[+e.key-1][0]); }
+  const n=e.ctrlKey||e.metaKey||e.altKey?null:toucheChiffre(e);
+  if(n>=1&&n<=6){ e.preventDefault(); caRevueEtat(CA_ETATS[n-1][0]); }
   else if(e.key==='ArrowRight'){ e.preventDefault(); caRevuePasser(); }
   else if(e.key==='ArrowLeft'){ e.preventDefault(); caRevueAller(-1); }
 });
@@ -30789,11 +30778,9 @@ document.addEventListener('keydown',e=>{
 new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) clavMarque(n); })
   .observe(document.body,{childList:true,subtree:true});
 clavMarque(document.body);
-const pageSearchInput=()=>document.getElementById(curPage==='objectifs'?'glSearch':curPage==='brain'?'sbSearch':'bfSearch');
-function focusPageSearch(){
-  const el=pageSearchInput();
-  if(el){el.focus();el.select();}
-}
+// La recherche visible de la page ; à défaut, la recherche générale.
+const pageSearchInput=()=>[...document.querySelectorAll('#page'+curPage+' input[type=search]')].find(x=>x.offsetParent)||null;
+function focusPageSearch(){ const el=pageSearchInput(); if(el){ el.focus(); el.select(); }else openCmd(); }
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
@@ -30822,10 +30809,9 @@ document.addEventListener('keydown',e=>{
     if(document.getElementById('graphOverlay').classList.contains('open'))closeGraph();
   }
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
-    if(document.getElementById('taskModal').classList.contains('open'))saveTask();
-    if(document.getElementById('habitModal').classList.contains('open'))saveHabit();
-    if(document.getElementById('sportPlanModal').classList.contains('open'))saveSportPlan();
-    if(document.getElementById('goalModal').classList.contains('open'))saveGoal();
+    // Le bouton principal de la fenêtre du dessus, quelle qu'elle soit.
+    const m=modalPile.length&&document.getElementById(modalPile[modalPile.length-1].id), b=m&&[...m.querySelectorAll('.modal-footer .btn-primary')].find(x=>x.offsetParent&&!x.disabled);
+    if(b){ e.preventDefault(); b.click(); return; }
   }
   // Ctrl+K : accessible partout, y compris depuis un champ de saisie
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
@@ -30843,7 +30829,8 @@ document.addEventListener('keydown',e=>{
 
   // Les raccourcis à une touche ne s'activent ni pendant une saisie, ni quand un
   // formulaire est ouvert, ni combinés à un modificateur.
-  if(anyModalOpen()||isTyping(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.defaultPrevented||anyModalOpen()||isTyping(e.target)||e.ctrlKey||e.metaKey)return;
+  if(e.altKey&&!/^[[\]]$/.test(e.key))return;               // les crochets demandent AltGr sur un clavier français
 
   // G puis une lettre : aller direct à une page (G, puis B pour le Board…).
   if(gAttente){ const x=NAV_G.find(([k])=>k===e.key.toLowerCase()); gFin(); if(x){ e.preventDefault(); switchPage(x[1]); } return; }
@@ -30851,30 +30838,19 @@ document.addEventListener('keydown',e=>{
   if(e.key==='?'){ e.preventDefault(); openShortcuts(); return; }
   if(e.key==='/'){ e.preventDefault();focusPageSearch();return; }
   if(e.key==='n'||e.key==='N'){
-    e.preventDefault();
-    if(curPage==='objectifs')openGoalModal();
-    else if(curPage==='brain')newNote(null);
-    else openModal();
-    return;
+    e.preventDefault(); nouveauIci()[1](); return;
   }
+  if(e.key==='t'||e.key==='T'){ e.preventDefault(); openModal(); return; }
   if(e.key==='d'||e.key==='D'){ e.preventDefault(); discretBasculer(); return; }
-  // 1-5 : les cinq premiers espaces, ceux du menu, partout dans l'app
-  if(/^[1-5]$/.test(e.key)){
-    e.preventDefault();
-    switchPage(ESPACES[parseInt(e.key,10)-1][0]);
-    return;
-  }
-  // [ et ] : circuler dans les pages de l'espace
-  if(e.key==='['||e.key===']'){
-    const l=espPages(espaceDe(curPage)), i=l.findIndex(([v])=>v===curPage); if(l.length<2)return;
-    e.preventDefault(); switchPage(l[(i+(e.key===']'?1:l.length-1))%l.length][0]);
-    return;
-  }
-  // Le filtre projet passe sur Maj+chiffre : la navigation prime
-  if(curPage==='board'&&e.shiftKey&&/^[)!@#$%^&*(]$/.test(e.key)){
-    e.preventDefault();
-    const i=')!@#$%^&*('.indexOf(e.key);
-    setBoardFilter(i===0?'all':(projTags()[i-1]||'all'));
+  // Les chiffres : un espace du menu ; avec Maj sur le Board, un projet.
+  const c=toucheChiffre(e);
+  if(c!==null&&e.shiftKey&&curPage==='board'){ e.preventDefault(); setBoardFilter(c===0?'all':(projTags()[c-1]||'all')); return; }
+  if(c>=1&&c<=5){ e.preventDefault(); switchPage(ESPACES[c-1][0]); return; }
+  // ← et → (ou [ et ]) : la page voisine dans l'espace. Une courbe garde ses flèches.
+  const sens={ArrowRight:1,']':1,ArrowLeft:-1,'[':-1}[e.key];
+  if(sens&&!e.shiftKey&&!(e.target.closest&&e.target.closest('svg,select,[role="slider"],audio,video'))){
+    const l=espPages(espaceDe(curPage)), i=l.findIndex(([v])=>v===curPage); if(l.length<2||i<0)return;
+    e.preventDefault(); switchPage(l[(i+sens+l.length)%l.length][0]);
   }
 });
 // Fermeture des formulaires : uniquement via la croix ✕, "Annuler" ou Échap.
