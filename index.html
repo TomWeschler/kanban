@@ -2630,6 +2630,18 @@ html.discret :is(#sysBox,#tdHabits,#tdSport,#tdClo,#tdPills,#sigBox){display:non
 .mes-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:1rem 1.25rem;gap:0.7rem;position:relative;z-index:1}
 .mes-body{flex:1;overflow-y:auto;padding-right:0.25rem}
 .mes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0.8rem}
+.cap{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem;margin-bottom:0.9rem;font-size:0.84rem}.sj .cap{margin:0}.cap>div{flex:1 1 16rem;min-width:0}.cap span{display:block;color:var(--text-mid);font-size:0.78rem;line-height:1.5;margin-top:0.2rem}
+.cap ul{list-style:none;margin:0.4rem 0 0;padding:0;display:grid;gap:0.3rem}.cap li{display:grid;grid-template-columns:minmax(0,1fr) 90px 4.2rem;align-items:center;gap:0.7rem}.cap li i{height:6px;border-radius:3px;background:var(--surface3);overflow:hidden}.cap li u{display:block;height:100%;background:var(--accent);border-radius:3px}.cap em{font-style:normal;font-size:0.76rem;color:var(--text-mid);text-align:right}.cap-l{display:grid;gap:0.55rem;max-height:50vh;overflow:auto;padding:0.4rem 0}
+.sj{display:grid;gap:0.8rem}.sj>*{min-width:0}.sj h3{font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-mid);font-weight:700;margin:0 0 0.5rem}
+.sj-dit{font-size:0.88rem;line-height:1.5;color:var(--text)}.sj-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0.8rem}
+.sj-gros b{font-size:2.1rem;font-weight:600;letter-spacing:-0.02em;margin-right:0.5rem}.sj .rv-d{font-family:inherit;font-size:0.72rem;font-weight:500;margin:0}.sj-h{font-size:0.8rem;line-height:1.5;color:var(--text-mid);margin:0.35rem 0 0}.sj-h b{color:var(--text)}
+.sj-phases{display:flex;gap:2px;height:14px;margin:0.8rem 0 0.6rem}.sj-phases i{border-radius:3px;min-width:3px}.sj-phases .e,.sj-leg .e{box-shadow:inset 0 0 0 1px var(--text-mid);opacity:0.75}.sj-phases .l,.sj-leg .l{background:color-mix(in srgb,var(--accent) 35%,var(--surface))}.sj-phases .r,.sj-leg .r{background:color-mix(in srgb,var(--accent) 65%,var(--surface))}.sj-phases .p,.sj-leg .p{background:var(--accent)}
+.sj-leg{list-style:none;display:flex;flex-wrap:wrap;gap:0.3rem 1rem;margin:0;padding:0;font-size:0.74rem;color:var(--text-mid)}.sj-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:0.35rem}.sj-leg b,.sj-faits b{color:var(--text);font-weight:600}
+.sj-faits{list-style:none;margin:0;padding:0;font-size:0.84rem;color:var(--text-mid)}.sj-faits li{display:flex;justify-content:space-between;gap:1rem;padding:0.28rem 0;border-bottom:1px solid var(--border)}.sj-faits li:last-child{border:0}
+.sj-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:0.6rem}.sj-t{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.65rem 0.8rem;display:grid;gap:0.15rem;align-content:start}.sj-t span{font-size:0.74rem;color:var(--text-mid)}.sj-t b{font-size:1.25rem;font-weight:600}.sj-t em{font-style:normal;font-size:0.72rem;line-height:1.35;color:var(--text-mid)}.sj-t em.up{color:var(--green)}.sj-t em.down{color:var(--danger)}.sj-clic,.sj-c[onclick]{cursor:pointer}
+.sj-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0.8rem}.sj-m{font-size:0.78rem;color:var(--text-mid)}.sj-m b{font-size:1.15rem;color:var(--text);font-weight:600}.sj-m .rv-d{display:block;margin-top:0.15rem}
+.sg{width:100%;height:auto;display:block;margin-top:0.6rem;overflow:visible}.sg text{font-size:9px;fill:var(--text-mid);text-anchor:middle}.sg text.g{text-anchor:start}.sg text.auj{fill:var(--text);font-weight:700}.sg-b{fill:var(--accent)}.sg-b.cours{opacity:0.45}.sg-p{fill:var(--accent);stroke:var(--surface);stroke-width:2}.sg-l{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;opacity:0.55}.sg-h,.sg-c{stroke:var(--text-mid);stroke-width:1;stroke-dasharray:3 4;opacity:0.7}.sg-c{stroke:var(--green);stroke-dasharray:none;opacity:0.5}.sg-g{stroke:var(--border);stroke-width:1}
+.sj-pistes{margin:0;padding-left:1.1rem;font-size:0.84rem;line-height:1.55}.sj-pistes small{color:var(--text-mid)}.sj-det summary{cursor:pointer;font-size:0.8rem;color:var(--text-mid);padding:0.4rem 0}.sj-tab{overflow-x:auto}.sj-tab table{border-collapse:collapse;font-size:0.74rem;white-space:nowrap;font-variant-numeric:tabular-nums}.sj-tab th,.sj-tab td{padding:0.35rem 0.6rem;text-align:right;border-bottom:1px solid var(--border)}.sj-tab th:first-child{text-align:left;font-weight:500;position:sticky;left:0;background:var(--bg)}.sj-tab thead th{color:var(--text-mid);font-weight:500}
 .mes-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.8rem 0.9rem;cursor:pointer;transition:border-color 0.13s,transform 0.13s}
 .mes-card:hover{border-color:var(--accent);transform:translateY(-1px)}
 .mes-card.off{opacity:0.55}
@@ -3675,6 +3687,7 @@ body,body *{font-family:var(--font-body)}
   <div class="pg-bg" id="habBg"></div>
   <div class="hg-wrap">
     <div id="habHeader"></div>
+    <div id="habCap"></div>
     <div id="habToolbar"></div>
     <div id="habGrid"></div>
     <div class="hg-hm-section">
@@ -4150,6 +4163,19 @@ body,body *{font-family:var(--font-body)}
     <div class="modal-hdr">RACCOURCIS CLAVIER</div>
     <button class="modal-close" onclick="closeShortcuts()">✕</button>
     <div class="mh-wrap" id="scList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="capModal">
+  <div class="modal">
+    <div class="modal-hdr">TON CAP</div>
+    <button class="modal-close" onclick="modalFerme('capModal')">✕</button>
+    <p class="clo-p">Trois au plus, pour deux semaines à partir d'aujourd'hui. Prends les plus petites qui comptent.</p>
+    <div id="capListe" class="cap-l"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="modalFerme('capModal')">Annuler</button>
+      <button class="btn-primary" id="capOk" onclick="capChoisi()">C'est mon cap</button>
+    </div>
   </div>
 </div>
 
@@ -5147,7 +5173,7 @@ function stopHandsFree(){
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -5409,7 +5435,7 @@ function coReprise(logs,auj){ const f=logs.filter(l=>coFait(l)&&l.date<auj).map(
 // Les jours de séance ; pendant la reprise, les deux les plus espacés.
 function coJoursDe(p,logs,auj){ const l=p.jours.slice().sort(); if(l.length<3||!coReprise(logs,auj))return l; let b=[l[0],l[1]], m=0;
   l.forEach((x,i)=>l.slice(i+1).forEach(y=>{ const e=Math.min(y-x,7-y+x); if(e>m){ m=e; b=[x,y]; } })); return b; }
-// Dans quel état on arrive : le sommeil, le dernier ressenti, la régularité.
+// Dans quel état on arrive : le sommeil, les signes de la nuit, le dernier ressenti, la régularité.
 function coForme(o){
   const auj=o.auj, f=o.logs.filter(l=>coFait(l)&&l.date<auj).sort((a,b)=>a.date.localeCompare(b.date)), der=f[f.length-1], trou=der?jvEcart(der.date,auj):null, r=[];
   const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
@@ -5418,11 +5444,15 @@ function coForme(o){
   const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
   if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
   else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
+  // Le corps parle avant la fatigue : deux signes ensemble allègent ; avec de la température en plus, la séance attend.
+  const sg=o.jours&&o.jours.length?saSignes(o.jours,auj):null, repos=!!(sg&&sg.chaud);
+  if(sg&&sg.alerte){ leger=true; const t=sg.signes.join(', '); r.unshift(`${t[0].toUpperCase()+t.slice(1)} : ${repos?'repos ou marche aujourd\'hui, la séance attendra':'ton corps récupère mal, une série de moins'}.`); }
+  else if(sg&&sg.vert&&!leger&&!reprise)r.push('Cœur au calme cette nuit : bon jour pour pousser un peu.');
   if(der&&trou<=3&&der.feeling>0&&der.feeling<=2){ leger=true; r.push('La dernière séance t\'a vidé : on lève le pied.'); }
   const prevues=(o.plans||[]).filter(p=>!/repos/i.test(p.type)&&p.date<auj&&jvEcart(p.date,auj)<=21).sort((a,b)=>a.date.localeCompare(b.date)).slice(-2);
   const lachees=prevues.length===2&&prevues.every(p=>!o.logs.some(l=>l.date===p.date&&l.status==='done'));
   if(lachees)r.push('Deux séances de suite pas terminées : format court, vingt minutes.');
-  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees||rep?20:0,raisons:r}; }
+  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,repos,series:reprise||leger?2:3,minutes:lachees||rep?20:0,raisons:r}; }
 // Combien de mouvements et de séries tiennent dans le temps donné : 90 s pour
 // s'installer et faire une série légère, puis 80 s par série, enchaînées par deux.
 const coDuree=(n,s)=>n*(90+80*s)/60;
@@ -5637,6 +5667,96 @@ function poCleDe(c){ if(c.case)return String(c.case).replace(/:[rh]$/,'').toLowe
   m=/assets\.tcgdex\.net\/([a-z-]+)\/[^/]+\/([^/]+)\/([a-z0-9]+)(?:\/|$)/i.exec(u); return m?(m[1]==='ja'?'ja:':'')+poCle(m[2],m[3]):''; }
 // Est-ce la même impression ? Par sa clé ; sans image ni case, par son nom et son numéro.
 function poMeme(c,cle,nom,num){ const k=poCleDe(c); if(k)return k===cle; const x=String(num).replace(/^0+(?=\d)/,'').toLowerCase(); return jvPlat(c.nom).indexOf(jvPlat(nom).split(/[^a-z0-9]+/)[0])>=0&&new RegExp('(^|[^0-9a-z])0*'+x.replace(/[^a-z0-9]/g,'')+'($|[^0-9a-z])').test(jvPlat((c.ref||'')+' '+String(c.url||'').split('/').pop().replace(/[?].*$/,'').replace(/([a-z])(\d+)$/i,'$1 $2'))); }
+// ── La santé : ce que Google Health mesure, lu de la même façon par l'appli et par le serveur ──
+// Une ligne par jour, la nuit rangée au jour du réveil. dodo, profond, rem et eveil en minutes ; vfc : la variabilité
+// du cœur pendant la nuit, en millisecondes ; temp : l'écart à ta température de nuit habituelle ; effort : les minutes
+// où le cœur travaille. Une valeur vide n'a pas été mesurée.
+const SA_CHAMPS=['date','pas','dodo','coucher','lever','profond','rem','eveil','pouls','vfc','resp','temp','effort','vo2'];
+const saNb=(v,d)=>{ const p=Math.pow(10,d||0); return v===undefined||v===null||v===''||isNaN(+v)?null:Math.round(+v*p)/p; };
+const saDate=d=>d&&d.year?jvIso(d.year,d.month||1,d.day||1):'';
+const saJournee=(t,champ,v)=>({liste:t,filtre:t.replace(/-/g,'_')+'.date',ligne:x=>{ const o=x[champ]; return o?Object.assign({date:saDate(o.date)},v(o)):null; }});
+const saSomme=(t,champ,v)=>({cumul:t,ligne:x=>{ const o=x[champ]; return o?Object.assign({date:saDate((x.civilStartTime||{}).date)},v(o)):null; }});
+const SA_LECTURES={
+  pas:saSomme('steps','steps',o=>({pas:saNb(o.countSum)||null})),
+  sommeil:{liste:'sleep',filtre:'sleep.interval.civil_end_time'},
+  poids:saSomme('weight','weight',o=>({poids:saNb(o.weightGramsAvg/1000,1)||null})),
+  pouls:saJournee('daily-resting-heart-rate','dailyRestingHeartRate',o=>({pouls:saNb(o.beatsPerMinute)})),
+  vfc:saJournee('daily-heart-rate-variability','dailyHeartRateVariability',o=>({vfc:saNb(o.averageHeartRateVariabilityMilliseconds)})),
+  resp:saJournee('daily-respiratory-rate','dailyRespiratoryRate',o=>({resp:saNb(o.breathsPerMinute,1)})),
+  temp:saJournee('daily-sleep-temperature-derivations','dailySleepTemperatureDerivations',o=>({temp:o.baselineTemperatureCelsius?saNb(o.nightlyTemperatureCelsius-o.baselineTemperatureCelsius,1):null})),
+  effort:saSomme('active-zone-minutes','activeZoneMinutes',o=>({effort:(+o.sumInFatBurnHeartZone||0)+(+o.sumInCardioHeartZone||0)+(+o.sumInPeakHeartZone||0)})),
+  vo2:saJournee('daily-vo2-max','dailyVo2Max',o=>({vo2:saNb(o.vo2Max,1)}))};
+// Ce qu'il faut demander à Google pour une lecture, de « de » compris à « a » exclu.
+function saDemande(k,de,a,page){ const l=SA_LECTURES[k], c=j=>({date:{year:+j.slice(0,4),month:+j.slice(5,7),day:+j.slice(8)}});
+  return l.cumul?{chemin:l.cumul+'/dataPoints:dailyRollUp',corps:Object.assign({range:{start:c(de),end:c(a)},windowSizeDays:1,pageSize:90},page?{pageToken:page}:{})}
+    :{chemin:`${l.liste}/dataPoints:reconcile?pageSize=${k==='sommeil'?25:100}&filter=${encodeURIComponent(`${l.filtre} >= "${de}"`)}${page?'&pageToken='+encodeURIComponent(page):''}`}; }
+// L'heure et le jour où la nuit commence ou finit, tels que la montre les a vécus.
+function saMoment(civil,instant,decalage){ if(civil&&civil.date){ const t=civil.time||{}; return {j:saDate(civil.date),h:`${String(t.hours||0).padStart(2,'0')}:${String(t.minutes||0).padStart(2,'0')}`}; }
+  const d=new Date(Date.parse(instant)+(parseFloat(decalage)||0)*1000); return isNaN(d)?null:{j:d.toISOString().slice(0,10),h:d.toISOString().slice(11,16)}; }
+// Une réponse de Google, versée dans la table des jours. Les siestes ne comptent pas ; deux morceaux de nuit s'additionnent.
+function saRanger(k,r,jours){ const mettre=x=>{ if(!x||!x.date)return; const o=jours[x.date]=jours[x.date]||{date:x.date}; Object.keys(x).forEach(c=>{ if(x[c]!==null&&x[c]!=='')o[c]=x[c]; }); };
+  if(k!=='sommeil'){ ((r&&(r.rollupDataPoints||r.dataPoints))||[]).forEach(x=>mettre(SA_LECTURES[k].ligne(x))); return jours; }
+  ((r&&r.dataPoints)||[]).forEach(x=>{ const s=x.sleep; if(!s||(s.metadata||{}).nap)return; const m=+((s.summary||{}).minutesAsleep||0), v=s.interval||{}, f=saMoment(v.civilEndTime,v.endTime,v.endUtcOffset), d=saMoment(v.civilStartTime,v.startTime,v.startUtcOffset); if(!f||!(m>0))return;
+    const o=jours[f.j]||{date:f.j}, ph=t=>((s.summary||{}).stagesSummary||[]).filter(y=>y.type===t).reduce((n,y)=>n+(+y.minutes||0),0), plus=(c,n)=>{ if(n)o[c]=(o[c]||0)+n; };
+    plus('dodo',m); plus('profond',ph('DEEP')); plus('rem',ph('REM')); plus('eveil',+((s.summary||{}).minutesAwake||0));
+    if(d&&(!o._d||d.j+d.h<o._d)){ o._d=d.j+d.h; o.coucher=d.h; } if(!o._f||f.j+f.h>o._f){ o._f=f.j+f.h; o.lever=f.h; } mettre(o); }); return jours; }
+// Les lignes prêtes à ranger. Une journée portée sans effort vaut zéro, pas « inconnu ».
+const saLignes=(jours,effortLu)=>Object.keys(jours).sort().map(j=>{ const o=Object.assign({},jours[j]); delete o._d; delete o._f; if(effortLu&&o.effort===undefined&&o.pas>0)o.effort=0; return o; });
+
+// ── Lire une journée : toujours par rapport à toi, jamais à une norme ──
+const saMin=h=>{ const m=/^(\d{1,2}):(\d{2})$/.exec(h||''); return m?+m[1]*60+ +m[2]:null; };
+// Un coucher à 0 h 20 vient après un coucher à 23 h 40 : on compte depuis midi.
+function saVal(x,k){ const v=x&&x[k]; if(k==='coucher'){ const m=saMin(v); return m===null?null:(m+720)%1440; } if(k==='lever')return saMin(v); return v===''||v==null||isNaN(+v)?null:+v; }
+function saUsuel(jours,k,auj,n){ const l=jours.filter(x=>x.date<auj&&jvEcart(x.date,auj)<=(n||28)).map(x=>saVal(x,k)).filter(v=>v!==null); if(l.length<7)return null;
+  const m=l.reduce((a,b)=>a+b,0)/l.length; return {m,e:Math.sqrt(l.reduce((a,b)=>a+(b-m)*(b-m),0)/(l.length-1)),n:l.length}; }
+const saDuree=m=>{ m=Math.round(m); return m<60?m+' min':`${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`; };
+const saHeure=m=>{ m=(Math.round(m)%1440+1440)%1440; return `${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`; };
+const saMille=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+// nom, unité, sens (1 : plus haut vaut mieux ; -1 : plus bas ; 0 : ni l'un ni l'autre), écart à partir duquel on en parle
+const SA_INFO={pas:['Pas','',1,800],dodo:['Sommeil','',1,25],coucher:['Coucher','',0,30],lever:['Lever','',0,30],profond:['Sommeil profond','',1,12],rem:['Sommeil paradoxal','',1,15],eveil:['Éveillé la nuit','',-1,15],pouls:['Pouls au repos',' bpm',-1,2],
+  vfc:['Variabilité du cœur',' ms',1,5],resp:['Respiration',' /min',0,1],temp:['Température de nuit',' °C',0,0.4],effort:['Minutes d\'effort',' min',1,8],vo2:['Forme cardio (VO2 max)','',1,0.5]};
+function saDit(k,v){ if(v===null||v===undefined)return '—'; if(k==='coucher')return saHeure(v+720); if(k==='lever')return saHeure(v); if(k==='pas')return saMille(v); if(/^(dodo|profond|rem|eveil)$/.test(k))return saDuree(v);
+  return (k==='temp'&&v>0?'+':'')+String(/^(?:pouls|vfc|effort)$/.test(k)?Math.round(v):Math.round(v*10)/10).replace('.',',').replace('-','−')+SA_INFO[k][1]; }
+function saComparer(jours,k,jour){ const x=jours.filter(o=>o.date===jour)[0], v=saVal(x,k), u=saUsuel(jours,k,jour), i=SA_INFO[k]; if(v===null)return null; if(!u)return {v,u:null,ecart:null,ton:''};
+  const e=v-u.m, net=Math.abs(e)>=Math.max(i[3],u.e*0.5); return {v,u,ecart:e,ton:!net?'egal':!i[2]?'autre':e*i[2]>0?'bon':'moins'}; }
+// Les signes de la nuit. Un seul écart ne veut rien dire ; deux ensemble, si : le corps récupère mal, ou se défend.
+function saSignes(jours,auj){ const x=jours.filter(o=>o.date===auj)[0]; if(!x)return null; const L=[], b=k=>{ const u=saUsuel(jours,k,auj), v=saVal(x,k); return u&&u.n>=10&&v!==null?{v,m:u.m,e:u.e}:null; }, p=b('pouls'), v=b('vfc'), r=b('resp'), t=saVal(x,'temp');
+  if(p&&p.v>=p.m+Math.max(4,1.5*p.e))L.push(`pouls au repos à ${p.v} au lieu de ${Math.round(p.m)}`);
+  if(v&&v.v<=v.m-Math.max(v.m*0.15,1.5*v.e))L.push(`variabilité du cœur en baisse de ${Math.round((1-v.v/v.m)*100)} %`);
+  if(r&&r.v>=r.m+Math.max(1.5,2*r.e))L.push('respiration plus rapide'); const chaud=t!==null&&t>=0.6; if(chaud)L.push(`température de nuit ${saDit('temp',t)}`);
+  return {signes:L,alerte:L.length>1,chaud:chaud&&L.length>1,vert:!L.length&&!!p&&!!v&&v.v>=v.m&&p.v<=p.m+1}; }
+// L'heure où se coucher : ton lever habituel d'un jour comme demain, moins ce que tu vises et le temps passé éveillé.
+function saCoucher(jours,auj,but){ const we=j=>{ const n=jvJourSem(j); return n===0||n===6; }, d=we(jvPlus(auj,1)), l=jours.filter(x=>x.date<=auj&&jvEcart(x.date,auj)<=42&&we(x.date)===d&&saVal(x,'lever')!==null).map(x=>saVal(x,'lever')).sort((a,b)=>a-b); if(l.length<(d?4:6))return null;
+  const lever=l[Math.floor(l.length/2)], ev=saUsuel(jours,'eveil',auj); return {lever,coucher:Math.round((lever-(but||7.5)*60-(ev?ev.m:20)+1440)%1440/5)*5}; }
+// Le sommeil en retard sur sept nuits, si cinq au moins sont connues.
+function saRetard(jours,auj,but){ const l=jours.filter(x=>x.date<=auj&&jvEcart(x.date,auj)<7&&saVal(x,'dodo')!==null); return l.length<5?null:Math.round(l.reduce((t,x)=>t+(but||7.5)*60-saVal(x,'dodo'),0)); }
+
+// ── Ce qui va ensemble : une liste courte de questions, posée à tes propres journées ──
+// Deux groupes de jours, douze au moins de chaque côté, et un écart que le hasard explique mal. Cela montre
+// que deux choses vont ensemble, pas que l'une cause l'autre. s : {jours, taches, humeur, seances} par date.
+const SA_PAIRES=[['dodo',0,'humeur'],['dodo',0,'taches',1],['dodo',0,'pas',1],['dodo',0,'effort'],['coucher',0,'dodo'],['coucher',0,'vfc'],['pas',1,'dodo'],['pas',1,'profond'],['effort',1,'vfc'],['seance',1,'dodo'],['seance',1,'vfc'],['seance',0,'humeur'],['pas',0,'humeur'],['pouls',0,'humeur']];
+const SA_SI={dodo:v=>`Après une nuit de ${saDuree(v)} ou plus`,coucher:v=>`Couché après ${saHeure(v+720)}`,pas:(v,r)=>r?`Le lendemain d'une journée à ${saMille(v)} pas ou plus`:`Les jours à ${saMille(v)} pas ou plus`,effort:v=>`Le lendemain d'un effort de ${Math.round(v)} min ou plus`,seance:(v,r)=>r?'Le lendemain d\'une séance':'Les jours de séance',pouls:v=>`Avec un pouls au repos à ${Math.round(v)} ou plus`};
+const SA_ALORS={humeur:'humeur',taches:'tâches faites',pas:'pas',effort:'minutes d\'effort',dodo:'de sommeil',profond:'de sommeil profond',vfc:'de variabilité du cœur'};
+const saValS=(s,k,j)=>{ if(k==='seance')return s.seances&&s.seances[j]?1:0; if(k==='humeur'||k==='taches'){ const t=s[k]||{}; return t[j]===undefined?null:+t[j]; } return saVal(s.par[j],k); };
+const saMoy=l=>l.reduce((a,b)=>a+b,0)/l.length, saVar=l=>{ const m=saMoy(l); return l.reduce((a,b)=>a+(b-m)*(b-m),0)/(l.length-1); };
+// L'écart entre deux groupes : sa taille, et sa solidité.
+function saEcart(a,b,min){ if(a.length<min||b.length<min)return null; const va=saVar(a), vb=saVar(b), sd=Math.sqrt((va+vb)/2), e=saMoy(a)-saMoy(b); if(!(sd>0))return null; return {d:e/sd,t:e/Math.sqrt(va/a.length+vb/b.length),a:saMoy(a),b:saMoy(b),na:a.length,nb:b.length}; }
+function saPistes(s,auj){ const par={}, out=[]; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), J=[]; for(let i=120;i>=1;i--)J.push(jvPlus(auj,-i));
+  SA_PAIRES.forEach(q=>{ const [x,retard,y,ouvres]=q, l=J.filter(j=>!ouvres||[0,6].indexOf(jvJourSem(j))<0&&!jvFerie(j)).map(j=>[saValS(S,x,jvPlus(j,-retard)),saValS(S,y,j)]).filter(p=>p[0]!==null&&p[1]!==null); if(l.length<24)return;
+    const tri=l.map(p=>p[0]).sort((a,b)=>a-b), m=x==='seance'?1:tri[Math.floor(tri.length/2)], r=saEcart(l.filter(p=>p[0]>=m).map(p=>p[1]),l.filter(p=>p[0]<m).map(p=>p[1]),12);
+    if(r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=3)out.push(Object.assign(r,{x,y,m,texte:`${SA_SI[x](m,retard)} : ${saDitS(y,r.a)}, contre ${y==='humeur'||y==='taches'?coFr(Math.round(r.b*10)/10):saDit(y,r.b)} les autres fois`})); });
+  return out.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)); }
+const saDitS=(k,v)=>k==='humeur'?`humeur à ${String(Math.round(v*10)/10).replace('.',',')}`:k==='taches'?`${String(Math.round(v*10)/10).replace('.',',')} tâche${v>=2?'s':''} faite${v>=2?'s':''}`:`${saDit(k,v)} ${SA_ALORS[k]||''}`.trim();
+
+// ── Le cap : trois habitudes au plus, pendant deux semaines ──
+// Tout suivre, c'est ne rien suivre. du(frequence,jour) dit si l'habitude est prévue ce jour-là.
+const CAP_JOURS=14;
+function capEtat(cap,habitudes,coches,auj,du){ if(!cap||!cap.de||!(cap.ids||[]).length||auj<cap.de)return null; const fin=jvPlus(cap.de,CAP_JOURS-1), l=[];
+  cap.ids.forEach(id=>{ const h=habitudes.filter(x=>String(x.id)===String(id))[0]; if(!h)return; let d=0, f=0; for(let j=cap.de;j<=(auj<fin?auj:fin);j=jvPlus(j,1)){ if(!du(h.frequency,j))continue; const ok=coches.some(c=>String(c.habit_id)===String(id)&&c.date===j); if(j===auj&&!ok)continue; d++; if(ok)f++; } l.push({id:String(id),titre:h.title,du:d,fait:f}); });
+  const t=k=>l.reduce((n,x)=>n+x[k],0); return l.length?{jour:Math.min(CAP_JOURS,jvEcart(cap.de,auj)+1),de:cap.de,fin,fini:auj>fin,l,du:t('du'),fait:t('fait')}:null; }
+// Ce qui a bougé pendant le cap, face aux 28 jours d'avant. Seulement les écarts nets.
+function capEffets(s,cap){ const par={}; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), pr=(k,de,n)=>{ const l=[]; for(let i=0;i<n;i++){ const v=saValS(S,k,jvPlus(de,i)); if(v!==null)l.push(v); } return l; };
+  return ['dodo','humeur','pas','vfc','pouls'].map(k=>{ const r=saEcart(pr(k,cap.de,CAP_JOURS),pr(k,jvPlus(cap.de,-28),28),8); return r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=2?{k,texte:`${k==='humeur'?'Humeur':SA_INFO[k][0]} : ${k==='humeur'?coFr(Math.round(r.a*10)/10):saDit(k,r.a)} pendant, ${k==='humeur'?coFr(Math.round(r.b*10)/10):saDit(k,r.b)} avant`}:null; }).filter(Boolean); }
 // ── Fin du bloc commun ──
 
 // ── Capture rapide depuis le telephone ────────────────────────────────────
@@ -5856,7 +5976,7 @@ function initTokenClient() {
       // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
       loadAdp().then(()=>{ autoHabitudes(); if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
                .catch(()=>{});
-      tableauxCharger([...Object.keys(FICHES).filter(k=>k!=='jarvis_carnets'),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program']).then(()=>{ coRedessiner(); fcRedessiner(); fcPartager(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
+      tableauxCharger([...Object.keys(FICHES).filter(k=>k!=='jarvis_carnets'),...JP_ONGLETS,...FC_ONGLETS,'focus','repas','sport_program','sante_jours']).then(()=>{ coRedessiner(); fcRedessiner(); fcPartager(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
       loadMetrics().then(async()=>{ if(curPage==='today')renderTodayPage(); if(curPage==='metrics')renderMetricsPage(); if(!goalsLoaded)await loadGoals(); await goalSourcesMaj(); autoHabitudes(); santeAuto(); })
                    .catch(()=>{});
     }
@@ -6258,8 +6378,24 @@ function freqLabel(freq) {
 // ════════════════════════════════════════════════════
 // HABITS PAGE RENDER
 // ════════════════════════════════════════════════════
+// ── Le cap : trois habitudes au plus, deux semaines ──
+// Les autres restent au registre ; le soir, Jarvis ne demande que celles-là.
+const capDu=(f,j)=>isHabitDueOnDate(f||'daily',new Date(j+'T12:00'));
+const capVu=()=>capEtat(jvCfg().cap,habits,habitsLog,td(),capDu);
+function capCarteHtml(discret){ const e=capVu(); if(!habits.filter(h=>h.active).length)return '';
+  if(!e)return discret?'':`<div class="cap"><div><b>Un cap de deux semaines</b><span>Choisis trois habitudes au plus. Le soir, Jarvis ne te demande que celles-là, puis il te dit ce qui a changé.</span></div><button class="gl-pill" onclick="capOuvrir()">Choisir</button></div>`;
+  const ef=e.fini||e.jour>7?capEffets(santeSerie(),jvCfg().cap):[];
+  return `<div class="cap"><div><b>${e.fini?'Cap terminé':`Cap, jour ${e.jour} sur ${CAP_JOURS}`}</b><ul>${e.l.map(x=>`<li>${tdEsc(x.titre)}<i><u style="width:${x.du?Math.round(x.fait/x.du*100):0}%"></u></i><em>${x.fait} sur ${x.du}</em></li>`).join('')}</ul>${ef.length?`<span>${ef.map(x=>tdEsc(x.texte)).join(' · ')}</span>`:''}</div>
+    ${discret?'':e.fini?`<button class="gl-pill" onclick="capPoser(jvCfg().cap.ids)">Deux semaines de plus</button><button class="gl-pill" onclick="capOuvrir()">En changer</button>`:'<button class="gl-pill" onclick="capOuvrir()">Changer</button>'}</div>`; }
+function capOuvrir(){ const la=((jvCfg().cap||{}).ids||[]).map(String), n=h=>habitsLog.filter(l=>String(l.habit_id)===String(h.id)&&l.date>=plusDays(-60)).length;
+  document.getElementById('capListe').innerHTML=habits.filter(h=>h.active).sort((a,b)=>la.includes(String(b.id))-la.includes(String(a.id))||n(b)-n(a)).map(h=>`<label class="jv-c"><input type="checkbox" value="${h.id}"${la.includes(String(h.id))?' checked':''} onchange="capCompter()"> ${tdEsc(h.title)}</label>`).join(''); capCompter(); modalOuvre('capModal'); }
+function capCompter(){ const l=[...document.querySelectorAll('#capListe input')], n=l.filter(x=>x.checked).length; l.forEach(x=>{ x.disabled=!x.checked&&n>=3; }); document.getElementById('capOk').disabled=!n; }
+async function capPoser(ids){ const avant=jvCfg().cap||null, ok=await jvRegler({cap:{de:td(),ids:ids.map(String).slice(0,3)}}); modalFerme('capModal'); renderCurrentPage(); offerUndo('Cap choisi pour deux semaines',async()=>{ await jvRegler({cap:avant}); renderCurrentPage(); }); if(!ok&&accessToken)toast('Cap gardé ici, pas encore envoyé','err'); }
+const capChoisi=()=>capPoser([...document.querySelectorAll('#capListe input:checked')].map(x=>x.value));
+
 function renderHabitsPage() {
   renderHabHeader();
+  const c=document.getElementById('habCap'); if(c)c.innerHTML=capCarteHtml();
   renderHabToolbar();
   renderHabGrid();
   renderHeatmaps();
@@ -12307,6 +12443,9 @@ const JV_OPS={
     if((n.content||'').includes(l))return ''; n.content=(n.content?n.content.replace(/\s*$/,'')+'\n':'')+l; await noteUpsert(n); return 'note ajoutée'; },
   async mesure(o,d){ if(!mesLoaded)await loadMetrics(); if(mesVals.some(v=>v.id==='j'+o.id)||!mesDefs.some(m=>m.key===d.cle))return '';
     await mesSaveVal({id:'j'+o.id,date:d.date||o.date,key:d.cle,value:Number(d.valeur),note:''}); return 'mesure ajoutée'; },
+  // La nuit lue par le serveur : rangée comme si l'appli venait de la lire.
+  async sante(o,d){ if(!mesLoaded)await loadMetrics(); await tableauxCharger(['sante_jours']); const r=await santeVerser((Array.isArray(d.jours)?d.jours:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date))); if(!r.ok)throw new Error('santé non enregistrée'); return ''; },
+  async cap(o,d){ const ids=(d.ids||[]).map(String).filter(i=>habits.some(h=>String(h.id)===i)).slice(0,3); if(!d.fin&&!ids.length)return ''; await JV_CONFIG.mettre({cle:'cap',valeur:JSON.stringify(d.fin?null:{de:d.de,ids})}); return d.fin?'cap terminé':'cap choisi'; },
   async priorites(o,d){ await JV_CONFIG.mettre({cle:'priorites',valeur:JSON.stringify({date:d.date,ids:d.ids})}); return 'priorités choisies'; },
   async fiche(o,d){ const f=String(jvCfg().fiche||''); if(f.includes(d.texte))return ''; await JV_CONFIG.mettre({cle:'fiche',valeur:JSON.stringify((f?f.replace(/\s*$/,'')+'\n':'')+'- '+d.texte)}); return 'info retenue'; },
   async carnet(o,d){ if(!d.texte||JV_CARNET.trouver('j'+o.id))return ''; await JV_CARNET.mettre({id:'j'+o.id,date:o.date,role:CR_ROLES[d.role]?d.role:'jarvis',texte:String(d.texte),fin:d.fin||'',source:o.source,statut:'actif'}); return 'note retenue'; },
@@ -12727,6 +12866,9 @@ function santeRelier(autre,seul){
 function santeRelever(){ return santeJeton&&Date.now()<santeFin?santeSync(true):santeRelier(!!santeCfg().autre); }
 // Une fois par jour, à l'ouverture, sans rien dire si le navigateur bloque la fenêtre de Google.
 function santeAuto(){ const c=santeCfg(), j=td(); if(!c.relie||c.autre||c.le===j||c.essai===j)return; santeNoter({essai:j}); santeRelier(false,true); }
+// La page Mesures est ouverte et l'autorisation court encore : on rafraîchit la journée, sans rien demander.
+let santeEssai=0;                     // réussie ou non, une lecture par quart d'heure : un refus ne tourne pas en boucle
+function santeFraiche(){ const c=santeCfg(); if(c.relie&&santeJeton&&Date.now()<santeFin&&!santeEnCours&&Date.now()-Math.max(santeEssai,c.h||0)>900000)santeSync(false); }
 async function santeAppel(chemin,corps){
   const r=await fetch(SANTE_URL+chemin,{method:corps?'POST':'GET',headers:{Authorization:`Bearer ${santeJeton}`,...(corps?{'Content-Type':'application/json'}:{})},...(corps?{body:JSON.stringify(corps)}:{})});
   if(r.ok)return r.json();
@@ -12734,50 +12876,54 @@ async function santeAppel(chemin,corps){
   if(r.status===401)santeJeton=null;
   throw Object.assign(new Error(e.message||String(r.status)),{code:r.status,raison:d.reason||(/has not been used|is disabled/i.test(e.message||'')?'SERVICE_DISABLED':''),lien:(d.metadata||{}).redirect_uri||''});
 }
-const santeDate=d=>d&&d.year?`${d.year}-${String(d.month).padStart(2,'0')}-${String(d.day).padStart(2,'0')}`:'';
-const santeCivil=j=>{ const [year,month,day]=j.split('-').map(Number); return {date:{year,month,day}}; };
-// Trois lectures ; chacune rend une table date → valeur.
-const SANTE_LIRE={
-  async pas(de,a){ const o={}, r=await santeAppel('steps/dataPoints:dailyRollUp',{range:{start:santeCivil(de),end:santeCivil(a)},windowSizeDays:1,pageSize:90});
-    (r.rollupDataPoints||[]).forEach(x=>{ const n=+((x.steps||{}).countSum||0), j=santeDate((x.civilStartTime||{}).date); if(j&&n>0)o[j]=n; }); return o; },
-  async sommeil(de,a){ const o={}; let page='';
-    for(let i=0;i<12;i++){ const r=await santeAppel(`sleep/dataPoints:reconcile?pageSize=25&filter=${encodeURIComponent(`sleep.interval.civil_end_time >= "${de}"`)}${page?'&pageToken='+encodeURIComponent(page):''}`);
-      (r.dataPoints||[]).forEach(({sleep:s})=>{ if(!s||(s.metadata||{}).nap)return; const m=+((s.summary||{}).minutesAsleep||0), v=s.interval||{}, j=santeDate((v.civilEndTime||{}).date)||(v.endTime?ymd(new Date(v.endTime)):''); if(j&&m>0)o[j]=(o[j]||0)+m; });
-      page=r.nextPageToken; if(!page)break; }
-    Object.keys(o).forEach(j=>{ o[j]=Math.round(o[j]/6)/10; }); return o; },
-  async poids(de,a){ const o={}, r=await santeAppel('weight/dataPoints:dailyRollUp',{range:{start:santeCivil(de),end:santeCivil(a)},windowSizeDays:1,pageSize:90});
-    (r.rollupDataPoints||[]).forEach(x=>{ const g=+((x.weight||{}).weightGramsAvg||0), j=santeDate((x.civilStartTime||{}).date); if(j&&g>0)o[j]=Math.round(g/100)/10; }); return o; }};
+const santeDate=saDate;
+// Une ligne par jour, à part des Mesures : la nuit, le cœur, l'effort. Le coach et Jarvis s'en servent.
+const SANTE_JOURS=tableau('sante_jours','Santé, jour par jour',['id',...SA_CHAMPS.slice(1),'updated_at']);
+const SANTE_BASE=['pas','sommeil','poids'], SANTE_PLUS=Object.keys(SA_LECTURES).filter(k=>!SANTE_BASE.includes(k));
+async function santeLire(k,de,a,jours){ let page='';
+  for(let i=0;i<12;i++){ const q=saDemande(k,de,a,page); let r;
+    try{ r=await santeAppel(q.chemin,q.corps); }catch(e){ if(e.code!==400||k==='sommeil'||!q.chemin.includes(':reconcile'))throw e; r=await santeAppel(q.chemin.replace(':reconcile','')); }
+    saRanger(k,r,jours); page=r.nextPageToken; if(!page)break; } }
+// Ce que Google a rendu, rangé : les Mesures pour les pas, le sommeil et le poids, l'onglet sante_jours pour tout le reste.
+async function santeVerser(lignes){
+  const jourJ=td(), points=[], poser=(key,date,value)=>{ const deja=mesValOn(key,date); if(deja&&(deja.note!==SANTE_NOTE||deja.value===value))return; points.push({id:deja?deja.id:`gh-${key}-${date}`,date,key,value,note:SANTE_NOTE}); };
+  lignes.forEach(x=>{ if(x.pas>0&&x.date<jourJ)poser('pas',x.date,+x.pas);               // une journée entamée ferait une fausse baisse
+    if(x.dodo>0)poser('sommeil',x.date,Math.round(x.dodo/6)/10); if(x.poids>0)poser('poids',x.date,+x.poids); });
+  for(const k of new Set(points.map(x=>x.key)))if(!mesDefByKey(k))await mesSaveDef({...SANTE_DEFS[k]});
+  let ok=true;
+  if(points.length){ points.forEach(v=>{ const i=mesVals.findIndex(x=>x.id===v.id); if(i>=0)mesVals[i]=v; else mesVals.push(v); }); cacheSet('mesVals',mesVals); ok=await sheetBatchUpsert('metrics',points.map(mesValRow)); }
+  const rangs=lignes.map(x=>{ const la=SANTE_JOURS.trouver(x.date)||{}, n={...la,id:x.date}; SA_CHAMPS.slice(1).forEach(c=>{ if(x[c]!==undefined&&x[c]!==null&&x[c]!=='')n[c]=String(x[c]); }); return SA_CHAMPS.slice(1).some(c=>(n[c]||'')!==(la[c]||''))?n:null; }).filter(Boolean);
+  if(rangs.length&&await SANTE_JOURS.mettre(...rangs)===false)ok=false;
+  const p=points.filter(x=>x.key==='poids'&&x.date>=plusDays(-3)).sort((a,b)=>b.date.localeCompare(a.date))[0]; if(p)await mesPoidsVersSport(p.date,p.value);
+  return {n:points.length,ok}; }
 async function santeSync(dire){
-  if(!santeJeton||santeEnCours)return; santeEnCours=true; santeMsg=santeLien='';
+  if(!santeJeton||santeEnCours)return; santeEnCours=true; santeEssai=Date.now(); santeMsg=santeLien='';
   try{
-    if(!mesLoaded)await loadMetrics();
-    const c=santeCfg(), jourJ=td(), min=plusDays(-88), de=c.le&&c.complet?[plusDaysFrom(c.le,-3),min].sort()[1]:min, points=[], rates=[]; let cause=null;
-    for(const k of Object.keys(SANTE_LIRE)){
-      let vu; try{ vu=await SANTE_LIRE[k](de,plusDays(1)); }catch(e){ console.warn('santé',k,e); rates.push(k); cause=cause||e; if(!santeJeton)break; continue; }
-      for(const [date,value] of Object.entries(vu)){
-        if(k==='pas'&&date>=jourJ)continue;                         // une journée entamée ferait une fausse baisse
-        const deja=mesValOn(k,date); if(deja&&(deja.note!==SANTE_NOTE||deja.value===value))continue;
-        points.push({id:deja?deja.id:`gh-${k}-${date}`,date,key:k,value,note:SANTE_NOTE}); }
-    }
-    for(const k of new Set(points.map(x=>x.key)))if(!mesDefByKey(k))await mesSaveDef({...SANTE_DEFS[k]});
-    let ok=true;
-    if(points.length){ points.forEach(v=>{ const i=mesVals.findIndex(x=>x.id===v.id); if(i>=0)mesVals[i]=v; else mesVals.push(v); }); cacheSet('mesVals',mesVals); ok=await sheetBatchUpsert('metrics',points.map(mesValRow)); }
-    const p=points.filter(x=>x.key==='poids'&&x.date>=plusDays(-3)).sort((a,b)=>b.date.localeCompare(a.date))[0]; if(p)await mesPoidsVersSport(p.date,p.value);
+    if(!mesLoaded)await loadMetrics(); await tableauxCharger(['sante_jours']);
+    const c=santeCfg(), jourJ=td(), min=plusDays(-88), tout=!(c.le&&c.complet&&c.v===2), de=tout?min:[plusDaysFrom(c.le,-3),min].sort()[1], jours={}, rates=[]; let cause=null, effort=false;
+    for(const k of SANTE_BASE){ try{ await santeLire(k,de,plusDays(1),jours); }catch(e){ console.warn('santé',k,e); rates.push(k); cause=cause||e; if(!santeJeton)break; } }
+    // Le reste est un plus : une montre ne mesure pas tout, son silence ne gêne rien.
+    if(santeJeton&&rates.length<3)await Promise.all(SANTE_PLUS.map(k=>santeLire(k,de,plusDays(1),jours).then(()=>{ if(k==='effort')effort=true; },e=>console.warn('santé',k,e.message))));
+    const {n,ok}=await santeVerser(saLignes(jours,effort));
     try{ if(santeJeton)await santeSeances(); await coBonusAuto(); }catch(e){ console.warn('santé, séances',e); }     // un plus : son absence ne gêne rien
     if(rates.length){
       santeMsg=(SANTE_RAISONS[cause.raison]||`Pas lu : ${rates.map(k=>SANTE_DEFS[k].label.toLowerCase()).join(', ')}. ${cause.code?`Google répond : « ${String(cause.message).slice(0,240)} »`:'La connexion n\'a pas abouti.'}`)+(cause.code?` (${[cause.code,cause.raison].filter(Boolean).join(' ')})`:'');
       if(/^https:\/\/([\w-]+\.)*google\.com\//.test(cause.lien||''))santeLien=cause.lien; }
-    if(rates.length<3)santeNoter({relie:true,le:jourJ,complet:!rates.length&&ok});
-    if(points.length){ await goalSourcesMaj(); await autoHabitudes(); }
-    if(dire&&!santeMsg)toast(points.length?`Google Health : ${points.length} point${points.length>1?'s':''} ajouté${points.length>1?'s':''}`:'Google Health : rien de nouveau','ok');
+    if(rates.length<3)santeNoter({relie:true,le:jourJ,h:Date.now(),v:2,complet:!rates.length&&ok});
+    if(n){ await goalSourcesMaj(); await autoHabitudes(); }
+    if(dire&&!santeMsg)toast(n?`Google Health : ${n} point${n>1?'s':''} ajouté${n>1?'s':''}`:'Google Health : à jour','ok');
   }finally{ santeEnCours=false; }
-  if(curPage==='metrics')renderMetricsPage(); if(curPage==='today')renderTodayPage();
+  if(curPage==='metrics')renderMetricsPage(); if(curPage==='today')renderTodayPage(); if(surSport())renderSportPage();
 }
+// Tes journées, prêtes à lire. Une valeur saisie à la main passe avant celle de la montre.
+function santeJours(){ const m={}; SANTE_JOURS.lignes.forEach(x=>{ m[x.id]={...x,date:x.id}; });
+  mesVals.forEach(v=>{ const c=v.key==='pas'?'pas':v.key==='sommeil'?'dodo':''; if(!c||!(v.value>0))return; const x=m[v.date]=m[v.date]||{date:v.date}; if(v.note!==SANTE_NOTE||!(+x[c]>0))x[c]=c==='dodo'?Math.round(v.value*60):v.value; });
+  return Object.keys(m).sort().map(k=>m[k]); }
 // Une mesure que Google Health remplit n'est plus « à saisir ».
 const santeFournit=k=>!!santeCfg().relie&&mesVals.some(v=>v.key===k&&v.note===SANTE_NOTE&&v.date>=plusDays(-7));
 function santeHtml(){
   const c=santeCfg(), btn=(t,f)=>`<button class="gl-pill" onclick="${f}">${t}</button>`;
-  return `<div class="sante"><span>⌚ <b>Google Health</b> ${santeMsg?`· <em>${tdEsc(santeMsg)}</em>`:c.relie?`· pas, sommeil et poids, ${c.le?'relevés '+jvDateFr(c.le,td()):'pas encore relevés'}`:'· pas, sommeil et poids sans rien saisir'}</span>
+  return `<div class="sante"><span>⌚ <b>Google Health</b> ${santeMsg?`· <em>${tdEsc(santeMsg)}</em>`:c.relie?`· ${c.le?'relevé '+jvDateFr(c.le,td())+(c.h&&c.le===td()?' à '+saHeure(saMin(new Date(c.h).toTimeString().slice(0,5))):''):'pas encore relevé'}`:'· tes nuits, tes pas et ton cœur, sans rien saisir'}</span>
     ${c.relie?btn('↻ Relever','santeRelever()'):btn('Relier','santeRelier()')}${santeMsg?btn('Autre compte','santeRelier(true)'):''}${santeLien?`<a class="gl-pill" href="${tdEsc(santeLien)}" target="_blank" rel="noopener">Terminer l'inscription</a>`:''}${santeMsg||!c.relie?`<a class="gl-pill" href="${JV_GUIDE}" target="_blank" rel="noopener">Guide</a>`:''}</div>`;
 }
 
@@ -13522,11 +13668,61 @@ function mesChart(d,points,w,h){
   </svg>`;
 }
 
+// ── Aujourd'hui, hier, la semaine ──
+// Chaque chiffre se lit face à ton habitude des 28 jours d'avant : une valeur seule ne dit rien.
+const LS_MES_VUE='kanban_mes_vue', MES_VUES=[['jour','Aujourd\'hui'],['hier','Hier'],['semaine','Semaine']];
+let mesVue='jour'; try{ const v=localStorage.getItem(LS_MES_VUE); if(v!==null&&['jour','hier','semaine',''].includes(v))mesVue=v; }catch(e){}
+function setMesVue(v){ mesVue=v; try{ localStorage.setItem(LS_MES_VUE,v); }catch(e){} mesCur=null; renderMetricsPage(); }
+const SANTE_TUILES=['pas','effort','pouls','vfc','resp','temp','vo2'];
+const santeBut=()=>{ const d=mesDefByKey('sommeil'); return d&&d.target>0?d.target:7.5; };
+const saEcartTxt=(k,c)=>{ if(k==='temp')return 'face à ta nuit habituelle'; if(!c.u)return 'pas encore d\'habitude connue'; if(c.ton==='egal')return 'comme d\'habitude'; const a=Math.abs(c.ecart); return k==='coucher'||k==='lever'?`${saDuree(a)} plus ${c.ecart>0?'tard':'tôt'} que d'habitude`:`${saDit(k,a).replace(/^\+/,'')} de ${c.ecart>0?'plus':'moins'} que d'habitude`; };
+const saTon=c=>c.ton==='bon'?'up':c.ton==='moins'?'down':'flat';
+// La nuit : sa durée, ses heures, et ce qu'elle contient. Du plus clair au plus dense : léger, paradoxal, profond.
+function santeNuitHtml(j,jour){ const x=j.find(o=>o.date===jour), n=saVal(x,'dodo'); if(!n)return `<div class="mes-panel sj-nuit"><h3>La nuit</h3><p class="clo-p">${jour===td()?'Pas encore arrivée. Ta montre l\'envoie à Google Health après le réveil ; « ↻ Relever » va la chercher.':'Aucune nuit enregistrée ce jour-là.'}</p></div>`;
+  const c=saComparer(j,'dodo',jour), pr=saVal(x,'profond')||0, re=saVal(x,'rem')||0, ev=saVal(x,'eveil')||0, le=Math.max(0,n-pr-re), parts=pr||re?[['Éveillé',ev,'e'],['Léger',le,'l'],['Paradoxal',re,'r'],['Profond',pr,'p']].filter(p=>p[1]>0):[], tot=parts.reduce((t,p)=>t+p[1],0);
+  return `<div class="mes-panel sj-nuit"><h3>La nuit</h3><div class="sj-gros"><b>${saDuree(n)}</b><span class="rv-d ${saTon(c)}">${saEcartTxt('dodo',c)}</span></div>
+    ${x.coucher&&x.lever?`<p class="sj-h">Couché à ${saHeure(saMin(x.coucher))}, levé à ${saHeure(saMin(x.lever))}</p>`:''}
+    ${tot?`<div class="sj-phases" role="img" aria-label="${parts.map(p=>`${p[0]} ${saDuree(p[1])}`).join(', ')}">${parts.map(p=>`<i class="${p[2]}" style="flex-grow:${p[1]}" title="${p[0]} : ${saDuree(p[1])}"></i>`).join('')}</div><ul class="sj-leg">${parts.map(p=>`<li><i class="${p[2]}"></i>${p[0]} <b>${saDuree(p[1])}</b></li>`).join('')}</ul>`:''}</div>`; }
+// Ce que tu as fait ce jour-là, tiré des autres pages.
+function santeFaits(jour){ const l=[], s=sportLogFor(jour), h=habits.filter(x=>x.active&&isHabitDueOnDate(x.frequency||'daily',new Date(jour+'T12:00'))), f=h.filter(x=>habitsLog.some(c=>String(c.habit_id)===String(x.id)&&c.date===jour)), t=allTasks.filter(x=>x.completed_at===jour).length, r=coJours(REPAS.lignes)[jour];
+  if(s&&s.status)l.push(['Séance',({done:'faite',partial:'en partie',skipped:'sautée'})[s.status]||'notée']); if(h.length)l.push(['Habitudes',`${f.length} sur ${h.length}`]); l.push(['Tâches faites',String(t)]); if(r&&r.prot)l.push(['Protéines',Math.round(r.prot)+' g']); return l; }
+function santeJourHtml(jour){ const j=santeJours(), auj=jour===td(), x=j.find(o=>o.date===jour), pr=x&&sportLoaded?coEtat(jour).raisons.filter(r=>/cœur|pouls|variabilité|température|respiration|nuit|sommeil/i.test(r)):[];
+  const tuiles=SANTE_TUILES.map(k=>{ const c=saComparer(j,k,jour); if(!c)return ''; const cours=auj&&(k==='pas'||k==='effort'); return `<div class="sj-t"><span>${SA_INFO[k][0]}</span><b>${saDit(k,c.v)}</b><em class="${cours?'':saTon(c)}">${cours?`journée en cours${c.u?` · d'habitude ${saDit(k,c.u.m)}`:''}`:saEcartTxt(k,c)}</em></div>`; }).join('');
+  const libres=mesActive().filter(d=>!['pas','sommeil'].includes(d.key)).map(d=>{ const v=mesValOn(d.key,jour), av=mesSeries(d.key).filter(o=>o.date<jour).pop(); return v||av?`<div class="sj-t sj-clic" onclick="openMetric('${d.key}')"><span>${tdEsc(d.label)}</span><b>${v?mesFmt(v.value,d):'—'}</b><em>${v?(av?`${mesFmt(av.value,d)} ${jvDateFr(av.date,td())}`:'première valeur'):`dernière : ${mesFmt(av.value,d)}, ${jvDateFr(av.date,td())}`}</em></div>`:''; }).join('');
+  const co=auj&&saCoucher(j,td(),santeBut()), ret=auj?saRetard(j,td(),santeBut()):null;
+  return `<div class="sj">${pr.length?`<div class="sj-dit">${pr.map(tdEsc).join(' ')}</div>`:''}<div class="sj-l">${santeNuitHtml(j,jour)}
+    <div class="mes-panel"><h3>${auj?'Ta journée':'Ta journée d\'hier'}</h3><ul class="sj-faits">${santeFaits(jour).map(([a,b])=>`<li>${a} <b>${b}</b></li>`).join('')}</ul>${co?`<p class="sj-h">Ce soir : au lit vers <b>${saHeure(co.coucher)}</b> pour ${saDuree(santeBut()*60)} de sommeil, si tu te lèves à ${saHeure(co.lever)} comme d'habitude.${ret>=120?` Il te manque ${saDuree(ret)} sur sept nuits.`:''}</p>`:''}</div></div>
+    ${tuiles||libres?`<div class="sj-g">${tuiles}${libres}</div>`:`<div class="gl-empty">Rien de mesuré ${auj?'aujourd\'hui pour l\'instant':'ce jour-là'}.</div>`}</div>`; }
+// Sept colonnes. Les quantités partent de zéro ; ce qui varie autour d'une valeur se lit en points.
+function saGraphe(J,vals,o){ const W=300, H=104, b=H-16, px=i=>21.4+i*42.85, ok=vals.filter(v=>v!=null), rond=n=>n.toFixed(1); if(!ok.length)return '<div class="mes-nochart">Rien de mesuré.</div>'; let lo=0, hi=Math.max(...ok,o.hab||0,o.but||0)*1.08||1;
+  if(o.points){ lo=Math.min(...ok,o.hab??Infinity); hi=Math.max(...ok,o.hab??-Infinity); const m=Math.max((hi-lo)*0.25,o.min||1); lo-=m; hi+=m; } const y=v=>b-(v-lo)/(hi-lo)*(b-8), t=i=>`<title>${jvDateFr(J[i],td())} : ${o.dit(vals[i])}</title>`;
+  const trait=(v,c,l)=>v==null?'':`<line x1="0" x2="${W}" y1="${rond(y(v))}" y2="${rond(y(v))}" class="${c}"><title>${l} : ${o.dit(v)}</title></line>`;
+  const marques=vals.map((v,i)=>v==null?'':o.points?`<circle cx="${rond(px(i))}" cy="${rond(y(v))}" r="4.5" class="sg-p">${t(i)}</circle>`:v<=0?'':(()=>{ const h=Math.max(2,b-y(v)), r=Math.min(4,h); return `<path d="M${rond(px(i)-10)} ${b}v${rond(-(h-r))}q0 ${-r} ${r} ${-r}h${20-2*r}q${r} 0 ${r} ${r}v${rond(h-r)}z" class="sg-b${o.cours&&J[i]===td()?' cours':''}">${t(i)}</path>`; })()).join('');
+  const lien=o.points?`<polyline class="sg-l" points="${vals.map((v,i)=>v==null?'':`${rond(px(i))},${rond(y(v))}`).filter(Boolean).join(' ')}"/>`:'';
+  return `<svg class="sg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.nom}, sept jours">${trait(o.hab,'sg-h','D\'habitude')}${o.but?trait(o.but,'sg-c','Cible'):''}${lien}${marques}${J.map((j,i)=>`<text x="${rond(px(i))}" y="${H-2}" class="${j===td()?'auj':''}">${'dlmmjvs'[jvJourSem(j)].toUpperCase()}</text>`).join('')}</svg>`; }
+// Tes nuits, du coucher au lever : la régularité se voit d'un coup d'œil.
+function saGrapheNuits(J,par){ const n=J.map(j=>{ const x=par[j], c=saVal(x,'coucher'), l=saVal(x,'lever'); return c===null||l===null?null:{c,l:(l+720)%1440,x}; }), ok=n.filter(Boolean); if(!ok.length)return ''; const W=300, H=132, b=H-16, lo=Math.min(...ok.map(x=>x.c))-20, hi=Math.max(...ok.map(x=>x.l))+20, y=v=>4+(v-lo)/(hi-lo)*(b-8), px=i=>45+i*36.4, h=[];
+  for(let v=Math.ceil(lo/120)*120;v<hi;v+=120)h.push(`<line x1="28" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="sg-g"/><text x="0" y="${(y(v)+3).toFixed(1)}" class="g">${Math.floor((v+720)%1440/60)} h</text>`);
+  return `<div class="mes-panel"><h3>Tes nuits, du coucher au lever</h3><svg class="sg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Heures de coucher et de lever sur sept nuits">${h.join('')}${n.map((x,i)=>x?`<rect x="${(px(i)-9).toFixed(1)}" y="${y(x.c).toFixed(1)}" width="18" height="${Math.max(3,y(x.l)-y(x.c)).toFixed(1)}" rx="4" class="sg-b"><title>${jvDateFr(J[i],td())} : ${saHeure(x.c+720)} → ${saHeure(x.l+720)}</title></rect>`:'').join('')}${J.map((j,i)=>`<text x="${px(i).toFixed(1)}" y="${H-2}" class="${j===td()?'auj':''}">${'dlmmjvs'[jvJourSem(j)].toUpperCase()}</text>`).join('')}</svg>${ok.length>2?`<p class="sj-h">Couché entre ${saHeure(Math.min(...ok.map(x=>x.c))+720)} et ${saHeure(Math.max(...ok.map(x=>x.c))+720)}.</p>`:''}</div>`; }
+function santeSerie(){ const h={}, t={}, s={}; mesSeries('humeur').forEach(v=>{ h[v.date]=v.value; }); if(allTasks.length)for(let i=120;i>=0;i--)t[plusDays(-i)]=0; allTasks.forEach(x=>{ if(t[x.completed_at]!==undefined)t[x.completed_at]++; }); sportLogs.forEach(l=>{ if(coFait(l))s[l.date]=1; }); return {jours:santeJours(),humeur:h,taches:t,seances:s}; }
+function santeSemaineHtml(){ const j=santeJours(), par={}, J=[-6,-5,-4,-3,-2,-1,0].map(plusDays), av=J.map(d=>plusDaysFrom(d,-7)); j.forEach(x=>{ par[x.date]=x; }); const lignes=[];
+  const carte=(k,nom,val,o)=>{ const v=J.map(val), p=av.map(val).filter(x=>x!=null), plein=v.filter((x,i)=>x!=null&&!(o.cours&&J[i]===td())); if(!v.some(x=>x!=null))return ''; const moy=plein.length?saMoy(plein):null, ec=plein.length>2&&p.length>2?moy-saMoy(p):null, net=ec!==null&&Math.abs(ec)>=o.seuil; lignes.push([nom,...v.map(x=>x==null?'':o.dit(x)),moy===null?'':o.dit(moy)]);
+    return `<div class="mes-panel sj-c"${mesDefByKey(k)?` onclick="openMetric('${k}')"`:''}><h3>${nom}</h3><div class="sj-m"><b>${moy===null?'—':o.dit(moy)}</b> en moyenne${ec===null?'':` <span class="rv-d ${!net||!o.sens?'flat':ec*o.sens>0?'up':'down'}">${net?`${o.dit(Math.abs(ec)).replace(/^\+/,'')} de ${ec>0?'plus':'moins'} que la semaine d'avant`:'comme la semaine d\'avant'}</span>`}</div>${saGraphe(J,v,{...o,nom})}</div>`; };
+  const sa=(k,cle,x)=>{ const u=saUsuel(j,k,J[0]), i=SA_INFO[k]; return carte(cle||k,i[0],d=>saVal(par[d],k),{dit:v=>saDit(k,v),sens:i[2],seuil:i[3],hab:u?u.m:null,min:i[3],...x}); };
+  const cartes=[sa('dodo','sommeil',{but:santeBut()*60}),sa('pas','pas',{cours:true,but:(mesDefByKey('pas')||{}).target||0}),sa('effort','',{cours:true}),sa('pouls','',{points:true}),sa('vfc','',{points:true}),sa('profond','',{}),
+    ...mesActive().filter(d=>!['pas','sommeil'].includes(d.key)).map(d=>carte(d.key,tdEsc(d.label),x=>(mesValOn(d.key,x)||{}).value??null,{dit:v=>v==null?'':`${coFr(Math.round(v*10)/10)}${d.unit?(d.unit[0]==='/'?'':' ')+tdEsc(d.unit):''}`,sens:d.direction==='up'?1:d.direction==='down'?-1:0,seuil:0.3,points:true,min:0.5}))].filter(Boolean);
+  const ret=saRetard(j,td(),santeBut()), seances=J.filter(d=>{ const l=sportLogFor(d); return l&&coFait(l); }).length, taches=allTasks.filter(t=>t.completed_at>=J[0]&&t.completed_at<=J[6]).length, dit=[ret>=120?`Il te manque ${saDuree(ret)} de sommeil sur sept nuits.`:ret!==null&&ret<=0?'Ton sommeil est à jour sur sept nuits.':'',`${seances} séance${seances>1?'s':''} et ${taches} tâche${taches>1?'s':''} faites en sept jours.`].filter(Boolean);
+  const pistes=saPistes(santeSerie(),td()).slice(0,3), cap=capCarteHtml(true);
+  return `<div class="sj"><div class="sj-dit">${dit.join(' ')}</div>${cap}<div class="sj-s">${saGrapheNuits(J,par)}${cartes.join('')}</div>${cartes.length?'':'<div class="gl-empty">Aucune mesure sur sept jours.</div>'}
+    ${pistes.length?`<div class="mes-panel"><h3>Ce qui va ensemble chez toi</h3><ul class="sj-pistes">${pistes.map(p=>`<li>${tdEsc(p.texte)} <small>(${p.na} jours contre ${p.nb})</small></li>`).join('')}</ul><p class="clo-p">Sur tes 120 derniers jours. L'un ne cause pas forcément l'autre : c'est une piste à essayer.</p></div>`:''}
+    ${lignes.length?`<details class="sj-det"><summary>Voir les chiffres</summary><div class="sj-tab"><table><thead><tr><th></th>${J.map(d=>`<th>${d.slice(8)}/${d.slice(5,7)}</th>`).join('')}<th>Moyenne</th></tr></thead><tbody>${lignes.map(l=>`<tr>${l.map((c,i)=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div></details>`:''}</div>`; }
+
 // ── Rendu ─────────────────────────────────────────────────────────────────
 async function renderMetricsPage(){
   if(accessToken&&!mesLoaded){ showLoad(true); try{ await loadMetrics(); }catch(e){} showLoad(false); }
-  document.getElementById('mesRanges').innerHTML=MES_RANGES.map(([d,l])=>
-    `<button class="gl-pill${mesRange===d?' active':''}"${mesRange===d?' style="background:var(--accent);border-color:var(--accent)"':''} onclick="setMesRange(${d})">${l}</button>`).join('');
+  const pil=(on,l,f)=>`<button class="gl-pill${on?' active':''}"${on?' style="background:var(--accent);border-color:var(--accent)"':''} onclick="${f}">${l}</button>`, vue=mesCur?'':mesVue;
+  document.getElementById('mesRanges').innerHTML=(mesCur?'':MES_VUES.map(([k,l])=>pil(vue===k,l,`setMesVue('${k}')`)).join(''))+MES_RANGES.map(([d,l])=>pil(!vue&&mesRange===d,l,`setMesRange(${d})`)).join('');
+  santeFraiche();
   const el=document.getElementById('mesBody');
   if(mesCur)return renderMetricDetail(el);
   const list=mesActive();
@@ -13539,13 +13735,13 @@ async function renderMetricsPage(){
           <input ${CHAMP_DEC} placeholder="${tdEsc(d.unit||'valeur')}"
                  onkeydown="if(event.key==='Enter'){mesQuick('${d.key}',this.value);this.value='';}"
                  onblur="if(this.value){mesQuick('${d.key}',this.value);this.value='';}"></label>`).join('')}</div>
-    </div>`:'')+
+    </div>`:'')+(vue?(vue==='semaine'?santeSemaineHtml():santeJourHtml(vue==='hier'?plusDays(-1):td())):
     (list.length?`<div class="mes-grid">${list.map(mesCard).join('')}</div>`
       :`<div class="gl-empty">Aucune mesure suivie. Ajoute la première avec « + Mesure ».</div>`)+
     (mesDefs.some(d=>!d.active)?`<div class="adp-sec">En sommeil</div>
-      <div class="mes-grid">${mesDefs.filter(d=>!d.active).map(mesCard).join('')}</div>`:'');
+      <div class="mes-grid">${mesDefs.filter(d=>!d.active).map(mesCard).join('')}</div>`:''));
 }
-function setMesRange(d){ mesRange=d; try{localStorage.setItem(LS_MES_RANGE,String(d));}catch(e){} renderMetricsPage(); }
+function setMesRange(d){ mesRange=d; if(!mesCur)mesVue=''; try{localStorage.setItem(LS_MES_RANGE,String(d)); if(!mesCur)localStorage.setItem(LS_MES_VUE,'');}catch(e){} renderMetricsPage(); }
 function openMetric(k){ mesCur=k; renderMetricsPage(); }
 function closeMetric(){ mesCur=null; renderMetricsPage(); }
 
@@ -29652,7 +29848,7 @@ const coPesees=()=>coPts('poids').map(([date,weight])=>({date,weight})).sort((a,
 const coLe=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const coPasMoy=()=>coPasMoyens(coPts('pas'),td());
 const coBesoin=()=>coPret()?coCible({p:coP(),auj:td(),poids:coPts('poids'),pas:coPts('pas'),logs:sportLogs,repas:REPAS.lignes}):null;
-const coEtat=date=>coForme({auj:date||td(),logs:sportLogs,plans:sportPlans,sommeil:coPts('sommeil')});
+const coEtat=date=>coForme({auj:date||td(),logs:sportLogs,plans:sportPlans,sommeil:coPts('sommeil'),jours:santeJours()});
 // La séance que le coach ferait ce jour-là.
 function coFaire(date,o){ const s=coSeance({auj:date,p:coP(),logs:sportLogs,plans:sportPlans.filter(x=>x.date<date),forme:coEtat(date),pas:coPasMoy(),...o});
   return {date:s.date,type:s.type,duration:s.duration,title:s.title,content:s.content,bonus:s.bonus}; }

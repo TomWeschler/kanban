@@ -1160,7 +1160,7 @@ function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_op
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{revue:true,lecon:true,bilan:true,coach:true,menu:false},japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -1422,7 +1422,7 @@ function coReprise(logs,auj){ const f=logs.filter(l=>coFait(l)&&l.date<auj).map(
 // Les jours de séance ; pendant la reprise, les deux les plus espacés.
 function coJoursDe(p,logs,auj){ const l=p.jours.slice().sort(); if(l.length<3||!coReprise(logs,auj))return l; let b=[l[0],l[1]], m=0;
   l.forEach((x,i)=>l.slice(i+1).forEach(y=>{ const e=Math.min(y-x,7-y+x); if(e>m){ m=e; b=[x,y]; } })); return b; }
-// Dans quel état on arrive : le sommeil, le dernier ressenti, la régularité.
+// Dans quel état on arrive : le sommeil, les signes de la nuit, le dernier ressenti, la régularité.
 function coForme(o){
   const auj=o.auj, f=o.logs.filter(l=>coFait(l)&&l.date<auj).sort((a,b)=>a.date.localeCompare(b.date)), der=f[f.length-1], trou=der?jvEcart(der.date,auj):null, r=[];
   const rec=f.filter(l=>jvEcart(l.date,auj)<14), avant=f[f.length-rec.length-1];
@@ -1431,11 +1431,15 @@ function coForme(o){
   const nuits=(o.sommeil||[]).filter(n=>jvEcart(n[0],auj)>=0&&jvEcart(n[0],auj)<3&&coNb(n[1])>0), nuit=nuits.filter(n=>n[0]===auj)[0], moy=nuits.length>1?nuits.reduce((t,n)=>t+coNb(n[1]),0)/nuits.length:0; let leger=false;
   if(nuit&&coNb(nuit[1])<5.5){ leger=true; r.push(`Nuit courte (${coFr(coNb(nuit[1]))} h) : une série de moins.`); }
   else if(moy&&moy<5.8){ leger=true; r.push(`${coFr(moy)} h de sommeil en moyenne sur ${nuits.length} nuits : une série de moins.`); }
+  // Le corps parle avant la fatigue : deux signes ensemble allègent ; avec de la température en plus, la séance attend.
+  const sg=o.jours&&o.jours.length?saSignes(o.jours,auj):null, repos=!!(sg&&sg.chaud);
+  if(sg&&sg.alerte){ leger=true; const t=sg.signes.join(', '); r.unshift(`${t[0].toUpperCase()+t.slice(1)} : ${repos?'repos ou marche aujourd\'hui, la séance attendra':'ton corps récupère mal, une série de moins'}.`); }
+  else if(sg&&sg.vert&&!leger&&!reprise)r.push('Cœur au calme cette nuit : bon jour pour pousser un peu.');
   if(der&&trou<=3&&der.feeling>0&&der.feeling<=2){ leger=true; r.push('La dernière séance t\'a vidé : on lève le pied.'); }
   const prevues=(o.plans||[]).filter(p=>!/repos/i.test(p.type)&&p.date<auj&&jvEcart(p.date,auj)<=21).sort((a,b)=>a.date.localeCompare(b.date)).slice(-2);
   const lachees=prevues.length===2&&prevues.every(p=>!o.logs.some(l=>l.date===p.date&&l.status==='done'));
   if(lachees)r.push('Deux séances de suite pas terminées : format court, vingt minutes.');
-  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,series:reprise||leger?2:3,minutes:lachees||rep?20:0,raisons:r}; }
+  return {niveau:reprise?'reprise':leger?'legere':'pleine',leger,repos,series:reprise||leger?2:3,minutes:lachees||rep?20:0,raisons:r}; }
 // Combien de mouvements et de séries tiennent dans le temps donné : 90 s pour
 // s'installer et faire une série légère, puis 80 s par série, enchaînées par deux.
 const coDuree=(n,s)=>n*(90+80*s)/60;
@@ -1650,4 +1654,94 @@ function poCleDe(c){ if(c.case)return String(c.case).replace(/:[rh]$/,'').toLowe
   m=/assets\.tcgdex\.net\/([a-z-]+)\/[^/]+\/([^/]+)\/([a-z0-9]+)(?:\/|$)/i.exec(u); return m?(m[1]==='ja'?'ja:':'')+poCle(m[2],m[3]):''; }
 // Est-ce la même impression ? Par sa clé ; sans image ni case, par son nom et son numéro.
 function poMeme(c,cle,nom,num){ const k=poCleDe(c); if(k)return k===cle; const x=String(num).replace(/^0+(?=\d)/,'').toLowerCase(); return jvPlat(c.nom).indexOf(jvPlat(nom).split(/[^a-z0-9]+/)[0])>=0&&new RegExp('(^|[^0-9a-z])0*'+x.replace(/[^a-z0-9]/g,'')+'($|[^0-9a-z])').test(jvPlat((c.ref||'')+' '+String(c.url||'').split('/').pop().replace(/[?].*$/,'').replace(/([a-z])(\d+)$/i,'$1 $2'))); }
+// ── La santé : ce que Google Health mesure, lu de la même façon par l'appli et par le serveur ──
+// Une ligne par jour, la nuit rangée au jour du réveil. dodo, profond, rem et eveil en minutes ; vfc : la variabilité
+// du cœur pendant la nuit, en millisecondes ; temp : l'écart à ta température de nuit habituelle ; effort : les minutes
+// où le cœur travaille. Une valeur vide n'a pas été mesurée.
+const SA_CHAMPS=['date','pas','dodo','coucher','lever','profond','rem','eveil','pouls','vfc','resp','temp','effort','vo2'];
+const saNb=(v,d)=>{ const p=Math.pow(10,d||0); return v===undefined||v===null||v===''||isNaN(+v)?null:Math.round(+v*p)/p; };
+const saDate=d=>d&&d.year?jvIso(d.year,d.month||1,d.day||1):'';
+const saJournee=(t,champ,v)=>({liste:t,filtre:t.replace(/-/g,'_')+'.date',ligne:x=>{ const o=x[champ]; return o?Object.assign({date:saDate(o.date)},v(o)):null; }});
+const saSomme=(t,champ,v)=>({cumul:t,ligne:x=>{ const o=x[champ]; return o?Object.assign({date:saDate((x.civilStartTime||{}).date)},v(o)):null; }});
+const SA_LECTURES={
+  pas:saSomme('steps','steps',o=>({pas:saNb(o.countSum)||null})),
+  sommeil:{liste:'sleep',filtre:'sleep.interval.civil_end_time'},
+  poids:saSomme('weight','weight',o=>({poids:saNb(o.weightGramsAvg/1000,1)||null})),
+  pouls:saJournee('daily-resting-heart-rate','dailyRestingHeartRate',o=>({pouls:saNb(o.beatsPerMinute)})),
+  vfc:saJournee('daily-heart-rate-variability','dailyHeartRateVariability',o=>({vfc:saNb(o.averageHeartRateVariabilityMilliseconds)})),
+  resp:saJournee('daily-respiratory-rate','dailyRespiratoryRate',o=>({resp:saNb(o.breathsPerMinute,1)})),
+  temp:saJournee('daily-sleep-temperature-derivations','dailySleepTemperatureDerivations',o=>({temp:o.baselineTemperatureCelsius?saNb(o.nightlyTemperatureCelsius-o.baselineTemperatureCelsius,1):null})),
+  effort:saSomme('active-zone-minutes','activeZoneMinutes',o=>({effort:(+o.sumInFatBurnHeartZone||0)+(+o.sumInCardioHeartZone||0)+(+o.sumInPeakHeartZone||0)})),
+  vo2:saJournee('daily-vo2-max','dailyVo2Max',o=>({vo2:saNb(o.vo2Max,1)}))};
+// Ce qu'il faut demander à Google pour une lecture, de « de » compris à « a » exclu.
+function saDemande(k,de,a,page){ const l=SA_LECTURES[k], c=j=>({date:{year:+j.slice(0,4),month:+j.slice(5,7),day:+j.slice(8)}});
+  return l.cumul?{chemin:l.cumul+'/dataPoints:dailyRollUp',corps:Object.assign({range:{start:c(de),end:c(a)},windowSizeDays:1,pageSize:90},page?{pageToken:page}:{})}
+    :{chemin:`${l.liste}/dataPoints:reconcile?pageSize=${k==='sommeil'?25:100}&filter=${encodeURIComponent(`${l.filtre} >= "${de}"`)}${page?'&pageToken='+encodeURIComponent(page):''}`}; }
+// L'heure et le jour où la nuit commence ou finit, tels que la montre les a vécus.
+function saMoment(civil,instant,decalage){ if(civil&&civil.date){ const t=civil.time||{}; return {j:saDate(civil.date),h:`${String(t.hours||0).padStart(2,'0')}:${String(t.minutes||0).padStart(2,'0')}`}; }
+  const d=new Date(Date.parse(instant)+(parseFloat(decalage)||0)*1000); return isNaN(d)?null:{j:d.toISOString().slice(0,10),h:d.toISOString().slice(11,16)}; }
+// Une réponse de Google, versée dans la table des jours. Les siestes ne comptent pas ; deux morceaux de nuit s'additionnent.
+function saRanger(k,r,jours){ const mettre=x=>{ if(!x||!x.date)return; const o=jours[x.date]=jours[x.date]||{date:x.date}; Object.keys(x).forEach(c=>{ if(x[c]!==null&&x[c]!=='')o[c]=x[c]; }); };
+  if(k!=='sommeil'){ ((r&&(r.rollupDataPoints||r.dataPoints))||[]).forEach(x=>mettre(SA_LECTURES[k].ligne(x))); return jours; }
+  ((r&&r.dataPoints)||[]).forEach(x=>{ const s=x.sleep; if(!s||(s.metadata||{}).nap)return; const m=+((s.summary||{}).minutesAsleep||0), v=s.interval||{}, f=saMoment(v.civilEndTime,v.endTime,v.endUtcOffset), d=saMoment(v.civilStartTime,v.startTime,v.startUtcOffset); if(!f||!(m>0))return;
+    const o=jours[f.j]||{date:f.j}, ph=t=>((s.summary||{}).stagesSummary||[]).filter(y=>y.type===t).reduce((n,y)=>n+(+y.minutes||0),0), plus=(c,n)=>{ if(n)o[c]=(o[c]||0)+n; };
+    plus('dodo',m); plus('profond',ph('DEEP')); plus('rem',ph('REM')); plus('eveil',+((s.summary||{}).minutesAwake||0));
+    if(d&&(!o._d||d.j+d.h<o._d)){ o._d=d.j+d.h; o.coucher=d.h; } if(!o._f||f.j+f.h>o._f){ o._f=f.j+f.h; o.lever=f.h; } mettre(o); }); return jours; }
+// Les lignes prêtes à ranger. Une journée portée sans effort vaut zéro, pas « inconnu ».
+const saLignes=(jours,effortLu)=>Object.keys(jours).sort().map(j=>{ const o=Object.assign({},jours[j]); delete o._d; delete o._f; if(effortLu&&o.effort===undefined&&o.pas>0)o.effort=0; return o; });
+
+// ── Lire une journée : toujours par rapport à toi, jamais à une norme ──
+const saMin=h=>{ const m=/^(\d{1,2}):(\d{2})$/.exec(h||''); return m?+m[1]*60+ +m[2]:null; };
+// Un coucher à 0 h 20 vient après un coucher à 23 h 40 : on compte depuis midi.
+function saVal(x,k){ const v=x&&x[k]; if(k==='coucher'){ const m=saMin(v); return m===null?null:(m+720)%1440; } if(k==='lever')return saMin(v); return v===''||v==null||isNaN(+v)?null:+v; }
+function saUsuel(jours,k,auj,n){ const l=jours.filter(x=>x.date<auj&&jvEcart(x.date,auj)<=(n||28)).map(x=>saVal(x,k)).filter(v=>v!==null); if(l.length<7)return null;
+  const m=l.reduce((a,b)=>a+b,0)/l.length; return {m,e:Math.sqrt(l.reduce((a,b)=>a+(b-m)*(b-m),0)/(l.length-1)),n:l.length}; }
+const saDuree=m=>{ m=Math.round(m); return m<60?m+' min':`${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`; };
+const saHeure=m=>{ m=(Math.round(m)%1440+1440)%1440; return `${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`; };
+const saMille=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+// nom, unité, sens (1 : plus haut vaut mieux ; -1 : plus bas ; 0 : ni l'un ni l'autre), écart à partir duquel on en parle
+const SA_INFO={pas:['Pas','',1,800],dodo:['Sommeil','',1,25],coucher:['Coucher','',0,30],lever:['Lever','',0,30],profond:['Sommeil profond','',1,12],rem:['Sommeil paradoxal','',1,15],eveil:['Éveillé la nuit','',-1,15],pouls:['Pouls au repos',' bpm',-1,2],
+  vfc:['Variabilité du cœur',' ms',1,5],resp:['Respiration',' /min',0,1],temp:['Température de nuit',' °C',0,0.4],effort:['Minutes d\'effort',' min',1,8],vo2:['Forme cardio (VO2 max)','',1,0.5]};
+function saDit(k,v){ if(v===null||v===undefined)return '—'; if(k==='coucher')return saHeure(v+720); if(k==='lever')return saHeure(v); if(k==='pas')return saMille(v); if(/^(dodo|profond|rem|eveil)$/.test(k))return saDuree(v);
+  return (k==='temp'&&v>0?'+':'')+String(/^(?:pouls|vfc|effort)$/.test(k)?Math.round(v):Math.round(v*10)/10).replace('.',',').replace('-','−')+SA_INFO[k][1]; }
+function saComparer(jours,k,jour){ const x=jours.filter(o=>o.date===jour)[0], v=saVal(x,k), u=saUsuel(jours,k,jour), i=SA_INFO[k]; if(v===null)return null; if(!u)return {v,u:null,ecart:null,ton:''};
+  const e=v-u.m, net=Math.abs(e)>=Math.max(i[3],u.e*0.5); return {v,u,ecart:e,ton:!net?'egal':!i[2]?'autre':e*i[2]>0?'bon':'moins'}; }
+// Les signes de la nuit. Un seul écart ne veut rien dire ; deux ensemble, si : le corps récupère mal, ou se défend.
+function saSignes(jours,auj){ const x=jours.filter(o=>o.date===auj)[0]; if(!x)return null; const L=[], b=k=>{ const u=saUsuel(jours,k,auj), v=saVal(x,k); return u&&u.n>=10&&v!==null?{v,m:u.m,e:u.e}:null; }, p=b('pouls'), v=b('vfc'), r=b('resp'), t=saVal(x,'temp');
+  if(p&&p.v>=p.m+Math.max(4,1.5*p.e))L.push(`pouls au repos à ${p.v} au lieu de ${Math.round(p.m)}`);
+  if(v&&v.v<=v.m-Math.max(v.m*0.15,1.5*v.e))L.push(`variabilité du cœur en baisse de ${Math.round((1-v.v/v.m)*100)} %`);
+  if(r&&r.v>=r.m+Math.max(1.5,2*r.e))L.push('respiration plus rapide'); const chaud=t!==null&&t>=0.6; if(chaud)L.push(`température de nuit ${saDit('temp',t)}`);
+  return {signes:L,alerte:L.length>1,chaud:chaud&&L.length>1,vert:!L.length&&!!p&&!!v&&v.v>=v.m&&p.v<=p.m+1}; }
+// L'heure où se coucher : ton lever habituel d'un jour comme demain, moins ce que tu vises et le temps passé éveillé.
+function saCoucher(jours,auj,but){ const we=j=>{ const n=jvJourSem(j); return n===0||n===6; }, d=we(jvPlus(auj,1)), l=jours.filter(x=>x.date<=auj&&jvEcart(x.date,auj)<=42&&we(x.date)===d&&saVal(x,'lever')!==null).map(x=>saVal(x,'lever')).sort((a,b)=>a-b); if(l.length<(d?4:6))return null;
+  const lever=l[Math.floor(l.length/2)], ev=saUsuel(jours,'eveil',auj); return {lever,coucher:Math.round((lever-(but||7.5)*60-(ev?ev.m:20)+1440)%1440/5)*5}; }
+// Le sommeil en retard sur sept nuits, si cinq au moins sont connues.
+function saRetard(jours,auj,but){ const l=jours.filter(x=>x.date<=auj&&jvEcart(x.date,auj)<7&&saVal(x,'dodo')!==null); return l.length<5?null:Math.round(l.reduce((t,x)=>t+(but||7.5)*60-saVal(x,'dodo'),0)); }
+
+// ── Ce qui va ensemble : une liste courte de questions, posée à tes propres journées ──
+// Deux groupes de jours, douze au moins de chaque côté, et un écart que le hasard explique mal. Cela montre
+// que deux choses vont ensemble, pas que l'une cause l'autre. s : {jours, taches, humeur, seances} par date.
+const SA_PAIRES=[['dodo',0,'humeur'],['dodo',0,'taches',1],['dodo',0,'pas',1],['dodo',0,'effort'],['coucher',0,'dodo'],['coucher',0,'vfc'],['pas',1,'dodo'],['pas',1,'profond'],['effort',1,'vfc'],['seance',1,'dodo'],['seance',1,'vfc'],['seance',0,'humeur'],['pas',0,'humeur'],['pouls',0,'humeur']];
+const SA_SI={dodo:v=>`Après une nuit de ${saDuree(v)} ou plus`,coucher:v=>`Couché après ${saHeure(v+720)}`,pas:(v,r)=>r?`Le lendemain d'une journée à ${saMille(v)} pas ou plus`:`Les jours à ${saMille(v)} pas ou plus`,effort:v=>`Le lendemain d'un effort de ${Math.round(v)} min ou plus`,seance:(v,r)=>r?'Le lendemain d\'une séance':'Les jours de séance',pouls:v=>`Avec un pouls au repos à ${Math.round(v)} ou plus`};
+const SA_ALORS={humeur:'humeur',taches:'tâches faites',pas:'pas',effort:'minutes d\'effort',dodo:'de sommeil',profond:'de sommeil profond',vfc:'de variabilité du cœur'};
+const saValS=(s,k,j)=>{ if(k==='seance')return s.seances&&s.seances[j]?1:0; if(k==='humeur'||k==='taches'){ const t=s[k]||{}; return t[j]===undefined?null:+t[j]; } return saVal(s.par[j],k); };
+const saMoy=l=>l.reduce((a,b)=>a+b,0)/l.length, saVar=l=>{ const m=saMoy(l); return l.reduce((a,b)=>a+(b-m)*(b-m),0)/(l.length-1); };
+// L'écart entre deux groupes : sa taille, et sa solidité.
+function saEcart(a,b,min){ if(a.length<min||b.length<min)return null; const va=saVar(a), vb=saVar(b), sd=Math.sqrt((va+vb)/2), e=saMoy(a)-saMoy(b); if(!(sd>0))return null; return {d:e/sd,t:e/Math.sqrt(va/a.length+vb/b.length),a:saMoy(a),b:saMoy(b),na:a.length,nb:b.length}; }
+function saPistes(s,auj){ const par={}, out=[]; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), J=[]; for(let i=120;i>=1;i--)J.push(jvPlus(auj,-i));
+  SA_PAIRES.forEach(q=>{ const [x,retard,y,ouvres]=q, l=J.filter(j=>!ouvres||[0,6].indexOf(jvJourSem(j))<0&&!jvFerie(j)).map(j=>[saValS(S,x,jvPlus(j,-retard)),saValS(S,y,j)]).filter(p=>p[0]!==null&&p[1]!==null); if(l.length<24)return;
+    const tri=l.map(p=>p[0]).sort((a,b)=>a-b), m=x==='seance'?1:tri[Math.floor(tri.length/2)], r=saEcart(l.filter(p=>p[0]>=m).map(p=>p[1]),l.filter(p=>p[0]<m).map(p=>p[1]),12);
+    if(r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=3)out.push(Object.assign(r,{x,y,m,texte:`${SA_SI[x](m,retard)} : ${saDitS(y,r.a)}, contre ${y==='humeur'||y==='taches'?coFr(Math.round(r.b*10)/10):saDit(y,r.b)} les autres fois`})); });
+  return out.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)); }
+const saDitS=(k,v)=>k==='humeur'?`humeur à ${String(Math.round(v*10)/10).replace('.',',')}`:k==='taches'?`${String(Math.round(v*10)/10).replace('.',',')} tâche${v>=2?'s':''} faite${v>=2?'s':''}`:`${saDit(k,v)} ${SA_ALORS[k]||''}`.trim();
+
+// ── Le cap : trois habitudes au plus, pendant deux semaines ──
+// Tout suivre, c'est ne rien suivre. du(frequence,jour) dit si l'habitude est prévue ce jour-là.
+const CAP_JOURS=14;
+function capEtat(cap,habitudes,coches,auj,du){ if(!cap||!cap.de||!(cap.ids||[]).length||auj<cap.de)return null; const fin=jvPlus(cap.de,CAP_JOURS-1), l=[];
+  cap.ids.forEach(id=>{ const h=habitudes.filter(x=>String(x.id)===String(id))[0]; if(!h)return; let d=0, f=0; for(let j=cap.de;j<=(auj<fin?auj:fin);j=jvPlus(j,1)){ if(!du(h.frequency,j))continue; const ok=coches.some(c=>String(c.habit_id)===String(id)&&c.date===j); if(j===auj&&!ok)continue; d++; if(ok)f++; } l.push({id:String(id),titre:h.title,du:d,fait:f}); });
+  const t=k=>l.reduce((n,x)=>n+x[k],0); return l.length?{jour:Math.min(CAP_JOURS,jvEcart(cap.de,auj)+1),de:cap.de,fin,fini:auj>fin,l,du:t('du'),fait:t('fait')}:null; }
+// Ce qui a bougé pendant le cap, face aux 28 jours d'avant. Seulement les écarts nets.
+function capEffets(s,cap){ const par={}; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), pr=(k,de,n)=>{ const l=[]; for(let i=0;i<n;i++){ const v=saValS(S,k,jvPlus(de,i)); if(v!==null)l.push(v); } return l; };
+  return ['dodo','humeur','pas','vfc','pouls'].map(k=>{ const r=saEcart(pr(k,cap.de,CAP_JOURS),pr(k,jvPlus(cap.de,-28),28),8); return r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=2?{k,texte:`${k==='humeur'?'Humeur':SA_INFO[k][0]} : ${k==='humeur'?coFr(Math.round(r.a*10)/10):saDit(k,r.a)} pendant, ${k==='humeur'?coFr(Math.round(r.b*10)/10):saDit(k,r.b)} avant`}:null; }).filter(Boolean); }
 // ── Fin du bloc commun ──
