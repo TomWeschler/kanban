@@ -16798,14 +16798,17 @@ function computeSignals(){
         ()=>{ switchPage('adp'); setAdpView('auto'); });
     });
 
+  // Pendant la mise en route, rien qui presse ; et ce qui précède le départ ne compte plus. Les tâches du travail attendent la fin des congés.
+  const dep=dpDe(), monte=!!dpEtat(dep,day), conf=jvCfg(), repos=jvRepos(day,conf);
+
   // ── Tâches ──
-  const retard=tasks.filter(t=>t.due_date&&dayDiff(t.due_date)<=-sigCfg.retard&&!taskBlocked(t));
+  const retard=tasks.filter(t=>t.due_date&&dayDiff(t.due_date)<=-sigCfg.retard&&!taskBlocked(t)&&!(repos&&jvAuTravail(t,conf)));
   if(retard.length)push('t.retard','orange',
     `${retard.length} tâche${retard.length>1?'s':''} en retard de plus de ${sigCfg.retard} jours`,
     retard.slice(0,3).map(t=>t.title).join(' · '),
     ()=>showLate());
   // Repousser une fois est normal ; cinq fois dit qu'on ne la fera pas ainsi.
-  const fuies=tasks.filter(t=>(t.snoozes||0)>=sigCfg.reports).sort((a,b)=>(b.snoozes||0)-(a.snoozes||0));
+  const fuies=(monte?[]:tasks).filter(t=>(t.snoozes||0)>=sigCfg.reports).sort((a,b)=>(b.snoozes||0)-(a.snoozes||0));
   fuies.slice(0,3).forEach(t=>push(`t.snooze.${t.id}`,'orange',
     `« ${t.title} » a été reportée ${t.snoozes} fois`,
     'Découpe-la, délègue-la, ou renonce.',
@@ -16813,11 +16816,11 @@ function computeSignals(){
 
   // ── Habitudes ──
   // Une habitude due sept jours de suite et jamais cochée a décroché.
-  habits.filter(h=>h.active).forEach(h=>{
+  habits.filter(h=>h.active&&!monte).forEach(h=>{
     let due=0,fait=0;
     for(let i=1;i<=sigCfg.habitude;i++){
       const dt=new Date(); dt.setHours(0,0,0,0); dt.setDate(dt.getDate()-i);
-      if(!habPrevueLe(h,dt))continue;
+      if(!habPrevueLe(h,dt)||dpVrai(dep)&&ymd(dt)<dep.du)continue;
       due++;
       if(habitsLog.some(l=>String(l.habit_id)===String(h.id)&&l.date===ymd(dt)))fait++;
     }
@@ -16832,7 +16835,7 @@ function computeSignals(){
   });
 
   // ── Sport ──
-  const planifiees=(sportPlans||[]).filter(p=>p.date&&p.date<day&&dayDiff(p.date)>=-sigCfg.habitude&&!/repos/i.test(p.type));
+  const planifiees=(monte?[]:sportPlans||[]).filter(p=>p.date&&!(dpVrai(dep)&&p.date<dep.du)&&p.date<day&&dayDiff(p.date)>=-sigCfg.habitude&&!/repos/i.test(p.type));
   const honorees=planifiees.filter(p=>{const l=sportLogFor(p.date);return l&&(l.status==='done'||l.status==='partial');});
   if(planifiees.length>=sigCfg.sport&&honorees.length===0)push('sp.zero','orange',
     `${planifiees.length} séances programmées et aucune faite`,
