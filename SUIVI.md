@@ -207,3 +207,13 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Interface** : en-tête d'une ligne sur téléphone ; page Aujourd'hui, les tâches avant les signaux et le Système ; Système replié sur la quête du jour (`kanban_sys_plie`) ; compteurs d'Objectifs et d'Habitudes en une ligne ; les sept jours d'habitudes tiennent sur un téléphone ; thèmes repliés dans ⋯ ; page 日本語 débarrassée de quatre boutons.
 - Passe complète : 23 suites, 2 331 vérifications, aucun échec (serveur 541, cartes 379, systeme 232, nba 213, confort 80, japonais 69…).
 - **Jamais essayé en vrai** : la saisie en lettres latines et l'en-tête sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
+
+**Publié en v2.15.0** (25/12/2026), serveur inchangé (version 10) : rien à recoller. Suite de l'épure, sur toutes les autres pages. Principe : l'essentiel en vue, le reste dans un menu « ⋯ » (`menuPlus`, `.menu-p`) ou un volet (`.m-plus`, `plusVolet`) qui s'ouvre tout seul dès qu'un de ses champs est rempli. Aucune fonction retirée.
+- **Séance, Coach, Mesures, Jarvis** : une seule invitation au profil, séances à venir en liste, « Ce que Jarvis sait de toi » replié.
+- **Finances** : prévision en une boîte, patrimoine et objectif repliés (`kanban_fin_plis`), 25 transactions d'abord. **Cryptobot** : quatre lignes par crypto, celles sans trade nommées sur une ligne. **NBA** : saisons dans « ⋯ ». **Cartes** : Revue et + Carte en vue, le reste dans « ⋯ » ; un mode en cours ressort du menu.
+- **Notes** : un bouton Écrire / Lire, le reste dans « ⋯ ». **Papiers** : les gestes n'apparaissent qu'à l'approche de l'échéance. **Fenêtres** (tâche, habitude, objectif, papier, pari, carte) : champs par deux, détails pliés, même pied partout.
+- **Défauts de téléphone corrigés** : la liste des notes n'était atteignable par aucun bouton ; les onglets des Finances étaient aplatis à zéro ; le montant des transactions était coupé ; l'arbre des objectifs s'ouvrait décalé, cartes coupées (il est vertical maintenant) ; la colonne « Mini » de la quête sortait de l'écran ; « Enregistrer » dépassait de la fenêtre d'une tâche ; les chiffres des graphes étaient écrasés (`gxLarg`).
+- **ESPN coupé** : la mise à jour NBA renonce après huit échecs de suite, au lieu d'essayer trois cents jours (près de deux minutes).
+- `tests/epure.js` (nouveau) : seize pages sur téléphone, rien hors de l'écran, rien d'écrasé ; menus, volets, liste des notes.
+- Passe complète : 24 suites, 2 382 vérifications, aucun échec.
+- **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
