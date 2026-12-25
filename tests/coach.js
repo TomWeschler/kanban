@@ -61,8 +61,8 @@ chk('un repas en français : quantités, demi, pluriels, ordre inversé',m.a1[0]
 chk('la capture reconnaît un repas sans avaler les tâches',m.ph[0]==='repas'&&m.ph[1]==='repas:midi'&&m.ph[3]==='tache'&&m.ph[4]==='repas',m.ph); chk('le coach reçoit les questions de sport et d\'assiette',m.route==='true,false,true',m.route); chk('les idées évitent les aliments exclus',!/thon|poulet/i.test(m.idees)&&m.idees.length>5,m.idees);
 
 // ── Premier passage : le profil ──
-chk('sans profil, la page y invite et propose déjà une séance type',/Remplir mon profil/.test(await vis('#coMot')),await vis('#coMot'));
-await p.click('#coMot .btn-nav'); await attendre(200); chk('le profil se préremplit depuis la ligne directrice et les objectifs',await p.inputValue('#coP_taille')==='180'&&await p.inputValue('#coP_cible')==='84'&&await p.inputValue('#coP_kb')==='8, 12'&&(await p.$$eval('#coP_jours input:checked',l=>l.map(x=>x.value).join()))==='1,3,5'&&await p.isChecked('#coP_maison input[value=rameur]'),[await p.inputValue('#coP_taille'),await p.inputValue('#coP_cible'),await p.inputValue('#coP_kb')]);
+chk('sans profil, la page y invite et propose déjà une séance type',/remplir mon profil/.test(await vis('#sportToday')),await vis('#sportToday'));
+await p.click('#sportToday .lien'); await attendre(200); chk('le profil se préremplit depuis la ligne directrice et les objectifs',await p.inputValue('#coP_taille')==='180'&&await p.inputValue('#coP_cible')==='84'&&await p.inputValue('#coP_kb')==='8, 12'&&(await p.$$eval('#coP_jours input:checked',l=>l.map(x=>x.value).join()))==='1,3,5'&&await p.isChecked('#coP_maison input[value=rameur]'),[await p.inputValue('#coP_taille'),await p.inputValue('#coP_cible'),await p.inputValue('#coP_kb')]);
 chk('la ligne directrice affichée est la dernière',/Taille 180/.test(await p.inputValue('#coLigneIn'))); await photo('co_profil0');
 await p.fill('#coP_naissance','1890'); await p.evaluate(()=>coProfilGarder()); chk('une année impossible est refusée',/année/.test((await p.evaluate(()=>TO)).pop())&&!L('jarvis_config','coach')[1]);
 await p.fill('#coP_naissance','1990'); await p.selectOption('#coP_sexe','h'); await p.selectOption('#coP_habSeance','12'); await p.selectOption('#coP_habProt','13'); await p.fill('#coP_exclus','thon');
@@ -102,6 +102,8 @@ await p.evaluate(async()=>{ coOpts={}; await coPoser(coFaire(td(),{lettre:'B'}))
 await p.evaluate(()=>coAller('semaine')); await p.click('#coSemaine .btn-nav'); await attendre(400); const sp=F('sport_plan').slice(1).filter(l=>l[0]>=jour(0)); chk('« Remplir » complète sept jours sans toucher à aujourd\'hui',sp.length===7&&sp.filter(l=>l[1]!=='Repos').length===3&&/^Séance B/.test(L('sport_plan',jour(0))[3]),sp.map(l=>l[3])); await photo('co_semaine');
 await p.evaluate(()=>UNDO()); await attendre(300); chk('...et s\'annule d\'un geste',F('sport_plan').slice(1).filter(l=>l[0]>jour(0)&&l[1]!=='__deleted__').length===0,F('sport_plan'));
 await p.evaluate(()=>coRemplir()); await attendre(400);
+{ const v=await vis('#pagesport [data-co=semaine]'), n=await p.$$eval('#coVenir .co-det',l=>l.length); chk('les prochaines séances ne se lisent qu\'une fois, avec leurs boutons',n>1&&!/Demain\b/.test(v)&&new RegExp(`Effacer les ${n} à venir`).test(v)&&await p.$$eval('#coVenir .co-det .clo-b',l=>l.length)===2*n,v);
+  await p.evaluate(()=>coAller('progres')); await attendre(200); const g=await vis('#pagesport [data-co=progres]'); chk('séries par groupe et historique sont dans Progrès',/Séries par groupe/i.test(g)&&/Historique/i.test(g),g.slice(0,300)); await p.evaluate(()=>coAller('semaine')); }
 
 // ── La séance guidée ──
 const propre=()=>p.evaluate(()=>{ clearUndo(); document.querySelectorAll('.modal-bg.open').forEach(m=>{ if(m.id!=='coGuide')modalFerme(m.id); }); }); await p.evaluate(()=>switchPage('today')); await attendre(400); await propre(); await attendre(100); await p.click('#tdSport .td-sp-r:has-text("Commencer")'); await attendre(250);

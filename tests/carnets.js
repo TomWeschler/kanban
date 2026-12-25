@@ -40,7 +40,7 @@ chk('une ligne ajoutée ailleurs arrive sans recharger',await p.evaluate(()=>!!J
 await p.evaluate(async()=>{ const s=jvSync(); JV_CARNET.mettre({id:'t9',date:td(),role:'jarvis',texte:'Pendant la lecture',fin:'',source:'',statut:'actif'}); await s; }); chk('une ligne écrite pendant la lecture n\'est pas perdue',await p.evaluate(()=>!!JV_CARNET.trouver('t9'))); await p.evaluate(()=>JV_CARNET.retirer('t9'));
 
 // La page Jarvis : lire, corriger, effacer
-await p.evaluate(()=>switchPage('jarvis')); await att(300); let x=await p.innerText('#jvPage');
+await p.evaluate(()=>switchPage('jarvis')); await att(300); await p.click('.jv-sait>summary'); await att(100); let x=await p.innerText('#jvPage');
 chk('les carnets se lisent par rôle',/Sport et santé/.test(x)&&/Argent\s+fermé/.test(x)&&!/comptable|coach/i.test(x)&&/rameur/.test(x)&&/loyer/.test(x)&&/Ta fiche/i.test(x)&&!(await p.$('#jvPage img')),x); chk('ce qui est passé est à part',/Passé, plus personne ne le lit \(1\)/.test(x));
 await p.click('.fi-m:has-text("rameur")'); await att(300); await p.fill('#fi_c_texte','Pas de rameur ni de vélo'); await p.selectOption('#fi_c_role','tous'); await p.fill('#fi_c_fin',jour(10)); await p.click('#fiModal .btn-primary'); await att(500);
 chk('une ligne se corrige : texte, lecteur, durée',de('vélo')[2]==='tous'&&de('vélo')[4]===jour(10)&&!de('déteste')[0]&&/Pas de rameur/.test(await p.innerText('#jvPage')),N());

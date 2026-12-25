@@ -1036,11 +1036,7 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .sp-bonus-btn:hover{background:rgba(252,211,77,0.14)}
 .sp-bonus-btn.done{border-color:var(--green);color:var(--green);background:rgba(74,222,128,0.14)}
 
-/* Demain */
-.sp-tom{background:var(--surface);border:1px dashed var(--border2);padding:1rem 1.2rem;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.sp-tom-info{min-width:0}
-.sp-tom-title{font-family:var(--font-body);font-size:0.92rem;font-weight:700;display:flex;align-items:center;flex-wrap:wrap}
-.sp-tom-meta{font-family:var(--font-mono);font-size:0.56rem;color:var(--text-mid);margin-top:0.25rem}
+
 
 /* Historique */
 .sp-hist-status{font-family:var(--font-mono);font-size:0.5rem;font-weight:700;letter-spacing:0.05em;padding:2px 8px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
@@ -1085,9 +1081,10 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .se-et{font-size:0.82rem;color:var(--text-mid);line-height:1.5}#pageseance .se-go{display:block;width:100%;min-height:48px;padding:0.7rem 1rem;font-size:0.95rem;margin-top:0.8rem}
 .se-ad{margin-top:0.7rem;font-size:0.8rem;color:var(--text-mid)}.se-ad summary{cursor:pointer;padding:0.45rem 0;min-height:1.6rem}.se-ad summary:hover{color:var(--text)}.se-ad .clo-b{padding:0.6rem 0.75rem;font-size:0.78rem}
 #pageseance .sp-today-title{margin:0.55rem 0 0.35rem}#pageseance .sp-content{margin-top:0.6rem}
-#pageseance .sp-ex-row{display:grid;grid-template-columns:44px minmax(0,1fr) 76px;gap:0.3rem 0.75rem;align-items:center;padding:0.7rem 0}
-#pageseance .sp-ex-status{grid-row:1/3;width:44px;height:44px;font-size:1.15rem;border-radius:10px}#pageseance .sp-ex-txt{grid-row:1/3;font-size:0.92rem;color:var(--text)}
-#pageseance .sp-ex-w{width:76px;height:44px;font-size:1rem;border-radius:8px}#pageseance .sp-ex-gene{justify-self:end;font-size:0.68rem;padding:0.3rem 0.5rem;margin:0}#pageseance .co-cons{font-size:0.74rem}
+#pageseance .sp-ex-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto 70px;gap:0.3rem 0.6rem;align-items:center;padding:0.55rem 0}
+#pageseance .sp-ex-w.sans:not(:focus):placeholder-shown{background:none;border-color:transparent}
+#pageseance .sp-ex-status{width:44px;height:44px;font-size:1.15rem;border-radius:10px}#pageseance .sp-ex-txt{font-size:0.92rem;color:var(--text)}
+#pageseance .sp-ex-w{width:70px;height:44px;font-size:1rem;border-radius:8px}#pageseance .sp-ex-gene{font-size:0.78rem;min-width:34px;min-height:44px;margin:0}#pageseance .sp-ex-gene:not(.on){border-color:transparent}#pageseance .co-cons{font-size:0.74rem}
 #pageseance .sp-ex-prev{display:block;margin:0.1rem 0 0;font-size:0.68rem}#pageseance .sp-feel-btn{min-height:44px;font-size:1.2rem}#pageseance .sp-status-btn{min-height:44px;font-size:0.68rem}#pageseance .fit-input{font-size:1rem}
 #pageseance #sportBonus{margin-top:0.85rem}#pageseance .sp-field{margin-bottom:0.7rem}
 #seBarre{position:sticky;bottom:0;z-index:5;display:flex;justify-content:flex-end;gap:0.6rem;margin:0 -1.5rem;padding:0.7rem 1.5rem calc(0.7rem + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border)}
@@ -1200,6 +1197,9 @@ html:has(#pageseance.active #seBarre:not(:empty)) .toasts{bottom:5.2rem}
 /* ── ADP ───────────────────────────────────────────────────────────────── */
 .adp-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:1rem 1.25rem;gap:0.7rem;position:relative;z-index:1}
 .adp-hdr{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;flex-shrink:0}
+.lien{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:0.2em}
+#sportToday .lien{white-space:nowrap}
+#mesBody>.sante:last-child:not(:first-child){padding:1.2rem 0 0}
 /* Colonne flex qui defile : ses enfants doivent garder leur hauteur naturelle.
    Sans `flex-shrink:0`, une liste de 969 px etait comprimee a 578 et son
    `overflow:hidden` — pose pour arrondir les coins — masquait le reste :
@@ -2861,7 +2861,7 @@ input.bud-y-e:focus{color:var(--text)}
 .jp-io-a{font-size:0.72rem;color:var(--text-dim);padding-top:0.35rem;min-height:1.4rem}
 textarea.clo-in{line-height:1.5;resize:vertical;margin-top:0.4rem}
 .jv-e input[type=number]{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.35rem 0.5rem;font:inherit;font-size:0.8rem;width:5rem}
-.fi-wrap{max-width:980px;margin:0 auto;padding:1.2rem 1rem 4rem}
+.fi-wrap{max-width:980px;width:100%;min-width:0;box-sizing:border-box;margin:0 auto;padding:1.2rem 1rem 4rem}
 .fi-h{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;margin-bottom:0.9rem}
 .fi-h h2{font-size:1.05rem;font-weight:600;margin:0;flex:1 1 12rem;color:var(--text)}
 .fi-q{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.45rem 0.6rem;font:inherit;font-size:0.8rem;width:11rem}
@@ -3380,13 +3380,8 @@ body,body *{font-family:var(--font-body)}
   .sp-log{padding:1rem 1.05rem}
   .sp-status-btn{font-size:0.56rem;padding:0.6rem 0.2rem}
   .sp-feel-btn{font-size:1.15rem;padding:0.55rem 0}
-  /* Demain : carte empilée, boutons pleine largeur */
-  .sp-tom{flex-direction:column;align-items:stretch;gap:0.7rem}
-  .sp-tom>div:last-child{display:flex;gap:0.4rem}
-  .sp-tom .fit-btn{flex:1}
   /* Historique : scroll horizontal plutôt que d'écraser les colonnes */
   #sportHistory .fit-box{overflow-x:auto}
-  #sportHistory .fit-stats-table{min-width:440px}
   .sp-wrap{height:175px}
   /* Padding réduit des pages scrollables */
   #pageobjectifs,#pagecrypto,#pagefinances{padding:0.8rem 0.7rem 4rem;gap:0.8rem}
@@ -3428,6 +3423,12 @@ body,body *{font-family:var(--font-body)}
   .board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82vw;min-width:0;padding:0.7rem 0.6rem 1.5rem;gap:0.6rem;scroll-snap-type:x mandatory}
   .column{scroll-snap-align:start}
   .board-filters{flex-wrap:wrap;padding:0.5rem 0.6rem}
+
+  /* Une rangée de choix défile du doigt au lieu de s'empiler */
+  .sante>span{flex-basis:100%}
+  #pagemetrics .adp-hdr{flex-wrap:nowrap}#pagemetrics .adp-hdr>div:nth-child(2){display:none}
+  #mesRanges,.jv-id,.nba-vues{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0}#mesRanges>*,.jv-id>*,.nba-vues>*{flex:none;white-space:nowrap}
+  #sportHistory .fit-stats-table{min-width:0}#sportHistory th:nth-child(4),#sportHistory td:nth-child(4){display:none}
 
   /* OBJECTIFS */
   .gl-wrap{padding:0.8rem 0.7rem 4rem}
@@ -3588,7 +3589,7 @@ body,body *{font-family:var(--font-body)}
     <div class="adp-hdr">
       <div class="rv-pills" id="mesRanges"></div>
       <div style="flex:1"></div>
-      <button class="gl-pill" onclick="openMesDefModal(null)">+ Mesure</button>
+      <button class="gl-pill" style="white-space:nowrap;flex:none" onclick="openMesDefModal(null)">+ Mesure</button>
     </div>
     <div class="mes-body" id="mesBody"></div>
   </div>
@@ -3953,19 +3954,18 @@ body,body *{font-family:var(--font-body)}
   <div id="coTete"></div>
   <section data-co="semaine">
     <div id="coQuestion"></div>
-    <div id="coSemaine"></div>
     <div id="sportWeek"></div>
     <div id="coVenir"></div>
-    <div id="sportTomorrow" class="fit-section"></div>
-    <div id="coMuscles"></div>
-    <div id="sportHistory" class="fit-section"></div>
+    <div id="coSemaine"></div>
   </section>
   <section data-co="assiette" hidden><div id="coAssiette"></div></section>
   <section data-co="progres" hidden>
     <div id="sportBanner"></div>
+    <div id="coMuscles"></div>
     <div id="coCorps"></div>
     <div id="sportWeight" class="fit-section"></div>
     <div id="sportProgress" class="fit-section"></div>
+    <div id="sportHistory" class="fit-section"></div>
   </section>
   <section data-co="profil" hidden><div id="coProfil"></div></section>
 </div>
@@ -12747,6 +12747,7 @@ function crPage(){ const tous=crDe(Object.keys(CR_ROLES)), l=tous.filter(x=>crAc
     ${vieux.length?`<details class="fc-d cr-v"${crOuv.vieux?' open':''} ontoggle="crOuv.vieux=this.open"><summary>Passé, plus personne ne le lit (${vieux.length})</summary>${vieux.map(y=>crLigne(y)).join('')}</details>`:''}
     <div class="clo-h"><button class="clo-b" onclick="crAjouter('tous')">＋ Une ligne</button></div>`; }
 const JV_ETATS={nouvelle:'envoi…',partie:'il réfléchit…',echec:'sans réponse',a_valider:'à valider',validee:'validé',refusee:'laissé de côté'};
+let jvSaitOuv=false;
 function renderJarvis(){
   const el=document.getElementById('jvPage'); if(!el)return;
   const q=(document.getElementById('jvQ')||{}).value||'', f=document.getElementById('jvFiche'), saisie=f&&f.dataset.sale?f.value:null, focus=document.activeElement&&document.activeElement.id;
@@ -12756,11 +12757,12 @@ function renderJarvis(){
     ${jvBranche()?`<div class="clo-h jv-id">${JV_IDEES.map((t,i)=>`<button class="clo-b" type="button" onclick="jvDemander('question',JV_IDEES[${i}])">${t}</button>`).join('')}</div>`
       :`<div class="fi-t">L'assistant n'est pas encore branché. Il tourne sur ton abonnement Claude, sans clé à payer : c'est l'étape 2 du <a href="${JV_GUIDE}" target="_blank" rel="noopener">guide du serveur</a>.</div>`}
     ${l.map(x=>jvEchange(x,jvActions(x).map(coDetail).join(''))).join('')}
+    <details class="fc-d jv-sait"${jvSaitOuv||saisie!=null?' open':''} ontoggle="jvSaitOuv=this.open"><summary>Ce que Jarvis sait de toi${(n=>n?` (${n})`:'')(crDe(Object.keys(CR_ROLES)).filter(x=>crActif(x,td())).length+(jvCfg().fiche?1:0))}</summary>
     ${crPage()}
     <div class="mh-sec">Ta fiche</div>
     <div class="clo-p">Ce qui ne change pas : tes contraintes, tes habitudes, ce qui compte. Lue par tous, écrite par toi seul.</div>
     <textarea id="jvFiche" class="clo-in" rows="7" placeholder="- Je travaille du lundi au vendredi, 9 h – 18 h&#10;- Le mercredi soir est pris&#10;- Je préfère une grosse tâche par jour à cinq petites" oninput="this.dataset.sale=1">${tdEsc(saisie==null?jvCfg().fiche:saisie)}</textarea>
-    <div class="clo-h"><button class="clo-b" onclick="jvFicheGarder()">Enregistrer la fiche</button></div>`;
+    <div class="clo-h"><button class="clo-b" onclick="jvFicheGarder()">Enregistrer la fiche</button></div></details>`;
   if(saisie!=null)document.getElementById('jvFiche').dataset.sale=1;
   if(focus==='jvQ'||focus==='jvFiche'){ const e=document.getElementById(focus); e.focus(); e.setSelectionRange(e.value.length,e.value.length); }
 }
@@ -13750,7 +13752,9 @@ async function renderMetricsPage(){
   if(mesCur)return renderMetricDetail(el);
   const list=mesActive();
   const manquantes=mesMissingToday();
-  el.innerHTML=santeHtml()+
+  // Google Health en tête s'il y a quelque chose à régler, au pied de la page sinon.
+  const sHaut=santeMsg||santeLien?santeHtml():'', sBas=sHaut?'':santeHtml();
+  el.innerHTML=sHaut+
     (manquantes.length?`<div class="mes-quick">
       <div class="adp-sec">À saisir aujourd'hui <span class="adp-badge">${manquantes.length}</span></div>
       <div class="mes-qrow">${manquantes.map(d=>`
@@ -13762,7 +13766,7 @@ async function renderMetricsPage(){
     (list.length?`<div class="mes-grid">${list.map(mesCard).join('')}</div>`
       :`<div class="gl-empty">Aucune mesure suivie. Ajoute la première avec « + Mesure ».</div>`)+
     (mesDefs.some(d=>!d.active)?`<div class="adp-sec">En sommeil</div>
-      <div class="mes-grid">${mesDefs.filter(d=>!d.active).map(mesCard).join('')}</div>`:''));
+      <div class="mes-grid">${mesDefs.filter(d=>!d.active).map(mesCard).join('')}</div>`:''))+sBas;
 }
 function setMesRange(d){ mesRange=d; if(!mesCur)mesVue=''; try{localStorage.setItem(LS_MES_RANGE,String(d)); if(!mesCur)localStorage.setItem(LS_MES_VUE,'');}catch(e){} renderMetricsPage(); }
 function openMetric(k){ mesCur=k; renderMetricsPage(); }
@@ -29875,7 +29879,6 @@ async function renderSportPage(){
   renderSportToday();
   renderSportLogger();
   seBarre();
-  renderSportTomorrow();
   renderSportProgress();
   renderSportHistory();
   renderSportWeight();
@@ -30144,12 +30147,14 @@ function seAdapter(p,fait){
   const autre=coP().lieu==='machines'?ch('lieu','maison','🏠 À la maison'):ch('lieu','machines','🏋 En salle');
   return seVolet('adapter',fait?'Modifier le programme':repos?'Choisir une séance':'Adapter la séance',`<div class="clo-h co-large">${fait?'':ch('minutes',15,'⏱ 15 min')+ch('minutes',20,'⏱ 20 min')+autre+(repos?'':ch('leger',true,'🪶 Plus léger')+'<button class="clo-b" onclick="coAutre()">↻ Une autre</button>')}
     <button class="clo-b" onclick="openSportPlanModal('${j}')">✎ ${p&&!coPropo?'Modifier':'L\'écrire moi-même'}</button>${p&&!coPropo?`<button class="clo-b" onclick="sportDeletePlan('${j}')">🗑 Supprimer</button>`:''}</div>`); }
+// Sans profil, le coach propose une séance type : il le dit d'un mot, sans bannière.
+const coInvite=()=>coPret()?'':' <button class="lien" onclick="coAller(\'profil\')">Séance type : remplir mon profil</button>';
 function renderSportToday(){
   const el=document.getElementById('sportToday'); if(!el)return;
   const today=td(), p=seDuJour(), fait=!!((sportLogFor(today)||{}).status), f=coEtat(today), E=CO_ETATS[f.niveau];
   if(!p&&fait){ el.innerHTML=''; return; }   // une activité notée hors programme
   if(!p||(coRepos(p)&&!String(p.content||'').trim())){ const s=coProchaine();
-    el.innerHTML=`<div class="sp-today"><div class="sp-today-title">Repos aujourd'hui</div><div class="se-et">Récupérer fait partie du plan.${s?` Prochaine séance : ${jvDateFr(s.date,today)}, ${tdEsc(s.title)}.`:''}</div>
+    el.innerHTML=`<div class="sp-today"><div class="sp-today-title">Repos aujourd'hui</div><div class="se-et">Récupérer fait partie du plan.${s?` Prochaine séance : ${jvDateFr(s.date,today)}, ${tdEsc(s.title)}.`:''}${coInvite()}</div>
       ${fait?'':'<button class="clo-b se-go" onclick="coGarder()">Faire une séance quand même</button>'}${seAdapter(p,fait)}</div>`;
     return;
   }
@@ -30166,12 +30171,13 @@ function renderSportToday(){
     // Le chiffre à battre : la dernière charge tenue sur ce mouvement. À la
     // salle, c'est la seule information qui manque vraiment.
     const prec=sportExDernier(it.text,today), nom=sportEsc(sportExName(it.text));
+    const sansKg=!String(weight).trim()&&!prec&&/\d\s*(s|sec|min)\b/i.test(it.text);
     return `<div class="sp-ex-row${gene?' gene':''}">
       <button class="sp-ex-status st-${status||'none'}" onclick="sportCycleEx(${i})" title="Fait, puis partiel, puis pas fait" aria-label="${nom} : ${sportStatusLabel(status)||'à faire'}">${SP_EX_ICON[status]}</button>
       <div class="sp-ex-txt">${sportExBold(it.text)}
         ${prec?`<span class="sp-ex-prev" title="Dernière charge tenue, le ${sportEsc(prec.date)}">dernier : ${coFr(prec.kg)} kg</span>`:''}${conseil(it.text)}</div>
-      <input class="sp-ex-w" data-spexw="${i}" type="text" inputmode="decimal" placeholder="kg" aria-label="${nom}, charge en kilos" value="${sportEsc(String(weight).replace('.',','))}" onfocus="this.select()">
-      <button class="sp-ex-gene${gene?' on':''}" onclick="sportToggleGene(${i})" aria-pressed="${gene}" title="Signaler une gêne ou une douleur sur ce mouvement">⚠ gêne</button>
+      <button class="sp-ex-gene${gene?' on':''}" onclick="sportToggleGene(${i})" aria-pressed="${gene}" aria-label="${nom} : signaler une gêne" title="Signaler une gêne ou une douleur sur ce mouvement">⚠${gene?' gêne':''}</button>
+      <input class="sp-ex-w${sansKg?' sans':''}" data-spexw="${i}" type="text" inputmode="decimal" placeholder="kg" aria-label="${nom}, charge en kilos" value="${sportEsc(String(weight).replace('.',','))}" onfocus="this.select()">
     </div>`;
   }).join(''):'<p style="opacity:0.5">Aucun détail fourni.</p>';
   el.innerHTML=`<div class="sp-today">
@@ -30180,7 +30186,7 @@ function renderSportToday(){
       ${p.duration?`<span class="sp-dur">⏱ ${p.duration} min</span>`:''}
     </div>
     <div class="sp-today-title">${tdEsc(p.title)||'Séance du jour'}</div>
-    ${fait||coRepos(p)?'':`<div class="se-et"><i class="co-pt ${E[1]}"></i>${E[0]}${f.raisons.length?'. '+f.raisons.map(tdEsc).join(' '):''}</div>
+    ${fait||coRepos(p)?'':`<div class="se-et"><i class="co-pt ${E[1]}"></i>${E[0]}${f.raisons.length?'. '+f.raisons.map(tdEsc).join(' '):''}${coInvite()}</div>
     ${aEx?`<button class="btn-nav se-go" onclick="coCommencer()">${coGuideLu()?'▶ Reprendre la séance':'▶ Commencer'}</button>`:''}`}
     ${seAdapter(p,fait)}
     <div class="sp-content">${body}</div>
@@ -30322,31 +30328,6 @@ async function saveSportLog(){
   renderSportPage(); return !!okL;
 }
 
-function renderSportTomorrow(){
-  const t=new Date();t.setDate(t.getDate()+1);const tom=sportYmd(t);
-  const today=sportYmd(new Date());
-  const p=sportPlanFor(tom);
-  const el=document.getElementById('sportTomorrow');
-  const futureCount=sportPlans.filter(x=>x.date>today).length;
-  const bulkBtn=futureCount?`<button class="fit-btn" style="font-size:0.5rem" onclick="sportDeleteFuturePlans()" title="Effacer tous les programmes après aujourd'hui">🗑 Effacer les ${futureCount} à venir</button>`:'';
-  const hdr=`<div class="fit-section-lbl" style="display:flex;justify-content:space-between;align-items:center">Demain ${bulkBtn}</div>`;
-  if(p){
-    const col=sportTypeColor(p.type);
-    el.innerHTML=`${hdr}
-      <div class="sp-tom"><div class="sp-tom-info">
-        <div class="sp-tom-title"><span class="sp-type-badge" style="color:${col};background:${col}22;border:1px solid ${col}55;margin-right:0.5rem">${tdEsc(p.type)}</span>${tdEsc(p.title)}</div>
-        <div class="sp-tom-meta">${p.duration?`⏱ ${p.duration} min · `:''}programme prêt ✓${p.bonus?` · ✨ ${sportEsc(p.bonus)}`:''}</div>
-      </div><div style="display:flex;gap:0.4rem">
-        <button class="fit-btn" onclick="openSportPlanModal('${tom}')">✎ éditer</button>
-        <button class="fit-btn" onclick="sportDeletePlan('${tom}')" title="Supprimer">🗑</button>
-      </div></div>`;
-  }else{
-    el.innerHTML=`${hdr}
-      <div class="sp-tom"><div class="sp-tom-info"><div class="sp-tom-title" style="color:var(--text-mid)">Pas encore de programme</div><div class="sp-tom-meta">« Remplir les jours vides » s'en charge, ou écris-la toi-même</div></div>
-      <button class="fit-btn" onclick="openSportPlanModal('${tom}')">+ Définir</button></div>`;
-  }
-}
-
 function renderSportHistory(){
   const el=document.getElementById('sportHistory');
   const rows=[];
@@ -30376,7 +30357,7 @@ function renderSportHistory(){
     return `<tr>
       <td style="white-space:nowrap;color:var(--text-mid)">${dlabel}</td>
       <td>${p?tdEsc(p.title||p.type):'<span style="opacity:0.4">—</span>'}</td>
-      <td><span class="sp-hist-status ${status}">${l?sportStatusLabel(status):'non loggé'}</span></td>
+      <td><span class="sp-hist-status ${status}">${l?sportStatusLabel(status):'à noter'}</span></td>
       <td style="color:var(--text-mid);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${detail}</td>
       <td>${feel}</td>
       <td title="Activité bonus du jour">${bonus}</td>
@@ -30516,7 +30497,6 @@ function coRedessiner(){ if(!surSport())return; const a=document.activeElement, 
 const CO_ETATS={pleine:['En forme','ok'],legere:['Séance allégée','doux'],reprise:['Reprise en douceur','doux']};
 function coMot(){
   const el=document.getElementById('coMot'); if(!el)return; const j=td(), l=sportLogFor(j), fait=l&&l.status, vu=coVueSante(), H=[];
-  if(!coPret())H.push(`<div class="co-carte appel"><div><b>Fais connaissance avec ton coach</b><span>Une minute : tes jours, ton matériel, ta taille, ton objectif. ${CO_LIGNES.lignes.length?'Ta ligne directrice remplit déjà une partie des cases.':'Sans cela, il propose une séance type.'}</span></div><button class="btn-nav" onclick="coAller('profil')">Remplir mon profil</button></div>`);
   if(vu)H.push(`<div class="co-carte"><div><b>Google Health a vu ${vu.min} min${vu.nom?` (${tdEsc(vu.nom)})`:''}, ${jvDateFr(vu.date,j)} à ${heureFr(vu.heure)}${vu.fc?`, pouls moyen ${vu.fc}`:''}</b><span>C'était ta séance ?</span></div><div class="clo-g"><button class="btn-nav" onclick="coSanteOui()">Oui, la noter</button><button class="clo-b" onclick="coSanteNon()">Non</button></div></div>`);
   if(fait){ const s=coProchaine(); H.push(`<div class="co-carte"><div><b>${fait==='skipped'?'Séance notée, sans drame.':'Séance notée ✓'}</b><span>${s?`Prochaine : ${jvDateFr(s.date,j)}, ${tdEsc(s.title)}.`:'La suite n\'est pas encore programmée.'}</span></div>${s?'':'<button class="clo-b" onclick="coRemplir()">Remplir la semaine</button>'}</div>`); }
   el.innerHTML=H.join(''); }
@@ -30613,7 +30593,7 @@ async function coEcrireSeances(l){ l.forEach(s=>{ const i=sportPlans.findIndex(x
 function coSemaineRendre(){
   const el=document.getElementById('coSemaine'); if(!el)return;
   el.innerHTML=`<div class="clo-h"><button class="btn-nav" onclick="coRemplir()">Remplir les jours vides</button>${coDemandeBtn('coach_semaine','Prépare ma semaine de sport.','✨ Préparer avec Jarvis')}</div>${coPropositions(['coach_semaine'])}`;
-  const ve=sportPlans.filter(x=>x.date>td()&&!coRepos(x)).sort((a,b)=>a.date.localeCompare(b.date)); document.getElementById('coVenir').innerHTML=ve.length?`<div class="fit-section-lbl">Les prochaines séances</div>${coSeancesDet(ve)}`:'';
+  const ve=sportPlans.filter(x=>x.date>td()&&!coRepos(x)).sort((a,b)=>a.date.localeCompare(b.date)); document.getElementById('coVenir').innerHTML=ve.length?`<div class="fit-section-lbl">Les prochaines séances</div>${coSeancesDet(ve,s=>`<div class="clo-h"><button class="clo-b" onclick="openSportPlanModal('${s.date}')">✎ Modifier</button><button class="clo-b" onclick="sportDeletePlan('${s.date}')">🗑 Supprimer</button></div>`)}${ve.length>1?`<div class="clo-h"><button class="lien" onclick="sportDeleteFuturePlans()" title="Effacer tous les programmes après aujourd'hui">Effacer les ${ve.length} à venir</button></div>`:''}`:'';
   const c=coCouverture(sportLogs,td()), m=document.getElementById('coMuscles'), r=n=>Math.round(n*10)/10;
   m.innerHTML=`<div class="fit-section-lbl">Séries par groupe, sept derniers jours</div><div class="fit-box co-mus">${CO_GROUPES.map(g=>`<div><span>${g[0].toUpperCase()+g.slice(1)}</span><div class="co-barre"><i class="${c[g]>=4?'ok':''}" style="width:${Math.min(100,c[g]/8*100)}%"></i><u style="left:50%"></u></div><b>${coFr(r(c[g]))}</b></div>`).join('')}<p class="clo-p">Le trait marque quatre séries, le minimum utile par semaine.</p></div>`; }
 const coDemandeBtn=(type,texte,titre)=>coIA()?`<button class="clo-b" onclick="coDemander('${type}','${texte.replace(/'/g,'\\\'')}')"${coEnAttente(type)?' disabled':''}>${coEnAttente(type)?'Jarvis réfléchit…':titre}</button>`:'';
@@ -30622,7 +30602,7 @@ async function coDemander(type,texte){ const x=await jvDemander(type,texte); if(
 // Ce que l'assistant propose, avec le détail avant de valider.
 function coPropositions(types,n=1){ const l=JV_DEM.lignes.filter(x=>types.includes(x.type)&&x.date>=plusDays(-8)&&(x.reponse||x.etat==='echec')).sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,n);
   return l.map(x=>jvEchange(x,jvActions(x).map(a=>coDetail(a)).join(''))).join(''); }
-const coSeancesDet=l=>l.filter(s=>!coRepos(s)).map(s=>`<details class="co-det"><summary>${jvDateFr(s.date,td())} · ${tdEsc(s.title||s.type)}${s.duration?` · ${s.duration} min`:''}</summary>${sportParseProgram(s.content).map(x=>x.type==='ex'?`<div class="clo-p">• ${sportExBold(x.text)}${x.sugg?` · ${coFr(+x.sugg)} kg`:''}</div>`:`<div class="td-sp-h">${sportExBold(x.text)}</div>`).join('')}</details>`).join('');
+const coSeancesDet=(l,pied)=>l.filter(s=>!coRepos(s)).map(s=>`<details class="co-det"><summary>${jvDateFr(s.date,td())} · ${tdEsc(s.title||s.type)}${s.duration?` · ${s.duration} min`:''}</summary>${sportParseProgram(s.content).map(x=>x.type==='ex'?`<div class="clo-p">• ${sportExBold(x.text)}${x.sugg?` · ${coFr(+x.sugg)} kg`:''}</div>`:`<div class="td-sp-h">${sportExBold(x.text)}</div>`).join('')}${pied?pied(s):''}</details>`).join('');
 function coDetail(a){
   if(a.type==='seances')return coSeancesDet(a.d.seances);
   if(a.type==='menu')return [...new Set(a.d.repas.map(r=>r.date))].map(j=>{ const l=a.d.repas.filter(r=>r.date===j), s=k=>Math.round(l.reduce((t,r)=>t+coNb(r[k]),0)); return `<details class="co-det"><summary>${jvDateFr(j,td())} · ${s('kcal')} kcal, ${s('prot')} g</summary>${l.map(r=>`<div class="clo-p">${(CO_MOMENTS.find(m=>m[0]===r.moment)||[,,''])[2]} ${tdEsc(r.texte)}</div>`).join('')}</details>`; }).join('');

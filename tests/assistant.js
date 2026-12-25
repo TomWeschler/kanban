@@ -48,7 +48,7 @@ await p.evaluate(()=>UNDO()); await attendre(900); chk('annuler remet tout',L('t
 L('jarvis_demandes',d[0])[5]='validee'; await p.evaluate(id=>jvTrancher(id,true),d[0]); await attendre(400); chk('tranché depuis Telegram : l\'appli ne refait rien',!F('tasks').some(r=>r[1]==='Appeler la banque')&&await p.evaluate(()=>TO.includes('Déjà traité')));
 
 // La fiche, la phrase, la palette
-await p.fill('#jvFiche','- Mercredi soir pris\n- Pas de réunion le lundi'); await p.evaluate(()=>renderJarvis()); chk('la saisie de la fiche survit',/lundi/.test(await p.inputValue('#jvFiche')));
+chk('ce que Jarvis sait de toi est replié',!(await p.isVisible('#jvFiche'))); await p.click('.jv-sait>summary'); await p.fill('#jvFiche','- Mercredi soir pris\n- Pas de réunion le lundi'); await p.evaluate(()=>renderJarvis()); chk('la saisie de la fiche survit',/lundi/.test(await p.inputValue('#jvFiche')));
 await p.evaluate(()=>jvFicheGarder()); await attendre(300); chk('la fiche s\'enregistre',/lundi/.test(L('jarvis_config','fiche')[1]));
 await p.evaluate(()=>capturer('qu\'est-ce qui traîne depuis longtemps ?')); await attendre(400); chk('une question écrite dans la capture part à Jarvis, pas dans les tâches',F('jarvis_demandes').some(r=>/traîne/.test(r[4])&&r[5]==='nouvelle')&&!F('tasks').some(r=>/traîne/.test(r[1])));
 
