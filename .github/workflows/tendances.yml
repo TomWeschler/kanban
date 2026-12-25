@@ -62,5 +62,8 @@ jobs:
           git fetch -q "$D" main && git rebase -q FETCH_HEAD
           git push -q "$D" HEAD:main
           # Un envoi fait par une action ne met pas le site à jour tout seul : on le demande.
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
-          echo "Prix du $JOUR publiés. Le site se met à jour dans la minute." | tee -a "$GITHUB_STEP_SUMMARY"
+          if gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status; then
+            echo "Prix du $JOUR publiés. Le site se met à jour dans la minute." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Prix du $JOUR écrits dans le dépôt, mais le site n'a pas pu être relancé : ils apparaîtront à la prochaine publication."
+          fi

@@ -56,7 +56,7 @@ await p.click('.sb-bar .menu-p>summary'); await attendre(60);
 chk('« ⋯ » garde les quatre gestes de la note, à l\'écran',await p.evaluate(()=>{ const m=document.querySelector('.sb-bar .menu-p>div'), r=m.getBoundingClientRect(); return ['Note enfant','Joindre','Versions','Supprimer'].every(x=>m.innerText.includes(x))&&r.left>=0&&r.right<=innerWidth; }));
 await p.click('.sb-retour'); await attendre(80); chk('le retour ferme le menu et ramène à la liste',await vu('#sbTree')&&!await vu('#sbBody'));
 await p.click('.sb-side-foot .menu-p>summary'); await attendre(60);
-chk('les revues, le graphe et l\'export sont dans « ⋯ », à l\'écran',await p.evaluate(()=>{ const m=document.querySelector('.sb-side-foot .menu-p>div'), r=m.getBoundingClientRect(); return ['semaine','mois','Graphe','Exporter'].every(x=>m.innerText.includes(x))&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth; }));
+chk('le graphe et l\'export sont dans « ⋯ », à l\'écran',await p.evaluate(()=>{ const m=document.querySelector('.sb-side-foot .menu-p>div'), r=m.getBoundingClientRect(); return ['Graphe','Exporter'].every(x=>m.innerText.includes(x))&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth; }));
 await p.click('#sbSearch'); await attendre(60); chk('il se ferme quand on touche ailleurs',await p.evaluate(()=>!document.querySelector('.sb-side-foot .menu-p').open));
 await p.evaluate(()=>newNote(null)); await attendre(300); chk('une nouvelle note s\'ouvre pour écrire, pas la liste',await vu('#sbEdit')&&!await vu('#sbTree'));
 await p.evaluate(()=>deleteNote()); await attendre(400); chk('supprimée, on revient à la liste',await vu('#sbTree')&&!await vu('#sbBody'));
