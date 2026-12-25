@@ -15,7 +15,7 @@
 // De l'onglet ADP, rien n'est lu : ni projets, ni contacts, ni jalons, ni
 // budgets. Les tâches, elles, passent toutes (`jvVisible`), sauf si l'appli
 // restreint à certains projets.
-const SV_VERSION='13';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap ; 11 : les cours de bourse ; 12 : le chat de l'appli ; 13 : objectifs et habitudes, signaux de bourse, clés refusées
+const SV_VERSION='14';     // 2 : le coach ; 3 : le conseiller financier ; 4 : toutes les tâches ; 5 : rappels, suite des échanges, week-ends ; 6 : les carnets ; 7 : Jarvis les lit tous ; 8 : un seul interlocuteur, sans commande à connaître ; 9 : la salle, le dimanche, les cartes, les photos ; 10 : des messages qui changent, tes nuits, le cap ; 11 : les cours de bourse ; 12 : le chat de l'appli ; 13 : objectifs et habitudes, signaux de bourse, clés refusées ; 14 : stops et bilan du portefeuille, photos de suivi du coach
 const SV_TZ='Europe/Paris';
 const SV_CLASSEUR='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA';
 const SV_FINANCES='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
@@ -231,7 +231,7 @@ function brief(tout,auj,vus){
   const lec=lire('jarvis_demandes').filter(o=>o.type==='jp_lecon'&&o.date===auj&&o.reponse&&o.etat!=='echec').pop(); if(lec)L.push(`🎌 Leçon prête : ${html((jsonDe(lec.reponse,{})||{}).titre||'japonais')}`);
   // Les retards déjà nommés dans les priorités ne se redisent pas ; quand il en reste, voici comment repartir net.
   const tard=reste.filter(t=>t.due_date<auj).length; al=tard?al.map(a=>a.id==='retard'?Object.assign({},a,{texte:`${tard>1?tard+' autres tâches':'Une autre tâche'} en retard. « Reporte tout à ${jvDateFr(jvReprise(auj),auj).split(' ')[0]} », et tu repars net.`}):a):al.filter(a=>a.id!=='retard');
-  const bo=ligneBourse(auj); if(bo)L.push((sport||cap?'':'\n')+bo);
+  const bo=[ligneBilan(auj),ligneBourse(auj)].filter(Boolean).join('\n'); if(bo)L.push((sport||cap?'':'\n')+bo);
   if(al.length){ L.push('','⚠️ <b>À surveiller</b>'); al.slice(0,4).forEach(a=>L.push('• '+html(a.texte))); if(al.length>4)L.push(`• et ${al.length-4} de plus dans l'appli`); }
   return {texte:L.join('\n'),boutons:boutonsTaches(p.liste).concat(B,lec?[[{text:'🎌 Lire la leçon',callback_data:'w:'+lec.id}]]:[]),alertes:al.slice(0,4),sur:sq&&sq.id,pesee:pes,angle:an&&an.id}; }
 function apresBrief(b){ if(b.sur)voir(b.sur,{long:true}); if(b.pesee)poser('pesee',Date.now()); }
@@ -668,10 +668,12 @@ function noterHabitude(d,source){ const h=habitudesVues(lire('jarvis_ops')).filt
   if(h&&!d.actif&&jourOk(d.reprise))lot([id,noterOp('tache',{titre:`Reprendre l'habitude ${h.title}`.slice(0,200),due:d.reprise,imp:3,proj:reglages().projets[0]||'',rec:'',quand:'',ou:''},source)]); return id; }
 
 // ── La bourse : un cours demandé, et les signaux du soir ──
-// La liste des actions et les suivies viennent de l'appli. Ici, seulement des noms et des cours : rien de ton portefeuille.
+// La liste des actions et les suivies viennent de l'appli. Pour les signaux, seulement des noms et des cours : rien de ton portefeuille.
 const boListe=()=>jsonDe((lire('jarvis_config').filter(x=>x.cle==='bourse_liste')[0]||{}).valeur,[]).filter(x=>Array.isArray(x)&&x[0]&&x[1]);
 const boSerre=s=>jvPlat(s).replace(/[^a-z0-9]/g,'');
 function direCours(q,auj){ if(/^(?:mes |les )?(?:signaux(?: (?:de )?bourse| du jour)?|cipher(?: b)?|screener)$/.test(q)){ direSignaux(auj); return true; }
+  if(/^(?:(?:mes|les|ou en sont mes|montre(?:[- ]moi)? mes) )?stops?$/.test(q)){ direStops(auj); return true; }
+  const bi=new RegExp(`^(?:(?:mon|le|fais(?:[- ]moi)? (?:le|un)) )?bilan (?:mensuel )?(?:(?:de|du|de la|de ma|de mon) )?(?:bourse|pea|portefeuille)(?: (?:de |d'|en |du mois de |du mois d')?(${JV_MOIS.map(jvPlat).join('|')}))?$`).exec(q); if(bi){ direBilan(bi[1]&&JV_MOIS.filter(x=>jvPlat(x)===bi[1])[0],auj); return true; }
   const m=/^(?:(?:quel est|c'est quoi|donne[- ]moi|montre[- ]moi|combien (?:vaut|cote)) )?(?:(?:le |l')?(?:cours|action|cotation|bourse) (?:de l'action |de la |de l'|du |des |de |d')?|(?<=(?:vaut|cote) )(?:l'action )?)(.+)$/.exec(q), k=m&&boSerre(m[1]); if(!k)return false;
   const L=boListe(), x=L.filter(v=>boSerre(v[1])===k||boSerre(v[0].split('.')[0])===k)[0]||(k.length>3&&L.filter(v=>boSerre(v[1]).indexOf(k)===0)[0]); if(!x)return false;
   let c=null; try{ c=coursBourse({ids:[x[0]],de:jvPlus(auj,-420)}).cours[0]; }catch(e){ noterErreur('bourse',e); } if(!c||c.c.length<2){ dire(`Yahoo ne me donne pas le cours de ${html(x[1])} pour l'instant.`); return true; }
@@ -694,6 +696,41 @@ function ligneBourse(auj){ const v=jsonDe(prop('bourseSig'),{}); if(!v.j||v.j>=a
 function direSignaux(auj){ const b=reglages().bourse||{}, L=boListe(); if(!L.length)return dire('Ouvre une fois la page Bourse de l\'appli : elle me donnera la liste des actions.'); let v=jsonDe(prop('bourseSig'),{});
   if(v.j!==auj||minutesDe(heureQuil())<1100)try{ v=chercherSignaux(auj,b.veille==='toutes'||(b.suivies||[]).length?Object.assign({},b,b.veille==='toutes'?{}:{veille:'suivies'}):{veille:'toutes'}); if(minutesDe(heureQuil())<1100)poser('bourseSig',null); }catch(e){ noterErreur('bourse',e); return dire('Yahoo ne répond pas pour l\'instant. Réessaie dans quelques minutes.'); }
   const j=v.l.length?v.l[0][2]:''; dire(v.l.length?`📈 <b>Cipher B</b>, séance ${html(('de '+jvDateFr(j,auj)).replace(/^de le /,'du '))}\n${txtSignaux(v.l,15).split(' · ').map(x=>'• '+x).join('\n')}\n<i>Un signal n'est pas un conseil.</i>`:`📈 Aucun signal Cipher B à la dernière séance, sur ${pluriel(v.n,'action')}.`); }
+// ── Ton portefeuille : le stop de chaque action, et le bilan du mois ──
+// Lu ici et dit par le bot, jamais envoyé à Claude. Les calculs sont ceux de la page Bourse, recopiés à la fin de ce fichier.
+const boNombre=x=>+String(x==null?'':x).replace(/[^\d.,-]/g,'').replace(',','.')||0;
+const boPrixTxt=v=>v.toFixed(v<10?3:2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €';
+const boPart=v=>`${v>0?'+':v<0?'−':''}${Math.abs(100*v).toFixed(1).replace('.',',')} %`;
+const boNomDe=id=>html((boListe().filter(x=>x[0]===id)[0]||[id,id])[1]);
+function boOrdresLus(){ return derniers(lire('bourse_ordres'),'id').filter(x=>x.statut!=='supprime'&&jourOk(x.date)).map(x=>({id:x.id,date:x.date,genre:x.genre,valeur:x.valeur,quantite:boNombre(x.quantite),prix:boNombre(x.prix),frais:boNombre(x.frais),ttf:boNombre(x.ttf)})); }
+function boRegles(){ const r={}; derniers(lire('bourse_reglages'),'cle').forEach(x=>{ r[x.cle]=x.valeur; }); return {stops:jsonDe(r.stops,{})||{},k:r.stop_k?boNombre(r.stop_k):10,avis:r.avis!=='0'}; }
+// Les cours, de quatre mois avant le premier ordre à aujourd'hui, nettoyés comme dans l'appli.
+function boSeries(O,ref){ const ids=[...new Set(O.map(x=>x.valeur).filter(Boolean))].concat(ref||[]), de=jvPlus(O.map(x=>x.date).sort()[0],-150), S={};
+  for(let i=0;i<ids.length;i+=SV_COURS_MAX){ const x=coursBourse({ids:ids.slice(i,i+SV_COURS_MAX),de}); if(x.refus.length)throw new Error(`Yahoo a refusé ${x.refus.length} cours`); x.cours.forEach(p=>{ const b=BO_CALCUL.deballer(p,Date.now()/1000), q=BO_CALCUL.nettoyer(b); q.spl=b.spl; q.direct=b.direct?b.direct.prix:0; if(q.n)S[p.id]=q; }); } return S; }
+function calculerStops(O,R,auj){ const S=boSeries(O), c=BO_CALCUL.compte(O,id=>S[id],{auj}), iso=j=>j?BO_CALCUL.versIso(j):'';
+  return (c?c.positions:[]).map(p=>{ const s=S[p.id], g=BO_CALCUL.stopChoisi(R.stops[p.id],p.de,R.k), t=s&&BO_CALCUL.stopDe(s,g,p.de); return t&&t.stop>0?{id:p.id,stop:+t.stop.toPrecision(7),fixe:g.p?1:0,de:g.p&&g.le>iso(p.de)?g.le:iso(p.de),touche:iso(t.touche),niveau:+(t.niveau||0).toPrecision(7),c:s.c[s.n-1]}:null; }).filter(Boolean); }
+// En séance tous les quarts d'heure, puis une dernière fois après la clôture. Un stop touché se dit une seule fois.
+function veilleStops(auj,min){ const soir=min>=1100&&min<=1380; if(svWe(auj)||!(soir||min>=545&&min<=1065))return; const v=jsonDe(prop('bourseStops'),{}); if(soir&&v.soir===auj||!du('stops',15))return;
+  const R=boRegles(), O=boOrdresLus(); if(!R.avis||!O.some(x=>x.genre==='achat')){ if(v.l)poser('bourseStops',null); return; }
+  const sig=Array.from(JSON.stringify([O,R])).reduce((h,x)=>(h*31+x.charCodeAt(0))|0,7), T=[], dits=v.dits||[], dire1=(x,q)=>{ const k=x.id+(x.fixe?':f'+(q.niveau||x.stop):':'+q.jour); if(dits.indexOf(k)>=0)return; dits.push(k); T.push(Object.assign({id:x.id,fixe:x.fixe},q)); };
+  if(soir||v.j!==auj||v.sig!==sig){ v.l=calculerStops(O,R,auj); v.j=auj; v.sig=sig; v.l.forEach(x=>{ if(x.touche&&x.touche>jvPlus(auj,-4))dire1(x,{niveau:x.niveau,jour:x.touche,px:x.c,neuf:x.fixe?0:x.stop}); }); }
+  if(!soir&&v.l.length){ const r=coursBourse({ids:v.l.map(x=>x.id),de:jvPlus(auj,-6)}); r.cours.forEach(c=>{ const x=v.l.filter(y=>y.id===c.id)[0], J=joursCours(c), n=J.length-1; if(!x||!c.p||jvS(new Date((c.t+c.g)*1000))!==auj)return;
+      // Le jour de l'achat, ou d'un prix fixé aujourd'hui, le plus bas a pu précéder : seul le dernier cours compte.
+      const bas=J[n]===auj&&x.de<auj&&c.l[n]>0?Math.min(c.l[n],c.p):c.p, hier=J[n]===auj?c.c[n-1]:c.c[n]; if(bas<=x.stop)dire1(x,{niveau:x.stop,jour:auj,px:c.p,var:hier>0?c.p/hier-1:null}); }); }
+  if(soir)v.soir=auj; v.dits=dits.slice(-40); if(T.length)dire(txtStops(T,auj)); poser('bourseStops',JSON.stringify(v)); }
+function txtStops(T,auj){ return T.map(x=>`🔻 <b>${boNomDe(x.id)}</b> a touché ton stop${x.jour===auj?'':' '+html(jvDateFr(x.jour,auj))} : ${boPrixTxt(x.niveau)}.\n${x.neuf===undefined?`Cours : ${boPrixTxt(x.px)}${x.var==null?'':` (${boPart(x.var)} sur la séance)`}.`:`Clôture : ${boPrixTxt(x.px)}.${x.neuf?` Si tu gardes, le stop suiveur repart à ${boPrixTxt(x.neuf)}.`:''}`}`).join('\n\n')+'\n\n<i>Rien n\'est vendu : l\'ordre se passe chez ton courtier. Si tu vends, note-le dans Bourse.</i>'; }
+function direStops(auj){ const O=boOrdresLus(), R=boRegles(); if(!O.length)return dire('Tu n\'as encore noté aucun ordre : dans l\'appli, Argent → Bourse → Portefeuille.'); let l; try{ l=calculerStops(O,R,auj); }catch(e){ noterErreur('bourse',e); return dire('Yahoo ne répond pas pour l\'instant. Réessaie dans quelques minutes.'); }
+  dire(l.length?`🛡 <b>Tes stops</b>\n${l.map(x=>`• ${boNomDe(x.id)} : ${boPrixTxt(x.stop)}, ${x.stop<x.c?boPart(1-x.stop/x.c).replace('+','')+' sous le cours':'<b>touché</b>'}${x.fixe?'':', suiveur'}`).join('\n')}`:'Aucune position avec un stop.'); }
+// Des pourcentages et des noms : les montants restent dans l'appli.
+function txtBilan(O,m,auj){ const S=boSeries(O,['C40.PA']), b=BO_CALCUL.bilan(O,id=>S[id],S['C40.PA'],m,auj); if(!b)return ''; const h=b.valeurs[0], z=b.valeurs[b.valeurs.length-1], e=b.pf-b.etf, nom=JV_MOIS[+m.slice(5)-1];
+  return `📊 <b>Ton PEA ${/^[ao]/.test(nom)?'d\'':'de '}${nom}</b>${b.encours?', en cours':''} : ${boPart(b.pf)}${b.etf===b.etf?`, ETF CAC 40 ${boPart(b.etf)}`:''}.${b.etf===b.etf&&Math.abs(e)>=0.0005?` ${e>0?'Mieux':'Moins bien'} que l'ETF de ${(Math.abs(e)*100).toFixed(1).replace('.',',')} point${Math.abs(e)>=0.02?'s':''}.`:''}${h&&h.gain>0?` Porté par ${boNomDe(h.id)}`:''}${z&&z.gain<0?`${h&&h.gain>0?', freiné':' Freiné'} par ${boNomDe(z.id)}`:''}${h&&h.gain>0||z&&z.gain<0?'.':''}`; }
+function direBilan(m,auj){ const O=boOrdresLus(), p=BO_CALCUL.moisPlus(auj,-1), n=JV_MOIS.indexOf(m)+1, k=n?`${+auj.slice(5,7)>=n?auj.slice(0,4):+auj.slice(0,4)-1}-${String(n).padStart(2,'0')}`:O.some(x=>x.date.slice(0,7)<=p)?p:auj.slice(0,7); if(!O.some(x=>x.date.slice(0,7)<=k))return dire(O.length?'Tu n\'avais encore rien noté ce mois-là.':'Tu n\'as encore noté aucun ordre : dans l\'appli, Argent → Bourse → Portefeuille.');
+  try{ dire((txtBilan(O,k,auj)||'Rien à dire de ce mois.')+'\n<i>Le détail et les montants : Bourse → Portefeuille.</i>'); }catch(e){ noterErreur('bourse',e); dire('Yahoo ne répond pas pour l\'instant. Réessaie dans quelques minutes.'); } }
+// Le premier jour de semaine du mois : prêt avant le message du matin, qui le porte. S'il arrive trop tard, il part seul.
+function bilanMois(auj,min){ if(+auj.slice(8)>7||svWe(auj)||min<300||min>1320)return; const m=BO_CALCUL.moisPlus(auj,-1), v=jsonDe(prop('bourseBilan'),{}), c=reglages(); if(v.m===m||!c.actifs.matin&&min<minutesDe(c.envois.matin)||!du('bilanBourse',15))return;
+  const O=boOrdresLus(); if(!boRegles().avis||!O.some(x=>x.date.slice(0,7)<=m)){ poser('bourseBilan',JSON.stringify({m})); return; }
+  const t=txtBilan(O,m,auj), seul=!c.actifs.matin||jsonDe(prop('envois'),{}).matin===auj; if(seul&&t)dire(t); poser('bourseBilan',JSON.stringify({m,le:seul?'':auj,t})); }
+function ligneBilan(auj){ const v=jsonDe(prop('bourseBilan'),{}); return v.le===auj&&v.t||''; }
 // Une heure seule vise le jour de la tâche ; si ce jour n'était qu'une valeur par défaut, la prochaine fois que cette heure sonne.
 function dater(t,r,auj){ if(r.ou&&!r.due&&!r.quand){ const id=noterChange('modifier',{id:t.id,ou:r.ou}); voir(t.id,vueDe()); return dire(`→ <b>${html(t.title)}</b>\n${html(r.ou)}`,[[{text:'Annuler',callback_data:'x:'+id}]]); }
   const v=vueDe(), la=v.id===String(t.id)?v:{}, h=r.quand, m=heureDe(h), due=r.seule?(la.defaut&&m!==null?jvPlus(auj,m>minutesDe(heureQuil())?0:1):t.due_date>=auj?t.due_date:auj):r.due||t.due_date||auj, promis=la.rappel||!!jsonDe(prop('promis'),{})[t.id], id=noterChange(h||r.ou?'modifier':'reporter',Object.assign({id:t.id,due},h?{quand:h}:{},r.ou?{ou:r.ou}:{})), fin=heureDe(h||t.quand)!==null; if(promis&&fin)promettre(t.id,due,auj); voir(t.id,promis&&!fin?{rappel:true}:{});
@@ -824,6 +861,12 @@ function marquer(cb,rep){ const m=cb.message||{}, k=(m.reply_markup||{}).inline_
 // ── Les photos ──
 // L'image reste chez Telegram. Claude la lit par un lien à usage unique (doGet), ouvert le temps de la demande : rien n'est copié nulle part.
 const SV_PHOTO={compta:['photo_compta','💶 Ma compta','Lis ma capture de compta.'],assiette:['photo_assiette','🍽 Mon assiette','Estime ce repas en photo.'],carte:['photo_carte','🃏 Une carte','Reconnais cette carte.']};
+// Les photos de suivi du coach restent dans un dossier privé de ton Drive. Rien n'en est copié ni montré dans l'appli :
+// Claude les ouvre par le même lien à usage unique, pour un bilan. La plus ancienne date, puis la plus récente.
+const SV_ALBUM='Kanban — suivi du coach', SV_PHYSIQUE=/\b(?:photos?|silhouette|physique(?:ment)?|posture|avant[ /-]?apres|visuel\w*)\b/;
+function photosSuivi(){ const L=[], it=DriveApp.getFoldersByName(SV_ALBUM); let d=null, n=0; while(it.hasNext()&&!d){ const x=it.next(); if(!x.isTrashed())d=x; } if(!d)return []; const f=d.getFiles();
+  while(f.hasNext()&&n++<300){ const x=f.next(), nom=String(x.getName()), m=/(20\d\d)[-_.]?([01]\d)[-_.]?([0-3]\d)/.exec(nom), j=m&&`${m[1]}-${m[2]}-${m[3]}`; if(!/\.(?:jpe?g|png|webp)$/i.test(nom)||x.isTrashed()||x.getSize()>8000000)continue; L.push({id:x.getId(),date:jourOk(j)?j:jvS(x.getDateCreated()),vue:(/\b(face|profil|dos)\b/i.exec(nom)||['',''])[1].toLowerCase()}); }
+  const J=[...new Set(L.map(x=>x.date))].sort(); return J.filter((x,i)=>!i||i===J.length-1).reduce((r,j)=>r.concat(L.filter(x=>x.date===j).slice(0,4)),[]); }
 function photoDe(m){ const l=(m.photo||[]).filter(x=>x&&x.file_id).sort((a,b)=>(b.width||0)-(a.width||0)), d=m.document; return l.filter(x=>(x.width||0)<=1600)[0]||l[l.length-1]||(d&&/^image\/(?:jpe?g|png|webp)$/.test(d.mime_type||'')?d:null); }
 function recevoirPhoto(m,auj){ const im=photoDe(m), leg=String(m.caption||'').trim(), t=jvPlat(leg), g=String(m.media_group_id||''); if(!im)return false;
   const vu=jsonDe(prop('photo'),null); if(g&&vu&&vu.g===g&&Date.now()-vu.le<300000){ if(vu.l.length<6&&vu.l.indexOf(im.file_id)<0){ vu.l.push(im.file_id); poser('photo',JSON.stringify(vu)); } return true; }      // un album : une seule question pour toutes
@@ -1150,6 +1193,8 @@ const SV_DOMAINES={coach:'"coach" (séances, repas, corps)',finances:'"finances"
 const passer=l=>` Si la réponse dépend de données que tu n'as pas, ne le lui dis pas et n'invente rien : renvoie « reponse » vide et, dans « actions », seulement {"type":"passer","vers":["…"]}, avec un ou plusieurs de ces domaines : ${l.map(k=>SV_DOMAINES[k]).join(', ')}. La même demande te reviendra avec ces données. Si tu peux répondre utilement sans, réponds.`;
 const SV_FERME=' Ses finances te sont fermées : si la demande en dépend vraiment, dis-le en une phrase et indique où les ouvrir (dans l\'appli, ⋯ → Jarvis → Mes finances), puis réponds au reste.';
 const SV_GESTES=' Deux actions de plus sur une tâche de donnees.taches : {"type":"modifier","id":"…"} avec seulement ce qui change ("titre","due","quand","imp","ou"), et {"type":"supprimer","id":"…"}. Sur un objectif ou une habitude, avec un id pris dans donnees.objectifs ou donnees.habitudes : {"type":"objectif","id":"…"} avec "due" (nouvelle échéance) ou "statut" ("paused", "active", "done"), et {"type":"habitude_etat","id":"…","etat":"pause" ou "active"}, avec "reprise":"AAAA-MM-JJ" si la pause a une fin. S\'il appelle « objectif » une habitude, ou l\'inverse, agis sur ce qui existe.';
+const SV_SUIT=' Les « photos » sont ses photos de suivi. donnees.photos_suivi donne la date et la vue de chacune, dans le même ordre ; la plus ancienne date est son point de départ. Ouvre-les comme ta consigne l\'explique, et sers-t\'en avec les chiffres pour juger l\'évolution et la posture. S\'il n\'y a qu\'une date, c\'est la référence : ne juge pas. Ta réponse est gardée et relue dans l\'appli : n\'y décris ni son corps ni les photos, dis seulement ce qui a changé et ce que ça change à l\'entraînement. Ton simple et respectueux, aucun pourcentage de graisse estimé à l\'œil, aucun diagnostic. Si une image ne s\'ouvre pas, passe-toi d\'elle et dis-le.';
+const SV_PORTEF=/^\s*(?:🔻|🛡|📊 (?:<b>)?Ton PEA)/;      // un message sur ton portefeuille ne part pas, même cité
 const SV_CITE=' « en_reponse_a » (dans donnees) est le message, de toi, auquel il répond : c\'est de cela qu\'il parle.';
 // Ce que l'appli a bien voulu écrire, au niveau choisi, relu à l'instant : couper l'accès agit tout de suite.
 function finances(){ const n=reglages(true).finances; if(n!=='totaux'&&n!=='tout')return null; const r={}; lire('fin_resume').forEach(o=>{ r[o.cle]=jsonDe(o.valeur,null); });
@@ -1213,10 +1258,12 @@ function demander(type,texte,source,ligne,o){
   const id=ligne?ligne.id:nouvelId(), cle=Utilities.getUuid(), d=donnees(), x=contexte(d,auj,type);
   if(avec.indexOf('coach')>=0)x.coach=coach(d,auj,'coach_question'); if(avec.indexOf('finances')>=0)x.finances=finances(); if(avec.indexOf('japonais')>=0){ x.japonais=japonais(auj); delete x.professeur; }
   const chef=roleDe(type)==='jarvis'; let argent=type==='fin_question'||type==='photo_compta'||avec.indexOf('finances')>=0||(x.carnet||[]).some(l=>l.de==='comptable');
-  if(svCite&&!muet&&(ouvert||!CR_ARGENT.test(jvPlat(svCite)))){ x.en_reponse_a=svCite; argent=argent||CR_ARGENT.test(jvPlat(svCite)); }
+  if(svCite&&!muet&&!SV_PORTEF.test(svCite)&&(ouvert||!CR_ARGENT.test(jvPlat(svCite)))){ x.en_reponse_a=svCite; argent=argent||CR_ARGENT.test(jvPlat(svCite)); }
   const la=type==='question'?avec.concat('jarvis'):Object.keys(JV_TYPES).filter(k=>JV_TYPES[k]===type), manque=o.passe||!qst?[]:Object.keys(SV_DOMAINES).filter(k=>la.indexOf(k)<0&&(k!=='finances'||ouvert));
   if(qst){ const e=echanges(id); if(e.liste.length)x.echanges=e.liste; argent=argent||e.argent; if(type==='question'&&jvRepos(auj,c))x.repos={reprise:jvReprise(auj),projets_du_travail:c.pro}; }
-  const corps=()=>JSON.stringify({type,demande:texte,consigne:(SV_CONSIGNES[type]||SV_CONSIGNES.question)+avec.map(k=>SV_PLUS[k]).join('')+(qst?SV_VOIX:'')+(qst&&!ouvert?SV_FERME:'')+(manque.length?passer(manque):'')+(type==='question'?SV_GESTES:'')+(x.en_reponse_a?SV_CITE:'')+(x.echanges?SV_SUITE:'')+(x.repos?SV_REPOS:'')+(x.carnet?SV_LIT:'')+(chef&&(x.carnet||x.professeur)?SV_CHEF:'')+(noteAussi(type)?SV_NOTE+(chef?SV_CHEZ:'')+(qst?'':SV_SUIVI):''),id,cle,retour,photos:o.photos?o.photos.map((f,i)=>`${retour}?i=${id}&m=${cle}&n=${i}`):undefined,donnees:x});
+  let suivi=[]; if(!o.photos&&(type==='coach_bilan'||(type==='coach_question'||avec.indexOf('coach')>=0)&&SV_PHYSIQUE.test(jvPlat(texte))))try{ suivi=photosSuivi(); }catch(e){ noterErreur('photos',e); }
+  if(suivi.length){ o=Object.assign({},o,{photos:suivi.map(p=>'drive:'+p.id)}); x.photos_suivi=suivi.map(p=>({date:p.date,vue:p.vue})); }
+  const corps=()=>JSON.stringify({type,demande:texte,consigne:(SV_CONSIGNES[type]||SV_CONSIGNES.question)+avec.map(k=>SV_PLUS[k]).join('')+(qst?SV_VOIX:'')+(qst&&!ouvert?SV_FERME:'')+(manque.length?passer(manque):'')+(type==='question'?SV_GESTES:'')+(suivi.length?SV_SUIT:'')+(x.en_reponse_a?SV_CITE:'')+(x.echanges?SV_SUITE:'')+(x.repos?SV_REPOS:'')+(x.carnet?SV_LIT:'')+(chef&&(x.carnet||x.professeur)?SV_CHEF:'')+(noteAussi(type)?SV_NOTE+(chef?SV_CHEZ:'')+(qst?'':SV_SUIVI):''),id,cle,retour,photos:o.photos?o.photos.map((f,i)=>`${retour}?i=${id}&m=${cle}&n=${i}`):undefined,donnees:x});
   let ctx=corps(); [60,12,4].forEach(n=>{ if(octets(ctx)>60000){ alleger(x,n); ctx=corps(); } });
   // Tout est prêt : on l'écrit, puis on l'envoie. Un refus ou une panne de réseau referme la ligne.
   if(!ligne){ ajouter('jarvis_demandes',[[id,auj,source,type,texte,'partie','','',auj]]); svEcrit=true; } else majLigne('jarvis_demandes',ligne,{etat:'partie',reponse:'',actions:''});
@@ -1338,11 +1385,12 @@ function battement(){
     if(min>=300&&prop('CLAUDE_URL')&&du('assistant',5))try{ demandesEnAttente(); preparations(auj,h); }catch(e){ noterErreur('assistant',e); }
     if(min>=180&&(jsonDe(prop('sauvegarde'),{}).date!==auj)&&prop('sauvegardeEssai')!==auj+h.slice(0,2)){ poser('sauvegardeEssai',auj+h.slice(0,2)); if(sauvegarder().ok)try{ nettoyer(auj); }catch(e){ noterErreur('ménage',e); } }
     if(prop('TELEGRAM_CHAT'))try{ santeTour(auj,min,reglages()); }catch(e){ noterErreur('santé',e); }
+    if(prop('TELEGRAM_CHAT'))try{ bilanMois(auj,min); }catch(e){ noterErreur('bourse',e); }
     if(prop('TELEGRAM_CHAT'))try{ const c=reglages(), faits=jsonDe(prop('envois'),{});
       ['matin','midi','soir'].forEach(k=>{ const s=minutesDe(c.envois[k]); if(!c.actifs[k]||faits[k]===auj||min<s||min>=s+180||(k==='soir'&&c.cloture===auj))return;   // déjà close dans l'appli
         const es=faits.essais&&faits.essais.jour===auj?faits.essais:{jour:auj,n:0}; if(es.n>=6)return;
         try{ envoyer(k); faits[k]=auj; }catch(e){ es.n++; noterErreur('envoi du '+k,e); } faits.essais=es; poser('envois',JSON.stringify(faits)); }); }catch(e){ noterErreur('envois',e); }
-    if(prop('TELEGRAM_CHAT'))try{ veilleBourse(auj,min); }catch(e){ noterErreur('bourse',e); }
+    if(prop('TELEGRAM_CHAT'))[veilleStops,veilleBourse].forEach(f=>{ try{ f(auj,min); }catch(e){ noterErreur('bourse',e); } });
     if(du('battement',30))try{ battre(); }catch(e){ noterErreur('état',e); }
     const c=consoDuJour(); c.s+=(Date.now()-t0)/1000+1; poser('conso',JSON.stringify(c));
   }finally{ svCanal=''; deposerFil(); v.releaseLock(); } }
@@ -1364,7 +1412,7 @@ function doPost(e){
 // Et une photo, le temps qu'une demande est en route : il faut son numéro et son mot de passe, qui meurent avec la réponse.
 // (Pas de paramètre « c » ni « sid » : Google se les réserve et répond 405.)
 function doGet(e){ const q=e&&e.parameter||{}; if(q.state&&(q.code||q.error))return HtmlService.createHtmlOutput(`<p style="font:18px sans-serif;margin:40px">${html(retourSante(q))}</p>`); if(!q.i)return ContentService.createTextOutput('ok '+SV_VERSION);
-  let t='non'; try{ const a=jsonDe(prop('attentes'),{})[q.i], f=a&&a.photos&&a.cle===q.m&&Date.now()-a.le<1800000&&a.photos[+q.n||0]; if(/^cache:/.test(f||''))t=photoCachee(f)||'non'; else if(f){ const r=tg('getFile',{file_id:f}); t=Utilities.base64Encode(UrlFetchApp.fetch(`https://api.telegram.org/file/bot${prop('TELEGRAM_JETON')}/${r.file_path}`).getBlob().getBytes()); } }catch(x){ noterErreur('photo',x); }
+  let t='non'; try{ const a=jsonDe(prop('attentes'),{})[q.i], f=a&&a.photos&&a.cle===q.m&&Date.now()-a.le<1800000&&a.photos[+q.n||0]; if(/^cache:/.test(f||''))t=photoCachee(f)||'non'; else if(/^drive:/.test(f||''))t=Utilities.base64Encode(DriveApp.getFileById(f.slice(6)).getBlob().getBytes()); else if(f){ const r=tg('getFile',{file_id:f}); t=Utilities.base64Encode(UrlFetchApp.fetch(`https://api.telegram.org/file/bot${prop('TELEGRAM_JETON')}/${r.file_path}`).getBlob().getBytes()); } }catch(x){ noterErreur('photo',x); }
   return ContentService.createTextOutput(t); }
 
 // ── Le chat de l'appli ──
@@ -1474,6 +1522,110 @@ function verifier(){ const i=tg('getWebhookInfo',{}), mal=prop('mode')==='instan
   if(mal){ tg('deleteWebhook',{}); poser('mode',null); reveil(1); } const t=etatTexte().replace(/<[^>]+>/g,'')+(mal?`\nTelegram a refusé le mode instantané (${i.last_error_message||'messages en attente'}) : retour à la relève chaque minute.`:''); console.log(t); return t; }
 function etatTexte(){ const s=jsonDe(prop('sauvegarde'),null), a=lire('jarvis_ops').filter(o=>o.etat==='').length;
   return [`<b>État</b>`,`Sauvegarde : ${s?(s.ok?`${html(jvDateFr(s.date,aujourdhui()))}${s.heure?' à '+s.heure:''}, relue`:'échec — '+html(s.erreur)):'pas encore'}`,`En attente de l'appli : ${a}`,`Assistant : ${prop('CLAUDE_URL')?'branché':'pas branché'}`,`Mode : ${prop('mode')==='instantane'?'instantané':'relève chaque minute'}`,`Santé : ${prop('SANTE_JETON')?`lue par moi${jsonDe(prop('santeLu'),{}).h?', dernier passage à '+jsonDe(prop('santeLu'),{}).h:''}`:'lue quand tu ouvres l\'appli'}`,...(prop('aRefaire')?[`Messages à reprendre : ${jsonDe(prop('aRefaire'),[]).length}`]:[]),`Version du serveur : ${SV_VERSION}${maj().web==='0'||+maj().web&&maj().web!==SV_VERSION?' (application web à redéployer)':''}`].join('\n'); }
+
+// ── Calculs de bourse, recopiés de bourse/moteur.js (outils/bourse/partage.py) : ne rien changer ici ──
+const BO_CALCUL=(()=>{
+const JOUR=86400000;
+const versJour=iso=>Math.round(Date.parse(iso+'T00:00:00Z')/JOUR);
+const versIso=j=>new Date(j*JOUR).toISOString().slice(0,10);
+const vide=n=>new Float64Array(n).fill(NaN);
+const debut=x=>{ let i=0; while(i<x.length&&!(x[i]===x[i]))i++; return i; };
+
+// ── Nettoyage ─────────────────────────────────────────────────────────────
+// Les défauts de la source, mesurés sur 610 000 bougies : des jours fériés
+// recopiés (volume nul, prix figé), quelques cours aberrants d'une seule séance,
+// des plus hauts sous la clôture, et des scissions que rien ne corrige.
+// `depuis` : première date utilisable. `detaches` : dates où une filiale a été
+// distribuée ; tout ce qui précède est ramené à l'échelle d'après.
+function nettoyer(b,reg){
+  reg=reg||{}; const L=[], de=reg.depuis?versJour(reg.depuis):-1e9; let retires=0;
+  for(let i=0;i<b.j.length;i++){
+    const c=+b.c[i], j=b.j[i]; if(!(c>0)||j<de){ retires++; continue; }
+    const o=+b.o[i]>0?+b.o[i]:c, h=Math.max(+b.h[i]||0,o,c), l=Math.min(+b.l[i]>0?+b.l[i]:c,o,c), v=+b.v[i]||0, p=L[L.length-1];
+    if(p&&p[0]===j){ L[L.length-1]=[j,o,h,l,c,v]; continue; }
+    if(!v&&p&&o===h&&h===l&&l===c&&c===p[4]){ retires++; continue; }
+    L.push([j,o,h,l,c,v]); }
+  // Un bond de plus de 20 % effacé le lendemain n'a pas eu lieu.
+  const M=L.filter((x,i)=>{ const p=L[i-1], s=L[i+1]; if(!p||!s)return true;
+    const faux=Math.abs(x[4]/p[4]-1)>0.2&&Math.abs(s[4]/p[4]-1)<0.05; if(faux)retires++; return !faux; });
+  (reg.detaches||[]).forEach(d=>{ const k=M.findIndex(x=>x[0]>=versJour(d)); if(k<1)return; const f=M[k][1]/M[k-1][4]; for(let i=0;i<k;i++)for(let q=1;q<5;q++)M[i][q]*=f; });
+  const n=M.length, s={id:b.id,n,j:new Int32Array(n),div:(b.div||[]).filter(d=>d[0]>=(n?M[0][0]:0)&&d[1]>0),ttf:!!b.ttf,retires};
+  ['o','h','l','c','v'].forEach((k,q)=>{ s[k]=new Float64Array(n); for(let i=0;i<n;i++)s[k][i]=M[i][q+1]; });
+  for(let i=0;i<n;i++)s.j[i]=M[i][0];
+  return s;
+}
+
+function lisse(x,n,a){ const r=vide(x.length), d=debut(x); if(d+n>x.length)return r; let s=0;
+  for(let i=d;i<d+n;i++)s+=x[i]; r[d+n-1]=s/n; for(let i=d+n;i<x.length;i++)r[i]=r[i-1]+a*(x[i]-r[i-1]); return r; }
+const mme=(x,n)=>lisse(x,n,2/(n+1));            // moyenne exponentielle
+const wilder=(x,n)=>lisse(x,n,1/n);             // celle du RSI et de l'ATR
+function atr(s,n){ const t=vide(s.n); for(let i=0;i<s.n;i++)t[i]=i?Math.max(s.h[i],s.c[i-1])-Math.min(s.l[i],s.c[i-1]):s.h[i]-s.l[i]; return wilder(t,n); }
+function deballer(p,maintenant){
+  const j=[]; let d=p.j0; (p.dj||[]).forEach(x=>{ d+=x; j.push(d); });
+  const r={id:p.id,j,o:[...p.o],h:[...p.h],l:[...p.l],c:[...p.c],v:[...p.v],div:p.div||[],spl:p.spl||[],direct:p.p>0&&p.t?{prix:p.p,t:p.t}:null};
+  if(p.t){ const x=p.t+(p.g||3600), jt=Math.floor(x/86400), m=Math.floor((x%86400)/60), y=(maintenant||Date.now()/1000)+(p.g||3600), jn=Math.floor(y/86400), fin=/-12-(24|31)$/.test(versIso(jt))?14*60:17*60+30; if(j.length&&j[j.length-1]===jt&&jn===jt&&m<fin&&y%86400<18*3600)['j','o','h','l','c','v'].forEach(k=>r[k].pop()); }
+  return r; }
+const RANG={depot:0,vente:1,dividende:2,achat:3,retrait:4};
+function coefficient(s,j){ let k=1; ((s&&s.spl)||[]).forEach(x=>{ if(x[0]>j)k*=x[1]; }); return k; }
+function compte(ordres,serie,opt){
+  opt=opt||{}; const auj=opt.auj?versJour(opt.auj):0, L=ordres.map((x,i)=>({x,i,j:versJour(x.date)})).filter(o=>o.j===o.j&&(!auj||o.j<=auj)).sort((a,b)=>a.j-b.j||RANG[a.x.genre]-RANG[b.x.genre]||a.i-b.i);
+  const pos=new Map(), T={cash:0,verse:0,implicite:0,retire:0,frais:0,ttf:0,divs:0,realise:0}, ventes=[], flux=[], alertes=[]; if(!L.length)return null;
+  const ids=[...new Set(L.map(o=>o.x.valeur).filter(Boolean))], S=new Map(ids.map(id=>[id,serie(id)])), jours=new Set(L.map(o=>o.j));
+  S.forEach(s=>{ if(s)for(let i=0;i<s.n;i++)if(s.j[i]>=L[0].j)jours.add(s.j[i]); }); (opt.jours||[]).forEach(j=>{ if(j>=L[0].j)jours.add(j); }); if(auj)jours.add(auj);
+  const cal=[...jours].filter(j=>!auj||j<=auj).sort((a,b)=>a-b), val=new Float64Array(cal.length), verse=new Float64Array(cal.length), part=new Float64Array(cal.length), ix=new Map(ids.map(id=>[id,-1])), dernier=new Map(), rendu=new Map(), rendre=(id,m)=>rendu.set(id,(rendu.get(id)||0)+m), manuels=L.filter(o=>o.x.genre==='dividende');
+  let k=0, avant=0, p=1;
+  const verser=(m,j,imp)=>{ T.cash+=m; T.verse+=m; if(imp)T.implicite+=m; flux.push([j,-m]); return m; };
+  cal.forEach((j,t)=>{ let f=0;
+    // Un dividende va à qui détenait l'action la veille du détachement.
+    pos.forEach((o,id)=>{ const s=S.get(id); if(!s)return; s.div.forEach(d=>{ if(d[0]>o.vu&&d[0]<=j){ const m=d[1]*o.q; if(opt.dividendes!==false&&!manuels.some(x=>x.x.valeur===id&&x.j>=d[0]-3&&x.j<=d[0]+60)){ T.cash+=m; T.divs+=m; o.divs+=m; rendre(id,m); } } });
+      // Une action gratuite pour dix : on ne détient que des titres entiers, le reste est payé en espèces.
+      (s.spl||[]).forEach(d=>{ if(!(d[0]>o.vu&&d[0]<=j))return; const c1=coefficient(s,d[0]), reels=o.q/c1, rompu=reels-Math.floor(reels+1e-6); if(rompu<1e-6||rompu>=reels)return; const q=rompu*c1; let i=0; while(i+1<s.n&&s.j[i+1]<=d[0])i++; T.cash+=q*s.c[i]; rendre(id,q*s.c[i]); T.realise+=q*s.c[i]-o.cout*q/o.q; o.cout-=o.cout*q/o.q; o.q-=q; }); o.vu=j; });
+    while(k<L.length&&L[k].j<=j){ const {x}=L[k++], g=x.genre, q0=+x.quantite||0, px=+x.prix||0, fr=+x.frais||0, tt=+x.ttf||0;
+      if(g==='depot'){ f+=verser(px,j); continue; }
+      if(g==='retrait'){ T.cash-=px; T.retire+=px; flux.push([j,px]); f-=px; if(T.cash<-0.005)f+=verser(-T.cash,j,true); continue; }
+      if(g==='dividende'){ T.cash+=px; T.divs+=px; rendre(x.valeur,px); const o=pos.get(x.valeur); if(o)o.divs+=px; continue; }
+      const q=q0*coefficient(S.get(x.valeur),j), m=q0*px; if(!(q>0))continue; T.frais+=fr; T.ttf+=tt; if(!dernier.has(x.valeur))dernier.set(x.valeur,m/q);
+      if(g==='achat'){ const c=m+fr+tt; T.cash-=c; rendre(x.valeur,-c); if(T.cash<-0.005)f+=verser(-T.cash,j,true); const o=pos.get(x.valeur)||{q:0,cout:0,divs:0,de:j,vu:j}; o.q+=q; o.cout+=c; pos.set(x.valeur,o); }
+      else if(g==='vente'){ const o=pos.get(x.valeur); if(!o||q>o.q+1e-6)alertes.push({id:x.id,valeur:x.valeur,trop:o?q-o.q:q}); const qv=o?Math.min(q,o.q):0, net=qv/q*m-fr-tt, ct=o&&o.q?o.cout*qv/o.q:0; T.cash+=net; rendre(x.valeur,net);
+        if(o){ T.realise+=net-ct; ventes.push({id:x.id,valeur:x.valeur,j,q:qv,net,cout:ct,gain:net-ct,jours:j-o.de}); o.cout-=ct; o.q-=qv; if(o.q<1e-6)pos.delete(x.valeur); } } }
+    ids.forEach(id=>{ const s=S.get(id); if(!s)return; let i=ix.get(id); if(i<0&&s.n){ i=0; while(i+1<s.n&&s.j[i+1]<=j)i++; if(s.j[i]>j)i=-1; } else while(i+1<s.n&&s.j[i+1]<=j)i++; ix.set(id,i); if(i>=0)dernier.set(id,s.c[i]); if(auj&&j===auj&&s.direct>0)dernier.set(id,s.direct); });
+    let v=T.cash; pos.forEach((o,id)=>{ v+=o.q*(dernier.get(id)||0); }); val[t]=v; verse[t]=T.verse-T.retire;
+    if(avant+f>0.005)p*=v/(avant+f); part[t]=p; avant=v; });
+  const valeur=val[val.length-1]||0, positions=[...pos].map(([id,o])=>{ const px=dernier.get(id)||0, v=o.q*px; return {id,q:o.q,pru:o.cout/o.q,cout:o.cout,prix:px,valeur:v,gain:v-o.cout,pc:o.cout?v/o.cout-1:0,divs:o.divs,de:o.de}; }).sort((a,b)=>b.valeur-a.valeur);
+  positions.forEach(p=>rendre(p.id,p.valeur));
+  return Object.assign(T,{rendu,valeur,positions,ventes,alertes,flux,cal:Int32Array.from(cal),val,versements:verse,part,gain:valeur+T.retire-T.verse,tri:tri([...flux,[cal[cal.length-1],valeur]])}); }
+// Le stop d'une position : où il est, et la dernière fois qu'il a été touché.
+// `reg` : {k} pour un stop suiveur, k fois l'amplitude moyenne sous le plus haut
+// atteint depuis l'achat ; {p,le} pour un prix fixé ce jour-là. Le suiveur ne
+// redescend que s'il est touché : il repart alors de la clôture. Le jour de
+// l'achat ne compte pas, son plus bas a pu précéder l'ordre.
+function stopDe(s,reg,de){ const n=s.n; if(!n||!reg)return null; let touche=null, niveau=0;
+  if(reg.p>0){ const le=versJour(reg.le), stop=reg.p/coefficient(s,le); for(let i=0;i<n;i++)if(s.j[i]>le&&s.l[i]<=stop){ touche=s.j[i]; niveau=stop; break; } return {stop,touche,niveau}; }
+  if(!(reg.k>0))return null; const a=atr(s,14); let i=0; while(i<n-1&&s.j[i]<de)i++;
+  let haut=s.c[i], stop=a[i]===a[i]?haut-reg.k*a[i]:0; for(i++;i<n;i++){ if(stop&&s.l[i]<=stop){ touche=s.j[i]; niveau=stop; haut=s.c[i]; stop=haut-reg.k*a[i]; continue; } if(s.h[i]>haut)haut=s.h[i]; if(a[i]===a[i])stop=Math.max(stop,haut-reg.k*a[i]); }
+  return {stop:Math.max(0,stop),touche,niveau}; }
+// Lequel : celui choisi pour cette action, s'il date de cette position ; sinon celui par défaut (0 : aucun).
+function stopChoisi(choix,de,defaut){ const x=choix&&versJour(choix.le)>=de?choix:null; return x&&x.p>0?{p:+x.p,le:x.le}:{k:x&&x.k!=null?+x.k:defaut}; }
+// Le taux annuel qui rend tous les mouvements équivalents. Sous trois mois, il ne veut rien dire.
+function tri(F){ if(F.length<2)return null; const j0=Math.min(...F.map(x=>x[0])), fin=Math.max(...F.map(x=>x[0])); if(fin-j0<90)return null; const f=r=>F.reduce((s,x)=>s+x[1]*Math.pow(1+r,-(x[0]-j0)/365.25),0); let a=-0.999, b=10; if(f(a)*f(b)>0)return null; for(let i=0;i<80;i++){ const m=(a+b)/2; if(f(a)*f(m)<=0)b=m; else a=m; } return (a+b)/2; }
+// Le même argent, aux mêmes dates, placé dans un indice.
+function memeArgent(flux,s){ if(!s||!s.n)return null; let q=0; const px=j=>{ let i=0,k=s.n-1; if(s.j[0]>j)return NaN; while(i<k){ const m=(i+k+1)>>1; if(s.j[m]<=j)i=m; else k=m-1; } return s.c[i]; }; flux.forEach(x=>{ q-=x[1]/px(x[0]); }); const v=q*s.c[s.n-1]; return v===v?v:null; }
+// Ce que coûte un ordre, à payer ou à recevoir.
+function cout(genre,q,prix,ttf,f){ f=Object.assign({},FRAIS,f); const m=q*prix, c=Math.round(courtage(m,f)*100)/100, t=genre==='achat'&&ttf?Math.round(m*f.ttf)/100:0; return {montant:m,frais:c,ttf:t,total:genre==='achat'?m+c+t:m-c}; }
+
+// ── Le bilan d'un mois ────────────────────────────────────────────────────
+// Deux comptes arrêtés, l'un à la fin du mois d'avant, l'autre à la fin de
+// celui-ci : tout ce qui a bougé entre les deux est à ce mois. La performance ne
+// dépend pas des versements ; celle de l'ETF part du même jour.
+const moisPlus=(m,k)=>{ const x=+m.slice(0,4)*12+ +m.slice(5,7)-1+k; return `${Math.floor(x/12)}-${String(x%12+1).padStart(2,'0')}`; };
+function coursAu(s,j){ if(!s||!s.n||s.j[0]>j)return NaN; let i=0, k=s.n-1; while(i<k){ const m=(i+k+1)>>1; if(s.j[m]<=j)i=m; else k=m-1; } return s.c[i]; }
+function bilan(ordres,serie,ref,mois,aujourdhui){ const auj=versJour(aujourdhui), de=versJour(mois+'-01')-1, fin=Math.min(auj,versJour(moisPlus(mois,1)+'-01')-1), jours=ref?[...ref.j]:[], clos=s=>s&&s.direct?Object.assign({},s,{direct:0}):s; if(fin<=de)return null;
+  const B=compte(ordres,id=>fin<auj?clos(serie(id)):serie(id),{auj:versIso(fin),jours}), A=compte(ordres,id=>clos(serie(id)),{auj:versIso(de),jours}); if(!B)return null; const d=k=>B[k]-(A?A[k]:0), part=c=>c?c.part[c.part.length-1]:1, e=ref&&fin===auj&&ref.direct>0?ref.direct:coursAu(ref,fin);
+  const valeurs=[...B.rendu].map(([id,g])=>({id,gain:g-(A&&A.rendu.get(id)||0)})).filter(x=>Math.abs(x.gain)>0.005).sort((a,b)=>b.gain-a.gain), n=g=>ordres.filter(x=>x.genre===g&&versJour(x.date)>de&&versJour(x.date)<=fin).length;
+  return {mois,encours:fin===auj&&versJour(moisPlus(mois,1)+'-01')-1>auj,pf:part(B)/part(A)-1,etf:e/coursAu(ref,A?de:B.cal[0])-1,valeur:B.valeur,gain:B.gain-(A?A.gain:0),verse:d('verse')-d('retire'),divs:d('divs'),frais:d('frais')+d('ttf'),realise:d('realise'),valeurs,achats:n('achat'),ventes:n('vente')}; }
+return {versJour,versIso,nettoyer,atr,deballer,compte,stopDe,stopChoisi,bilan,moisPlus};
+})();
+// ── Fin des calculs de bourse ──
 
 // ── Bloc commun à l'appli et au serveur (copié tel quel dans les deux ; tests/serveur.js vérifie qu'ils sont identiques) ──
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en

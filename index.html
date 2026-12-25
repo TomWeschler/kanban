@@ -13158,7 +13158,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=13;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=14;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -13259,7 +13259,7 @@ function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
   if(!b)return [['','Serveur','pas encore installé']];
   const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000, v=Number(b.version)||1;
-  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli',v<13&&'changer objectifs et habitudes d\'une phrase, les signaux de bourse'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
+  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli',v<13&&'changer objectifs et habitudes d\'une phrase, les signaux de bourse',v<14&&'les alertes de stop, le bilan du portefeuille'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
   if(jvWebVieux())L.push(['ko','Une étape manque','le nouveau code est collé, mais l\'application web sert encore l\'ancien. Dans Apps Script : Déployer → Gérer les déploiements → crayon → Nouvelle version']);
   L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
   L.push([b.assistant?'ok':'','Assistant',b.assistant?'branché sur ton abonnement Claude':'pas encore branché (étape 2 du guide)']);

@@ -13,7 +13,7 @@
 .bo-t td{padding:0.5rem 0 0.5rem 0.8rem;border-bottom:1px solid var(--border);text-align:right;color:var(--text);white-space:nowrap}.bo-t th:first-child,.bo-t td:first-child{text-align:left;padding-left:0;white-space:normal}.bo-t em{display:block;font-style:normal;font-size:0.72rem;color:var(--text-dim)}
 .bo-t tbody tr[onclick]{cursor:pointer}.bo-t tbody tr[onclick]:hover td{background:var(--accent-dim)}.bo-t tr.on td{background:var(--accent-dim)}.bo-t button.lien{color:var(--text);text-decoration:none;font-weight:600;text-align:left;min-height:27px}.bo-t tr:hover button.lien{color:var(--accent)}
 .bo-f{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin-bottom:0.5rem}.bo-f .clo-in,.bo-f select{width:auto;min-width:0;margin:0;height:2.2rem;box-sizing:border-box}.bo-f .gl-pill{min-height:2rem}.bo .gl-pill.active,.bo-m .gl-pill.active{background:var(--accent);border-color:var(--accent)}
-.bo-f.serre{justify-content:space-between}.bo-f.serre>div{display:flex;align-items:center;gap:0.5rem;min-width:0}.bo-mini{background:none;border:0;border-bottom:1px solid var(--border2);color:var(--text);font:inherit;padding:0.2rem 0;min-height:32px;cursor:pointer}.bo-mini option{background:var(--surface2)}
+.bo-f.serre{justify-content:space-between}.bo-f.serre>div{display:flex;align-items:center;gap:0.5rem;min-width:0}
 .bo-sig{font-weight:600;white-space:nowrap}
 .bo-v{border-left:3px solid var(--border2);padding:0.4rem 0 0.4rem 0.9rem;margin:0.7rem 0}.bo-v.g0{border-color:var(--green)}.bo-v.r0{border-color:var(--danger)}.bo-v b{display:block;font-size:0.98rem;color:var(--text);font-weight:600;margin-bottom:0.15rem}.bo-v span{font-size:0.83rem;color:var(--text-mid);line-height:1.55}
 .bo-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:0.8rem 1.2rem;margin:0.8rem 0}
@@ -30,3 +30,6 @@
 /* Six périodes sur une ligne de téléphone, sans couper « Semaine » ni casser « 6 mois ». */
 .bo-per .gl-pill{white-space:nowrap}
 @media(max-width:700px){.bo-f .bo-per{display:flex;gap:0.3rem;overflow:visible}.bo-f .bo-per .gl-pill{flex:1 1 auto;min-width:0;padding-left:0.2rem;padding-right:0.2rem;letter-spacing:0}}
+/* Le stop, sous le nom d'une position, et le bilan du mois. */
+.bo-t em button.lien{font:inherit;color:var(--text-dim);font-weight:400;text-decoration:underline;text-decoration-color:var(--border2);text-underline-offset:3px}.bo-t em button.lien.r{color:var(--danger)}
+.bo-seg .gl-pill:disabled{opacity:0.35;cursor:default}.bo-mens{margin-top:1rem}#boBi .bo-t{max-width:34rem}
