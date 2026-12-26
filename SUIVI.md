@@ -230,6 +230,12 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : 24 suites, 2 382 vérifications, aucun échec.
 - **Jamais essayé en vrai** : l'ensemble sur le téléphone de l'utilisateur ; tout a été vu dans un navigateur réglé à la taille d'un téléphone.
 
+**Publié en v2.27.1** (26/12/2026). **Rien à coller : serveur 16.** Signalé par l'utilisateur : en vue par set, ajouter une carte renvoyait en haut de la page.
+- Cause : enregistrer redessine la page, et les sets hors de l'écran y reprenaient une hauteur supposée de 520 px (`content-visibility`) ; la page raccourcissait, le navigateur remontait.
+- Correction : `caPlaceNoter` et `caPlaceRendre`. Chaque section garde sa hauteur, celle qu'on regardait revient au même endroit. Vaut pour toutes les vues, le cochage à la chaîne, « Annuler » et le bouton Retour. Changer de filtre ou de vue : rien n'est gardé.
+- Fermer une fenêtre rend le focus sans faire bouger la page, partout dans l'appli.
+- Épreuves : `tests/cartesgestion.js`, à la souris et au doigt.
+
 **Publié en v2.27.0** (25/12/2026). **Rien à coller : le serveur reste en version 16.** Demandé le 25/12/2026 : une dernière salve sur l'interface.
 - Méthode : les 19 pages photographiées sur PC et sur téléphone avec des données inventées bien remplies, ce qui gêne relevé, corrigé, puis rephotographié.
 - Lire : plus aucun texte sous 9,9 px sur PC (il y en avait jusqu'à 89 par page sous 10,4), et le texte discret passe 4,5 de contraste dans les onze thèmes.

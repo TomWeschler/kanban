@@ -717,6 +717,36 @@ chk('Tableau : l\'interrupteur « Grandes cartes », éteint par défaut (petite
 chk('...allumé, les cartes grandissent (environ 3 fois) sans refaire le tableau',g17.grand[0]>=g17.petit[0]*2.5&&g17.grand[1]>=g17.petit[1]*2.5&&g17.meme===true,JSON.stringify(g17));
 chk('...l\'appareil s\'en souvient ; éteint, elles redeviennent petites',g17.memo==='oui'&&g17.garde===true&&g17.retour.join()===g17.petit.join()&&g17.memo2==='non',JSON.stringify(g17));
 
+// ── Rester au même endroit ────────────────────────────────────────────────
+// Ajouter une carte loin dans les sets renvoyait en haut de la page : les sets
+// hors de l'écran reprenaient leur hauteur supposée. Au doigt et à la souris,
+// avec les vrais boutons, à l'aller comme au retour.
+await Promise.all([['souris',1400,900,false],['doigt',390,844,true]].map(async([nom,w,h,t])=>{
+  const c2=await b.newContext({viewport:{width:w,height:h},locale:'fr-FR',hasTouch:t,isMobile:t}), q=await c2.newPage(); q.on('pageerror',e=>errs.push(nom+' '+String(e).split('\n')[0])); await q.route(/^https/,r=>r.abort());
+  await q.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await q.waitForFunction(()=>typeof renderCartes==='function');
+  await q.evaluate(()=>{ document.getElementById('authScreen').style.display='none'; document.getElementById('loadOverlay').style.display='none'; window.offerUndo=(m,fn)=>{ window.DEFAIRE=fn; }; cartesLoaded=true; cartesLoadedAt=Date.now();
+    cartes=Array.from({length:260},(_,i)=>({id:'c'+i,nom:'Carte '+i,url:'',prix:3,vente:5,tags:['Classeur','Boîte','Noé'][i%3],langue:'fr',condition:['NM','EX','GD'][i%3],commentaire:'',ordre:i,statut:'',image:'',drive_id:'',etat:'',raison:'',ref:'',cote:null,created_at:'2026-12-01'})); caGroupe='set'; caSetFiltre=''; switchPage('cartes'); });
+  const pause=ms=>q.waitForTimeout(ms), pos=()=>q.evaluate(()=>{ const W=document.getElementById('caWrap'), H=W.getBoundingClientRect().top, s=[...W.querySelectorAll('.ca-sec')].map(e=>[e.dataset.t||e.dataset.e,e.getBoundingClientRect().top-H]); return {y:W.scrollTop,s:s.filter(x=>x[1]<=0).pop()||null}; });
+  const descendre=async px=>{ for(let y=0;y<px;y+=900){ await q.evaluate(()=>{ document.getElementById('caWrap').scrollTop+=900; }); await pause(16); } await pause(200); };
+  const pareil=(x,y)=>!!x.s&&!!y.s&&x.s[0]===y.s[0]&&Math.abs(x.s[1]-y.s[1])<3;
+  const manque=async()=>{ const h=await q.evaluateHandle(()=>{ const W=document.getElementById('caWrap').getBoundingClientRect(); return [...document.querySelectorAll('.ca-manque')].find(x=>{ const r=x.getBoundingClientRect(); return r.top>W.top+60&&r.bottom<W.bottom-10; }); }); await h.asElement().click(); await pause(120); };
+  const nouvelle=async()=>{ await manque(); await q.click('#caCaseModal button[onclick*="caCaseNouvelle"]'); await pause(120); };
+  await descendre(t?26000:9000); const d=await pos(), out={d};
+  await manque(); await q.click('#caCaseModal .modal-close'); await pause(200); out.ferme=await pos();
+  await nouvelle(); await q.click('#caModal button[onclick="caFermer()"]'); await pause(200); out.annule=await pos();
+  await nouvelle(); await q.goBack(); await pause(250); out.retour=await pos();
+  await nouvelle(); await q.click('#caModal button[onclick^="caEnregistrer("]:not(#caSuivante)'); await pause(450); out.ajout=await pos(); out.n=await q.evaluate(()=>cartes.length);
+  await q.evaluate(()=>DEFAIRE()); await pause(250); out.defait=await pos();
+  await q.evaluate(()=>{ caCocher=true; renderCartes(); }); await pause(150); const d2=await pos(); await manque(); await pause(250); out.coche=pareil(d2,await pos());
+  chk(`Vue par set (${nom}) : on est bien loin du haut, dans un set`,d.y>5000&&!!d.s,JSON.stringify(d));
+  chk(`...fermer, annuler ou « Retour » : la page n'a pas bougé (${nom})`,['ferme','annule','retour'].every(k=>pareil(d,out[k])),JSON.stringify(out));
+  chk(`...la carte ajoutée, puis défaite : toujours au même endroit (${nom})`,out.n===261&&pareil(d,out.ajout)&&pareil(d,out.defait),JSON.stringify(out));
+  chk(`...cocher ses cartes à la chaîne non plus (${nom})`,out.coche===true,JSON.stringify(out));
+  // Les autres vues : même règle, le tableau compris (ses lignes arrivent par paquets).
+  const autres={}; for(const v of ['etiquette','etat','tableau']){ await q.evaluate(v=>{ caCocher=false; caGroupe=v; document.getElementById('caWrap').scrollTop=0; renderCartes(); },v); await pause(350); await descendre(3600); const x=await pos(); await q.evaluate(()=>renderCartes()); await pause(350); const y=await pos(); autres[v]=[Math.round(x.y),Math.round(y.y)]; }
+  chk(`...ni par étiquette, ni par état, ni en tableau (${nom})`,Object.values(autres).every(([x,y])=>x>2500&&Math.abs(x-y)<3),JSON.stringify(autres));
+  await c2.close(); }));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

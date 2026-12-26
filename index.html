@@ -4806,7 +4806,7 @@ function modalFerme(id){
   // Rendre le focus là où on l'avait pris — sauf si l'élément a disparu avec
   // le re-rendu déclenché par l'enregistrement.
   if(e.ouvreur&&document.contains(e.ouvreur)&&e.ouvreur.offsetParent!==null)
-    try{ e.ouvreur.focus(); }catch(err){}
+    try{ e.ouvreur.focus({preventScroll:true}); }catch(err){}     // le focus revient, la page ne bouge pas
 }
 // La fenêtre du dessus, quelle qu'elle soit : c'est celle qu'Échap ferme.
 // Chaque fenêtre garde sa propre fonction de fermeture, qui fait souvent plus
@@ -26784,6 +26784,32 @@ function caChiffresMaj(vues){
   if(k)k.innerHTML=caKpisHtml(vues);
   if(i)i.innerHTML=caChiffres&&caGroupe!=='ventes'?caIndicateursHtml(vues.filter(c=>!caHorsTotal(c))):'';
 }
+// REDESSINER SANS BOUGER. Enregistrer, annuler ou archiver une image refait la
+// page ; les sections hors de l'écran, jamais encore peintes, y reprenaient leur
+// hauteur supposée (520 px), la page raccourcissait d'un coup et on se retrouvait
+// en haut. Chaque section garde donc la hauteur qu'elle avait, et celle qu'on
+// regardait revient au pixel près. Un autre filtre ou une autre vue : rien à garder.
+let caTracee='';
+const caSecCle=(e,i)=>e.dataset.t||e.dataset.e||'n'+i;
+function caPlaceNoter(){
+  const w=document.getElementById('caWrap'), cle=[caGroupe,caSetFiltre,caOu,caRecherche,caTri,caEtatFiltre,caManquantes,caReordonner].join('|'), meme=cle===caTracee;
+  caTracee=cle;
+  if(!meme||!w||!w.scrollTop)return null;
+  const haut=w.getBoundingClientRect().top, box=document.getElementById('caSections');
+  const l=[...w.querySelectorAll('#caSections>.ca-sec')].map((e,i)=>{ const b=e.getBoundingClientRect(); return {t:caSecCle(e,i),y:b.top-haut,h:b.height}; });
+  return {y:w.scrollTop,total:box?box.offsetHeight:0,l,ancre:l.filter(x=>x.y<=0).pop()||l[0]};
+}
+function caPlaceRendre(p){
+  const w=document.getElementById('caWrap'), box=document.getElementById('caSections'); if(!p||!w||!box)return;
+  if(caGroupe==='tableau'&&caTabReste.length)box.style.minHeight=p.total+'px';      // la suite du tableau arrive par paquets
+  const secs=[...box.querySelectorAll(':scope>.ca-sec')], h=new Map(p.l.map(x=>[x.t,x.h])); let bords=null;
+  secs.forEach((e,i)=>{ const k=caSecCle(e,i); if(!h.has(k))return;
+    if(bords===null){ const c=getComputedStyle(e); bords=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((t,k)=>t+(parseFloat(c[k])||0),0); }
+    e.style.containIntrinsicSize=`auto ${Math.max(0,h.get(k)-bords)}px`; });
+  w.scrollTop=p.y;
+  const a=p.ancre&&secs.find((e,i)=>caSecCle(e,i)===p.ancre.t), ecart=a?a.getBoundingClientRect().top-w.getBoundingClientRect().top-p.ancre.y:0;
+  if(Math.abs(ecart)>1)w.scrollTop+=ecart;                    // en dessous, ce n'est qu'un arrondi, qui s'ajouterait à chaque geste
+}
 async function renderCartes(){
   const el=document.getElementById('caWrap'); if(!el)return;
   caGlisseInit(el);
@@ -26848,6 +26874,7 @@ async function renderCartes(){
         const cle=caOrdreNorm(o===CA_SANS_ET?'Sans étiquette':o);
         return `<button class="sb-tag${caOu===o?' active':''}${o&&rangEt.has(cle)?' ca-f':''}${o===CA_SANS_ET?' ca-f-sans':''}" onclick="caOuChoisir(this.dataset.o)" data-o="${MD_ATT(o)}"${o?caFiltreStyle('etiquette',rangEt.get(cle)):''}>${o===CA_SANS_ET?'Sans étiquette':o?tdEsc(o):'Tous'}</button>`;}).join(''):'';
   const bascule=(on,actif,onclick,titre,icone,libelle)=>`<button class="btn-nav out ca-act${on?' on':''}" aria-pressed="${on}" ${actif?'':'disabled'} onclick="${onclick}" title="${MD_ATT(titre)}"><span class="ca-act-i">${icone}</span><span class="ca-act-l">${libelle}</span></button>`;
+  const place=caPlaceNoter();
   el.innerHTML=`
     <div class="ca-tete">
     <div class="ca-hdr">
@@ -26897,6 +26924,7 @@ async function renderCartes(){
         <span class="ca-aide">un clic sur une case grise l'ajoute</span></span>`:''}
     </div>`:''}
     <div id="caSections">${parSet?sv.html:parTab?caTableauHtml(vues):parVentes?caVentesHtml():parConseil?caConseilHtml():caSectionsHtml(vis)}</div>`;
+  caPlaceRendre(place);
   if(parConseil){ ++caGen; return; }
   caTuPoser(document.getElementById('caSections'));
   if(parTab||parVentes){ const g=++caGen; if(parTab)caTabSuite(g); caTabImages(parVentes?caVentesCartes():vues,g); }
@@ -27060,7 +27088,7 @@ function caTabSuite(gen){
     const tb=document.querySelector('#caSections .ca-tab tbody');
     if(gen!==caGen||!tb||!caTabReste.length)return;
     tb.insertAdjacentHTML('beforeend',caTabReste.splice(0,150).map(c=>caTabLigne(c,caTabMemo)).join(''));
-    if(caTabReste.length)setTimeout(pas,0);
+    if(caTabReste.length)setTimeout(pas,0); else document.getElementById('caSections').style.minHeight='';
   };
   setTimeout(pas,0);
 }
@@ -27807,13 +27835,14 @@ function caRedessinerBientot(){ if(!caRaf)caRaf=requestAnimationFrame(()=>{ caRa
 function caRedessiner(){
   if(caRaf){ cancelAnimationFrame(caRaf); caRaf=0; }
   const box=document.getElementById('caSections'); if(!box)return;
+  const place=caPlaceNoter(); box.style.minHeight='';
   const vis=caGroupes().map(s=>({s,l:caVisibles(s)}));
   caChiffresMaj(caGroupe==='ventes'?vis.flatMap(x=>x.l).filter(c=>c.statut==='a_vendre'):vis.flatMap(x=>x.l));
-  if(caGroupe==='ventes'){ box.innerHTML=caVentesHtml(); caTabImages(caVentesCartes(),++caGen); return; }
+  if(caGroupe==='ventes'){ box.innerHTML=caVentesHtml(); caPlaceRendre(place); caTabImages(caVentesCartes(),++caGen); return; }
   if(caGroupe==='conseil'){ ++caGen; const q=(document.getElementById('ccQ')||{}).value||'', av=(document.getElementById('ccAvis')||{}).innerHTML||''; box.innerHTML=caConseilHtml(); document.getElementById('ccQ').value=q; document.getElementById('ccAvis').innerHTML=av; return; }
-  if(caGroupe==='set'){ const sv=caSetsVue(); box.innerHTML=sv.html; caTuPoser(box); caChargerImages(sv.vues,++caGen); return; }
-  if(caGroupe==='tableau'){ const l=vis.flatMap(x=>x.l), g=++caGen; box.innerHTML=caTableauHtml(l); caTabSuite(g); caTabImages(l,g); return; }
-  box.innerHTML=caSectionsHtml(vis); caTuPoser(box);
+  if(caGroupe==='set'){ const sv=caSetsVue(); box.innerHTML=sv.html; caPlaceRendre(place); caTuPoser(box); caChargerImages(sv.vues,++caGen); return; }
+  if(caGroupe==='tableau'){ const l=vis.flatMap(x=>x.l), g=++caGen; box.innerHTML=caTableauHtml(l); caPlaceRendre(place); caTabSuite(g); caTabImages(l,g); return; }
+  box.innerHTML=caSectionsHtml(vis); caPlaceRendre(place); caTuPoser(box);
   caChargerImages(vis.flatMap(x=>x.l),++caGen);
 }
 const caTuileImg=c=>document.querySelector(`.ca-tuile[data-k="${CSS.escape(c.id)}"] .ca-img`);
@@ -32448,7 +32477,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.27.0';
+const APP_VERSION='v2.27.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
