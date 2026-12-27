@@ -1681,7 +1681,7 @@ function preloadGIS() {
 // fait entre-temps est gardé sur l'appareil et partira à la connexion.
 function jetonPerdu() {
   sessionVient = false; resolveToken(null);
-  if (accessToken || !navigator.onLine) return;
+  if (accessToken || !navigator.onLine || !gisLoaded) return;      // Google injoignable : le bouton ne servirait à rien
   if (allTasks.length) signalerSessionExpiree(); else document.getElementById('authScreen').style.display = 'flex';
 }
 
@@ -5055,7 +5055,9 @@ async function loadNotesLire(){
   await ensureNotesSheet();
   const sid=cfg.spreadsheetId;
   const r=await authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${sid}/values/notes!A:O`,{headers:{}})
-    .then(r=>r.ok?r.json():{values:[]}).catch(()=>({values:[]}));
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+  // Lecture refusée (session expirée, réseau) : on garde ce qui est affiché, et on réessaiera.
+  if(!r){ if(!notes.length)notes=cacheGet('notes',[]); noteIndexInvalidate(); notesLoaded=true; notesLoadedAt=0; return; }
   const rows=r.values||[];
   const parsed=(rows.length<=1?[]:rows.slice(1)).filter(x=>x[0]).map(x=>({
     id:String(x[0]||'').trim(), title:String(x[1]||'').trim()||'Sans titre',
@@ -18138,7 +18140,8 @@ async function loadGoalsLire(){
   if(!accessToken)return;
   await ensureGoalSheet();
   const sid=cfg.spreadsheetId;
-  const r=await authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${sid}/values/goals!A:Q`,{headers:{Authorization:`Bearer ${accessToken}`}}).then(r=>r.ok?r.json():{values:[]}).catch(()=>({values:[]}));
+  const r=await authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${sid}/values/goals!A:Q`,{headers:{Authorization:`Bearer ${accessToken}`}}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(!r){ if(!goals.length)goals=cacheGet('goals',[]); goalsLoaded=true; return; }      // lecture refusée : on garde ce qui est affiché
   const rows=r.values||[];
   const parsed=(rows.length<=1?[]:rows.slice(1)).filter(x=>x[0]).map(x=>({
     id:String(x[0]||'').trim(),parent_id:String(x[1]||'').trim(),
@@ -26840,8 +26843,12 @@ async function loadSportDataLire(){
   const sid=cfg.spreadsheetId;
   // On garde les lignes BRUTES, en-tête compris : la réconciliation de schéma
   // ci-dessous en a besoin pour retrouver les colonnes d'un ancien onglet.
-  let pr=[], lr=[], sig=[];
-  try{ [pr,lr,sig]=await sheetBatchGet(['sport_plan!A:F','sport_log!A:G','sport_format!B1']); }catch(e){}
+  let pr, lr, sig;
+  try{ [pr,lr,sig]=await sheetBatchGet(['sport_plan!A:F','sport_log!A:G','sport_format!B1']); }
+  catch(e){                                    // lecture refusée : on garde ce qui est affiché
+    if(!sportPlans.length&&!sportLogs.length){ sportPlans=cacheGet('sportPlans',[]); sportLogs=cacheGet('sportLogs',[]); }
+    sportLoaded=true; spReprendre(); return;
+  }
   // La spec a changé de version depuis la dernière fois : on la remet à jour,
   // une fois, au lieu de la réécrire à chaque ouverture.
   if(String(((sig||[])[0]||[])[0]||'')!==sportFormatSig()){

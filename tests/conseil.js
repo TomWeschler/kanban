@@ -24,7 +24,7 @@ L('2026-10-10','Retrait crypto',-400,'Interne','Crypto'); L('2026-10-10','Retrai
 const ouvrir=async(b,o={})=>{
   const ctx=await b.newContext({viewport:o.vue||{width:1300,height:900},hasTouch:!!o.tel,locale:'fr-FR',timezoneId:'Europe/Paris'}), p=await ctx.newPage(), errs=[];
   p.on('pageerror',e=>errs.push(String(e).split('\n')[0])); await p.clock.setFixedTime(new Date(o.quand||'2026-12-24T10:00:00'));
-  await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p.waitForFunction(()=>typeof fcRendre==='function');
+  await p.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p.waitForFunction(()=>typeof fcRendre==='function');
   await p.evaluate(([c,d])=>{ document.getElementById('authScreen').style.display='none'; document.getElementById('loadOverlay').style.display='none';
     window.toast=(t,k)=>{ (window.dits=window.dits||[]).push(t); }; window.saveToSheets=async()=>true; allTasks=[]; refreshActive();
     finComptes=c; finDepenses=d; finLoaded=true; cartesLoaded=true; cartes=[]; cartesVendues=[]; cryptoLoaded=true; cryptoTrades=[]; switchPage('finances'); },[COMPTES,DEP]);

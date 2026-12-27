@@ -8,7 +8,7 @@ const R=[];const chk=(n,ok,d='')=>R.push([n,ok,d]);
 (async()=>{
 const b=await chromium.launch({executablePath:NAVIGATEUR}), ctx=await b.newContext({viewport:{width:1400,height:950},locale:'fr-FR'}), p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
-await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p.waitForFunction(()=>typeof renderCartes==='function');
+await p.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p.waitForFunction(()=>typeof renderCartes==='function');
 const v=async f=>JSON.parse(JSON.stringify(await p.evaluate(f)).replace(/[\u00a0\u202f]/g,' ')), txt=()=>v(()=>document.querySelector('.cc').innerText);
 await p.evaluate(()=>{
   window.toast=()=>{}; window.ANNUL=[]; window.offerUndo=(m,fn)=>ANNUL.push({m,fn}); window.ECRIT=[]; window.sheetBatchUpsert=async(t,l)=>{ ECRIT.push(...l); return true; }; window.ensureCartesSheet=async()=>{}; window.loadCartes=async()=>{};
@@ -51,7 +51,7 @@ const FAUX={maj:'2026-12-24',mois:['2024-02','2025-12','2026-11','2026-12'],fr:{
 const p2=await (await b.newContext({viewport:{width:1400,height:950},locale:'fr-FR',serviceWorkers:'block'})).newPage(); p2.on('pageerror',e=>errs.push(String(e).split('\n')[0])); let lus=[], panne=true;
 await p2.route('**/donnees/*.json',r=>{ const f=r.request().url().split('/').pop(); lus.push(f); return panne?r.fulfill({status:404,body:''}):r.fulfill({json:/cartes/.test(f)?{maj:'2026-12-24',c:{base2:{12:[3,9,130,null,170],56:[-4,-9,-12,null,null]},'ja:SV2a':{173:[1,2,33,null,null]}}}:FAUX}); });
 await p2.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());
-await p2.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p2.waitForFunction(()=>typeof renderCartes==='function');
+await p2.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await p2.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p2.waitForFunction(()=>typeof renderCartes==='function');
 await p2.evaluate(()=>{ window.toast=()=>{}; window.sheetBatchUpsert=async()=>true; window.ensureCartesSheet=async()=>{}; window.loadCartes=async()=>{};
   const c=(id,nom,img,o)=>caDeLigne(CA_HEADER.map(h=>({id,nom,image:img,created_at:td(),langue:'fr',...o}[h]??''))), P=n=>`https://images.pokemontcg.io/base2/${n}_hires.png`, J='https://assets.tcgdex.net/ja/SV/SV2a/173/high.webp';
   cartes=[c('1','Aquali',P(12)),c('2','Aquali',P(12)),c('3','Miaouss',P(56)),c('4','Pikachu',J,{langue:'jp'}),c('5','Aquali japonais',P(12),{langue:'jp'}),c('6','Aquali reverse',P(12),{case:'base2/12:r'}),c('7','Sans relevé',P(33)),c('8','Aquali de Noé',P(12),{etiquettes:'Noé'})];
@@ -90,7 +90,7 @@ const p3=await (await b.newContext({viewport:{width:1400,height:950},locale:'fr-
 await p3.route(u=>u.hostname!=='127.0.0.1',r=>{ const u=r.request().url(), H={'access-control-allow-origin':'*'}; let m; if((m=/api\.tcgdex\.net\/v2\/\w+\/sets\/([\w.]+)$/.exec(u)))return r.fulfill({headers:H,json:{cards:Array.from({length:200},(x,i)=>({id:`${m[1]}-${i+1}`,localId:String(i+1)}))}});
   if((m=/api\.tcgdex\.net\/v2\/\w+\/cards\/([\w.-]+)$/.exec(u))){ dex.push(m[1]); return r.fulfill({headers:H,json:{id:m[1],pricing:PRIX[m[1]]?{cardmarket:PRIX[m[1]]}:null}}); } return r.abort(); });
 await p3.route('**/donnees/*.json',r=>{ const f=r.request().url().split('/').pop(); lus3.push(f); if(f==='achats.json')return casse?r.fulfill({status:404,body:''}):r.fulfill({json:ACHATS}); if(f==='achats-courbes.json')return casseC?r.fulfill({status:404,body:''}):r.fulfill({json:COURBES}); return r.fulfill({json:/cartes/.test(f)?{maj:'2026-12-24',c:TCART}:FAUX2}); });
-await p3.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p3.waitForFunction(()=>typeof renderCartes==='function');
+await p3.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await p3.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await p3.waitForFunction(()=>typeof renderCartes==='function');
 await p3.evaluate(()=>{ window.toast=()=>{}; window.sheetBatchUpsert=async()=>true; window.ensureCartesSheet=async()=>{}; window.loadCartes=async()=>{}; const c=(id,nom,set,n,o)=>caDeLigne(CA_HEADER.map(h=>({id,nom,image:`https://images.pokemontcg.io/${set}/${n}_hires.png`,created_at:td(),langue:'fr',...o}[h]??'')));
   cartes=[c('1','Aquali','base2',12),c('2','Miaouss','base2',56),c('3','Magicarpe','base2',40),c('4','Magicarpe','base2',41),c('5','Magicarpe doré','base2',42),c('6','Carapuce de Noé','sv3pt5',7,{etiquettes:'Noé'})]; cartesLoaded=true; cartesLoadedAt=Date.now(); caHors=['Noé']; ccEtat={set:'base2',prix:{}}; switchPage('cartes'); caGrouper('conseil'); });
 const z=async f=>JSON.parse(JSON.stringify(await p3.evaluate(f)).replace(/[\u00a0\u202f]/g,' ')), ac=()=>z(()=>document.getElementById('ac').innerText.replace(/\s+/g,' ')), noms3=()=>z(()=>[...document.querySelectorAll('#ac .ach-l .cc-n')].map(e=>e.dataset.n)), dos=()=>z(()=>document.getElementById('acCorps').innerText.replace(/\s+/g,' '));

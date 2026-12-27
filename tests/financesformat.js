@@ -90,7 +90,7 @@ const ouvrir=async()=>{
   const ctx=await b.newContext({viewport:{width:1300,height:900},locale:'fr-FR',timezoneId:'Europe/Paris'});
   const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
   await p.clock.setFixedTime(new Date('2026-12-22T10:00:00+01:00'));
-  await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
+  await p.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof renderFinancesPage==='function');
   await p.evaluate(`(${SIMULATEUR})()`);
   await p.evaluate(async()=>{ document.getElementById('authScreen').style.display='none'; document.getElementById('loadOverlay').style.display='none';

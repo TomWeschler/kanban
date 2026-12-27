@@ -16,7 +16,7 @@ const b=await chromium.launch({executablePath:NAVIGATEUR});
 const ctx=await b.newContext({viewport:{width:1500,height:1000},locale:'fr-FR'});
 const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
-await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
+await p.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
 await p.waitForFunction(()=>typeof mdRender==='function');
 
 console.log('=== 1. UN LIEN NE PEUT PAS ÊTRE UN VECTEUR ===');

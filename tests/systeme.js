@@ -12,7 +12,7 @@ const b=await chromium.launch({executablePath:NAVIGATEUR});
 const ctx=await b.newContext({viewport:{width:1300,height:950},locale:'fr-FR',timezoneId:'Europe/Paris'});
 const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
-await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
+await p.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await p.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'});
 await p.waitForFunction(()=>typeof renderSysteme==='function');
 
 // ── Le banc ──
@@ -388,7 +388,7 @@ chk('...la sauvegarde emporte donjons, urgences et titres',p2.bk==='quete,stats,
 console.log('=== 11. PHASE 3 : ACCUEIL, THÈME, CHASSE, COFFRES, ÉQUIPEMENT, BOUTIQUE ===');
 // Une page neuve : l'accueil est le Board, le thème Éveil s'applique.
 const pn=await ctx.newPage(); pn.on('pageerror',e=>errs.push(String(e).split('\n')[0]));
-await pn.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await pn.waitForFunction(()=>typeof renderSysteme==='function');
+await pn.route(/^https:\/\/accounts\.google\.com\//,r=>r.abort()); await pn.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await pn.waitForFunction(()=>typeof renderSysteme==='function');
 const acc=await pn.evaluate(()=>({page:curPage,actif:document.querySelector('.page.active').id,onglet:document.querySelector('.nav-tab').dataset.page,
   ongletActif:document.querySelector('.nav-tab.active').dataset.page,theme:document.documentElement.getAttribute('data-theme'),
   menu:!!document.querySelector('#omThemes [data-theme-id="eveil"]')}));

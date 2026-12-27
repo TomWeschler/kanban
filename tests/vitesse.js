@@ -95,6 +95,11 @@ const suite3=async()=>{
   await p.evaluate(()=>{ sheetTitresOublie(); notesLoaded=false; }); C.journal.length=0; A.X.refus=/fields=sheets/;
   await p.evaluate(()=>loadNotes().catch(()=>{})); A.X.refus=null;
   chk('Sans la liste des onglets, l\'appli n\'écrit rien par-dessus',!C.journal.some(x=>/^(PUT|POST)/.test(x)),C.journal);
+  // Google refuse les lectures : l'écran garde ce qu'il montre.
+  await p.evaluate(()=>loadGoals()); A.X.refus=/values/;
+  const gd=await p.evaluate(async()=>{ notes=[{id:'n8',title:'Gardée',status:'active',content:'',tags:''}]; goals=[{id:'g8',title:'Gardé',status:'active'}]; sportPlans=[{date:td(),type:'Marche'}]; notesLoaded=goalsLoaded=sportLoaded=false; await Promise.all([loadNotes(),loadGoals(),loadSportData()]); const r=[notes.length&&notes[0].title,goals.length&&goals[0].title,sportPlans.length]; notesLoaded=goalsLoaded=sportLoaded=false; return r; });
+  A.X.refus=null; await p.evaluate(()=>Promise.all([loadNotes(),loadGoals(),loadSportData()]));
+  chk('Lecture refusée : notes, objectifs et séances affichés restent en place',gd.join()==='Gardée,Gardé,1',gd);
   // Le navigateur bloque la fenêtre de Google.
   await p.evaluate(()=>sessionStorage.clear()); await A.ctx.unroute('https://accounts.google.com/gsi/client');
   await A.ctx.route('https://accounts.google.com/gsi/client',rt=>rt.fulfill({contentType:'text/javascript',body:`window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken(){ setTimeout(()=>window.LAISSER?o.callback({access_token:'T',expires_in:3599}):o.error_callback({type:'popup_failed_to_open'}),150); }})}}};`}));
