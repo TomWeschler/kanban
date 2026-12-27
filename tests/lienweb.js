@@ -186,10 +186,10 @@ chk('...mais un point DANS l\'adresse y reste',
     par.pointDedans.href==='https://exemple.fr/a.b.html',par.pointDedans.href);
 
 console.log('=== 4. RIEN N\'EST CASSÉ ===');
-const nr=await p.evaluate(()=>{
+const nr=await p.evaluate(async()=>{
   const out={};
   // La palette reste accessible depuis l'éditeur : Ctrl+K n'a pas été détourné.
-  const src=document.documentElement.outerHTML;
+  const src=await(await fetch(document.querySelector('script[src^="app.js"]').src)).text();
   out.paletteIntacte=!/k==='k'.*mdLien/.test(src);
   // Le reste du markdown est intact.
   const r=s=>{ const d=document.createElement('div'); d.innerHTML=mdRender(s); return d; };

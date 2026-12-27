@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """La rareté de chaque case des sets et des lignées de la page Cartes.
 
-Lit les clés des cases dans index.html (CA_SETS, CA_LIGNEES), cherche la
+Lit les clés des cases dans app.js (CA_SETS, CA_LIGNEES), cherche la
 rareté de chaque impression dans les données ouvertes, et réécrit la table
-CA_RARETES de index.html.
+CA_RARETES de app.js.
 
     python3 outils/cartes/raretes.py <pokemon-tcg-data> <tcgdex-cards-database>
 
@@ -51,7 +51,7 @@ def cles(html):
                 out.update(e[0] for e in x[2])
     return out
 
-def main(ptcg, dex, page='index.html'):
+def main(ptcg, dex, page='app.js'):
     html = open(page, encoding='utf-8').read()
     besoin = cles(html)
     rar = {}
@@ -95,4 +95,4 @@ def main(ptcg, dex, page='index.html'):
 
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'index.html')
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'app.js')

@@ -9,7 +9,7 @@ une case par carte, toutes langues confondues.
 <tcgdex-cards-database>  clone de github.com/tcgdex/cards-database
                          (data/ pour les noms français, data-asia/ pour le japonais)
 
-Réécrit la table CA_LIGNEES de index.html. Relancer ensuite raretes.py, qui
+Réécrit la table CA_LIGNEES de app.js. Relancer ensuite raretes.py, qui
 calcule la rareté des cases.
 
 Ajouter une lignée : une ligne dans FAMILLES (noms anglais, noms japonais,
@@ -93,7 +93,7 @@ def jours(a, b):
     try: return (date.fromisoformat(a) - date.fromisoformat(b)).days
     except Exception: return None
 
-def main(ptcg, dex, page='index.html'):
+def main(ptcg, dex, page='app.js'):
     pt = {s['id']: s for s in json.load(open(os.path.join(ptcg, 'sets', 'en.json'), encoding='utf-8'))}
     # 1. Les extensions TCGdex internationales, et leur lien avec pokemontcg.io
     dx = {}
@@ -230,4 +230,4 @@ def main(ptcg, dex, page='index.html'):
 
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'index.html')
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'app.js')

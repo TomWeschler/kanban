@@ -211,7 +211,7 @@ def relever(d, frais=False, forcer=False):
 # ── CALCULER ──────────────────────────────────────────────────────────────
 def extensions():
     """Les extensions de l'appli : [identifiant, nom anglais, code]."""
-    with open(os.path.join(ICI, '..', '..', 'index.html'), encoding='utf8') as f:
+    with open(os.path.join(ICI, '..', '..', 'app.js'), encoding='utf8') as f:
         m = re.search(r'^const CA_EXT=(\[\[.*?\]\]);', f.read(), re.M)
     return json.loads(m.group(1))
 
@@ -221,7 +221,7 @@ def mots(x):
 
 
 def cle_set(i):
-    """Un code TCGdex, écrit comme l'appli l'écrit (voir poCle dans index.html)."""
+    """Un code TCGdex, écrit comme l'appli l'écrit (voir poCle dans app.js)."""
     fixe = {'lc': 'base6', 'bog': 'bp', '30th': 'me55', '30th-c': 'me55c', 'swsh10.5': 'pgo', 'sv10.5b': 'zsv10pt5', 'sv10.5w': 'rsv10pt5', 'cel25cc': 'cel25c'}
     i = i.lower()
     return fixe.get(i) or re.sub(r'^((?:sm|swsh)\d+)\.', r'\1', re.sub(r'^(sv|me)0', r'\1', i)).replace('.', 'pt')
@@ -237,7 +237,7 @@ def pct(a, b):
 
 
 # ── LES SIGNES D'UN BON ACHAT ─────────────────────────────────────────────
-SIGNES = ['monte', 'calme', 'sage', 'vend', 'demande']      # l'ordre des bits du masque, le même dans index.html
+SIGNES = ['monte', 'calme', 'sage', 'vend', 'demande']      # l'ordre des bits du masque, le même dans app.js
 MINI = 5                        # dollars : en dessous, les frais de port décident plus que la carte
 TRAIT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 SURNOMS = set("dark light shining rocket team delta species star mega m primal radiant galarian alolan hisuian paldean ex gx v vmax vstar lv x lv.x break prime legend the of lt surge n".split())

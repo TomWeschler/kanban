@@ -1,7 +1,7 @@
 # Les données des sets et des lignées
 
 La vue « Par set » de la page Cartes s'appuie sur des tables écrites dans
-`index.html` : `CA_SETS` (six sets complets), `CA_LIGNEES` (les familles
+`app.js` : `CA_SETS` (six sets complets), `CA_LIGNEES` (les familles
 d'évolution) et `CA_RARETES` (la rareté de chaque case). Elles viennent des
 données ouvertes de deux projets, qu'il faut d'abord récupérer :
 

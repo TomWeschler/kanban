@@ -135,7 +135,7 @@ console.log('=== 5. LA PURGE FAIT BIEN CE QU\'ELLE DIT ===');
 const pu=await p.evaluate(async()=>{
   const out={};
   // hardReset (le vrai) : caches vidés, service worker désinscrit, URL neuve.
-  const src=document.documentElement.outerHTML;
+  const src=await(await fetch(document.querySelector('script[src^="app.js"]').src)).text();
   const f=src.slice(src.indexOf('async function hardReset'),src.indexOf('async function hardReset')+700);
   out.caches=/caches\.delete/.test(f);
   out.sw=/unregister\(\)/.test(f);
