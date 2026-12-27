@@ -254,6 +254,13 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
 - **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
 
+**Étude Bourse, sans suite dans l'appli** (27/12/2026). Demandé : trouver une stratégie de swing qui bat le marché et, si un test marche, mettre ses choix en tête du screener. **Aucune n'a passé l'épreuve : rien n'est ajouté.**
+- **Méthode** : 40 indicateurs, 17 configurations d'entrée, 480 portefeuilles ; frais 0,5 %, TTF et glissement compris ; règle figée par écrit avant d'ouvrir des périodes et des pays jamais regardés (France 2017-2026, Europe, Royaume-Uni et Suisse, États-Unis, 2001-2006).
+- **« Choc »** (gros volume et forte hausse propre sur une action déjà forte, gardée 60 séances) : +6 % par an de mieux que le marché en 2007-2016, −6 à −7 % en 2017-2026. Rejetée.
+- **« Force propre »** (hausse sur douze mois sans le dernier, part du marché retirée, divisée par son agitation ; dix actions, une décision par mois) : la meilleure. France 2008-2026 : 10,7 % par an contre 9,1 %, écart qui peut venir du hasard (t 0,5) ; depuis juillet 2018 : 6,8 %, moins que l'ETF CAC 40 (8,4 %). Europe : +4,8 % (t 1,3). Royaume-Uni et Suisse : environ +1 %. États-Unis : 0. Détention moyenne de 15 mois : ce n'est plus du swing.
+- **À savoir** : ces chiffres sont flattés, les actions disparues ne sont pas dans les listes. Un modèle qui pèse seul 22 indicateurs fait moins bien que cet indicateur seul.
+- **Ne pas refaire** la même recherche sur les mêmes cours : ils ont tous été vus. Le seul juge neuf, ce sont les mois à venir (suivi à blanc, proposé à Tom, pas décidé).
+
 **Publié en v2.27.0** (25/12/2026). **Rien à coller : le serveur reste en version 16.** Demandé le 25/12/2026 : une dernière salve sur l'interface.
 - Méthode : les 19 pages photographiées sur PC et sur téléphone avec des données inventées bien remplies, ce qui gêne relevé, corrigé, puis rephotographié.
 - Lire : plus aucun texte sous 9,9 px sur PC (il y en avait jusqu'à 89 par page sous 10,4), et le texte discret passe 4,5 de contraste dans les onze thèmes.
