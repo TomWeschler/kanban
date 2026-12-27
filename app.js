@@ -1746,6 +1746,7 @@ async function avanceLire() {
   if (document.hidden || !navigator.onLine || (navigator.connection || {}).saveData) return;
   for (const [la, f] of [[() => notesLoaded, loadNotes], [() => cartesLoaded, loadCartes]])
     if (!la()) try { await f(); } catch (e) {}
+  if (!sheetTitresVus) await sheetTitres();                  // des onglets viennent d'être créés : la prochaine ouverture les connaîtra
 }
 
 async function startAuth() {
@@ -2166,6 +2167,7 @@ async function capPoser(ids){ const avant=jvCfg().cap||null, ok=await jvRegler({
 const capChoisi=()=>capPoser([...document.querySelectorAll('#capListe input:checked')].map(x=>x.value));
 
 function renderHabitsPage() {
+  if(!document.getElementById('pagehabits').classList.contains('active'))return;   // cachée : elle se dessinera en s'ouvrant
   renderHabHeader();
   const c=document.getElementById('habCap'); if(c)c.innerHTML=capCarteHtml();
   renderHabToolbar();
@@ -5874,7 +5876,8 @@ function renderSubTabs(){
   document.querySelectorAll('.nav-tab').forEach(t=>{ t.classList.toggle('active',t.dataset.page===e[0]); t.classList.toggle('nav-masque',!espPages(ESPACES.find(x=>x[0]===t.dataset.page)).length); });
   el.style.display=l.length>1?'flex':'none';
   el.innerHTML=l.map(([v,n])=>`<button class="subtab${curPage===v?' active':''}" onclick="switchPage('${v}')">${n}</button>`).join('');
-  const a=el.querySelector('.active'); if(a&&el.scrollWidth>el.clientWidth)el.scrollLeft=a.offsetLeft-el.clientWidth/2+a.offsetWidth/2;
+  // Mesurer ici ferait calculer la page deux fois : on attend qu'elle soit dessinée.
+  requestAnimationFrame(()=>{ const a=el.querySelector('.active'); if(a&&el.scrollWidth>el.clientWidth)el.scrollLeft=a.offsetLeft-el.clientWidth/2+a.offsetWidth/2; });
 }
 
 // ── Indicateurs du header ─────────────────────────────────────────────────
@@ -18236,7 +18239,16 @@ async function sheetKeyRows(sheet){
 }
 // Remplace l'ancien upsert ligne par ligne (2 appels PAR ligne) : ici 1 lecture,
 // 1 batchUpdate pour tout ce qui existe déjà, 1 append pour le reste.
-async function sheetBatchUpsert(sheet,rows,replaying){
+// Deux écritures du même onglet se suivent, jamais ensemble : chacune lit d'abord
+// les clés pour savoir si la ligne existe, et deux ajouts croisés (un geste,
+// puis « Annuler » aussitôt) auraient écrit la même ligne deux fois.
+const ecrituresOnglet={};
+function sheetBatchUpsert(sheet,rows,replaying){
+  const p=(ecrituresOnglet[sheet]||Promise.resolve()).then(()=>sheetBatchUpsertFaire(sheet,rows,replaying));
+  const fin=p.catch(()=>{}); ecrituresOnglet[sheet]=fin; fin.then(()=>{ if(ecrituresOnglet[sheet]===fin)delete ecrituresOnglet[sheet]; });
+  return p;
+}
+async function sheetBatchUpsertFaire(sheet,rows,replaying){
   if(!rows.length||(!accessToken&&(replaying||!jetonAttendu()))) return false;
   // hors ligne, ou pas encore connecte : on met en file plutot que de perdre la modification
   if(!replaying&&(!navigator.onLine||!accessToken)){ enqueueWrite({kind:'upsert',sheet,rows}); return true; }
@@ -18911,7 +18923,7 @@ const nbaEqStyle=t=>{ const c=nbaCouleur(t); return c?` style="--eq:${c}"`:''; }
 function nbaEqHtml(t,o={}){
   if(!t)return '—';
   const lg=nbaLogo(t);
-  return `<span class="nba-t${o.grand?' grand':''}"${nbaEqStyle(t)}>${lg?`<img class="nba-logo" src="${lg}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${tdEsc(t)}</b>${o.nom?`<small>${tdEsc(nbaNomEquipe(t))}</small>`:''}</span>`;
+  return `<span class="nba-t${o.grand?' grand':''}"${nbaEqStyle(t)}>${lg?`<img class="nba-logo" src="${lg}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${tdEsc(t)}</b>${o.nom?`<small>${tdEsc(nbaNomEquipe(t))}</small>`:''}</span>`;
 }
 // Le libellé d'un match est rangé « NY @ BOS » (l'extérieur chez le domicile) ;
 // à l'écran, le domicile vient d'abord, à gauche : « BOS – NY », en couleurs.
@@ -21581,6 +21593,8 @@ async function caSauver(liste,source){
   if(!accessToken&&!jetonAttendu())return true;
   return sheetBatchUpsert(CA_SHEET,liste.map(caRow));
 }
+// Un geste se voit tout de suite ; l'écriture part derrière, et ne se signale que si elle échoue.
+const caSauverVite=(l,source)=>{ caSauver(l,source).catch(()=>false).then(ok=>{ if(!ok)toast('ÉCHEC de l\'enregistrement','err'); }); };
 // Ce que fait la machine (image trouvée, archivée) est regroupé : cent cartes
 // résolues font une écriture, pas cent.
 let caAttenteEcr={}, caAttenteT=null, CA_DELAI_ECR=3000;
@@ -22096,7 +22110,7 @@ async function caDeposer(id,titre,avantId){
   } else if(change)caEnDernier(c);
   if(!change&&c.ordre===avant.ordre&&!voisins.length){ c.tags=avant.tags; return false; }
   voisins.forEach(x=>caPlusTard(x));
-  await caSauver([c]);
+  caSauverVite([c]);
   caCompacter();
   renderCartes();
   if(change)offerUndo(`« ${c.nom} » → ${titre==null?'Sans étiquette':titre}`,async()=>{
@@ -22446,7 +22460,7 @@ function caTabLigne(c,memo){
   const lg=caLangue(c), im=caImmediate(c)||c.image||'', t=caTags(c.tags), revu=caRevuLe(c.id);
   return `<tr data-k="${MD_ATT(c.id)}">
     <td class="ca-tc-nom"><button class="ca-tab-ouvrir" onclick="caOuvrir(this.closest('tr').dataset.k)" title="Ouvrir la fiche">
-      <span class="ca-tab-img">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="ca-tab-n">${tdEsc(c.nom)}</span></button></td>
+      <span class="ca-tab-img">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="ca-tab-n">${tdEsc(c.nom)}</span></button></td>
     <td class="ca-tc-et">${t.length?`<span class="ca-ou">${tdEsc(t[0])}</span>${t.length>1?`<span class="ca-plus" title="${MD_ATT(t.join(', '))}">+${t.length-1}</span>`:''}`:''}</td>
     <td class="ca-tc-set">${tdEsc(caSetDe(c,memo))}</td>
     <td class="ca-tc-lg">${lg?`<span class="ca-lg ca-lg-${lg[0]} ca-lg-mini" title="${lg[1]}" role="img" aria-label="${lg[1]}">${lg[2]}</span>`:''}</td>
@@ -22563,7 +22577,7 @@ const caVentesCartes=()=>caAVendre().concat(caVenduesL());
 const caPvVente=c=>c.prix!=null&&c.prix>0&&c.vendue_prix!=null?c.vendue_prix-c.prix:null;
 function caVentesHtml(){
   const av=caAVendre().sort((a,b)=>((caEstimee(b)??-1)-(caEstimee(a)??-1))||a.nom.localeCompare(b.nom,'fr')), vd=caVenduesL();
-  const img=c=>{ const im=caImmediate(c)||c.image||''; return `<span class="ca-tab-img">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`; };
+  const img=c=>{ const im=caImmediate(c)||c.image||''; return `<span class="ca-tab-img">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`; };
   const nom=c=>`<td class="ca-tc-nom"><button class="ca-tab-ouvrir" onclick="caOuvrir(this.closest('tr').dataset.k)" title="Ouvrir la fiche">${img(c)}<span class="ca-tab-n">${tdEsc(c.nom)}</span></button></td>`;
   const etat=c=>`<td>${c.condition?`<span class="ca-mini-cond ca-cond-${c.condition}">${c.condition}</span>`:''}</td>`;
   const pv=(v,base)=>v==null?'':`<span class="${v>0?'ca-gain':v<0?'ca-perte':''}">${caSigne(v)}</span> <small>${caPct(v/base*100)}</small>`;
@@ -22621,7 +22635,7 @@ async function caVenteValider(){
   const avant={statut:c.statut,vendue_prix:c.vendue_prix,vendue_le:c.vendue_le};
   caVenteFermer();
   Object.assign(c,{statut:'vendue',vendue_prix:n,vendue_le:le});
-  await caSauver([c],'vente');
+  caSauverVite([c],'vente');
   caCompacter(); renderCartes();
   offerUndo(`« ${c.nom} » vendue ${caEur(n)}`,async()=>{ Object.assign(c,avant); await caSauver([c],'annulation'); caCompacter(); renderCartes(); });
 }
@@ -22630,13 +22644,13 @@ async function caVenteAnnuler(id){
   const avant={statut:c.statut,vendue_prix:c.vendue_prix,vendue_le:c.vendue_le};
   Object.assign(c,{statut:'',vendue_prix:null,vendue_le:''});
   caEnDernier(c);
-  await caSauver([c],'annulation');
+  caSauverVite([c],'annulation');
   caCompacter(); renderCartes();
   offerUndo(`« ${c.nom} » remise dans la collection`,async()=>{ Object.assign(c,avant); await caSauver([c],'vente'); caCompacter(); renderCartes(); });
 }
 async function caRetirerVente(id){
   const c=caParId(id); if(!c)return;
-  c.statut=''; await caSauver([c]); caRedessiner();
+  c.statut=''; caSauverVite([c]); caRedessiner();
 }
 // ── LE CONSEIL ────────────────────────────────────────────────────────────
 // Trois questions, sans jamais prédire un prix : quoi acheter pour finir un
@@ -22665,7 +22679,7 @@ function ccDoubles(){ const g=new Map(), gradee=c=>caTags(c.tags).some(t=>/^grad
   return [...g.values()].filter(l=>l.length>1).flatMap(l=>l.slice().sort((a,b)=>rang(a)-rang(b)||(b.prix||0)-(a.prix||0)).slice(1)).filter(c=>c.statut!=='a_vendre'&&ok(c)).sort((a,b)=>(caEstimee(b)||0)-(caEstimee(a)||0)); }
 // Mon prix loin sous la cote, sur une carte en bon état : l'usure ne l'explique pas.
 const ccSousCote=(ok=caFiltreOk())=>cartes.filter(c=>c.vente!=null&&c.cote>=5&&c.vente<c.cote*0.7&&['','MT','NM'].includes(c.condition||'')&&!caHorsTotal(c)&&ok(c)).sort((a,b)=>(b.cote-b.vente)-(a.cote-a.vente));
-async function ccAppliquer(l,f,quoi){ if(!l.length)return; const av=l.map(c=>({c,statut:c.statut,vente:c.vente})); l.forEach(f); await caSauver(l,'conseil'); caRedessiner();
+async function ccAppliquer(l,f,quoi){ if(!l.length)return; const av=l.map(c=>({c,statut:c.statut,vente:c.vente})); l.forEach(f); caSauverVite(l,'conseil'); caRedessiner();
   offerUndo(quoi,async()=>{ av.forEach(x=>{ x.c.statut=x.statut; x.c.vente=x.vente; }); await caSauver(l,'annulation'); caRedessiner(); },12000); }
 const ccVendre=ids=>{ const l=ids.map(caParId).filter(Boolean); return ccAppliquer(l,c=>{ c.statut='a_vendre'; if(c.vente==null)c.vente=c.cote; },l.length>1?`${l.length} cartes mises en vente`:`« ${l[0].nom} » mise en vente`); };
 const ccSuivre=id=>{ const c=caParId(id); return c&&ccAppliquer([c],x=>{ x.vente=x.cote; },`« ${c.nom} » : ton prix suit la cote`); };
@@ -22679,7 +22693,7 @@ async function ccAviser(e){ if(e)e.preventDefault(); const t=document.getElement
   const js=await Promise.all(l.map(c=>caGet(`${PO_API}/cards/${encodeURIComponent(c.id)}`))); if(!el())return;
   const x=l.map((c,i)=>({c,j:js[i].json,k:poCote(js[i].json,o.rev)})).sort((a,b)=>o.prix?Math.abs(Math.log((a.k?a.k.ref:1e6)/o.prix))-Math.abs(Math.log((b.k?b.k.ref:1e6)/o.prix)):(b.k?b.k.ref:0)-(a.k?a.k.ref:0));
   el().innerHTML=x.map(({c,j,k})=>{ const g=k&&o.prix?poJuger(o.prix,k):null, cle=poCle(poSet(c.id),c.localId), n=cartes.filter(y=>!caHorsTotal(y)&&poMeme(y,cle,c.name,c.localId)).length;
-    return `<div class="cc-av">${c.image?`<img src="${MD_ATT(c.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${tdEsc(c.name)}</b> <span class="ca-aide">${tdEsc((S[poSet(c.id)]||{}).name||'')} ${tdEsc(c.localId)}${k&&k.rev?' · reverse':''}</span>
+    return `<div class="cc-av">${c.image?`<img src="${MD_ATT(c.image)}/low.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${tdEsc(c.name)}</b> <span class="ca-aide">${tdEsc((S[poSet(c.id)]||{}).name||'')} ${tdEsc(c.localId)}${k&&k.rev?' · reverse':''}</span>
       ${g?`<div class="cc-j cc-${g.ton}">À ${poEur(o.prix)} : ${g.txt}</div>`:''}<div>${k?`Cote ${poEur(k.trend||k.ref)}${k.m30?` · moyenne du mois ${poEur(k.m30)}`:''}${k.bas?` · annonce la plus basse ${poEur(k.bas)}`:''}`:'Pas de cote.'}</div>${k&&poMouv(k)?`<div>${poMouv(k)}</div>`:''}${g&&g.ton==='cher'&&acAncienne(cle)?'<div>Cette cote mélange tous les états. En bel état, une carte de cette époque vaut souvent bien plus : compare aux ventes terminées.</div>':''}
       <div class="ca-aide">${n?`Tu l'as déjà${n>1?`, en ${n} exemplaires`:''}.`:'Tu ne l\'as pas.'}</div>${acLien(cle,c.name)}</div></div>`; }).join(''); }
 // ── LES TENDANCES ─────────────────────────────────────────────────────────
@@ -22718,7 +22732,7 @@ function tendTable(L){ const per=TEND_PER.filter(([p])=>L.epoques.some(e=>e.p[p]
 function tendHtml(){
   if(!tendD)return `<div class="ca-sec-h"><span class="ca-sec-t">Tendances</span></div><p class="cc-p">${tendEtat==='ko'?'Les relevés de prix ne se chargent pas. <button class="ca-lienbtn" onclick="tendLire()">Réessayer</button>':'Je lis les relevés de prix…'}</p>`;
   const lg=ccEtat.tl==='ja'?'ja':'int', L=tendD[lg], pers=TEND_PER.filter(([p])=>L.cartes[p]), per=(pers.find(x=>x[0]===ccEtat.tp)||pers.find(x=>x[0]==='a1')||pers[0])[0], T=L.cartes[per], noms=new Map(L.series.map(s=>[s.id,s.nom]));
-  const img=u=>`<span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`, us=v=>`${CA_NF0.format(v)}\u00a0$`, court=window.innerWidth<=640?3:5;
+  const img=u=>`<span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="caImgRepli(this)">`:''}</span>`, us=v=>`${CA_NF0.format(v)}\u00a0$`, court=window.innerWidth<=640?3:5;
   const carte=([p,nom,s,n,de,a])=>`<div class="cc-l"><button class="cc-n" data-n="${MD_ATT(nom)}" onclick="acOuvrir('${MD_ATT(s+'/'+n)}',this.dataset.n)">${img(tendImage(s,n))}<span>${tdEsc(nom)} <small class="ca-aide">${tdEsc(noms.get(s)||'')} ${tdEsc(n)} · <span class="tn-u">${us(de)} → ${us(a)}</span></small></span></button><b>${tendPct(p)}</b></div>`;
   const vues=new Set(), miennes=cartes.filter(c=>!caHorsTotal(c)).map(c=>({c,k:caCleDe(c)||c.case||'',t:tendDe(c)})).filter(x=>x.t&&x.t[per]!=null&&x.k.startsWith('ja:')===(lg==='ja')&&!vues.has(x.k)&&vues.add(x.k)).map(x=>({c:x.c,p:x.t[per]})).sort((a,b)=>b.p-a.p);
   const mienne=({c,p})=>`<div class="cc-l"><button class="cc-n" onclick="caOuvrir('${MD_ATT(c.id)}')">${img(caImmediate(c)||c.image||'')}<span>${tdEsc(c.nom)} <small class="ca-aide">${tdEsc(caSetDe(c)||'')}${caEstimee(c)!=null?` · ${caEur(caEstimee(c))}`:''}</small></span></button><b>${tendPct(p)}</b></div>`;
@@ -22782,7 +22796,7 @@ function acHtml(){
   if(!acD)return `${tete}<p class="cc-p">${acEtat==='ko'?'La liste ne se charge pas. <button class="ca-lienbtn" onclick="acEtat=\'\';acLire()">Réessayer</button>':'Je lis les relevés de prix…'}</p>`;
   const o=acOpt(), lg=o.lg==='ja'?'ja':'int', l=acListe(), vus=l.slice(0,acNb), P=acMesure(lg), eps=tendD?tendD[lg].epoques:[]; let avant=0;
   const ligne=x=>{ const k=MD_ATT(x[0]+'/'+x[1]), nb=acBits(x[4]), titre=nb!==avant?`<div class="ca-ind-t cc-t">${acNbTxt(nb)} · ${l.filter(y=>acBits(y[4])===nb).length}</div>`:'', u=tendImage(x[0],x[1]); avant=nb;
-    return `${titre}<div class="cc-l ach-l"><button class="cc-n" data-n="${MD_ATT(x[2])}" onclick="acOuvrir('${k}',this.dataset.n)"><span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span>${tdEsc(x[2])} <small class="ca-aide">${tdEsc(acSet(x[0]))} ${tdEsc(x[1])}<br>${acSigne(x[6])} en six mois, ${acSigne(x[7])} en un an</small></span></button>${tendTrait(acTrace(x[8]))}<b data-ac="${k}">${acPrixHtml(x)}</b></div>`; };
+    return `${titre}<div class="cc-l ach-l"><button class="cc-n" data-n="${MD_ATT(x[2])}" onclick="acOuvrir('${k}',this.dataset.n)"><span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span>${tdEsc(x[2])} <small class="ca-aide">${tdEsc(acSet(x[0]))} ${tdEsc(x[1])}<br>${acSigne(x[6])} en six mois, ${acSigne(x[7])} en un an</small></span></button>${tendTrait(acTrace(x[8]))}<b data-ac="${k}">${acPrixHtml(x)}</b></div>`; };
   const rang=(t,p)=>p?`<tr><th>${t}</th><td>${acSigne(p[0])}</td><td>${p[1]} sur 100</td></tr>`:'';
   return `${tete}<p class="cc-p">Des cartes qui montent régulièrement, sans s'être envolées.${P?` Dans les relevés passés, ${P.quand} après, celle du milieu avait pris <b>${acSigne(P.fort[0])}</b> avec quatre ou cinq signes, <b>${acSigne(P.faible[0])}</b> avec deux ou moins.`:''} ${P&&P.fort[0]<=P.faible[0]?'<b class="ca-perte">En ce moment, ces signes n\'annoncent plus rien : ne t\'y fie pas.</b> ':''}À signes égaux, les plus proches de ta collection d'abord.</p>
     <div class="cc-r ach-f"><select class="ca-tri" aria-label="Langue" onchange="acChoisir('lg',this.value)">${TEND_LG.map(([k,n])=>`<option value="${k}"${k===lg?' selected':''}>${n}</option>`).join('')}</select>
@@ -22840,7 +22854,7 @@ function caConseilHtml(){
   if(!tendD&&tendEtat!=='ko')tendLire(); if(!acD&&acEtat!=='ko')acLire(); setTimeout(acChiffrer,0);
   const sets=ccSets(), x=ccChoisi(sets), B=ccBudget(), dep=ccDepense(), reste=Math.max(0,B-dep), px=x.manque.map(e=>({e,p:ccPrix(e.k)})), su=px.filter(y=>y.p>0).sort((a,b)=>a.p-b.p), aLire=px.filter(y=>y.p===undefined&&!y.e.k.startsWith('ja:')).length, sans=px.filter(y=>y.p===null||y.e.k.startsWith('ja:')).length;
   let som=0; const pris=su.filter(y=>som+y.p<=reste&&(som+=y.p,true)), suite=su.filter(y=>!pris.includes(y)), total=su.reduce((t,y)=>t+y.p,0), cinq=su.slice(-5).reduce((t,y)=>t+y.p,0);
-  const img=u=>`<span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;
+  const img=u=>`<span class="ca-tab-img">${u?`<img src="${MD_ATT(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="caImgRepli(this)">`:''}</span>`;
   const rar=y=>`<div class="cc-l"><button class="cc-n" onclick="caCase('${x.col.id}','${MD_ATT(y.e.k)}')">${img(caCaseImage(y.e.k))}<span>${tdEsc(y.e.nom)} <small class="ca-aide">${tdEsc(y.e.ext)} ${tdEsc(y.e.num)}${y.e.ver?' '+CA_VERSIONS[y.e.ver].toLowerCase():''}${acSens(y.e.k)}</small></span></button><b>${caEur(y.p)}</b><button class="clo-b" onclick="caCocherCase('${x.col.id}','${MD_ATT(y.e.k)}')">Je l'ai</button></div>`;
   const car=(c,droite,bouton)=>`<div class="cc-l"><button class="cc-n" onclick="caOuvrir('${MD_ATT(c.id)}')">${img(caImmediate(c)||c.image||'')}<span>${tdEsc(c.nom)} <small class="ca-aide">${[caSetDe(c),c.condition,(caLangue(c)||[])[2]].filter(Boolean).map(tdEsc).join(' · ')}</small></span></button><b>${droite}</b>${bouton}</div>`;
   const bout=(cle,l,n)=>l.length>n?`<button class="ca-lienbtn" onclick="ccPlus('${cle}')">${ccTout===cle?'Réduire':`Voir les ${l.length}`}</button>`:'', coupe=(cle,l,n)=>ccTout===cle?l:l.slice(0,n);
@@ -23184,7 +23198,7 @@ const caVenteHtml=c=>c.vente==null?'':
   `<span class="ca-vente${caVenteSens(c)}" title="Prix de vente${c.prix!=null&&c.vente!==c.prix?` — ${c.vente>c.prix?'+':''}${caEur(c.vente-c.prix)} par rapport à l'achat`:''}">${caEur(c.vente)}</span>`;
 // Sans réseau ni attente : ce qu'on peut montrer à l'instant même.
 const caImmediate=c=>(c.drive_id&&caObj[c.drive_id])||(c.image&&(!c.drive_id||c.drive_id==='-')?c.image:'');
-const caImgTag=src=>`<img src="${MD_ATT(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="caImgKo(this)">`;
+const caImgTag=src=>`<img src="${MD_ATT(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="caImgKo(this)">`;
 const caImgVide=(c,etat)=>`<span class="ca-img-nom">${tdEsc(c.nom)}${
   etat==='attente'?'<small class="ca-att">chargement…</small>'
   :!c.url||caAbsente(c)?'<small>＋ ajouter une image</small>':''}</span>`;
@@ -23537,6 +23551,36 @@ const caCaseLibelle=k=>{ for(const col of CA_COLLECTIONS){ const e=col.cases.fin
 // (les 30 ans, sa Collection Classique, les promos MEP) prennent l'image
 // française de TCGdex, numéro sur trois chiffres.
 const CA_CASE_DEX={me55:'me/30th',me55c:'me/30th-c',mep:'me/mep'};
+// LES VIGNETTES. pokemontcg.io ne sert que des PNG ; TCGdex a les mêmes cartes en
+// WebP, bien plus légères. Les extensions ci-dessous (par série) y ont leurs
+// images, vérifié le 27/12/2026 ; « + » : numéros sur trois chiffres. Une image
+// qui manque quand même retombe sur l'adresse de pokemontcg.io (caImgRepli).
+const CA_LEGERES={base:'base2 basep base3 base4 base5 base1',
+  gym:'gym1 gym2',
+  neo:'neo1 neo2 si1 neo3 neo4',
+  lc:'lc',
+  ecard:'ecard1',
+  ex:'ex1 ex2 ex3 ex4 ex5 ex6 ex7 ex8 ex9 ex10 ex11 ex12 ex13 ex14 ex15 ex16',
+  pop:'np pop1 pop2 pop3 pop4 pop5 pop7 pop8 pop9',
+  dp:'dp1 dpp dp2 dp3 dp4 dp5 dp6 dp7',
+  pl:'pl1 pl2 pl3 pl4 ru1',
+  hgss:'hgss1 hgss2 hgss3 hgss4',
+  col:'col1',
+  bw:'bwp bw1 bw2 bw3 bw4 bw5 bw6 dv1 bw7 bw8 bw9 bw10 bw11',
+  xy:'xyp xy0 xy1 xy2 xy3 xy4 xy5 dc1 xy6 xy7 xy8 xy9 g1 xy10 xy11 xy12',
+  sm:'sm1 sm2 sm3 sm4 sm5 sm6 sm7 sm8 sm9 det1 sm10 sm11 sm115 sma sm12',
+  swsh:'swshp swsh1 swsh2 swsh3 fut2020 swsh3.5 swsh4 swsh4.5 swsh5 swsh6 swsh7 cel25 swsh8 swsh9+ swsh10+ swsh10.5+ swsh11+ swsh12+ swsh12.5+',
+  sv:'sv01+ sv02+ sv03+ sv03.5+ sv04+ sv04.5+ sv05+ sv06+ sv06.5+ sv07+ sv08+ sv08.5+ sv09+ sv10+ sv10.5b+ sv10.5w+',
+  me:'me01+ me02+ me02.5+ me03+ me04+ me05+ 30th+'};
+let caLegM=null;
+function caLegere(sid,n){
+  if(!caLegM){ caLegM=new Map(); Object.entries(CA_LEGERES).forEach(([serie,l])=>l.split(' ').forEach(x=>{ const d=x.replace('+',''); caLegM.set(d,[serie+'/'+d,x!==d]); })); }
+  const e=caLegM.get(caPtDex(sid)); return e?`https://assets.tcgdex.net/en/${e[0]}/${e[1]&&/^\d+$/.test(n)?n.padStart(3,'0'):n}/low.webp`:'';
+}
+function caImgRepli(img){
+  const m=/assets\.tcgdex\.net\/en\/[^/]+\/([^/]+)\/([^/]+)\/low/.exec(img.src), s=m&&CA_DEX_PT[m[1]];
+  if(s)img.src=`https://images.pokemontcg.io/${s}/${m[2].replace(/^0+(?=\d)/,'')}.png`; else img.remove();
+}
 function caCaseImage(k,q){
   k=caCleBase(k);
   if(k.startsWith('ja:')){ const [set,local]=k.slice(3).split('/');
@@ -23545,7 +23589,7 @@ function caCaseImage(k,q){
   const [sid,n]=k.split('/');
   const dx=CA_CASE_DEX[sid];
   if(dx)return `https://assets.tcgdex.net/fr/${dx}/${/^\d+$/.test(n)?n.padStart(3,'0'):n}/${q==='hd'?'high':'low'}.webp`;
-  return `https://images.pokemontcg.io/${sid}/${n}${q==='hd'?'_hires':''}.png`;
+  return (q!=='hd'&&caLegere(sid,n))||`https://images.pokemontcg.io/${sid}/${n}${q==='hd'?'_hires':''}.png`;
 }
 const caCaseImg=(sid,n,q)=>caCaseImage(`${sid}/${n}`,q);
 const caCaseTrouver=(cid,k)=>{ const col=CA_COLLECTIONS.find(x=>x.id===cid); if(!col)return null;
@@ -23645,7 +23689,7 @@ function caSetsVue(){
         return caTu(col.id+'|'+e.k,caTuile(l2[0],num+caRarHtml(e.k)+(l2.length>1?`<span class="ca-nb" title="${l2.length} exemplaires">×${l2.length}</span>`:''))); }
       return caTu(col.id+'|'+e.k,`<button class="ca-tuile ca-manque${caCocher?' cochable':''}" onclick="${caCocher?'caCocherCase':'caCase'}('${col.id}','${MD_ATT(e.k)}')" title="${caCocher?'Clic : je l\'ai':'Il te manque'} : ${MD_ATT(e.nom)} (${MD_ATT(e.ext+' '+e.num)})">
         ${num}${caRarHtml(e.k)}${jp(e)?'<span class="ca-coin"><span class="ca-lg ca-lg-jp" title="Japonaise" role="img" aria-label="Japonaise">JP</span></span>':''}
-        <div class="ca-img"><img src="${caCaseImage(e.k)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>
+        <div class="ca-img"><img src="${caCaseImage(e.k)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="caImgRepli(this)"></div>
         <div class="ca-nom">${tdEsc(e.nom)}</div>
         <div class="ca-meta"><span class="ca-manque-t">${col.lignee?tdEsc(e.ext):'manquante'}</span></div></button>`);
     }).join('');
@@ -23694,7 +23738,7 @@ function caCaseListe(){
   document.getElementById('caCaseRes').innerHTML=l.length?l.map(c=>{
     const im=caImmediate(c), k=caCaseDe(c);
     return `<button class="ca-case-c" onclick="caCaseLier('${MD_ATT(c.id)}')" data-k="${MD_ATT(c.id)}">
-      <span class="ca-case-mini">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>
+      <span class="ca-case-mini">${im?`<img src="${MD_ATT(im)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>
       <span class="ca-case-txt"><span class="ca-case-n"><b>${tdEsc(c.nom)}</b>${c.langue?`<span class="ca-lg ca-lg-${c.langue} ca-lg-mini" title="${MD_ATT((caLangue(c)||[])[1]||'')}" role="img" aria-label="${MD_ATT((caLangue(c)||[])[1]||'')}">${tdEsc((caLangue(c)||[])[2]||'')}</span>`:''}</span>
         <span class="ca-case-l">${c.prix!=null?`<span class="ca-prix">${caEur(c.prix)}</span> `:''}${caTags(c.tags).map(t=>`<span class="ca-ou">${tdEsc(t)}</span>`).join(' ')}
         ${k?`<span class="ca-case-deja">${k===caCaseEd.k?'déjà dans cette case':'rangée dans : '+tdEsc(caCaseLibelle(k))}</span>`:''}</span></span></button>`;
@@ -23715,7 +23759,7 @@ async function caCaseLier(id){
   if(!aImage)Object.assign(v,{image:caCaseImage(caCaseEd.k,'hd'),drive_id:'',etat:'',raison:''});
   if(caCaseEd.jp&&!v.langue)v.langue='jp';
   modalFerme('caCaseModal'); caCaseEd=null;
-  await caSauver([v]);
+  caSauverVite([v]);
   renderCartes();
   offerUndo(`« ${c.nom} » rangée dans son set`,async()=>{ await caSauver([avant]); renderCartes(); });
 }
@@ -24120,9 +24164,8 @@ async function caEnregistrer(suivante){
   const copies=Array.from({length:enPlus},(_,i)=>({...c,id:caId(),created_at:td(),ordre:dernier+1+i,
     ...(c.statut==='vendue'?{statut:'',vendue_prix:null,vendue_le:''}:{})}));
   const lot=[c,...copies];
-  const ok=suite?(caSauver(lot,'fiche'),true):await caSauver(lot,'fiche');
+  caSauverVite(lot,'fiche');
   caCompacter();
-  if(!ok){ toast('ÉCHEC de l\'enregistrement','err'); }
   renderCartes();
   if(suite){ caOuvrir(null); caEd.tags=suite.tags; caEd.langue=suite.langue; caTagsDessiner(); caLgsDessiner();
     setTimeout(()=>document.getElementById('caCode').focus(),50); }
@@ -24163,7 +24206,7 @@ async function caPickChercher(){
   window.caPickL=l;
   document.getElementById('caPickNb').textContent=l.length?`${l.length} carte${l.length>1?'s':''} trouvée${l.length>1?'s':''} pour « ${q} »`:'';
   box.innerHTML=l.length?l.map((x,i)=>`<button class="ca-pick" onclick="caPickPrendre(${i})" title="${MD_ATT(x.nom+' — '+x.ref)}">
-      <img src="${MD_ATT(x.petite)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">
+      <img src="${MD_ATT(x.petite)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">
       <span>${tdEsc(x.ref)}</span></button>`).join('')
     :'<div class="ca-vide-s">Aucune carte trouvée. Essaie le nom seul (« Flagadoss »), ajoute ta photo, ou colle une adresse d\'image ci-dessous.</div>';
 }
@@ -27872,7 +27915,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.27.1';
+const APP_VERSION='v2.28.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

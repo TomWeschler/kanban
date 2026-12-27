@@ -931,7 +931,7 @@ chk('Chaque set s\'affiche, toutes ses cartes par ordre de numéro',
     ps.titres.slice(0,6).join('|')==='Set de base|Jungle|Fossile|Team Rocket|Gym Heroes|Gym Challenge'&&ps.tuilesBase===102&&ps.ordre.join()==='1,2,3,4,5',JSON.stringify(ps));
 chk('La progression compte les cartes possédées, les cadeaux hors valeur',ps.compte==='3 / 102 · 76 €',ps.compte);
 chk('Une carte possédée s\'affiche, avec ses exemplaires',ps.t1.possedee&&ps.t1.nb==='×2'&&ps.t1.nom==='Alakazam SDB',JSON.stringify(ps.t1));
-chk('Une carte manquante est grisée, avec son image',ps.t3.manque&&/grayscale\(1\)/.test(ps.t3.gris)&&ps.t3.img==='https://images.pokemontcg.io/base1/3.png',JSON.stringify(ps.t3));
+chk('Une carte manquante est grisée, avec son image',ps.t3.manque&&/grayscale\(1\)/.test(ps.t3.gris)&&ps.t3.img==='https://assets.tcgdex.net/en/base/base1/3/low.webp',JSON.stringify(ps.t3));
 chk('Les cartes hors de ces sets n\'y apparaissent pas',ps.horsSet===true);
 chk('Le sous-titre compte les sets',/8 sets/.test(ps.sous),ps.sous);
 chk('« Manquantes seulement »',ps.manquantes===99,String(ps.manquantes));
