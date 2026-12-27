@@ -9374,7 +9374,9 @@ const jourCourt=j=>/^\d{4}-\d\d-\d\d/.test(j||'')?new Date(j.slice(0,10)+'T12:00
 const rtJour=j=>jvDateFr(j,td()).replace(/ \d{4}$/,'');          // quelques semaines au plus : l'année n'apprend rien
 const rtHab=()=>habits.filter(h=>h.active), rtNoms=l=>l.map(h=>h.title).join(', ');
 function routeUtile(){ const dep=dpDe(), c=jvCfg().cap; if(dpVrai(dep)&&jvEcart(dep.plein,td())<28||dep&&dep.non&&jvEcart(dep.non,td())<60||c&&c.de&&jvEcart(c.de,td())<CAP_JOURS)return false;
-  return habLogLu&&JV_CONFIG.lu&&rtHab().filter(h=>h.frequency==='daily').length>5&&!habitsLog.some(l=>jvEcart(l.date,td())<14); }
+  // Les pas se cochent seuls, d'après la montre : ils ne disent pas qu'on a repris.
+  const seules=new Set(habits.filter(habPas).map(h=>String(h.id)));
+  return habLogLu&&JV_CONFIG.lu&&rtHab().filter(h=>h.frequency==='daily').length>5&&!habitsLog.some(l=>jvEcart(l.date,td())<14&&!seules.has(String(l.habit_id))); }
 function routeLigne(){ const dep=dpDe(), auj=td(), e=dpEtat(dep,auj); if(!e){ if(dpVrai(dep)&&auj===dep.plein){ const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue); return ['🚀 Plein régime',n.length?`aujourd'hui s'ajoute${n.length>1?'nt':''} ${rtNoms(n)}`:'tout est en place']; } return routeUtile()?['🌱 Reprendre en douceur ?','tes habitudes reviennent petit à petit']:null; }
   if(e.phase==='avant')return [`🌱 On part ${rtJour(dep.du)}`,`rien d'ici là, plein régime ${rtJour(dep.plein)}`]; const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue), m=dpMarches(dep).find(j=>j>auj), s=dpNeuves(dep,rtHab(),m);
   return [`🌱 Mise en route, jour ${e.jour} sur ${e.n}`,n.length?`aujourd'hui, ${rtNoms(n)}`:s.length?`${rtJour(m)}, ${rtNoms(s)}`:'']; }
@@ -9783,7 +9785,8 @@ function habPreuve(h,j){
   if(/japonais/.test(t)){ const x=jpJour(j); m=/(\d+)\s*min/.exec(t); return !!x&&+x.minutes>=(m?+m[1]:1); }
   return false;
 }
-const habAuto=h=>/\b(?:lire|lecture)\b|\d[\d\s\u00a0\u202f]{2,}pas\b|\banki\b|japonais/i.test(h.title||'');
+const habPas=h=>/\d[\d\s\u00a0\u202f]{2,}pas\b/i.test(h.title||'');
+const habAuto=h=>habPas(h)||/\b(?:lire|lecture)\b|\banki\b|japonais/i.test(h.title||'');
 async function autoHabitudes(){
   if(!habits.length||!accessToken)return 0; let vues; try{ vues=JSON.parse(localStorage.getItem(LS_HAB_AUTO)||'[]'); }catch(e){ vues=[]; }
   const min=plusDays(-4), dep=(typeof sysReset!=='undefined'&&sysReset.depuis)||'', faites=[]; vues=vues.filter(x=>x.split('|')[1]>=min);
@@ -27760,7 +27763,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.28.1';
+const APP_VERSION='v2.28.2';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

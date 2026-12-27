@@ -30,7 +30,7 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | **Lire** | `nouveau livre : Sapiens, 500 pages` · `lu 12 pages` · `page 143` · `j'ai fini Sapiens` · `retenu : …` · `mes livres` | tout de suite |
 | **Apprendre** | `ma leçon` · `encore une leçon` · `révise-moi` · `apprends-moi la Révolution française` | tout de suite, une à trois minutes pour un sujet demandé |
 | **Quand rien ne va** | `petite journée` | tout de suite, trois gestes |
-| **Reprendre après une pause** | `je reprends en douceur lundi` · `je commence le 28, à fond le 4 janvier, au retour des congés` · `mise en route` | le programme, à confirmer d'un doigt |
+| **Reprendre après une pause** | `je reprends en douceur lundi` · `je commence le 28 décembre, à fond le 4 janvier, au retour des congés` · `mise en route` | le programme, à confirmer d'un doigt |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
 | **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
 | **À la salle** | `je commence ma séance` · `séance à 18h30` | tout de suite, un mouvement à la fois |

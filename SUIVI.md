@@ -251,6 +251,9 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Laissés exprès : `dpTenu` et `MD_NOMS`, sans usage mais dans le bloc commun. Les retirer obligerait à recoller `Code.gs` ; à faire avec la prochaine version du serveur.
 - Les épreuves ne dépendent plus du vrai Google.
 
+**Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
+- **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
+
 **Publié en v2.27.0** (25/12/2026). **Rien à coller : le serveur reste en version 16.** Demandé le 25/12/2026 : une dernière salve sur l'interface.
 - Méthode : les 19 pages photographiées sur PC et sur téléphone avec des données inventées bien remplies, ce qui gêne relevé, corrigé, puis rephotographié.
 - Lire : plus aucun texte sous 9,9 px sur PC (il y en avait jusqu'à 89 par page sous 10,4), et le texte discret passe 4,5 de contraste dans les onze thèmes.
