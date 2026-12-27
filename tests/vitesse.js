@@ -124,7 +124,7 @@ const suite4=async()=>{
   const srv=http.createServer((q,r)=>{ const f=decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'); S.vus.push(f); if(S.coupe)return r.destroy();
     let c; try{ c=fs.readFileSync(path.join('.',f)); }catch(e){ r.writeHead(404); return r.end(); }
     if(/\.(html|js|json)$/.test(f)&&S.v!==V&&!(S.vieux&&/index\.html$/.test(f)))c=c.toString().split(V).join(S.v);
-    r.writeHead(200,{'Content-Type':{html:'text/html',js:'text/javascript',json:'application/json',webp:'image/webp',png:'image/png',woff2:'font/woff2'}[f.split('.').pop()]||'application/octet-stream','Cache-Control':'no-cache'}); r.end(c); }).listen(0,'127.0.0.1');
+    r.writeHead(200,{'Content-Type':{html:'text/html',js:'text/javascript',json:'application/json',webp:'image/webp',png:'image/png',woff2:'font/woff2',txt:'text/plain'}[f.split('.').pop()]||'application/octet-stream','Cache-Control':'no-cache'}); r.end(c); }).listen(0,'127.0.0.1');
   await new Promise(f=>srv.once('listening',f)); const U=`http://127.0.0.1:${srv.address().port}/`;
   const ctx=await b.newContext({viewport:{width:1200,height:800},locale:'fr-FR'}); let imgs=0;
   const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(String(e).split('\n')[0])); let charges=0; p.on('domcontentloaded',()=>charges++);
@@ -138,15 +138,16 @@ const suite4=async()=>{
   await p.goto(U+'index.html'); const avant=imgs; x.push(await p.evaluate(()=>new Promise(f=>{ const i=new Image(); i.onload=()=>f(1); i.onerror=()=>f(0); i.src='https://assets.tcgdex.net/en/base/base1/58/low.webp?x=0'; })));
   chk('Une image de carte se télécharge une fois, puis vient de l\'appareil',x[0]===1&&x[1]===1&&x[2]===1&&imgs===avant,[x,avant,imgs]);
   await ctx.unroute(https);
-  await p.goto(U+'theme-previews.html'); await p.goto(U); chk('Une autre page du dossier ne prend jamais la place de l\'appli',await p.evaluate(()=>typeof APP_VERSION==='string'));
+  await p.goto(U+'wallpapers/README.txt'); await p.goto(U); chk('Une autre page du dossier ne prend jamais la place de l\'appli',await p.evaluate(()=>typeof APP_VERSION==='string'));
   // Le serveur a la nouvelle version, sauf la page : ne pas mélanger.
   S.v='v99.0.0'; S.vieux=true; await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()).catch(()=>{})); await dodo(1500);
   await p.goto(U); chk('Publication à moitié arrivée : l\'ancienne version continue, entière',await p.evaluate(()=>APP_VERSION)===V&&(await p.evaluate(()=>caches.keys())).filter(k=>/shell/.test(k)).join()!=='');
-  S.vieux=false; charges=0; await p.evaluate(()=>{ sessionStorage.clear(); swLastCheck=0; return swCheck(); }).catch(()=>{});
+  S.vieux=false; charges=0; S.vus=[]; await p.evaluate(()=>{ sessionStorage.clear(); swLastCheck=0; return swCheck(); }).catch(()=>{});
   await p.waitForFunction(()=>typeof APP_VERSION==='string'&&APP_VERSION==='v99.0.0',null,{timeout:15000}).catch(()=>{}); await dodo(2500);
   x=await p.evaluate(async()=>({v:APP_VERSION,k:(await caches.keys()).sort()}));
   chk('Nouvelle version : prise d\'elle-même, en un ou deux chargements',x.v==='v99.0.0'&&charges<=2,[x.v,charges]);
   chk('...les anciennes copies partent, les images et les polices restent',x.k.join()==='kanban-assets,kanban-images,kanban-shell-v99.0.0',x.k);
+  chk('...les dessins, eux, ne se retéléchargent pas',S.vus.filter(f=>f==='/icones.js').length===0,S.vus.filter(f=>/icones/.test(f)).length+' fois');
   S.coupe=true; await p.goto(U).catch(()=>{}); chk('Serveur injoignable : l\'appli s\'ouvre quand même',await p.evaluate(()=>typeof render==='function'&&APP_VERSION).catch(()=>0)==='v99.0.0');
   await ctx.close(); srv.close();
 };

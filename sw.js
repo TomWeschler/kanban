@@ -3,13 +3,14 @@
 // Règle absolue : on n'intercepte JAMAIS les appels authentifiés à Google
 // (Sheets, identité). Ce sont des données vivantes et personnelles ; les servir
 // depuis un cache afficherait un état périmé, ou pire, après déconnexion.
-const VERSION = 'v2.28.0';
+const VERSION = 'v2.28.1';
 const SHELL   = 'kanban-shell-' + VERSION;   // la page et le code d'UNE version, toujours ensemble
 const ASSETS  = 'kanban-assets';             // polices, fonds, images : gardés d'une version à l'autre
 const IMAGES  = 'kanban-images';             // les cartes Pokémon, prises une fois chez les bases publiques
 const GARDES  = [SHELL, ASSETS, IMAGES];
 
 const PAGE = './index.html', CODE = './app.js?v=' + VERSION;
+const DURABLES = ['./icones.js?i=1'];           // ne changent pas d'une version à l'autre : pris une seule fois
 const AUTRES = [
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png',
   './sc-task.png', './sc-mic.png', './sc-note.png', './sc-newnote.png'
@@ -34,7 +35,8 @@ async function prendre(u) {
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const [page, code] = await Promise.all([prendre(PAGE), prendre(CODE)]);
-    const c = await caches.open(SHELL);
+    const c = await caches.open(SHELL), a = await caches.open(ASSETS);
+    await Promise.all(DURABLES.map(async f => await a.match(f) || a.add(f)));
     // Un fichier annexe absent ne doit pas empêcher l'installation.
     await Promise.all([c.put(PAGE, page), c.put(CODE, code), ...AUTRES.map(f => c.add(f).catch(() => {}))]);
     await self.skipWaiting();

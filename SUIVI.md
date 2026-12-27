@@ -243,6 +243,13 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Rien ne se perd à l'ouverture** : une tâche changée avant la première lecture est fusionnée (`tachesFusionner`), une coche attend le journal (`habPret`), le reste passe par la file. Deux écritures du même onglet se suivent (`ecrituresOnglet`). Sans la liste des onglets, l'appli n'écrit aucun en-tête par-dessus.
 - **Images** : fonds et GIF en WebP (sauf `zen1`, plus léger en GIF), 18 fichiers de police au lieu de 42, vignettes de cases en WebP chez TCGdex (`CA_LEGERES`) avec repli sur pokemontcg.io.
 - Épreuve : `tests/vitesse.js`.
+- **Lecture refusée** (session expirée, réseau) : notes, objectifs et séances affichés restent en place, au lieu d'être remplacés par une liste vide.
+
+**Publié en v2.28.1** (27/12/2026). **Rien à coller : serveur 16.** Le ménage, sans rien changer à l'écran (38 vues comparées au pixel près).
+- Retirés : huit fonctions et constantes jamais appelées, une dizaine de variables sans usage, 55 règles de style mortes, `theme-previews.html` (le comparatif de thèmes de juin, relié à rien). Quatre fonctions écrites deux fois n'en font plus qu'une (`habDateToYmd`, `dateLongue`, `jvEnAttente`, `coNom`).
+- **`icones.js`** : les dessins du Système, sortis de `app.js`. Ils ne changent pas, une mise à jour ne les retélécharge donc plus. S'ils changent : augmenter « ?i= » dans `index.html` et `sw.js`.
+- Laissés exprès : `dpTenu` et `MD_NOMS`, sans usage mais dans le bloc commun. Les retirer obligerait à recoller `Code.gs` ; à faire avec la prochaine version du serveur.
+- Les épreuves ne dépendent plus du vrai Google.
 
 **Publié en v2.27.0** (25/12/2026). **Rien à coller : le serveur reste en version 16.** Demandé le 25/12/2026 : une dernière salve sur l'interface.
 - Méthode : les 19 pages photographiées sur PC et sur téléphone avec des données inventées bien remplies, ce qui gêne relevé, corrigé, puis rephotographié.

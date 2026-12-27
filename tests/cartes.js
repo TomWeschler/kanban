@@ -195,12 +195,12 @@ const im=await p.evaluate(async()=>{
   switchPage('cartes'); await new Promise(r=>setTimeout(r,300));
   out.ongletCree=!!FEUILLE&&FEUILLE[0].join()==='id,section,nom,url,prix,vente,etiquettes,image,drive_id,ref,cote,ordre,etat,raison,created_at,updated_at,langue,case,condition,commentaire,statut,vendue_prix,vendue_le';
   out.propose=document.getElementById('caWrap').textContent.replace(/\s+/g,' ');
-  const avantNote=caNoteDe().content;
+  const avantNote=noteByTitle(CA_NOTE).content;
   APPELS.length=0;
   await caImporter();
   out.lignes=FEUILLE.length-1;
   out.uneEcriture=ECRITURES.length===1;
-  out.noteIntacte=caNoteDe().content===avantNote;
+  out.noteIntacte=noteByTitle(CA_NOTE).content===avantNote;
   const l=FEUILLE.slice(1).map(caDeLigne);
   out.cartes=l.map(c=>({nom:c.nom,section:c.section,prix:c.prix,vente:c.vente,tags:c.tags,image:c.image,ordre:c.ordre}));
   out.dejaTrouvee=l.find(c=>c.nom==='Déjà trouvée');
