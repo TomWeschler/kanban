@@ -1670,9 +1670,19 @@ function preloadGIS() {
   s.src = 'https://accounts.google.com/gsi/client';
   gisP = new Promise(fini => {
     s.onload = () => { gisLoaded = true; initTokenClient(); fini(); if (!accessToken) tokenClient.requestAccessToken({ prompt: '' }); };
-    s.onerror = () => { fini(); if (accessToken) return; sessionVient = false; resolveToken(null); };
+    s.onerror = () => { fini(); jetonPerdu(); };
   });
+  setTimeout(() => { if (sessionVient) jetonPerdu(); }, 20000);
   document.head.appendChild(s);
+}
+
+// Le jeton n'arrivera pas : script injoignable, fenêtre bloquée ou fermée, ou plus
+// de nouvelles. Ne plus l'attendre, et proposer de se reconnecter. Ce qui a été
+// fait entre-temps est gardé sur l'appareil et partira à la connexion.
+function jetonPerdu() {
+  sessionVient = false; resolveToken(null);
+  if (accessToken || !navigator.onLine) return;
+  if (allTasks.length) signalerSessionExpiree(); else document.getElementById('authScreen').style.display = 'flex';
 }
 
 function initTokenClient() {
@@ -1684,6 +1694,7 @@ function initTokenClient() {
     scope: 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file',
     // compte épinglé : évite le sélecteur de compte à chaque ouverture
     login_hint: cfg.account,
+    error_callback: jetonPerdu,
     callback: async (resp) => {
       sessionVient = false;
       if (resp.error) { silentAuthFailed = true; jetonGarder(null); resolveToken(null); if(!accessToken)document.getElementById('authScreen').style.display='flex'; return; }
@@ -8630,6 +8641,9 @@ async function tableauxCreer(noms){
 }
 // Relit ceux qui existent ; un onglet absent n'est pas une erreur, il est vide.
 async function tableauxCharger(noms,essai){
+  // Les onglets déjà connus se lisent tout de suite ; pour les autres (jamais créés, le plus souvent), on demande à côté.
+  const vus=sheetTitresCache||!sheetTitresVus?[]:noms.filter(n=>sheetTitresVus.includes(n));
+  if(vus.length&&vus.length<noms.length){ const l=await Promise.all([tableauxCharger(vus,essai),tableauxCharger(noms.filter(n=>!vus.includes(n)),essai)]); return l.some(Boolean); }
   const t=await sheetTitres(noms), la=noms.filter(n=>t.includes(n)); if(!la.length)return false;
   const ep=la.map(n=>tableaux[n].enCours?-1:tableaux[n].ep);
   const r=await sheetBatchGet(la.map(n=>`${n}!A:${colLettre(tableaux[n].entete.length)}`)), refaire=[];

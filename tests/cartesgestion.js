@@ -729,18 +729,20 @@ await Promise.all([['souris',1400,900,false],['doigt',390,844,true]].map(async([
   const pause=ms=>q.waitForTimeout(ms), pos=()=>q.evaluate(()=>{ const W=document.getElementById('caWrap'), H=W.getBoundingClientRect().top, s=[...W.querySelectorAll('.ca-sec')].map(e=>[e.dataset.t||e.dataset.e,e.getBoundingClientRect().top-H]); return {y:W.scrollTop,s:s.filter(x=>x[1]<=0).pop()||null}; });
   const descendre=async px=>{ for(let y=0;y<px;y+=900){ await q.evaluate(()=>{ document.getElementById('caWrap').scrollTop+=900; }); await pause(16); } await pause(200); };
   const pareil=(x,y)=>!!x.s&&!!y.s&&x.s[0]===y.s[0]&&Math.abs(x.s[1]-y.s[1])<3;
-  const manque=async()=>{ const h=await q.evaluateHandle(()=>{ const W=document.getElementById('caWrap').getBoundingClientRect(); return [...document.querySelectorAll('.ca-manque')].find(x=>{ const r=x.getBoundingClientRect(); return r.top>W.top+60&&r.bottom<W.bottom-10; }); }); await h.asElement().click(); await pause(120); };
+  // L'outil de test fait parfois défiler lui-même la page pour atteindre sa cible (vérifié : aucun
+  // appel de l'appli). L'ajout se compare donc à la position juste avant d'enregistrer.
+  const manque=async()=>{ await q.waitForFunction(()=>!document.querySelector('.modal-bg.open')); const h=await q.evaluateHandle(()=>{ const W=document.getElementById('caWrap').getBoundingClientRect(); return [...document.querySelectorAll('.ca-manque')].find(x=>{ const r=x.getBoundingClientRect(); return r.top>W.top+60&&r.bottom<W.bottom-10; }); }); await h.asElement().click(); await pause(120); };
   const nouvelle=async()=>{ await manque(); await q.click('#caCaseModal button[onclick*="caCaseNouvelle"]'); await pause(120); };
   await descendre(t?26000:9000); const d=await pos(), out={d};
   await manque(); await q.click('#caCaseModal .modal-close'); await pause(200); out.ferme=await pos();
   await nouvelle(); await q.click('#caModal button[onclick="caFermer()"]'); await pause(200); out.annule=await pos();
   await nouvelle(); await q.goBack(); await pause(250); out.retour=await pos();
-  await nouvelle(); await q.click('#caModal button[onclick^="caEnregistrer("]:not(#caSuivante)'); await pause(450); out.ajout=await pos(); out.n=await q.evaluate(()=>cartes.length);
+  await nouvelle(); out.avant=await pos(); await q.click('#caModal button[onclick^="caEnregistrer("]:not(#caSuivante)'); await pause(450); out.ajout=await pos(); out.n=await q.evaluate(()=>cartes.length);
   await q.evaluate(()=>DEFAIRE()); await pause(250); out.defait=await pos();
   await q.evaluate(()=>{ caCocher=true; renderCartes(); }); await pause(150); const d2=await pos(); await manque(); await pause(250); out.coche=pareil(d2,await pos());
   chk(`Vue par set (${nom}) : on est bien loin du haut, dans un set`,d.y>5000&&!!d.s,JSON.stringify(d));
   chk(`...fermer, annuler ou « Retour » : la page n'a pas bougé (${nom})`,['ferme','annule','retour'].every(k=>pareil(d,out[k])),JSON.stringify(out));
-  chk(`...la carte ajoutée, puis défaite : toujours au même endroit (${nom})`,out.n===261&&pareil(d,out.ajout)&&pareil(d,out.defait),JSON.stringify(out));
+  chk(`...la carte ajoutée, puis défaite : toujours au même endroit (${nom})`,out.n===261&&pareil(out.avant,out.ajout)&&pareil(out.avant,out.defait),JSON.stringify(out));
   chk(`...cocher ses cartes à la chaîne non plus (${nom})`,out.coche===true,JSON.stringify(out));
   // Les autres vues : même règle, le tableau compris (ses lignes arrivent par paquets).
   const autres={}; for(const v of ['etiquette','etat','tableau']){ await q.evaluate(v=>{ caCocher=false; caGroupe=v; document.getElementById('caWrap').scrollTop=0; renderCartes(); },v); await pause(350); await descendre(3600); const x=await pos(); await q.evaluate(()=>renderCartes()); await pause(350); const y=await pos(); autres[v]=[Math.round(x.y),Math.round(y.y)]; }

@@ -47,7 +47,8 @@ const suite1=async()=>{
   let x=await p.evaluate(()=>({cartes:document.querySelectorAll('#board .card').length,jeton:!!accessToken,ecran:getComputedStyle(document.getElementById('authScreen')).display}));
   chk('Ensuite, le Board est là avant même la connexion',x.cartes===3&&!x.jeton&&x.ecran==='none',x);
   await p.evaluate(()=>{ window.MARQUE=document.querySelector('#board .card'); }); await A.pret(); await dodo(300);
-  const n2=titres(C.journal); chk('...et la liste des onglets, déjà connue, n\'est plus demandée du tout',n2===0,n2+' demandes');
+  const n2=titres(C.journal), i1=C.journal.findIndex(x=>/fields=sheets\.properties\.title/.test(x)), i2=C.journal.findIndex(x=>/ranges=systeme|ranges=[a-z_]+!.*ranges=/.test(x));
+  chk('...et les lectures partent sans attendre la liste des onglets, demandée une fois au plus',n2<=1&&i2>=0,[n2,i1,i2]);
   x=await p.evaluate(()=>({v:VOILES,meme:document.contains(MARQUE)}));
   chk('...sans aucun voile, et sans redessiner quand rien n\'a changé',x.v===0&&x.meme,x);
   await dodo(3200);
@@ -94,6 +95,13 @@ const suite3=async()=>{
   await p.evaluate(()=>{ sheetTitresOublie(); notesLoaded=false; }); C.journal.length=0; A.X.refus=/fields=sheets/;
   await p.evaluate(()=>loadNotes().catch(()=>{})); A.X.refus=null;
   chk('Sans la liste des onglets, l\'appli n\'écrit rien par-dessus',!C.journal.some(x=>/^(PUT|POST)/.test(x)),C.journal);
+  // Le navigateur bloque la fenêtre de Google.
+  await p.evaluate(()=>sessionStorage.clear()); await A.ctx.unroute('https://accounts.google.com/gsi/client');
+  await A.ctx.route('https://accounts.google.com/gsi/client',rt=>rt.fulfill({contentType:'text/javascript',body:`window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken(){ setTimeout(()=>window.LAISSER?o.callback({access_token:'T',expires_in:3599}):o.error_callback({type:'popup_failed_to_open'}),150); }})}}};`}));
+  await A.ouvrir(); await p.evaluate(()=>{ allTasks.find(t=>String(t.id)==='2').title='Arrosé sans connexion'; persist(); }); await dodo(900);
+  const bl=await p.evaluate(()=>({attend:sessionVient,texte:document.body.innerText.includes('Se reconnecter')||[...document.querySelectorAll('button')].some(b=>/Se reconnecter/.test(b.textContent)&&b.offsetParent)}));
+  await p.evaluate(()=>{ window.LAISSER=1; startAuth(); }); await A.pret(); await dodo(2200);
+  chk('Fenêtre Google bloquée : l\'appli propose de se reconnecter, et ce qui a été changé part ensuite',!bl.attend&&bl.texte&&C.O.tasks.some(l=>l[1]==='Arrosé sans connexion'),[bl,C.O.tasks.map(l=>l[1])]);
   // Les cartes : l'écran d'abord.
   A.X.lent=700; let x=await p.evaluate(async()=>{ switchPage('cartes'); if(!cartesLoaded)await loadCartes(); caOuvrir(null); document.getElementById('caNom').value='Carte d\'essai'; caEnregistrer(); await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,0))); return document.getElementById('caSections').textContent.includes('Carte d\'essai'); });
   const ecrite=()=>(C.O.cartes||[]).filter(l=>l[2]==='Carte d\'essai').length; const tot=ecrite();

@@ -117,7 +117,7 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - 26 : décision, rien à coder.
 
 **Publié en v2.6.0** : le coach (G). `tests/coach.js` : 96 sur 96, `tests/serveur.js` : 97 sur 97.
-- Le moteur vit dans `serveur/commun.js`, recopié tel quel dans `index.html` et `serveur/Code.gs` : ne modifier que l'original.
+- Le moteur vit dans `serveur/commun.js`, recopié tel quel dans `app.js` et `serveur/Code.gs` : ne modifier que l'original.
 - L'appli écrit seule dans `sport_plan`, `sport_log`, `sport_program` et `repas` ; le serveur passe par `jarvis_ops`.
 - Le serveur annonce sa version : sous la 2, l'appli demande de recoller `Code.gs` au lieu d'envoyer des demandes qu'il ne connaît pas.
 - Séances vues par Google Health : lecture écrite d'après la documentation, pas encore essayée avec le vrai compte. Son échec est sans effet.
@@ -130,7 +130,7 @@ Pas encore essayé avec le vrai Claude : il faut l'installation, étape 2 de `se
 - Passe complète avant publication : les dix-huit suites au vert.
 
 **Publié en v2.8.0** : le comptable et le conseiller (H). Quatre vues de plus sur la page Finances : Ce mois, Abonnements, Et si ?, Impôts. `tests/conseil.js` : 108 sur 108, `tests/assistant.js` : 39 sur 39, `tests/serveur.js` : 108 sur 108. Passe complète avant publication : les dix-neuf suites au vert.
-- Tout se calcule dans l'appli, sans IA, section « FINANCES — LE COMPTABLE ET LE CONSEILLER » de `index.html`. Le classeur Finances n'est jamais modifié par ces vues : une ligne trouvée passe par « Placer des lignes » et son aperçu.
+- Tout se calcule dans l'appli, sans IA, section « FINANCES — LE COMPTABLE ET LE CONSEILLER » de `app.js`. Le classeur Finances n'est jamais modifié par ces vues : une ligne trouvée passe par « Placer des lignes » et son aperçu.
 - Tes choix vivent dans les onglets `fin_clotures`, `fin_abos`, `fin_bilans`, `fin_scenarios`, `fin_impots`, `fin_reglages`, compris dans la sauvegarde.
 - Impôts : seuils et taux dans `FC_FISC`, vérifiés le 24 décembre 2026 pour les revenus de 2026. **À revérifier chaque année** ; l'appli l'affiche pour toute autre année.
 - Jarvis : le résumé passe par l'onglet `fin_resume`, écrit par l'appli seulement si l'accès est ouvert. Le serveur (version 3) relit le réglage à chaque question d'argent.
@@ -212,7 +212,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Passe complète : cartes 379, systeme 232, nba 213, cartesgestion 119, conseil 108, coach 106, finances 75, confort 67, japonais 52, jarvis 51, quotidien 48, coeur 45, assistant 41, sante 39, carnets 32, lienweb 29, vivant 28, cartesconseil 25, maj 23, curseur 20, lignesvides 20, financesformat 8, serveur 541. En plus, 52 000 messages et messages du matin ou du soir tirés au hasard sans erreur, et le passage de la version 2 à la 10 rejoué avec les deux codes.
 
 **Publié en v2.14.0** (25/12/2026), serveur inchangé (version 10) : rien à recoller.
-- **Écrire en japonais sans clavier japonais** : `jpSaisie` dans `index.html`. On tape en lettres latines, un espace entre les mots ; les MAJUSCULES donnent des katakana ; un mot souligné en pointillé a plusieurs écritures, un toucher (ou ↓) passe à la suivante. Lexique `JP_DICO`, sans service extérieur. Une réponse en kana vaut une réponse en kanji (`jpMemeSon`).
+- **Écrire en japonais sans clavier japonais** : `jpSaisie` dans `app.js`. On tape en lettres latines, un espace entre les mots ; les MAJUSCULES donnent des katakana ; un mot souligné en pointillé a plusieurs écritures, un toucher (ou ↓) passe à la suivante. Lexique `JP_DICO`, sans service extérieur. Une réponse en kana vaut une réponse en kanji (`jpMemeSon`).
 - **Cours de grammaire N5** depuis zéro : 40 leçons et 8 bilans (`JP_COURS_TXT`), une leçon acquise à 60 %. Le test de niveau et ses signaux se taisent tant que le cours n'est pas fini. L'assistant suit : il lit la phase en cours du plan.
 - **Plan jusqu'au 2 juillet 2028** (`jpPlanCalculer`) : N5, N4, N3 jusqu'à fin février 2028, annales, rodage. L'ancien plan est remplacé une fois, avec annulation. Répétition N4 facultative le 5 décembre 2027.
 - **Raccourcis** : les chiffres se lisent à leur place (clavier français), `N` crée ce que la page attend, `T` une tâche partout, `/` cherche dans la page ou partout, ← → changent de page, Ctrl + Entrée enregistre la fenêtre du dessus. La fiche commence par la page ouverte.
@@ -235,6 +235,14 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Correction : `caPlaceNoter` et `caPlaceRendre`. Chaque section garde sa hauteur, celle qu'on regardait revient au même endroit. Vaut pour toutes les vues, le cochage à la chaîne, « Annuler » et le bouton Retour. Changer de filtre ou de vue : rien n'est gardé.
 - Fermer une fenêtre rend le focus sans faire bouger la page, partout dans l'appli.
 - Épreuves : `tests/cartesgestion.js`, à la souris et au doigt.
+
+**Publié en v2.28.0** (27/12/2026). **Rien à coller : serveur 16.** Moins de chargements, des réponses plus rapides, des images plus légères.
+- **Le code est sorti de `index.html`** : tout le JavaScript vit dans `app.js` (chargé avec `?v=` la version). Le navigateur garde ainsi sa forme compilée. À modifier désormais : `app.js` pour le code, `index.html` pour la page et le style. La version s'écrit dans quatre fichiers (`index.html`, `app.js`, `sw.js`, `version.json`).
+- **Service worker** : la page et le code s'ouvrent depuis l'appareil, sans attendre le réseau ; la nouvelle version arrive par la sonde `version.json`. À l'installation, chaque fichier doit porter la bonne version, sinon l'ancienne continue. Polices, fonds et images survivent aux mises à jour ; les images de cartes sont gardées à part (4 000 au plus).
+- **Ouverture** (`sessionOuvrir`) : l'écran montre la copie de l'appareil, toutes les lectures partent ensemble, plus de voile sauf au tout premier lancement. Les notes et les cartes sont lues d'avance. Le jeton Google reste dans l'onglet (`sessionStorage`) : recharger ne reconnecte plus.
+- **Rien ne se perd à l'ouverture** : une tâche changée avant la première lecture est fusionnée (`tachesFusionner`), une coche attend le journal (`habPret`), le reste passe par la file. Deux écritures du même onglet se suivent (`ecrituresOnglet`). Sans la liste des onglets, l'appli n'écrit aucun en-tête par-dessus.
+- **Images** : fonds et GIF en WebP (sauf `zen1`, plus léger en GIF), 18 fichiers de police au lieu de 42, vignettes de cases en WebP chez TCGdex (`CA_LEGERES`) avec repli sur pokemontcg.io.
+- Épreuve : `tests/vitesse.js`.
 
 **Publié en v2.27.0** (25/12/2026). **Rien à coller : le serveur reste en version 16.** Demandé le 25/12/2026 : une dernière salve sur l'interface.
 - Méthode : les 19 pages photographiées sur PC et sur téléphone avec des données inventées bien remplies, ce qui gêne relevé, corrigé, puis rephotographié.

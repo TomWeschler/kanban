@@ -9,6 +9,7 @@ vérifie ce que le code **doit** faire, pas ce qu'il fait.
 python3 -m http.server 8899 --bind 127.0.0.1 &   # depuis la racine du dépôt
 npm install playwright --no-audit --no-fund       # une fois
 node tests/coeur.js
+node tests/vitesse.js
 node tests/serveur.js
 node tests/jarvis.js
 node tests/quotidien.js
@@ -43,6 +44,7 @@ node tests/financesformat.js
 | Fichier | Sujet |
 |---|---|
 | `coeur.js` | Le cœur : tâches, écriture concurrente, hors ligne, objectifs, ADP, automatismes, signaux, sauvegarde. |
+| `vitesse.js` | L'ouverture : le Board avant la connexion, aucun voile, rien de perdu quand on agit trop tôt, écritures croisées, vignettes, service worker (cache, nouvelle version, publication à moitié arrivée, hors ligne). |
 | `serveur.js` | Le serveur Apps Script (`serveur/Code.gs`), avec Google et Telegram imités : aucune donnée pro ne sort, envois, sauvegarde, assistant, séance guidée, point du dimanche, cartes, photos, messages du matin et du soir, cap, nuits lues par le serveur. |
 | `confort.js` | L'accueil, les cinq espaces du menu, les pages masquées (ADP, Décisions), le mode discret, le focus, les parades, la prévision de fin de mois, Google Health (imité), les raccourcis sur clavier français, l'écran du téléphone. |
 | `epure.js` | L'interface épurée, sur téléphone : seize pages sans rien hors de l'écran ni rangée écrasée, la liste des notes, les menus « ⋯ », les volets des fenêtres de saisie. Et ce qui se lit : étiquettes du Board, tailles et contraste dans les onze thèmes, tâches à côté de la quête sur PC. |
