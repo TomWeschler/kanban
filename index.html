@@ -2079,7 +2079,7 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-tc-act .btn-nav{font-size:0.7rem;padding:0.25rem 0.55rem}
 .ca-vendue-info{font-size:0.8rem;color:var(--text-mid);margin-right:0.5rem;align-self:center}
 #caVenteModal .ca-vente-nom{font-weight:700;font-size:1rem;margin:0.2rem 0 0.6rem}
-#caVentePrix.ko,#caLotPrix.ko{border-color:var(--danger)}
+#caVentePrix.ko{border-color:var(--danger)}
 /* La revue rapide : une carte, en grand, et ce qu'on y règle. */
 .ca-revue-modal{width:min(760px,96vw)}
 .ca-revue-prog{font-family:var(--font-mono);color:var(--text-dim);margin-left:0.5rem}
@@ -2122,7 +2122,7 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-tab-n{overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .ca-tab-img{width:1.9rem;height:2.65rem;flex:none;border-radius:3px;background:var(--surface2);overflow:hidden}
 .ca-tab-img img{width:100%;height:100%;object-fit:cover;display:block}
-.ca-tab-outils{display:flex;justify-content:flex-end;align-items:center;gap:0.9rem;margin-bottom:0.45rem}
+.ca-tab-outils{display:flex;justify-content:flex-end;margin-bottom:0.45rem}
 .ca-switch{position:relative;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.74rem;color:var(--text-mid);cursor:pointer;user-select:none}
 .ca-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .ca-switch-t{flex:none;width:2.1rem;height:1.15rem;border-radius:99px;background:var(--surface3);border:1px solid var(--border2);position:relative;transition:background .15s,border-color .15s}
@@ -4143,23 +4143,6 @@ body,body *{font-family:var(--font-body)}
     </div>
   </div>
 </div>
-<!-- CARTES : le prix d'achat en lot -->
-<div class="modal-bg" id="caLotModal">
-  <div class="modal" style="width:min(420px,94vw)">
-    <div class="modal-hdr">PRIX D'ACHAT EN LOT</div>
-    <button class="modal-close" onclick="caLotFermer()">✕</button>
-    <div class="ca-prix-l" style="grid-template-columns:1fr 1fr">
-      <div class="field"><label for="caLotDe">Les cartes</label><select id="caLotDe" onchange="caLotMaj()"></select></div>
-      <div class="field"><label for="caLotPrix">Prix par carte</label><input type="text" inputmode="decimal" id="caLotPrix" placeholder="—" oninput="caLotMaj()"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();caLotValider();}"></div>
-    </div>
-    <div class="ca-aide" id="caLotAide"></div>
-    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.8rem">
-      <button class="btn-nav out" onclick="caLotFermer()">Annuler</button>
-      <button class="btn-nav" id="caLotOk" onclick="caLotValider()">Changer</button>
-    </div>
-  </div>
-</div>
 <!-- CARTES : une case manquante d'un set -->
 <div class="modal-bg" id="finImpModal">
   <div class="modal modal-flex" style="width:min(900px,96vw)">
@@ -4711,6 +4694,6 @@ body,body *{font-family:var(--font-body)}
 <div id="annonce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="icones.js?i=1"></script>
-<script src="app.js?v=v2.29.0"></script>
+<script src="app.js?v=v2.29.1"></script>
 </body>
 </html>

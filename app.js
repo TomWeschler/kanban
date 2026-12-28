@@ -22,7 +22,7 @@ const MODAL_FERME={
   mdHelpModal:'closeMdHelp', emojiModal:'closeEmojiPicker', histModal:'closeHist',
   doneModal:'closeDoneModal', tabModal:'closeTabEd',
   focusModal:'focusReduire', jvModal:'closeJarvis', cloModal:'closeCloture', fiModal:'closeFiche', jourModal:'jourFermer', cbModal:'closeCorbeille', boModal:'boFermer', exModal:'exFermer', voModal:'jpVoitFin',
-  caModal:'caFermer', caRevueModal:'caRevueFermer', caVenteModal:'caVenteFermer', caLotModal:'caLotFermer'
+  caModal:'caFermer', caRevueModal:'caRevueFermer', caVenteModal:'caVenteFermer'
 };
 let modalPile=[], navPas=0;
 function modalOuvre(id){
@@ -22399,8 +22399,7 @@ function caTableauHtml(l){
   const tri=caTabOrdonner(l); caTabListe=tri; caTabReste=tri.slice(CA_TAB_D);
   const th=CA_TAB_COLS.map(([k,t,f])=>f?`<th class="ca-th-${k}${caTabTri.col===k?' on':''}"><button onclick="caTabTrier('${k}')" title="Trier">${t}${caTabTri.col===k?(caTabTri.dir>0?' ▲':' ▼'):''}</button></th>`
     :`<th class="ca-th-${k}"><span class="ca-th">${t}</span></th>`).join('');
-  const filtre=caOu||caEtatFiltre||caRecherche.trim();
-  return `<div class="ca-tab-outils">${filtre&&l.length>1?`<button class="btn-nav out" onclick="caLotOuvrir()" title="Donner le même prix d'achat à plusieurs cartes affichées">Prix d'achat en lot</button>`:''}<label class="ca-switch" title="Afficher les cartes en grand dans le tableau">
+  return `<div class="ca-tab-outils"><label class="ca-switch" title="Afficher les cartes en grand dans le tableau">
       <input type="checkbox" role="switch" id="caTabGrand" ${caTabGrand?'checked':''} onchange="caTabGrandBascule(this.checked)"><span class="ca-switch-t" aria-hidden="true"></span>Grandes cartes</label></div>
     <div class="ca-tab-wrap${caTabGrand?' ca-tab-grand':''}"><table class="ca-tab"><thead><tr>${th}</tr></thead>
     <tbody>${tri.slice(0,CA_TAB_D).map(c=>caTabLigne(c,memo)).join('')}</tbody>
@@ -22442,44 +22441,6 @@ function caTabTotauxMaj(){
   const l=caTabListe.map(c=>caParId(c.id)).filter(Boolean);
   const pied=document.getElementById('caTabPied'); if(pied)pied.innerHTML=caTabPied(l);
   caChiffresMaj(l);
-}
-// LE PRIX D'ACHAT EN LOT : un classeur acheté d'un coup se paie un prix, pas
-// trois cents. Seulement sur une liste filtrée, et parmi les cartes affichées,
-// celles qui ont tel prix aujourd'hui (le plus courant, proposé d'abord).
-let caLot=null;
-const caLotCle=c=>c.prix==null?'':String(c.prix);
-function caLotOuvrir(){
-  const m=new Map();
-  caTabListe.forEach(x=>{ const c=caParId(x.id); if(!c)return; const k=caLotCle(c); if(!m.has(k))m.set(k,[]); m.get(k).push(c.id); });
-  const g=[...m].sort((a,b)=>b[1].length-a[1].length||a[0]-b[0]); if(!g.length)return;
-  caLot={m};
-  if(g.length>1)m.set('*',g.flatMap(x=>x[1]));
-  document.getElementById('caLotDe').innerHTML=g.map(([k,l])=>`<option value="${k}">${k===''?'sans prix':'à '+caEur(+k)} (${l.length})</option>`).join('')
-    +(g.length>1?`<option value="*">toutes (${m.get('*').length})</option>`:'');
-  const i=document.getElementById('caLotPrix'); i.value=''; i.classList.remove('ko');
-  caLotMaj(); modalOuvre('caLotModal'); setTimeout(()=>i.focus(),40);
-}
-function caLotFermer(){ modalFerme('caLotModal'); caLot=null; }
-function caLotLu(){
-  const v=document.getElementById('caLotPrix').value.trim(), n=v===''?null:nbFr(v,null);
-  return {l:((caLot&&caLot.m.get(document.getElementById('caLotDe').value))||[]).map(caParId).filter(Boolean),n:n!=null&&n>=0?n:null};
-}
-function caLotMaj(){
-  const {l,n}=caLotLu(), s=l.length>1?'s':'';
-  document.getElementById('caLotAide').textContent=`${l.length} carte${s}, ${caEur(caSomme(l))} d'achat en tout`+(n==null?'.':` → ${caEur(n*l.length)}.`);
-  document.getElementById('caLotOk').textContent=`Changer ${l.length} carte${s}`;
-}
-function caLotValider(){
-  const {l,n}=caLotLu(), i=document.getElementById('caLotPrix');
-  i.classList.toggle('ko',n==null); if(n==null){ i.focus(); return; }
-  const avant=new Map(l.filter(c=>c.prix!==n).map(c=>[c.id,c.prix])), ch=[...avant.keys()].map(caParId);
-  caLotFermer(); if(!ch.length)return;
-  const ecrire=x=>{ x.forEach(c=>caTuCache.delete(c.id)); caRedessiner(); };
-  ch.forEach(c=>{ c.prix=n; }); caSauverVite(ch); ecrire(ch);
-  offerUndo(`${ch.length} carte${ch.length>1?'s':''} à ${caEur(n)} d'achat`,async()=>{
-    const x=[...avant.keys()].map(caParId).filter(c=>c&&c.prix===n); x.forEach(c=>{ c.prix=avant.get(c.id); });
-    const ok=await caSauver(x); ecrire(x); if(!ok)toast('ÉCHEC de l\'enregistrement','err');
-  },15000);
 }
 // Entrée / ↓ : même colonne, ligne suivante ; ↑ : précédente.
 function caTabTouche(e){
@@ -27802,7 +27763,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.29.0';
+const APP_VERSION='v2.29.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
