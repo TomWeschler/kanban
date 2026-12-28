@@ -103,7 +103,8 @@ Il faut la version 16. Pour commencer, ou reprendre après une pause, sans tout 
 - **Le plein régime** : toutes les habitudes, tes jours de séance, la cible de calories. Il dit ce qui a été tenu ; sous 40 %,
   il propose une semaine de plus en douceur.
 
-Pour déplacer une habitude d'une étape à l'autre : dans l'appli, la ligne 🌱 en haut du Board. `mise en route`, puis « Tout enlever », remet tout comme avant.
+Pour déplacer une habitude d'une étape à l'autre : dans l'appli, la ligne 🌱 en haut du Board. Pour l'arrêter : « Tout enlever », dans cette fenêtre ou après `mise en route` au bot.
+Tout compte aussitôt, avec tes jours et ta durée de séance habituels ; les congés restent posés.
 
 ## Tenir toute l'année
 

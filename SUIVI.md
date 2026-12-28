@@ -254,6 +254,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
 - **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
 
+**v2.30.1 : « Tout enlever » rend une vraie semaine normale** (28/12/2026), serveur inchangé (version 16). La mise en route retirée, le coach voyait la longue pause et remettait trois semaines allégées. « Tout enlever » avance maintenant le plein régime à aujourd'hui : toutes les habitudes, tous les jours de séance, la cible de calories, et plus de proposition de reprise en douceur. Les congés restent posés. Pareil quand la demande vient du bot, dès que l'appli s'ouvre. Il reste deux séries par exercice aux premières séances après une longue pause.
+
 **v2.30.0 : toutes les promos de 151 dans le set** (28/12/2026). 28 tirages spéciaux ajoutés comme cases vides (370 → 398), serveur inchangé (version 16).
 - Une case par tirage, clé « numéro:tirage » (`CA_VERSIONS`), rangée avec les promos ; sa provenance se lit dans la fenêtre de la case (`CA_TIRAGES`). L'image est celle de la carte normale.
 - La cote vient de la fiche Cardmarket du tirage, sinon rien : jamais le prix de la carte normale. Corrigé au passage : la Mew-ex 205 recevait le prix de sa version en métal (`CA_COTE_ID`).

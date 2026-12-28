@@ -9312,7 +9312,7 @@ Object.assign(JV_OPS,{
     for(const [t,m] of Object.entries(g)){ if(!tnLot){ await TN[t].mettre(...m.values()); continue; } const s=tnLot[t]=tnLot[t]||new Set(); m.forEach((x,id)=>{ const i=TN[t].lignes.findIndex(y=>y.id===id); if(i>=0)TN[t].lignes[i]=x; else TN[t].lignes.push(x); s.add(id); }); }
     return l[0].t==='moments'?'moment noté':l.some(y=>y.t==='lectures')?'lecture notée':l[0].t==='livres'?'livre noté':'question notée'; },
   async petit(o,d){ const la=jvCfg().petit; if(!d.date||la&&la.date>d.date)return ''; await JV_CONFIG.mettre({cle:'petit',valeur:JSON.stringify(d)}); return d.fin||(d.faits||[]).length?'':'petite journée'; },
-  async depart(o,d){ if(((dpDe()||{}).maj||0)>=(d.maj||0))return ''; await JV_CONFIG.mettre({cle:'depart',valeur:JSON.stringify(d)}); return d.fin?'mise en route retirée':'mise en route posée'; },
+  async depart(o,d){ if(((dpDe()||{}).maj||0)>=(d.maj||0))return ''; const la=dpDe(), v=d.fin&&dpEtat(la,td())?{...routeFinie(la),maj:Math.max(Date.now(),d.maj+1)}:d; await JV_CONFIG.mettre({cle:'depart',valeur:JSON.stringify(v)}); return d.fin?'mise en route retirée':'mise en route posée'; },
   async change(o,d){ if(!CO_CHOSES[d.k])return ''; await JV_CONFIG.mettre({cle:'change',valeur:JSON.stringify({de:d.de,k:d.k,texte:d.texte||''})}); return 'résolution prise'; }});
 async function tnLotFin(){ const l=tnLot; tnLot=null; if(!l)return; for(const [t,s] of Object.entries(l)){ const x=TN[t].lignes.filter(y=>s.has(y.id)); if(x.length&&!await TN[t].mettre(...x))throw new Error(t+' non enregistré'); } if(l.livres||l.lectures)tnSuite(true); }
 // Défaire une ligne du bot : l'opération a gardé ce qu'elle remplaçait.
@@ -9377,7 +9377,7 @@ function routeUtile(){ const dep=dpDe(), c=jvCfg().cap; if(dpVrai(dep)&&jvEcart(
   // Les pas se cochent seuls, d'après la montre : ils ne disent pas qu'on a repris.
   const seules=new Set(habits.filter(habPas).map(h=>String(h.id)));
   return habLogLu&&JV_CONFIG.lu&&rtHab().filter(h=>h.frequency==='daily').length>5&&!habitsLog.some(l=>jvEcart(l.date,td())<14&&!seules.has(String(l.habit_id))); }
-function routeLigne(){ const dep=dpDe(), auj=td(), e=dpEtat(dep,auj); if(!e){ if(dpVrai(dep)&&auj===dep.plein){ const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue); return ['🚀 Plein régime',n.length?`aujourd'hui s'ajoute${n.length>1?'nt':''} ${rtNoms(n)}`:'tout est en place']; } return routeUtile()?['🌱 Reprendre en douceur ?','tes habitudes reviennent petit à petit']:null; }
+function routeLigne(){ const dep=dpDe(), auj=td(), e=dpEtat(dep,auj); if(!e){ if(dpVrai(dep)&&auj===dep.plein&&!dep.ote){ const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue); return ['🚀 Plein régime',n.length?`aujourd'hui s'ajoute${n.length>1?'nt':''} ${rtNoms(n)}`:'tout est en place']; } return routeUtile()?['🌱 Reprendre en douceur ?','tes habitudes reviennent petit à petit']:null; }
   if(e.phase==='avant')return [`🌱 On part ${rtJour(dep.du)}`,`rien d'ici là, plein régime ${rtJour(dep.plein)}`]; const n=dpNeuves(dep,rtHab(),auj).filter(habPrevue), m=dpMarches(dep).find(j=>j>auj), s=dpNeuves(dep,rtHab(),m);
   return [`🌱 Mise en route, jour ${e.jour} sur ${e.n}`,n.length?`aujourd'hui, ${rtNoms(n)}`:s.length?`${rtJour(m)}, ${rtNoms(s)}`:'']; }
 function routeRendre(){ const b=document.getElementById('bdRoute'), el=document.getElementById('tdRoute'), l=discretOn?null:routeLigne(), h=l?`<b>${tdEsc(l[0])}</b>${l[1]?` <span>${tdEsc(l[1])}</span>`:''}`:''; b.hidden=!l; b.innerHTML=h; if(todayView!=='jour'||petiteDe()||!l&&!routeAttend()){ el.innerHTML=''; return; } const n=routeAttend();
@@ -9401,7 +9401,10 @@ function routeDessiner(){ const m=dpMarches(rt), hab=rtHab(), p=coPret()?coProfi
   document.getElementById('rtOter').textContent=rt.la?'Tout enlever':'Pas besoin'; document.getElementById('rtOk').textContent=rt.la?'Enregistrer':'C\'est parti'; }
 async function routePoser(d,dit){ modalFerme('rtModal'); const q=jvRegler({depart:{...d,maj:Date.now()}}); render(); renderCurrentPage(); updateHStats(); toast(dit,'ok'); await q; }
 function routeGarder(){ const {la,maj,...d}=rt; return routePoser(d,`🌱 ${d.du>td()?`On part ${rtJour(d.du)}`:'C\'est noté'}, plein régime ${rtJour(d.plein)}`); }
-function routeOter(){ return routePoser(rt.la?{fin:true}:{non:td()},rt.la?'Mise en route retirée : tout compte dès maintenant':'D\'accord, rien ne change'); }
+// Tout enlever, c'est le plein régime dès aujourd'hui : toutes les habitudes, tes jours et ta durée de séance. Sans ces dates,
+// le coach verrait une longue pause et remettrait trois semaines allégées. Les congés restent : ils ne disent rien du rythme.
+const routeFinie=d=>{ const {la,maj,...dep}=d, auj=td(), h={}; Object.entries(dep.h||{}).forEach(([i,j])=>{ h[i]=j>auj?auj:j; }); return {...dep,du:dep.du>auj?auj:dep.du,plein:auj,h,ote:true}; };
+function routeOter(){ return routePoser(rt.la?routeFinie(rt):{non:td()},rt.la?'Mise en route retirée : tout compte dès maintenant':'D\'accord, rien ne change'); }
 
 // ── La lecture ──
 function lectureNoter(r){ const z=liLignes(r,LIVRES.lignes,tnId); if(!z){ toast('Quel livre ? Ajoute-le d\'abord','info'); switchPage('culture'); return null; } if(!z.l.length){ toast('Tu en étais déjà là','info'); return null; } const p=tnPoser(z.l), x=z.x&&LIVRES.trouver(z.x.id); autoHabitudes();
@@ -27807,7 +27810,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.30.0';
+const APP_VERSION='v2.30.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
