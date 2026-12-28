@@ -4937,8 +4937,12 @@ async function ensureNotesSheet(){
 }
 
 async function loadNotes(){ return uneFois('notes',loadNotesLire); }
+// Une note écrite ou jetée pendant une relecture : la réponse, partie avant, ne la connaît pas encore. Ici fait foi.
+const noteEcrites=new Map();
+async function noteEcrire(id,f){ noteEcrites.set(id,Infinity); try{ return await f(); }finally{ noteEcrites.set(id,Date.now()); } }
 async function loadNotesLire(){
   if(!accessToken)return;
+  const debut=Date.now();
   await ensureNotesSheet();
   const sid=cfg.spreadsheetId;
   const r=await authFetch(`https://sheets.googleapis.com/v4/spreadsheets/${sid}/values/notes!A:O`,{headers:{}})
@@ -4956,6 +4960,7 @@ async function loadNotesLire(){
     gy:x[11]===''||x[11]==null?null:parseFloat(x[11])
   }));
   const map={}; parsed.forEach(n=>{map[n.id]=n;});          // la derniere ligne gagne
+  noteEcrites.forEach((le,id)=>{ if(le<debut){ noteEcrites.delete(id); return; } const ici=noteById(id); if(ici)map[id]=ici; else delete map[id]; });
   notes=Object.values(map).filter(n=>n.status!==NOTE_DELETED);
   noteIndexInvalidate();
   notesLoaded=true; notesLoadedAt=Date.now();
@@ -4978,7 +4983,7 @@ async function noteUpsert(n){
   const i=notes.findIndex(x=>x.id===n.id);
   if(i>=0)notes[i]=n;else notes.push(n);
   cacheSet('notes',notes);
-  const ok=await sheetUpsertByKey('notes',n.id,noteToRow(n));
+  const ok=await noteEcrire(n.id,()=>sheetUpsertByKey('notes',n.id,noteToRow(n)));
   // LA RÉFÉRENCE ANTI-CONFLIT AVANCE AVEC NOS PROPRES ÉCRITURES.
   // `noteBase` retient l'état de la note à son ouverture, pour repérer une
   // modification venue d'ailleurs. Mais quand c'est NOUS qui écrivons — un
@@ -4996,7 +5001,7 @@ async function noteDeleteById(id){
   notes=notes.filter(n=>n.id!==id);
   noteIndexInvalidate();
   cacheSet('notes',notes);
-  return sheetUpsertByKey('notes',id,[id,'','','','','','FALSE',NOTE_DELETED,'','','','','','','']);
+  return noteEcrire(id,()=>sheetUpsertByKey('notes',id,[id,'','','','','','FALSE',NOTE_DELETED,'','','','','','','']));
 }
 const noteById=id=>notes.find(n=>n.id===id)||null;
 const noteByTitle=t=>noteIndex().byTitle[String(t||'').trim().toLowerCase()]||null;
@@ -5698,7 +5703,7 @@ async function restoreHist(key){
 // pourquoi ils ressortaient.
 const LS_NOTE_ORDER='kanban_notes_order';
 let noteOrder=localStorage.getItem(LS_NOTE_ORDER)||'alpha';
-const NOTE_ORDERS=[['alpha','A→Z'],['updated','Modifiées'],['created','Créées']];
+const NOTE_ORDERS=[['alpha','Ordre','Les dates dans l\'ordre, le reste de A à Z. Glisse une note entre deux autres pour choisir sa place'],['updated','Modifiées','Les dernières modifiées d\'abord'],['created','Créées','Les dernières créées d\'abord']];
 
 function noteSearchHits(q){
   const n=q.trim().toLowerCase();
@@ -5853,7 +5858,7 @@ async function renderBrain(){
   else { try{ await refreshNotesIfStale(); }catch(e){} }
   const choisie=!!noteById(noteCurId);
   if(!choisie){
-    const first=notes.slice().sort(noteSort)[0];
+    const first=noteFreres('')[0];
     noteCurId=first?first.id:null;
     // Sélectionner une note sans poser sa référence anti-conflit laissait celle
     // de la PRÉCÉDENTE : la première frappe comparait alors la feuille à un
@@ -5866,14 +5871,56 @@ async function renderBrain(){
   if(!choisie)noteListe(true);             // personne n'a demandé cette note-là : d'abord la liste
   updateHStats();
 }
+// « 8 Août 2026 » passe avant « 11 Novembre 2026 », « Journal 2026-08-08 » avant « 2026-08-31 lun » : un mois et une date
+// se rangent dans le temps, un nombre par sa valeur. Le reste, de A à Z.
+const NOTE_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const NOTE_COLL=new Intl.Collator('fr',{numeric:true}), noteCles=new Map();
+function noteCle(titre){ let c=noteCles.get(titre); if(c!=null)return c;
+  const t=jvPlat(titre).trim().replace(/^journal\s+(?=\d{4}-\d\d)/,''), m=/^(?:(\d{1,2})(?:er)?[\s.-]+)?([a-z]+)(?:\s+(\d{4}))?$/.exec(t), i=m?NOTE_MOIS.indexOf(m[2]):-1;
+  c=i<0?t:`${m[3]||'0000'}-${String(i+1).padStart(2,'0')}-${String(m[1]||0).padStart(2,'0')}`; if(noteCles.size>3000)noteCles.clear(); noteCles.set(titre,c); return c; }
+const noteAZ=(a,b)=>NOTE_COLL.compare(noteCle(a.title),noteCle(b.title))||NOTE_COLL.compare(a.title,b.title);
 // Les epinglees restent en tete quel que soit le tri choisi.
 const noteSort=(a,b)=>{
   const p=(b.pinned?1:0)-(a.pinned?1:0);
   if(p)return p;
-  if(noteOrder==='updated')return String(b.updated_at||'').localeCompare(String(a.updated_at||''))||a.title.localeCompare(b.title,'fr');
-  if(noteOrder==='created')return String(b.created_at||'').localeCompare(String(a.created_at||''))||a.title.localeCompare(b.title,'fr');
-  return a.title.localeCompare(b.title,'fr');
+  if(noteOrder==='updated')return String(b.updated_at||'').localeCompare(String(a.updated_at||''))||noteAZ(a,b);
+  if(noteOrder==='created')return String(b.created_at||'').localeCompare(String(a.created_at||''))||noteAZ(a,b);
+  return noteAZ(a,b);
 };
+// L'ordre choisi à la main, dossier par dossier : la liste de ses notes, gardée avec les réglages, donc la même partout.
+// Un dossier sans liste se range seul ; dans un dossier rangé à la main, une nouvelle note arrive à la fin.
+const NOTE_RACINE='racine';
+let noteOrdLu={v:null,o:{}};
+function noteOrdres(){ const v=(JV_CONFIG.trouver('notes_ordre')||{}).valeur||''; if(noteOrdLu.v!==v)noteOrdLu={v,o:jvJson(v,{})}; return noteOrdLu.o; }
+const noteDossier=n=>n.parent_id&&noteById(n.parent_id)?n.parent_id:'';
+function noteTrier(l,pid){ const o=noteOrder==='alpha'&&noteOrdres()[pid||NOTE_RACINE]; if(!o)return l.sort(noteSort);
+  const r=new Map(o.map((id,i)=>[id,i])), g=n=>r.has(n.id)?r.get(n.id):1e9; return l.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||g(a)-g(b)||noteSort(a,b)); }
+const noteFreres=pid=>noteTrier(notes.filter(n=>noteDossier(n)===(pid||'')),pid);
+async function noteOrdrePoser(pid,l){ const o={...noteOrdres()}; if(l)o[pid||NOTE_RACINE]=l; else delete o[pid||NOTE_RACINE]; return JV_CONFIG.mettre({cle:'notes_ordre',valeur:JSON.stringify(o)}); }
+// Poser une note dans un dossier, juste avant une autre (ou à la fin).
+async function notePlacer(id,pid,avant,muet){
+  const n=noteById(id); if(!n)return; pid=pid||''; const de=n.parent_id||'', cle=pid||NOTE_RACINE, la=noteOrdres()[cle]||null;
+  const freres=noteFreres(pid).map(x=>x.id), l=freres.filter(x=>x!==id), i=avant?l.indexOf(avant):-1; l.splice(i<0?l.length:i,0,id);
+  if(noteDossier(n)===pid&&l.join()===freres.join())return;
+  const dep=noteDossier(n)!==pid; n.parent_id=pid; if(pid)noteCollapsed.delete(pid);
+  const p=noteOrdrePoser(pid,l); renderNoteTree();
+  const ok=dep?await noteUpsert(n):true, ok2=await p;
+  const retour=async()=>{ n.parent_id=de; const q=noteOrdrePoser(pid,la); renderNoteTree(); if(dep)await noteUpsert(n); await q; };
+  if(!ok||!ok2){ toast('ÉCHEC du déplacement','err'); return retour(); }
+  if(!muet)offerUndo('Note déplacée',retour); }
+// Au doigt, glisser ne marche pas bien : une fenêtre pour choisir le dossier et la place.
+function noteRanger(){ const n=noteById(noteCurId); if(!n)return; if(noteOrder!=='alpha')setNoteOrder('alpha'); noteRangerRendre(); modalOuvre('rangerModal'); }
+function noteRangerRendre(){ const n=noteById(noteCurId), el=document.getElementById('rangerCorps'); if(!n)return modalFerme('rangerModal');
+  const pid=noteDossier(n), l=noteFreres(pid), i=l.indexOf(n), sien=noteSubtree(n.id), opts=[], peut=k=>l[k]&&!!l[k].pinned===!!n.pinned;
+  (function suite(p,d){ noteFreres(p).forEach(x=>{ if(sien.has(x.id))return; opts.push(`<option value="${x.id}"${x.id===pid?' selected':''}>${'\u00a0\u00a0\u00a0'.repeat(d)}${x.icon||'📄'} ${tdEsc(x.title)}</option>`); suite(x.id,d+1); }); })('',0);
+  el.innerHTML=`<div class="field"><label for="nrDans">Dans</label><select id="nrDans" onchange="noteRangerDans(this.value)"><option value="">Tout en haut, sans dossier</option>${opts.join('')}</select></div>
+    <div class="nr-ls">${l.map(x=>`<div class="nr-l${x===n?' ici':''}"><span>${x.icon||'📄'}</span><span>${tdEsc(x.title)}</span>${x.pinned?'<span class="sb-pin">★</span>':''}</div>`).join('')}</div>
+    <div class="clo-h"><button class="clo-b" onclick="noteRangerPas(-1)"${peut(i-1)?'':' disabled'}>↑ Monter</button><button class="clo-b" onclick="noteRangerPas(1)"${peut(i+1)?'':' disabled'}>↓ Descendre</button>${noteOrdres()[pid||NOTE_RACINE]?'<button class="lien" onclick="noteRangerAuto()">Remettre ce dossier en ordre automatique</button>':''}</div>`;
+  const ici=el.querySelector('.ici'); if(ici)ici.scrollIntoView({block:'nearest'}); }
+function noteRangerPas(d){ const n=noteById(noteCurId), pid=noteDossier(n), l=noteFreres(pid), i=l.indexOf(n), apres=l[d<0?i-1:i+2]; notePlacer(n.id,pid,apres?apres.id:null,true); noteRangerRendre(); }
+function noteRangerAuto(){ const pid=noteDossier(noteById(noteCurId)); noteOrdrePoser(pid,null); renderNoteTree(); noteRangerRendre(); }
+async function noteRangerDans(pid){ const n=noteById(noteCurId), de=n.parent_id; n.parent_id=pid; if(pid)noteCollapsed.delete(pid); renderNoteTree(); noteRangerRendre();
+  if(!await noteUpsert(n)){ n.parent_id=de; renderNoteTree(); noteRangerRendre(); toast('ÉCHEC du déplacement','err'); } }
 
 function noteMatches(n){
   const q=noteSearch.trim().toLowerCase();
@@ -5888,8 +5935,8 @@ function renderNoteTree(){
   document.getElementById('sbTags').innerHTML=allNoteTags().slice(0,24).map(([t,c])=>
     `<button class="sb-tag${noteTag===t?' active':''}" onclick="setNoteTag('${t.replace(/'/g,"\\'")}')">#${tdEsc(t)} ${c}</button>`).join('')
 ;
-  document.getElementById('sbOrder').innerHTML=NOTE_ORDERS.map(([v,l])=>
-    `<button class="sb-ord${noteOrder===v?' active':''}" onclick="setNoteOrder('${v}')">${l}</button>`).join('');
+  document.getElementById('sbOrder').innerHTML=NOTE_ORDERS.map(([v,l,d])=>
+    `<button class="sb-ord${noteOrder===v?' active':''}" onclick="setNoteOrder('${v}')" title="${d}">${l}</button>`).join('');
   if(!notes.length){ el.innerHTML='<div class="sb-none" style="padding:0.6rem">Aucune note. Crée la première avec « + NOTE ».</div>'; return; }
   // une recherche affiche des resultats classes avec extraits, pas un arbre elague
   if(noteSearch.trim()){ renderSearchResults(el); return; }
@@ -5903,8 +5950,8 @@ function renderNoteTree(){
     while(cur&&cur.parent_id&&g++<64){ const p=noteById(cur.parent_id); if(!p)break; keep.add(p.id); cur=p; }
   });
   const ids=new Set(notes.map(n=>n.id));
-  const kids=pid=>notes.filter(n=>n.parent_id===pid&&(!filtering||keep.has(n.id))).sort(noteSort);
-  const roots=notes.filter(n=>(!n.parent_id||!ids.has(n.parent_id))&&(!filtering||keep.has(n.id))).sort(noteSort);
+  const kids=pid=>noteTrier(notes.filter(n=>n.parent_id===pid&&(!filtering||keep.has(n.id))),pid);
+  const roots=noteTrier(notes.filter(n=>(!n.parent_id||!ids.has(n.parent_id))&&(!filtering||keep.has(n.id))),'');
   const node=n=>{
     const ch=kids(n.id);
     const open=!noteCollapsed.has(n.id)||filtering;
@@ -5912,7 +5959,7 @@ function renderNoteTree(){
     return `<div class="sb-node">
       <div class="sb-row${n.id===noteCurId?' sel':''}${filtering&&!hit.has(n.id)?' dimmed':''}" onclick="openNote('${n.id}')"
            draggable="true" ondragstart="noteDragStart(event,'${n.id}')" ondragover="noteDragOver(event,'${n.id}')"
-           ondragleave="this.classList.remove('drop')" ondrop="noteDrop(event,'${n.id}')">
+           ondragleave="this.classList.remove('drop','drop-av','drop-ap')" ondrop="noteDrop(event,'${n.id}')">
         ${caret}<span class="sb-ico">${n.icon||'📄'}</span>
         <span class="sb-name">${tdEsc(n.title)}</span>
         ${n.pinned?'<span class="sb-pin">★</span>':''}
@@ -5955,11 +6002,12 @@ function renderNoteMain(){
     <div class="sb-bar">
       <button class="sb-btn sb-retour" onclick="noteListe(true)">‹ Toutes les notes</button>
       <button class="sb-btn sb-icone" onclick="pickNoteIcon()" title="Changer l'icône">${n.icon||'📄'}</button>
-      <input class="sb-title" id="sbTitle" value="${tdEsc(n.title)}" oninput="onNoteTitle(this.value)" placeholder="Titre de la note">
+      <input class="sb-title" id="sbTitle" value="${tdEsc(n.title)}" oninput="onNoteTitle(this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();setNoteMode('edit');}" placeholder="Titre de la note">
       <button class="sb-btn on" onclick="setNoteMode('${noteMode==='read'?'edit':'read'}')">${noteMode==='read'?'✎ Écrire':'✓ Lire'}</button>
       <button class="sb-btn${n.pinned?' on':''}" onclick="toggleNotePin()" title="Épingler" aria-label="Épingler">★</button>
       <details class="menu-p"><summary class="sb-btn" title="Joindre, historique, supprimer…" aria-label="Autres gestes">⋯</summary><div>
         <button class="btn-nav out" onclick="newNote('${n.id}')">+ Note enfant</button>
+        <button class="btn-nav out" onclick="noteRanger()">↕ Ranger : dossier et place</button>
         <button class="btn-nav out" onclick="modOuvrir(true)">▤ Compléter avec un modèle</button>
         <button class="btn-nav out" onclick="pickAttachment()">📎 Joindre une image, un fichier</button>
         <button class="btn-nav out" onclick="openHist()">↶ Versions antérieures</button>
@@ -6157,10 +6205,10 @@ async function refreshNotesIfStale(force){
   // ne jamais relire par-dessus une saisie non encore enregistree
   if(notePending)return false;
   if(!force&&Date.now()-notesLoadedAt<NOTES_STALE)return false;
-  const cur=noteCurId, dirty=noteDirtySince;
+  const dirty=noteDirtySince;
   notesLoaded=false;
   await loadNotes();
-  noteCurId=cur&&noteById(cur)?cur:noteCurId;
+  // La note ouverte ne se remet pas « comme avant » : on a pu en créer ou en ouvrir une autre pendant la lecture.
   noteDirtySince=dirty;
   return true;
 }
@@ -6873,6 +6921,12 @@ ${RITUEL_SOIR}
 ## Au fil du jour
 `;
 }
+// Une note qu'on vient de créer s'ouvre prête à écrire, le curseur sur la première case vide ; les suivantes, en lecture.
+let noteNee='';
+async function noteOuvrirCreee(faire){ if(!notesLoaded)await loadNotes(); noteNee=''; const n=await faire();
+  if(n.id!==noteNee){ openNote(n.id); renderNoteTree(); return n; }
+  noteNee=''; noteMode='edit'; openNote(n.id); renderNoteTree(); const t=document.getElementById('sbEdit'), i=String(n.content||'').indexOf('- [ ] ');
+  if(t){ t.focus({preventScroll:true}); if(i>=0)t.setSelectionRange(i+6,i+6); t.scrollTop=0; } return n; }
 async function dailyNote(){
   const t=dailyTitle();
   let n=noteByTitle(t);
@@ -6885,7 +6939,7 @@ async function dailyNote(){
     cacheSet('notes',notes); await noteUpsert(ancien);
     return ancien;
   }
-  n={id:'n'+uid(),title:t,content:dailyTemplate(),tags:'',parent_id:'',icon:'📆',
+  n={id:noteNee='n'+uid(),title:t,content:dailyTemplate(),tags:'',parent_id:'',icon:'📆',
      pinned:false,status:'active',created_at:td(),updated_at:td(),gx:null,gy:null};
   notes.push(n); noteIndexInvalidate(); cacheSet('notes',notes);
   await noteUpsert(n);
@@ -6904,9 +6958,7 @@ async function captureToDaily(txt){
 }
 async function openDailyNote(){
   if(curPage!=='brain')switchPage('brain');
-  const n=await dailyNote();
-  openNote(n.id);
-  renderNoteTree();
+  return noteOuvrirCreee(dailyNote);
 }
 
 // ── Revue hebdomadaire ────────────────────────────────────────────────────
@@ -7020,7 +7072,7 @@ async function weeklyNote(d){
   let n=noteByTitle(t);
   if(n)return n;                       // jamais deux fois, jamais écrasée
   await objCharger(); n=noteByTitle(t); if(n)return n;   // deux appuis pendant la lecture : une seule note
-  n={id:'n'+uid(),title:t,content:weeklyTemplate(d),tags:'',parent_id:'',icon:'🗓',
+  n={id:noteNee='n'+uid(),title:t,content:weeklyTemplate(d),tags:'',parent_id:'',icon:'🗓',
      pinned:false,status:'active',created_at:td(),updated_at:td(),gx:null,gy:null};
   notes.push(n); noteIndexInvalidate(); cacheSet('notes',notes);
   await noteUpsert(n);
@@ -7028,9 +7080,7 @@ async function weeklyNote(d){
 }
 async function openWeeklyNote(){
   if(curPage!=='brain')switchPage('brain');
-  const n=await weeklyNote();
-  openNote(n.id);
-  renderNoteTree();
+  return noteOuvrirCreee(()=>weeklyNote());
 }
 
 // ── Revue mensuelle ───────────────────────────────────────────────────────
@@ -7190,7 +7240,7 @@ async function monthlyNote(){
   const t=monthlyTitle();
   let n=noteByTitle(t);
   if(n)return n;
-  n={id:'n'+uid(),title:t,content:monthlyTemplate(),tags:'',parent_id:'',icon:'🗒',
+  n={id:noteNee='n'+uid(),title:t,content:monthlyTemplate(),tags:'',parent_id:'',icon:'🗒',
      pinned:false,status:'active',created_at:td(),updated_at:td(),gx:null,gy:null};
   notes.push(n); noteIndexInvalidate(); cacheSet('notes',notes);
   await noteUpsert(n);
@@ -7199,9 +7249,7 @@ async function monthlyNote(){
 async function openMonthlyNote(){
   if(curPage!=='brain')switchPage('brain');
   await moisCharger();            // les faits d'abord, la note ensuite
-  const n=await monthlyNote();
-  openNote(n.id);
-  renderNoteTree();
+  return noteOuvrirCreee(monthlyNote);
 }
 
 // ── Les modèles de notes ──────────────────────────────────────────────────
@@ -7329,14 +7377,14 @@ async function bilanOuvrir(quoi){
   if(curPage!=='brain')switchPage('brain');
   await objCharger();
   const p=bilanPeriode(quoi);
-  let n=noteByTitle(p.titre);
+  return noteOuvrirCreee(async()=>{ let n=noteByTitle(p.titre);
   if(!n){                              // jamais deux fois, jamais écrasé
-    n={id:'n'+uid(),title:p.titre,content:quoi==='an'?bilanAnnee(p):bilanTrimestre(p),tags:'',parent_id:'',icon:quoi==='an'?'🎆':'🧭',
+    n={id:noteNee='n'+uid(),title:p.titre,content:quoi==='an'?bilanAnnee(p):bilanTrimestre(p),tags:'',parent_id:'',icon:quoi==='an'?'🎆':'🧭',
        pinned:false,status:'active',created_at:td(),updated_at:td(),gx:null,gy:null};
     notes.push(n); noteIndexInvalidate(); cacheSet('notes',notes);
     await noteUpsert(n);
   }
-  openNote(n.id); renderNoteTree();
+  return n; });
 }
 
 // [identifiant, icône, nom, à quoi il sert, mots-clés, ce qu'il fait ou ce qu'il contient]
@@ -7674,7 +7722,7 @@ function toggleNoteCheck(nth){
   noteQueueSave();
   renderNoteBody();
 }
-// Glisser une note sur une autre la rattache
+// Glisser une note au milieu d'une autre la met dedans ; sur un bord, elle se pose avant ou après.
 let noteDragId=null;
 const noteSubtree=id=>{
   const out=new Set(); if(!id)return out;
@@ -7686,12 +7734,17 @@ const noteSubtree=id=>{
 function noteDragStart(e,id){ noteDragId=id; e.dataTransfer.effectAllowed='move'; e.stopPropagation(); }
 function noteDragOver(e,id){
   if(!noteDragId||noteSubtree(noteDragId).has(id))return;   // sinon : cycle
-  e.preventDefault(); e.currentTarget.classList.add('drop');
+  e.preventDefault(); const c=e.currentTarget.classList; c.remove('drop','drop-av','drop-ap'); c.add(noteBord(e,id));
 }
+// Sous un dossier ouvert, le bord bas est déjà l'intérieur. Un tri par date ne se bouscule pas à la main.
+function noteBord(e,id){ if(noteOrder!=='alpha')return 'drop'; const r=e.currentTarget.getBoundingClientRect(), y=(e.clientY-r.top)/r.height;
+  return y<0.3?'drop-av':y>0.7&&(noteCollapsed.has(id)||!notes.some(n=>n.parent_id===id))?'drop-ap':'drop'; }
 async function noteDrop(e,id){
-  e.preventDefault(); e.stopPropagation(); e.currentTarget.classList.remove('drop');
+  e.preventDefault(); e.stopPropagation(); const bord=noteBord(e,id); e.currentTarget.classList.remove('drop','drop-av','drop-ap');
   const src=noteById(noteDragId); noteDragId=null;
-  if(!src||src.id===id||src.parent_id===id)return;
+  if(!src||noteSubtree(src.id).has(id))return;
+  if(bord!=='drop'){ const pid=noteDossier(noteById(id)), l=noteFreres(pid).filter(n=>n!==src), x=l[l.findIndex(n=>n.id===id)+(bord==='drop-ap'?1:0)]; return notePlacer(src.id,pid,x?x.id:null); }
+  if(src.parent_id===id)return;
   const prev=src.parent_id;
   src.parent_id=id; noteCollapsed.delete(id);
   renderNoteTree();
@@ -8668,10 +8721,10 @@ async function jvSync(premier){
   if(!accessToken||!navigator.onLine||jvEnCours)return false;
   jvEnCours=true;
   try{
-    const jv=['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes','jarvis_carnets','jarvis_chat'], t=await sheetTitres(jv), la=jv.filter(n=>t.includes(n)), ecr=crCours||writeQueue.length?-1:crEcrit;
+    const jv=['jarvis_config','jarvis_etat','jarvis_ops','jarvis_demandes','jarvis_carnets','jarvis_chat'], t=await sheetTitres(jv), la=jv.filter(n=>t.includes(n)), ecr=crCours||writeQueue.length?-1:crEcrit, epC=JV_CONFIG.enCours||writeQueue.length?-1:JV_CONFIG.ep;
     jvDerniere=Date.now(); if(!la.length)return false; if(lectureBase)await lectureBase;
     const r=await sheetBatchGet(la.map(n=>n+(n==='jarvis_demandes'?'!A:I':/^jarvis_c(?:arnets|hat)$/.test(n)?'!A:H':'!A:G'))), de=n=>r[la.indexOf(n)]||[];
-    if(la.includes('jarvis_config'))JV_CONFIG.lire(de('jarvis_config'));
+    if(la.includes('jarvis_config')&&epC===JV_CONFIG.ep){ const o=JSON.stringify(noteOrdres()); JV_CONFIG.lire(de('jarvis_config')); if(curPage==='brain'&&o!==JSON.stringify(noteOrdres()))renderNoteTree(); }
     if(la.includes('jarvis_carnets')&&ecr===crEcrit){ const av=JSON.stringify(JV_CARNET.lignes); JV_CARNET.lire(de('jarvis_carnets')); if(av!==JSON.stringify(JV_CARNET.lignes))crRedessiner(); }
     jvEtat={}; de('jarvis_etat').slice(1).forEach(x=>{ jvEtat[String(x[0])]=jvJson(x[1],null); }); cacheSet('jarvis_etat',jvEtat);
     if(la.includes('jarvis_chat'))chatLire(de('jarvis_chat'));
@@ -27823,7 +27876,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.31.1';
+const APP_VERSION='v2.32.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

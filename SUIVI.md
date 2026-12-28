@@ -254,6 +254,12 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
 - **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
 
+**v2.32.0 : l'ordre des notes, et des pages qui défilent** (28/12/2026), serveur inchangé (version 16). `tests/notes.js` : 26 sur 26.
+- L'ordre automatique suit le temps (« 8 Août 2026 » avant « 11 Novembre 2026 », « Journal 2026-08-08 » avant « 2026-08-31 lun ») et la valeur des nombres. Le chiffre devant le mois n'est plus utile.
+- Glisser une note sur le bord d'une autre la pose avant ou après ; au milieu, dedans. Au téléphone : ⋯ → Ranger. L'ordre choisi est gardé dans `jarvis_config`, clé `notes_ordre`, une liste par dossier.
+- Une note créée (y compris note du jour, revues et bilans) s'ouvre en édition. Corrigé : une relecture du classeur au même moment ramenait à la note précédente, ou perdait de vue la nouvelle.
+- Corrigé : Jarvis, Culture, Papiers, Proches et Décisions ne défilaient pas. `tests/epure.js` le vérifie pour toute page en fiche.
+
 **v2.31.1 : ordre du menu Jour, et mode discret jamais retenu** (28/12/2026), serveur inchangé (version 16). Jour : Board, Jarvis, Aujourd'hui, Habitudes. Le mode discret (touche D) n'est plus gardé d'une ouverture à l'autre ; tant qu'il est allumé, une mise à jour ne recharge pas la page.
 
 **v2.31.0 : semaine à la maison, et mon prix qui prend la cote** (28/12/2026), serveur inchangé (version 16).

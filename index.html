@@ -375,7 +375,8 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 .sb-row{display:flex;align-items:center;gap:0.3rem;padding:0.28rem 0.4rem;border-radius:4px;cursor:pointer;font-size:0.76rem;line-height:1.2}
 .sb-row:hover{background:var(--surface2)}
 .sb-row.sel{background:var(--accent-dim);color:var(--text)}
-.sb-row.drop{outline:1px dashed var(--accent)}
+.sb-row.drop{outline:1px dashed var(--accent)}.sb-row.drop-av{box-shadow:0 -2px 0 var(--accent)}.sb-row.drop-ap{box-shadow:0 2px 0 var(--accent)}
+.nr-l{display:flex;align-items:center;gap:0.5rem;padding:0.45rem 0.6rem;font-size:0.82rem;border-bottom:1px solid var(--border);color:var(--text-mid)}.nr-l.ici{background:var(--accent-dim);color:var(--text);font-weight:600}.nr-l span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nr-ls+.clo-h .clo-b:disabled{opacity:0.4;cursor:default}.nr-ls{max-height:44vh;overflow-y:auto;margin:0.7rem 0}
 .sb-caret{width:0.85rem;flex-shrink:0;color:var(--text-dim);font-size:max(0.55rem,var(--tx));text-align:center}
 .sb-ico{flex-shrink:0}
 .sb-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -510,6 +511,8 @@ header{flex-shrink:0;height:56px;background:var(--bg);backdrop-filter:blur(24px)
 @media (max-width:700px){.rv-grid{grid-template-columns:1fr}.rv-wrap{padding:0.9rem 0.7rem 4rem}}
 /* ── Vue Aujourd'hui ── */
 #pagetoday{overflow-y:auto;flex-direction:column}
+/* Les pages en fiche n'ont pas de liste qui défile à l'intérieur : c'est la page entière. */
+#pagejarvis,#pageculture,#pagepapiers,#pageproches,#pagedecisions{overflow-y:auto}
 .td-wrap{position:relative;z-index:1;padding:1.25rem 1.5rem 3rem}
 .td-hdr button{background:none;border:0;padding:0.4rem 0;margin:-0.4rem 0;min-height:1.7rem;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}.td-hdr{font-family:'Space Mono',var(--sys-mono);font-size:0.7rem;letter-spacing:0.18em;color:var(--accent);margin-bottom:1rem}
 .td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start}
@@ -4569,6 +4572,14 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 
+<div class="modal-bg" id="rangerModal">
+  <div class="modal" style="width:min(480px,94vw)">
+    <div class="modal-hdr">RANGER LA NOTE</div>
+    <button class="modal-close" onclick="modalFerme('rangerModal')">✕</button>
+    <div id="rangerCorps"></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="histModal">
   <div class="modal" style="width:min(640px,94vw)">
     <div class="modal-hdr" id="histTitle">HISTORIQUE</div>
@@ -4696,6 +4707,6 @@ body,body *{font-family:var(--font-body)}
 <div id="annonce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="icones.js?i=1"></script>
-<script src="app.js?v=v2.31.1"></script>
+<script src="app.js?v=v2.32.0"></script>
 </body>
 </html>

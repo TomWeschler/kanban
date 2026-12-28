@@ -29,6 +29,9 @@ await p.evaluate(async([auj])=>{ window.sysFenetre=()=>{}; window.sysRapportAuto
   finComptes=[['Compte','INIT',auj.slice(0,4)],['Compte Courant','1500',''],['Livret A','2000','']]; finDepenses=[['Date','Description','Montant','Type','Compte','Mois'],...[...Array(40)].map((_,i)=>[fr(auj),'Ligne '+i,'-10','Courses','Compte Courant',''])]; finLoaded=true; window.loadFinancesData=async()=>{};
   cryptoLoaded=true; cryptoTrades=['ADA','SOL','ADA'].map((s,i)=>({idx:i,date:auj+' 10:00:00',dateClose:auj+' 18:00:00',symbol:s,action:'',price:10+i,colD:4,colF:5,net:i?3:-2,pct:i?2:-1,invested:0,colM:0,posFinale:null})); cryptoTradesAll=cryptoTrades.slice(); window.loadCryptoData=async()=>{}; },[jour(0)]);
 
+console.log('=== 0. CHAQUE PAGE EN FICHE DÉFILE ===');
+{ const l=await p.evaluate(async()=>{ const r=[]; for(const P of document.querySelectorAll('.page:has(>.fi-wrap)')){ switchPage(P.id.slice(4)); await new Promise(f=>setTimeout(f,150)); const z=document.createElement('div'); z.style.height='3000px'; P.firstElementChild.append(z); P.scrollTop=1e6; const b=z.getBoundingClientRect().bottom, h=P.getBoundingClientRect().bottom; r.push([P.id,P.scrollTop>1000&&b<=h+1]); z.remove(); P.scrollTop=0; } return r; });
+  chk('Jarvis, Culture, Papiers, Proches : le bas de la page s\'atteint',l.length>=5&&l.every(x=>x[1]),l); }
 console.log('=== 1. PAGE PAR PAGE, SUR TÉLÉPHONE ===');
 for(const g of ['board','today','habits','jarvis','seance','sport','objectifs','metrics','papiers','proches','finances','crypto','cartes','nba','brain','jp']){
   await p.evaluate(g=>switchPage(g),g); await attendre(450);
