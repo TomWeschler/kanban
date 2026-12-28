@@ -24324,8 +24324,8 @@ const FIN_MILESTONES = [
   { label:'1M€',   val:1_000_000,icon:'👑' },
 ];
 // Les mois écoulés d'une année : jusqu'à aujourd'hui pour l'année en cours,
-// douze pour une année passée (au moins un, pour ne pas diviser par zéro).
-const finMoisEcoules=annee=>{ const now=new Date(), deb=new Date(annee,0,1), fin=annee<now.getFullYear()?new Date(annee+1,0,1):now;
+// douze pour une autre (au moins un, pour ne pas diviser par zéro).
+const finMoisEcoules=annee=>{ const now=new Date(), deb=new Date(annee,0,1), fin=annee!==now.getFullYear()?new Date(annee+1,0,1):now;
   return Math.max(1,(fin-deb)/(1000*60*60*24*30.44)); };
 let finComptes = [], finDepenses = [], finLoaded = false;
 
@@ -25149,13 +25149,13 @@ function parseComptes(annee=finAnneeCourante()) {
 }
 // L'année d'une transaction : celle de sa colonne « Mois », à défaut sa date.
 function finAnneeDe(d){ const m=/^(\d{2})\s/.exec(d.mois||''); return m?2000+parseInt(m[1],10):parseInt(String(d.date).slice(0,4),10)||0; }
-// Les années à montrer : celles des colonnes et des transactions, jusqu'à
-// l'année en cours (incluse, même vide).
+// Les années à montrer : l'année en cours, celles des transactions passées, et
+// toutes celles que le fichier a préparées (une colonne ou un onglet), même à venir.
 function finAnnees(){
-  const cur=finAnneeCourante(), l=new Set([cur]);
+  const cur=finAnneeCourante(), l=new Set([cur,...Object.keys(finOnglets).map(Number)]);
   if(finComptes.length)Object.keys(finColonnes().ans).forEach(a=>l.add(+a));
-  parseDepenses().forEach(d=>{ const a=finAnneeDe(d); if(a)l.add(a); });
-  return [...l].filter(a=>a>=2000&&a<=cur).sort((a,b)=>a-b);
+  parseDepenses().forEach(d=>{ const a=finAnneeDe(d); if(a&&a<=cur)l.add(a); });
+  return [...l].filter(a=>a>=2000).sort((a,b)=>a-b);
 }
 function finChoisirAnnee(a){ finAnnee=a; renderFinancesPage(); }
 // ── PLACER DES LIGNES ─────────────────────────────────────────────────────
@@ -25514,7 +25514,7 @@ async function renderFinancesPage() {
   const enCours=finAnnee===finAnneeCourante();
   document.getElementById('finAnnees').innerHTML=`<div class="fin-tete"><div class="ca-vues fin-annees${annees.length<2?' seule':''}" role="tablist" aria-label="Année">${annees.map(a=>
     `<button class="ca-vue${a===finAnnee?' on':''}" role="tab" aria-selected="${a===finAnnee}" onclick="finChoisirAnnee(${a})">${a}</button>`).join('')}</div>
-    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 Placer des lignes</button><button class="crp-btn fin-imp-btn" onclick="reloadFinancesData()" title="Relire le classeur Finances" aria-label="Rafraîchir">↻</button></div>`;
+    <button class="crp-btn fin-imp-btn" onclick="finImpOuvrir()" title="Coller les lignes de compta préparées par le skill, et les placer à leur date dans le fichier">📥 Placer<span class="fin-imp-l"> des lignes</span></button><button class="crp-btn fin-imp-btn" onclick="reloadFinancesData()" title="Relire le classeur Finances" aria-label="Rafraîchir">↻</button></div>`;
   // Ni Crypto ni Winamax au tableau de bord : leurs comptes, ni les
   // mouvements passés par eux. Les cartes Pokémon, elles, sont un actif.
   const comptes  = parseComptes(finAnnee).filter(c=>!FIN_EXCLUS.test(c.name));
@@ -25523,6 +25523,9 @@ async function renderFinancesPage() {
 
   renderFinBanner(comptes, depenses);
   renderFinPrevision(enCours);
+  // Une année à venir où rien n'est noté : son point de départ suffit, pas une page de zéros.
+  if(finAnnee>finAnneeCourante()&&!depenses.length){ ['finCharts','finPatri','finMilestone','finTable'].forEach(id=>{ document.getElementById(id).innerHTML=''; });
+    document.getElementById('finAccounts').innerHTML=`<div class="clo-p">Rien n'est encore noté pour ${finAnnee}. Les lignes que tu places à une date de ${finAnnee} arriveront ici.</div>`; return; }
   renderFinAccounts(comptes, depenses);
   renderFinCharts(comptes, depenses);
   // Le plan vers le million regarde devant : il n'a de sens que sur l'année en cours.
@@ -25623,7 +25626,7 @@ function renderFinBanner(comptes, depenses) {
   const deltaPct = totalInitial > 0 ? deltaEur / totalInitial * 100 : 0;
 
   const now = new Date();
-  const annee = finComptesInfo.annee, enCours = annee===now.getFullYear();
+  const annee = finComptesInfo.annee, enCours = annee===now.getFullYear(), futur = annee>now.getFullYear();
   const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   // If current month has no data, fall back to the most recent month present
   // Dépenses = negative amounts only
@@ -25653,12 +25656,12 @@ function renderFinBanner(comptes, depenses) {
   document.getElementById('finBanner').innerHTML = `
     <div class="fin-banner">
       <div class="fin-kpi">
-        <div class="fin-kpi-lbl">${enCours?'Patrimoine Total':'Patrimoine fin '+annee}</div>
+        <div class="fin-kpi-lbl">${enCours?'Patrimoine Total':`Patrimoine ${futur?'prévu ':''}fin ${annee}`}</div>
         <div class="fin-kpi-val" style="color:var(--accent)">${fmtEur(totalCurrent,false)}</div>
-        <div class="fin-kpi-sub">Début ${annee} : ${fmtEur(totalInitial,false)}${finComptesInfo.manque?` · <span style="color:var(--warn)" title="Ajoute une colonne « ${annee} » dans l'onglet Comptes du classeur Finances">pas encore de colonne ${annee}</span>`:''}</div>
+        <div class="fin-kpi-sub">Début ${annee}${futur?', à ce jour':''} : ${fmtEur(totalInitial,false)}${finComptesInfo.manque?` · <span style="color:var(--warn)" title="Ajoute une colonne « ${annee} » dans l'onglet Comptes du classeur Finances">pas encore de colonne ${annee}</span>`:''}</div>
       </div>
       <div class="fin-kpi">
-        <div class="fin-kpi-lbl">Plus-value ${annee}</div>
+        <div class="fin-kpi-lbl">${futur?'Écart prévu':'Plus-value'} ${annee}</div>
         <div class="fin-kpi-val" style="color:${deltaEur>=0?'var(--green)':'var(--danger)'}">${fmtEur(deltaEur)}</div>
         <div class="fin-kpi-sub">${deltaEur>=0?'+':''}${pc1(deltaPct)} · moy. ${fmtEur(mthSavings)}/mois</div>
       </div>
@@ -25667,7 +25670,7 @@ function renderFinBanner(comptes, depenses) {
         <div class="fin-kpi-val" style="color:var(--warn)">${fmtEur(totalMonthDep,false)}</div>
         <div class="fin-kpi-sub">${monthDeps.length} opération${monthDeps.length>1?'s':''}${shownMonth!==thisMonth?' · (dernier mois avec données)':''}</div>
       </div>`:`<div class="fin-kpi">
-        <div class="fin-kpi-lbl">Dépenses ${annee}</div>
+        <div class="fin-kpi-lbl">Dépenses ${futur?'prévues ':''}${annee}</div>
         <div class="fin-kpi-val" style="color:var(--warn)">${fmtEur(totalYearDep,false)}</div>
         <div class="fin-kpi-sub">${yearDeps.length} opération${yearDeps.length>1?'s':''} · moy. ${fmtEur(totalYearDep/12,false)}/mois</div>
       </div>`}
@@ -25775,7 +25778,7 @@ function renderFinCharts(comptes, depenses) {
     ${kpi('Plus gros poste',cats.length?tdEsc(cats[0][0]):'—',cats.length?`${finEur0(cats[0][1])} · ${Math.round(cats[0][1]/(B.dep||1)*100)} % des dépenses`:'aucune dépense')}
   </div>`;
   // Le mois par mois : de janvier au mois en cours (ou à décembre).
-  const der=annee<finAnneeCourante()?12:Math.max(new Date().getMonth()+1,...Object.keys(B.mois).filter(k=>k.startsWith(String(annee))).map(k=>+k.slice(5,7)),1);
+  const der=annee!==finAnneeCourante()?12:Math.max(new Date().getMonth()+1,...Object.keys(B.mois).filter(k=>k.startsWith(String(annee))).map(k=>+k.slice(5,7)),1);
   const lignesMois=[]; for(let m=1;m<=der;m++){ const k=`${annee}-${String(m).padStart(2,'0')}`; lignesMois.push([k,m,B.mois[k]||{rent:0,dep:0,n:0}]); }
   const maxDep=Math.max(1,...lignesMois.map(x=>x[2].dep));
   const moisHtml=`<table class="fin-mois"><thead><tr><th>Mois</th><th>Rentrées</th><th>Dépenses</th><th>Solde</th><th>Épargne</th></tr></thead><tbody>${lignesMois.map(([k,m,x])=>{
@@ -26627,7 +26630,7 @@ function fcAlertes(){ const m=finMoisMoins(td().slice(0,7),1);
 function fcTete(){
   const a=finLoaded?fcAlertes():{};
   document.getElementById('finVues').innerHTML=`<div class="co-ong fc-ong" role="tablist" aria-label="Vues des finances">${FC_VUES.filter(([k])=>k==='tableau'||FC_HTML[k]).map(([k,l])=>`<button role="tab" aria-selected="${k===fcVue}" class="${k===fcVue?'on':''}" onclick="fcAller('${k}')">${l}${a[k]?`<i class="fc-p">${a[k]}</i>`:''}</button>`).join('')}</div>`;
-  document.querySelectorAll('#pagefinances>[data-fv]').forEach(s=>{ s.hidden=(s.dataset.fv==='tableau')!==(fcVue==='tableau'); }); }
+  document.querySelectorAll('#pagefinances [data-fv]').forEach(s=>{ s.hidden=(s.dataset.fv==='tableau')!==(fcVue==='tableau'); }); }
 function fcAller(v){ fcVue=v; curPage==='finances'?renderFinancesPage():switchPage('finances'); const e=document.getElementById('pagefinances'); if(e)e.scrollTop=0; }
 function fcRendre(){
   fcTete(); fcPhotoDire(); const el=document.getElementById('fcPage'); if(fcVue==='tableau'){ el.innerHTML=''; return; }
@@ -27876,7 +27879,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.32.0';
+const APP_VERSION='v2.32.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

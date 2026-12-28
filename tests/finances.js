@@ -71,6 +71,19 @@ console.log('=== 1. DÉCEMBRE 2026 ===');
   chk('Le plan vers le million sur l\'année en cours',o.plan===true);
   errs.push(...e); await ctx.close(); }
 
+console.log('=== 1 BIS. DÉCEMBRE 2026, LE FICHIER A DÉJÀ 2027 ET 2028 ===');
+{ const {p,errs:e,ctx}=await ouvrir(b,'2026-12-28T10:00:00+01:00',COMPTES27.map((r,i)=>[...r,i?'':'2028'])), net=x=>x.replace(/[\u202f\u00a0]/g,' ');
+  let o=await lire(p); chk('Les années préparées dans le fichier se choisissent, l\'année en cours par défaut',o.onglets==='2026*,2027,2028',o.onglets);
+  const place=()=>p.evaluate(()=>{ const r=s=>document.querySelector(s).getBoundingClientRect(), v=r('#finVues'), a=r('#finAnnees'), c=[...document.querySelectorAll('.fin-account')]; return {ligne:Math.abs((v.top+v.bottom)/2-(a.top+a.bottom)/2)<3,sous:r('#finBanner').top-Math.max(v.bottom,a.bottom),vide:Math.min(...c.map(x=>x.getBoundingClientRect().bottom-x.lastElementChild.getBoundingClientRect().bottom)),large:document.documentElement.scrollWidth<=innerWidth,coupe:document.querySelector('.fc-ong').scrollWidth-document.querySelector('.fc-ong').clientWidth}; });
+  await p.setViewportSize({width:1900,height:900}); await p.waitForTimeout(100); let q=await place(); chk('Onglets et années sur la même ligne, rien de vide dessous',q.ligne&&q.sous<24&&q.large,q); chk('...et les comptes ne s\'étirent plus à la hauteur de l\'image',q.vide<24,q);
+  await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(100); q=await place(); chk('Au téléphone, rien ne déborde et aucun onglet n\'est coupé',q.large&&q.sous<24&&q.coupe<=1,q); await p.setViewportSize({width:1300,height:900});
+  await choisir(p,2027); o=await p.evaluate(()=>({k:[...document.querySelectorAll('#finBanner .fin-kpi')].map(k=>k.innerText.replace(/\s+/g,' ').trim()),l:document.querySelectorAll('#finTable tbody tr').length,mois:document.querySelectorAll('.fin-mois tbody tr').length,plan:document.getElementById('finMilestone').innerHTML}));
+  chk('2027, vu de 2026 : ce qui est prévu, à partir du patrimoine d\'aujourd\'hui',/prévu fin 2027 18 461 € Début 2027, à ce jour : 15 161 €/i.test(net(o.k[0]))&&/Dépenses prévues 2027 900 €/i.test(net(o.k[2]))&&/moy\. 75 €\/mois/.test(net(o.k[2])),o.k); chk('...ses lignes, ses douze mois, sans le plan vers le million',o.l===2&&o.mois===12&&!o.plan,o);
+  await p.evaluate(()=>finChoisirAnnee(2028)); await p.waitForTimeout(200); o=await p.evaluate(()=>({t:document.getElementById('finAccounts').innerText,vide:['finCharts','finPatri','finTable','finMilestone'].every(i=>!document.getElementById(i).innerHTML),k:document.querySelector('#finBanner .fin-kpi').innerText.replace(/\s+/g,' ')}));
+  chk('2028, sans aucune ligne : une phrase, pas une page de zéros, et le départ compte 2027',/Rien n'est encore noté pour 2028/.test(o.t)&&o.vide&&/18 461 €/.test(net(o.k)),o);
+  await p.evaluate(()=>finChoisirAnnee(2026)); await p.waitForTimeout(200); o=await lire(p); chk('...et 2026 revient entière',/^Patrimoine Total = 15 161 €/.test(net(o.kpis[0]))&&o.plan===true&&/Pokemon/.test(o.transactions),o.kpis[0]);
+  errs.push(...e); await ctx.close(); }
+
 console.log('=== 2. JANVIER 2027, SANS COLONNE 2027 ===');
 { const {p,errs:e,ctx}=await ouvrir(b,'2027-01-28T10:00:00+01:00',COMPTES26);
   const o=await lire(p);

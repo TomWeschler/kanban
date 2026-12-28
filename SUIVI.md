@@ -254,6 +254,10 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
 - **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
 
+**v2.32.1 : Finances, le choix des années et la place perdue** (28/12/2026), serveur inchangé (version 16). `tests/finances.js` : 84 sur 84.
+- Les années préparées dans le fichier (une colonne de « Comptes » ou un onglet) se choisissent, même à venir : « Patrimoine prévu », « Dépenses prévues ». Une année à venir sans aucune ligne n'affiche qu'une phrase.
+- Années, onglets et boutons sur une seule ligne (deux au téléphone). Les comptes prennent toute la largeur et ne s'étirent plus à la hauteur de l'image.
+
 **v2.32.0 : l'ordre des notes, et des pages qui défilent** (28/12/2026), serveur inchangé (version 16). `tests/notes.js` : 26 sur 26.
 - L'ordre automatique suit le temps (« 8 Août 2026 » avant « 11 Novembre 2026 », « Journal 2026-08-08 » avant « 2026-08-31 lun ») et la valeur des nombres. Le chiffre devant le mois n'est plus utile.
 - Glisser une note sur le bord d'une autre la pose avant ou après ; au milieu, dedans. Au téléphone : ⋯ → Ranger. L'ordre choisi est gardé dans `jarvis_config`, clé `notes_ordre`, une liste par dossier.
