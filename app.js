@@ -362,9 +362,8 @@ let selImp = 3, selCat = 'Finance';
 // L'accueil, c'est le Board. Pour montrer l'écran à quelqu'un, le mode
 // discret (touche D) ne laisse que le Board et Aujourd'hui.
 let dragSrcId = null, charts = {}, curPage = 'board';
-const LS_DISCRET='kanban_discret', DISCRET_PAGES=['board','today','adp'];
-let discretOn=localStorage.getItem(LS_DISCRET)===td();
-document.documentElement.classList.toggle('discret',discretOn);
+const DISCRET_PAGES=['board','today','adp'];
+let discretLe='', discretOn=false;          // jamais retenu : l'appli s'ouvre toujours en entier
 const discretCache=t=>discretOn&&(t.project||PROJ_FIN)===PROJ_FIN;
 const tachesOuvertes=()=>allTasks.filter(t=>!t.completed_at&&!discretCache(t));
 let gisLoaded = false, tokenClient = null, silentAuthFailed = false;
@@ -5752,7 +5751,7 @@ function setNoteOrder(o){
 // Une quinzaine de pages, rangées par moment de la vie plutôt qu'en vrac. Chaque
 // espace rouvre la dernière page qu'on y a consultée, sauf Sport, qui s'ouvre
 // toujours sur la séance du jour. Pro, en dernier, n'a plus de page au menu.
-const ESPACES=[['jour','Jour',[['board','Board'],['today',"Aujourd'hui"],['habits','Habitudes'],['jarvis','Jarvis'],['review','Revue']]],
+const ESPACES=[['jour','Jour',[['board','Board'],['jarvis','Jarvis'],['today',"Aujourd'hui"],['habits','Habitudes'],['review','Revue']]],
   ['forme','Sport',[['seance','Séance'],['sport','Coach']]],
   ['perso','Perso',[['objectifs','Objectifs'],['metrics','Mesures'],['papiers','Papiers'],['proches','Proches']]],
   ['argent','Argent',[['bourse','Bourse'],['finances','Finances'],['crypto','Cryptobot'],['cartes','Cartes'],['nba','NBA']]],
@@ -9044,19 +9043,20 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden)chatPuce(
 // MODE DISCRET — l'écran qu'on peut montrer
 // ════════════════════════════════════════════════════
 // Il ne reste que le Board et Aujourd'hui, sans les tâches « Perso », les
-// habitudes, le sport, les montants ni les signaux. Il tient jusqu'au soir : un
-// oubli ne cache pas les tâches du lendemain.
+// habitudes, le sport, les montants ni les signaux. Il n'est retenu nulle part :
+// rouvrir l'appli l'éteint, minuit aussi. Tant qu'il est allumé, aucune mise à
+// jour ne recharge la page, elle montrerait tout.
 function discretAppliquer(){
-  discretOn=localStorage.getItem(LS_DISCRET)===td();
+  discretOn=discretLe===td();
   document.documentElement.classList.toggle('discret',discretOn);
   if(discretOn&&document.getElementById('chat'))chatFermer();
   const b=document.getElementById('discretTxt'); if(b)b.textContent=discretOn?'🙈 Quitter le mode discret':'🙈 Mode discret';
 }
 function discretBasculer(){
-  try{ discretOn?localStorage.removeItem(LS_DISCRET):localStorage.setItem(LS_DISCRET,td()); }catch(e){}
+  discretLe=discretOn?'':td();
   discretAppliquer(); refreshActive(); render();
   switchPage(discretOn&&!DISCRET_PAGES.includes(curPage)?'board':curPage);
-  toast(discretOn?'Mode discret jusqu\'à ce soir — D pour en sortir':'Mode discret quitté','info');
+  toast(discretOn?'Mode discret : D pour en sortir, ou rouvre l\'appli':'Mode discret quitté','info');
 }
 
 // ════════════════════════════════════════════════════
@@ -27823,11 +27823,12 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.31.0';
+const APP_VERSION='v2.31.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
 async function swCheck(force){
+  if(discretOn)return;
   if(!force&&Date.now()-swLastCheck<60000)return;
   swLastCheck=Date.now();
   try{
@@ -27849,7 +27850,7 @@ async function swCheck(force){
 }
 // Une saisie ne doit jamais être coupée par un rechargement — mais l'attendre
 // SANS FIN revient à ne jamais se mettre à jour. Deux minutes, puis on le dit.
-const swOccupe=()=>!!(document.querySelector('.modal-bg.open')
+const swOccupe=()=>!!(discretOn||document.querySelector('.modal-bg.open')
   ||(typeof notePending!=='undefined'&&notePending)
   ||(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.type!=='checkbox'&&document.activeElement.value)
   ||(document.getElementById('voiceOverlay')||{classList:{contains:()=>false}}).classList.contains('open'));

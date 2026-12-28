@@ -36,6 +36,7 @@ await charger(); await attendre(600); const propre=()=>p.evaluate(()=>document.q
 
 // 1. Les espaces
 const onglets=()=>p.evaluate(()=>[...document.querySelectorAll('.nav-tab')].filter(x=>x.offsetParent).map(x=>x.textContent+(x.classList.contains('active')?'*':'')).join(' ')), sous=()=>vis('#subTabs');
+chk('Jour : Board, Jarvis, Aujourd\'hui, Habitudes',await p.evaluate(()=>espPages(ESPACES[0]).map(x=>x[1]).join())==="Board,Jarvis,Aujourd'hui,Habitudes");
 chk('cinq espaces',await onglets()==='JOUR* SPORT PERSO ARGENT SAVOIR',await onglets());
 const toutes=await p.evaluate(()=>{ const l=ESPACES.flatMap(e=>e[2].map(x=>x[0])); return {l,uniques:new Set(l).size===l.length,pages:[...document.querySelectorAll('.page')].map(x=>x.id.slice(4)).filter(x=>!l.includes(x)),nav:NAV_G.every(x=>l.includes(x[1]))&&new Set(NAV_G.map(x=>x[0])).size===NAV_G.length,pal:PAGES.every(x=>l.includes(x[0]))}; });
 chk('chaque page a sa place, une seule fois',toutes.uniques&&!toutes.pages.length&&toutes.nav&&toutes.pal,toutes);
@@ -63,8 +64,9 @@ let tx=await p.evaluate(()=>document.body.innerText); // Un week-end ou un jour 
 chk('ni tâche perso, ni habitude, ni montant à l\'écran',/Préparer le comité|1 tâche du travail attend/i.test(tx)&&!/médecin|Impôts personnels|Lire|CAGNOTTE/i.test(tx),tx.slice(0,400));
 await p.evaluate(()=>setTodayView('semaine')); await attendre(200); chk('la vue semaine non plus ne montre rien de privé',await p.evaluate(()=>!!document.getElementById('tdTasks')&&!/Lire|médecin/.test(document.getElementById('pagetoday').innerText))); await p.evaluate(()=>setTodayView('jour'));
 await p.evaluate(()=>switchPage('finances')); chk('une page privée ne s\'ouvre pas',await p.evaluate(()=>curPage)==='today'); chk('la palette non plus ne la montre pas',await p.evaluate(()=>!cmdSearch('médecin').length&&!cmdSearch('finances').length&&!cmdSearch('impots').length&&cmdSearch('comite').length===1));
+chk('une mise à jour attend qu\'il soit quitté',await p.evaluate(()=>swOccupe())); chk('minuit l\'éteint',await p.evaluate(()=>{ const j=discretLe; discretLe='2020-01-01'; discretAppliquer(); const r=!discretOn&&!document.documentElement.classList.contains('discret'); discretLe=j; discretAppliquer(); return r&&discretOn; }));
 const avant=JSON.stringify(F('tasks')); await p.evaluate(()=>saveToSheets()); chk('enregistrer en mode discret ne perd rien',F('tasks').slice(1).filter(l=>l[0]).length===3,F('tasks').length+' '+avant.length);
-await ouvrir(); chk('il tient après un rechargement',await p.evaluate(()=>discretOn&&document.documentElement.classList.contains('discret'))); await p.evaluate(()=>localStorage.setItem(LS_DISCRET,'2020-01-01')); await ouvrir(); chk('...mais pas le lendemain',!(await p.evaluate(()=>discretOn))); await charger(); await attendre(500); await propre(); chk('et tout revient',/médecin/.test(await vis('#tdTasks')));
+await ouvrir(); chk('rouvrir l\'appli l\'éteint',await p.evaluate(()=>!discretOn&&!document.documentElement.classList.contains('discret'))); await charger(); await attendre(500); await propre(); chk('et tout revient',/médecin/.test(await vis('#tdTasks')));
 
 // 3. Le focus
 await p.evaluate(()=>openFocus(1)); await attendre(150); chk('le minuteur part de vingt-cinq minutes',/^2[45]:\d\d$/.test(await vis('#focusLu')),await vis('#focusLu')); await p.click('#focusCorps input[type=checkbox]'); await attendre(1100); chk('les sous-tâches se cochent là',JSON.parse(F('tasks').find(l=>l[0]==='1')[10])[0].d===true);

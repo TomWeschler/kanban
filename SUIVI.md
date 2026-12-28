@@ -254,6 +254,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
 - **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
 
+**v2.31.1 : ordre du menu Jour, et mode discret jamais retenu** (28/12/2026), serveur inchangé (version 16). Jour : Board, Jarvis, Aujourd'hui, Habitudes. Le mode discret (touche D) n'est plus gardé d'une ouverture à l'autre ; tant qu'il est allumé, une mise à jour ne recharge pas la page.
+
 **v2.31.0 : semaine à la maison, et mon prix qui prend la cote** (28/12/2026), serveur inchangé (version 16).
 - Coach, Semaine : « 🏠 Semaine à la maison » refait les séances d'ici dimanche sans la salle, une par jour prévu, avec Annuler. Une séance déjà notée ne bouge pas. Si le profil est réglé sur la maison, le bouton propose l'inverse.
 - Cartes, Tableau : sur une liste filtrée, « Mon prix = la cote (n) » remplit le prix des cartes NM ou MT qui ont une cote et pas encore de prix. Un prix déjà écrit ne bouge pas, et le bouton disparaît une fois servi.
