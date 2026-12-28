@@ -717,6 +717,33 @@ chk('Tableau : l\'interrupteur « Grandes cartes », éteint par défaut (petite
 chk('...allumé, les cartes grandissent (environ 3 fois) sans refaire le tableau',g17.grand[0]>=g17.petit[0]*2.5&&g17.grand[1]>=g17.petit[1]*2.5&&g17.meme===true,JSON.stringify(g17));
 chk('...l\'appareil s\'en souvient ; éteint, elles redeviennent petites',g17.memo==='oui'&&g17.garde===true&&g17.retour.join()===g17.petit.join()&&g17.memo2==='non',JSON.stringify(g17));
 
+console.log("=== 18. LE PRIX D'ACHAT EN LOT ===");
+const g18=await p.evaluate(async()=>{
+  const out={}, $=id=>document.getElementById(id), sauve=cartes, onglets=ONGLETS;
+  const c=(id,prix,tags,x)=>({id,nom:id,url:'',prix,vente:null,cote:0.1,tags,image:'',drive_id:'',ref:'',ordre:1,etat:'',created_at:'2026-10-01',updated_at:'2026-10-01',langue:'fr',case:'',condition:'',commentaire:'',statut:'',...x});
+  cartes=[...Array(150)].map((_,i)=>c('lot'+i,2,['Classeur'])).concat([c('chere',50,['Classeur','En attente']),c('sans',null,['Classeur']),c('ailleurs',2,['Autre'])]);
+  ONGLETS={cartes:[CA_HEADER.slice()].concat(cartes.map(caRow)),cartes_prix:[CA_HIST_HEADER.slice()]}; ECRITURES.length=0; ANNUL.length=0;
+  const bouton=()=>[...document.querySelectorAll('.ca-tab-outils button')].find(b=>/en lot/.test(b.textContent)), prix=id=>caParId(id).prix, feuille=id=>(ONGLETS.cartes.find(r=>r[0]===id)||[])[CA_HEADER.indexOf('prix')];
+  caGroupe='tableau'; caRecherche=''; caOu=''; caEtatFiltre=''; renderCartes(); await attendre(150); out.sansFiltre=!bouton();
+  caOu='Classeur'; caRedessiner(); await attendre(100); bouton().click(); await attendre(80);
+  out.choix=[...$('caLotDe').options].map(o=>o.textContent.replace(/\s/g,' ')).join('|'); out.defaut=$('caLotDe').value;
+  $('caLotPrix').value='abc'; caLotValider(); out.refus=$('caLotModal').classList.contains('open')&&$('caLotPrix').classList.contains('ko')&&prix('lot0')===2;
+  $('caLotPrix').value='0,3'; $('caLotPrix').dispatchEvent(new Event('input')); out.aide=$('caLotAide').textContent.replace(/\s/g,' '); out.ok=$('caLotOk').textContent;
+  ECRITURES.length=0; $('caLotOk').click(); await attendre(150);
+  out.apres=[cartes.filter(x=>x.prix===0.3).length,prix('chere'),prix('sans'),prix('ailleurs')].join('|'); out.feuille=[feuille('lot149'),feuille('chere'),feuille('ailleurs')].join('|');
+  out.ecritures=ECRITURES.filter(e=>e[0]==='cartes').map(e=>e[1]).join(); out.revu=caRevuLe('lot0'); out.ligne=document.querySelector('.ca-tab tr[data-k="lot0"] [data-f="prix"]')?.value; out.ferme=!$('caLotModal').classList.contains('open');
+  await ANNUL[ANNUL.length-1].fn(); await attendre(50); out.annule=[cartes.filter(x=>x.prix===2).length,feuille('lot149')].join('|');
+  cartes=sauve; ONGLETS=onglets; caOu=''; caGroupe='etiquette'; renderCartes(); await attendre(50);
+  return out;
+});
+chk("Prix d'achat en lot : proposé seulement sur une liste filtrée",g18.sansFiltre===true,JSON.stringify(g18));
+chk('...par prix actuel, le plus courant d\'abord',/^à 2 € \(150\)\|/.test(g18.choix)&&/sans prix \(1\)/.test(g18.choix)&&/toutes \(152\)$/.test(g18.choix)&&g18.defaut==='2',g18.choix);
+chk('...un prix illisible est refusé, rien ne change',g18.refus===true,JSON.stringify(g18));
+chk('...le nombre de cartes et les totaux sont dits avant',/^150 cartes, 300.* → 45/.test(g18.aide)&&g18.ok==='Changer 150 cartes',g18.aide+' / '+g18.ok);
+chk('...seules ces cartes changent, à l\'écran et dans le classeur, en une écriture',g18.apres==='150|50||2'&&g18.feuille==='0.3|50|2'&&g18.ecritures==='150'&&g18.ligne==='0,3'&&g18.ferme,JSON.stringify(g18));
+chk('...sans passer pour une revue de mon prix de vente',g18.revu==='',g18.revu);
+chk('...et Annuler remet les anciens prix',g18.annule==='151|2',g18.annule);
+
 // ── Rester au même endroit ────────────────────────────────────────────────
 // Ajouter une carte loin dans les sets renvoyait en haut de la page : les sets
 // hors de l'écran reprenaient leur hauteur supposée. Au doigt et à la souris,
