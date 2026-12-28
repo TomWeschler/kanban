@@ -85,7 +85,7 @@ Refusé, à ne pas reproposer : un budget lissé au mois ou à la semaine. Les r
 - [x] La culture générale : une leçon de cinq minutes par jour, des questions qui reviennent
 - [x] La petite journée (trois gestes), et le silence (une seule question après trois jours)
 - [x] La mise en route : départ en douceur le 28 décembre, plein régime le 4 janvier au retour des congés (v2.26, serveur 16)
-- [ ] Un seul collage de `Code.gs`, à la fin : la version 16 (la 15 n'a jamais été collée)
+- [x] Un seul collage de `Code.gs`, à la fin : la version 16 (la 15 n'a jamais été collée)
 
 Règles du lot : tout écart est noté sans reproche ; un signe de trouble alimentaire renvoie vers un médecin et une ligne d'écoute, rien d'autre. Les quatre onglets (`moments`, `livres`, `lectures`, `revisions`) appartiennent à l'appli ; le serveur passe par l'opération `tenir`.
 
@@ -253,6 +253,11 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
 - **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
+
+**v2.30.0 : toutes les promos de 151 dans le set** (28/12/2026). 28 tirages spéciaux ajoutés comme cases vides (370 → 398), serveur inchangé (version 16).
+- Une case par tirage, clé « numéro:tirage » (`CA_VERSIONS`), rangée avec les promos ; sa provenance se lit dans la fenêtre de la case (`CA_TIRAGES`). L'image est celle de la carte normale.
+- La cote vient de la fiche Cardmarket du tirage, sinon rien : jamais le prix de la carte normale. Corrigé au passage : la Mew-ex 205 recevait le prix de sa version en métal (`CA_COTE_ID`).
+- Sources : TCGdex et le catalogue TCGplayer. Beaucoup de ces tirages ne sont attestés qu'en anglais. Écartée faute de preuve : une Alakazam-ex géante.
 
 **v2.29.0 puis v2.29.1 : prix d'achat changé en lot, bouton retiré** (28/12/2026). Un bouton du Tableau des cartes a servi une fois à corriger le prix d'achat d'un classeur entier. Vérifié dans le classeur : toutes les cartes visées ont changé, et seulement leur prix. Bouton, fenêtre et épreuves retirés à la demande de Tom ; le code est dans l'historique (17a4fae) s'il resservait.
 

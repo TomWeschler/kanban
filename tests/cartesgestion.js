@@ -542,7 +542,7 @@ const i13=await p.evaluate(async()=>{
   out.badges=sec('151').querySelectorAll('.ca-num .ca-ver-r').length;
   // Par défaut, du dernier au premier : les promos, 207 … 1 ; les versions
   // d'un même numéro restent dans leur ordre.
-  let n=nums('151'); out.debut=n.slice(0,9).join(',');
+  let n=nums('151'); out.debut=n.slice(0,12).join(',')+'|'+n.slice(34,37).join(',');
   out.fin=n.slice(-5).join(',');
   const i4=n.indexOf('4'); out.quatre=n.slice(i4,i4+3).join(',');
   out.bouton=sec('151').querySelector('.ca-sens').textContent+'|'+sec('151').querySelector('.ca-sens').getAttribute('aria-pressed');
@@ -561,6 +561,14 @@ const i13=await p.evaluate(async()=>{
   // La fiche : choisir la version range la carte dans l'autre case.
   caOuvrir('p1'); await attendre(40);
   out.choix=[...document.querySelectorAll('#caVersion button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join('|');
+  // Les tirages spéciaux : une case vide chacun, qui dit d'où vient la carte ;
+  // leur prix est celui de leur fiche, ou rien — jamais celui de la normale.
+  const c151=CA_COLLECTIONS.find(c=>c.id==='sv3pt5').cases, tir=c151.filter(e=>caVerPromo(e.ver));
+  out.tirages=[tir.length,new Set(c151.map(e=>e.k)).size===c151.length,tir.every(e=>CA_TIRAGES[e.k]&&CA_VERSIONS[e.ver]&&/ca-rar-P"/.test(caRarHtml(e.k))),Object.keys(CA_TIRAGES).length,tir.filter(e=>cartes.some(c=>caCaseDe(c)===e.k)).length].join('|');
+  const v=(id,trend)=>({type:'holo',pricing:{cardmarket:{idProduct:id,trend}}}), fiche={pricing:{cardmarket:{idProduct:10,trend:1,'trend-holo':2}},variants_detailed:[v(10,1),v(720366,30),v(733800,5)]};
+  out.cotes=['sv3pt5/4','sv3pt5/4:r','sv3pt5/4:tg','sv3pt5/4:te','sv3pt5/63:c','sv3pt5/205'].map(k=>caDexCoteVersion(fiche,k)).join('|');
+  caFermer(); const avantTir=cartes.length; caCase('sv3pt5','sv3pt5/4:tg'); out.fenetreTir=[document.getElementById('caCaseTitre').textContent,document.getElementById('caCaseOu').textContent].join('|');
+  caCase('sv3pt5','sv3pt5/2'); out.fenetreTir+='|'+document.getElementById('caCaseOu').textContent+'|'+(cartes.length===avantTir); modalFerme('caCaseModal'); caCaseEd=null; caOuvrir('p1'); await attendre(40);
   [...document.querySelectorAll('#caVersion button')].find(b=>b.textContent==='Reverse').click();
   await caEnregistrer(); await attendre(40);
   out.change=caParId('p1').case;
@@ -570,16 +578,19 @@ const i13=await p.evaluate(async()=>{
   return out;
 });
 chk('Le code de conversion du 151 est retiré',i13.code==='undefined|undefined',i13.code);
-chk('Vue par set : 151 complet (207 cartes, chaque version, promos) : 4 / 370, 153 cases reverse étiquetées',/^4 \/ 370/.test(i13.set)&&i13.badges===153,JSON.stringify([i13.set,i13.badges]));
+chk('Vue par set : 151 complet (207 cartes, chaque version, promos) : 4 / 398, 153 cases reverse étiquetées',/^4 \/ 398/.test(i13.set)&&i13.badges===153,JSON.stringify([i13.set,i13.badges]));
 chk('151 s\'affiche à l\'envers par défaut : les promos, puis 207 … 1',
-  i13.debut==='SVP 53,SVP 52,SVP 51,SVP 50,SVP 49,SVP 48,SVP 47,SVP 46,207'&&i13.fin==='3,2,2 Reverse,1,1 Reverse',JSON.stringify([i13.debut,i13.fin]));
+  i13.debut==='SVP 53,SVP 52,SVP 51,SVP 51 Pkmn Center,SVP 50,SVP 49,SVP 49 Géante,SVP 48,SVP 47,SVP 46,205 Métal,205 Géante|1 Tampon 151,1 Rev. cosmos,207'&&i13.fin==='3,2,2 Reverse,1,1 Reverse',JSON.stringify([i13.debut,i13.fin]));
 chk('...les versions d\'un numéro gardent leur ordre (normale, holo, reverse)',i13.quatre==='4,4 Holo,4 Reverse',JSON.stringify([i13.quatre,i13.fin]));
 chk('...le bouton le dit ; les autres sets restent dans l\'ordre, les lignées n\'en ont pas',i13.bouton==='n° ↓|true'&&i13.base==='1,2|n° ↑'&&i13.lignee===false,JSON.stringify(i13));
 chk('Le bouton remet dans l\'ordre, et l\'appareil s\'en souvient',i13.apres==='1,1 Reverse,2|SVP 53'&&i13.memo==='{"sv3pt5":false}',JSON.stringify([i13.apres,i13.memo]));
 chk('...un second clic revient au défaut et l\'oublie',i13.retour==='SVP 53|{}',i13.retour);
 chk('...pas de bouton pendant qu\'on range les groupes',i13.ordre===true);
 chk('La vignette d\'une reverse le dit, celle d\'une normale non',i13.tuileRev==='Rev|true',i13.tuileRev);
-chk('La fiche propose la version ; la choisir range la carte dans l\'autre case',i13.choix==='Normale*|Reverse'&&i13.change==='sv3pt5/1:r'&&i13.retourFiche==='sv3pt5/1',JSON.stringify(i13));
+chk('La fiche propose la version ; la choisir range la carte dans l\'autre case',i13.choix==='Normale*|Reverse|Tampon 151|Rev. cosmos'&&i13.change==='sv3pt5/1:r'&&i13.retourFiche==='sv3pt5/1',JSON.stringify(i13));
+chk('Les 28 tirages spéciaux de 151 : une case à part, décrite, classée promo, vide au départ',i13.tirages==='28|true|true|28|0',i13.tirages);
+chk('...leur cote est celle de leur fiche, sinon rien ; les autres versions gardent la leur',i13.cotes==='1|2|30|||5',i13.cotes);
+chk('...la fenêtre d\'une case manquante dit d\'où vient le tirage, sans créer de carte',i13.fenetreTir==='151 — N° 4 · GameStop|Tampon GameStop, offerte avec un achat (États-Unis, Canada).||true',i13.fenetreTir);
 chk('...pas de choix pour une carte d\'un set sans versions',i13.sansChoix===true);
 
 console.log('=== 14. G PUIS UNE LETTRE ===');

@@ -2050,6 +2050,7 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-ver{display:inline-flex;align-items:center;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;color:#fff;
   font-family:var(--font-mono);font-size:max(0.55rem,var(--tx));font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap;
   background:linear-gradient(120deg,#5b6dff,#b06bff,#4fd1c5)}
+.ca-ver-p{background:#b4232f}
 .ca-ver-h{background:linear-gradient(120deg,#d4a017,#f6e27a,#c98a00);color:#2a1d00}
 .ca-num .ca-ver{height:auto;padding:0 0.25rem;font-size:max(0.5rem,var(--tx));box-shadow:none;vertical-align:1px}
 .ca-av{display:inline-flex;align-items:center;height:1.2rem;padding:0 0.35rem;border-radius:0.35rem;background:#0f766e;color:#fff;
@@ -4180,6 +4181,7 @@ body,body *{font-family:var(--font-body)}
       <div><div class="ca-apercu" id="caCaseImg"></div></div>
       <div>
         <div class="ca-case-nom" id="caCaseNom"></div>
+        <div class="ca-aide" id="caCaseOu" style="font-size:0.85rem"></div>
         <button class="btn-nav" onclick="caCaseNouvelle()" style="margin:0.5rem 0 1rem">＋ Je l'ai : l'ajouter</button>
         <div class="field"><label>Ou c'est une de mes cartes <span class="ca-aide" id="caCaseNb"></span></label>
           <input type="search" id="caCaseQ" class="ca-q" oninput="caCaseListe()" placeholder="Chercher dans mes cartes…"></div>
@@ -4694,6 +4696,6 @@ body,body *{font-family:var(--font-body)}
 <div id="annonce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="icones.js?i=1"></script>
-<script src="app.js?v=v2.29.1"></script>
+<script src="app.js?v=v2.30.0"></script>
 </body>
 </html>

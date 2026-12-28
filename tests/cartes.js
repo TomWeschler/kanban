@@ -920,8 +920,8 @@ const ps=await p.evaluate(async()=>{
   cartes=sauve; caGroupe='etiquette'; renderCartes(); await new Promise(r=>setTimeout(r,200));
   return out;
 });
-chk('Huit sets complets, avec toutes leurs cartes (151 : 207 cartes par version et ses promos ; 30 ans : 161 + Classique + promos)',
-    JSON.stringify(ps.sets)===JSON.stringify([['base1','Set de base',102],['base2','Jungle',64],['base3','Fossile',62],['base5','Team Rocket',83],['gym1','Gym Heroes',132],['gym2','Gym Challenge',132],['sv3pt5','151',370],['me55','30 ans',208]]),JSON.stringify(ps.sets));
+chk('Huit sets complets, avec toutes leurs cartes (151 : 207 cartes par version et ses 36 promos ; 30 ans : 161 + Classique + promos)',
+    JSON.stringify(ps.sets)===JSON.stringify([['base1','Set de base',102],['base2','Jungle',64],['base3','Fossile',62],['base5','Team Rocket',83],['gym1','Gym Heroes',132],['gym2','Gym Challenge',132],['sv3pt5','151',398],['me55','30 ans',208]]),JSON.stringify(ps.sets));
 chk('...avec les noms français',ps.frBase.join()==='Alakazam,Tortank,Leveinard',ps.frBase.join());
 chk('La case se lit aussi dans une image TCGdex (« Choisir l\'image… »)',
     JSON.stringify(ps.tcgdex)===JSON.stringify(['base1/58','base3/1','gym1/12','base2/1','','sv3pt5/80']),JSON.stringify(ps.tcgdex));
