@@ -22395,6 +22395,10 @@ function caTabGrandBascule(v){
   caTabGrand=!!v; try{ localStorage.setItem(LS_CA_TAB_GRAND,caTabGrand?'oui':'non'); }catch(e){}
   const w=document.querySelector('#caSections .ca-tab-wrap'); if(w)w.classList.toggle('ca-tab-grand',caTabGrand);
 }
+// Des cartes neuves arrivent avec leur cote mais sans mon prix. Sur une liste filtrée, celles en bon état le prennent d'un
+// geste ; le bouton s'efface quand il n'en reste plus. Un prix déjà écrit ne bouge pas.
+const caSansPrix=()=>caTabListe.map(x=>caParId(x.id)).filter(c=>c&&c.vente==null&&c.cote>0&&['MT','NM'].includes(c.condition)&&c.statut!=='vendue');
+function caPrixCote(){ const l=caSansPrix(); return ccAppliquer(l,c=>{ c.vente=c.cote; caTuCache.delete(c.id); },`${l.length} carte${l.length>1?'s':''} : ton prix prend la cote`); }
 function caTableauHtml(l){
   caTabListe=[]; caTabReste=[];
   if(!l.length)return '<div class="ca-vide">Aucune carte ne correspond.</div>';
@@ -22402,7 +22406,8 @@ function caTableauHtml(l){
   const tri=caTabOrdonner(l); caTabListe=tri; caTabReste=tri.slice(CA_TAB_D);
   const th=CA_TAB_COLS.map(([k,t,f])=>f?`<th class="ca-th-${k}${caTabTri.col===k?' on':''}"><button onclick="caTabTrier('${k}')" title="Trier">${t}${caTabTri.col===k?(caTabTri.dir>0?' ▲':' ▼'):''}</button></th>`
     :`<th class="ca-th-${k}"><span class="ca-th">${t}</span></th>`).join('');
-  return `<div class="ca-tab-outils"><label class="ca-switch" title="Afficher les cartes en grand dans le tableau">
+  const sp=caOu||caEtatFiltre||caRecherche.trim()?caSansPrix().length:0;
+  return `<div class="ca-tab-outils">${sp>1?`<button class="clo-b" onclick="caPrixCote()" title="Les cartes affichées, en état NM ou MT, qui ont une cote mais pas encore mon prix">Mon prix = la cote (${sp})</button>`:''}<label class="ca-switch" title="Afficher les cartes en grand dans le tableau">
       <input type="checkbox" role="switch" id="caTabGrand" ${caTabGrand?'checked':''} onchange="caTabGrandBascule(this.checked)"><span class="ca-switch-t" aria-hidden="true"></span>Grandes cartes</label></div>
     <div class="ca-tab-wrap${caTabGrand?' ca-tab-grand':''}"><table class="ca-tab"><thead><tr>${th}</tr></thead>
     <tbody>${tri.slice(0,CA_TAB_D).map(c=>caTabLigne(c,memo)).join('')}</tbody>
@@ -27507,11 +27512,19 @@ async function coBonusAuto(){ if(!sportLoaded)return; for(const p of sportPlans.
 async function coRemplir(){ const l=coSemaine({auj:td(),de:td(),n:7,p:coP(),logs:sportLogs,plans:sportPlans,forme:coEtat(),pas:coPasMoy()}).map(({date,type,duration,title,content,bonus})=>({date,type,duration,title,content,bonus}));
   if(!l.length)return toast('Les sept prochains jours sont déjà remplis','info'); await coEcrireSeances(l); renderSportPage();
   offerUndo(`${l.filter(s=>!coRepos(s)).length} séances programmées`,async()=>{ const d=new Set(l.map(s=>s.date)); sportPlans=sportPlans.filter(p=>!d.has(p.date)); await sheetBatchUpsert('sport_plan',l.map(s=>[s.date,SPORT_DELETED,'','','',''])); renderSportPage(); }); }
+// Une semaine sans salle (chez soi, en déplacement, salle fermée) : les séances d'ici dimanche sont refaites dans l'autre lieu,
+// une par jour prévu. Une séance déjà notée ne bouge pas. À la maison, le bonus n'est jamais une marche.
+const coAutreLieu=()=>coP().lieu==='machines'?'maison':'machines';
+async function coAilleurs(){ const lieu=coAutreLieu(), l=[], av=[]; let d=td();
+  for(;;d=plusDaysFrom(d,1)){ const p=sportPlanFor(d); if(!(sportLogFor(d)||{}).status&&(coJourSeance(d)||p&&!coRepos(p))){ const j=d, s=coFaire(j,{lieu,plans:sportPlans.filter(x=>x.date<j&&!l.some(y=>y.date===x.date)).concat(l)}); if(lieu==='maison'&&/marche/i.test(s.bonus))s.bonus='Étirements 10 min'; l.push(s); if(p)av.push(p); } if(jvJourSem(d)===0)break; }
+  if(!l.length)return toast('Plus de séance à refaire d\'ici dimanche','info'); coOpts={}; const q=coEcrireSeances(l); renderSportPage(); jvSonner();
+  offerUndo(`${lieu==='maison'?'🏠':'🏋'} ${l.length} séance${l.length>1?'s':''} ${lieu==='maison'?'à la maison':'en salle'} d'ici dimanche`,async()=>{ const neufs=l.filter(s=>!av.some(p=>p.date===s.date)).map(s=>s.date); sportPlans=sportPlans.filter(p=>!neufs.includes(p.date)); renderSportPage();
+    if(av.length)await coEcrireSeances(av); if(neufs.length)await sheetBatchUpsert('sport_plan',neufs.map(x=>[x,SPORT_DELETED,'','','',''])); renderSportPage(); }); await q; }
 async function coEcrireSeances(l){ l.forEach(s=>{ const i=sportPlans.findIndex(x=>x.date===s.date); if(i>=0)sportPlans[i]=s; else sportPlans.push(s); }); sportPlans.sort((a,b)=>a.date.localeCompare(b.date)); cacheSet('sportPlans',sportPlans);
   return sheetBatchUpsert('sport_plan',l.map(p=>[p.date,p.type,String(p.duration||''),p.title,p.content,p.bonus||''])); }
 function coSemaineRendre(){
   const el=document.getElementById('coSemaine'); if(!el)return;
-  el.innerHTML=`<div class="clo-h"><button class="btn-nav" onclick="coRemplir()">Remplir les jours vides</button>${coDemandeBtn('coach_semaine','Prépare ma semaine de sport.','✨ Préparer avec Jarvis')}</div>${coPropositions(['coach_semaine'])}`;
+  el.innerHTML=`<div class="clo-h"><button class="btn-nav" onclick="coRemplir()">Remplir les jours vides</button><button class="clo-b" onclick="coAilleurs()" title="Refaire les séances d'ici dimanche ${coAutreLieu()==='maison'?'chez toi, sans la salle':'en salle'}">${coAutreLieu()==='maison'?'🏠 Semaine à la maison':'🏋 Semaine en salle'}</button>${coDemandeBtn('coach_semaine','Prépare ma semaine de sport.','✨ Préparer avec Jarvis')}</div>${coPropositions(['coach_semaine'])}`;
   const ve=sportPlans.filter(x=>x.date>td()&&!coRepos(x)).sort((a,b)=>a.date.localeCompare(b.date)); document.getElementById('coVenir').innerHTML=ve.length?`<div class="fit-section-lbl">Les prochaines séances</div>${coSeancesDet(ve,s=>`<div class="clo-h"><button class="clo-b" onclick="openSportPlanModal('${s.date}')">✎ Modifier</button><button class="clo-b" onclick="sportDeletePlan('${s.date}')">🗑 Supprimer</button></div>`)}${ve.length>1?`<div class="clo-h"><button class="lien" onclick="sportDeleteFuturePlans()" title="Effacer tous les programmes après aujourd'hui">Effacer les ${ve.length} à venir</button></div>`:''}`:'';
   const c=coCouverture(sportLogs,td()), m=document.getElementById('coMuscles'), r=n=>Math.round(n*10)/10;
   m.innerHTML=`<div class="fit-section-lbl">Séries par groupe, sept derniers jours</div><div class="fit-box co-mus">${CO_GROUPES.map(g=>`<div><span>${g[0].toUpperCase()+g.slice(1)}</span><div class="co-barre"><i class="${c[g]>=4?'ok':''}" style="width:${Math.min(100,c[g]/8*100)}%"></i><u style="left:50%"></u></div><b>${coFr(r(c[g]))}</b></div>`).join('')}<p class="clo-p">Le trait marque quatre séries, le minimum utile par semaine.</p></div>`; }
@@ -27810,7 +27823,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.30.1';
+const APP_VERSION='v2.31.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

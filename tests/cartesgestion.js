@@ -760,6 +760,22 @@ await Promise.all([['souris',1400,900,false],['doigt',390,844,true]].map(async([
   chk(`...ni par étiquette, ni par état, ni en tableau (${nom})`,Object.values(autres).every(([x,y])=>x>2500&&Math.abs(x-y)<3),JSON.stringify(autres));
   await c2.close(); }));
 
+console.log('=== 18. MON PRIX PREND LA COTE ===');
+const g18=await p.evaluate(async()=>{
+  const out={}, sauve=cartes, onglets=ONGLETS;
+  const c=(id,vente,cote,condition,tags,x)=>({id,nom:id,url:'',prix:1,vente,cote,tags,image:'',drive_id:'',ref:'',ordre:1,etat:'',created_at:'2026-10-01',updated_at:'2026-10-01',langue:'fr',case:'',condition,commentaire:'',statut:'',...x});
+  cartes=[...Array(150)].map((_,i)=>c('n'+i,null,2.5,'NM',['Classeur'])).concat([c('deja',9,3,'NM',['Classeur']),c('usee',null,3,'PO',['Classeur']),c('sanscote',null,null,'NM',['Classeur']),c('ailleurs',null,3,'NM',['Autre'])]);
+  ONGLETS={cartes:[CA_HEADER.slice()].concat(cartes.map(caRow)),cartes_prix:[CA_HIST_HEADER.slice()]}; ECRITURES.length=0; ANNUL.length=0;
+  const bouton=()=>document.querySelector('.ca-tab-outils button'), feuille=id=>(ONGLETS.cartes.find(r=>r[0]===id)||[])[CA_HEADER.indexOf('vente')], etat=()=>['n0','n149','deja','usee','sanscote','ailleurs'].map(i=>caParId(i).vente).join('|');
+  caGroupe='tableau'; caRecherche=''; caOu=''; caEtatFiltre=''; renderCartes(); await attendre(150); out.sansFiltre=!bouton();
+  caOu='Classeur'; caRedessiner(); await attendre(100); out.texte=bouton().textContent; ECRITURES.length=0; bouton().click(); await attendre(150);
+  out.apres=etat(); out.feuille=['n149','deja','usee'].map(feuille).join('|'); out.ecritures=ECRITURES.filter(e=>e[0]==='cartes').map(e=>e[1]).join(); out.ligne=document.querySelector('.ca-tab tr[data-k="n0"] [data-f="vente"]')?.value; out.parti=!bouton();
+  await ANNUL[ANNUL.length-1].fn(); await attendre(80); out.annule=etat()+'|'+!!bouton();
+  cartes=sauve; ONGLETS=onglets; caOu=''; caGroupe='etiquette'; renderCartes(); await attendre(50); return out; });
+chk('« Mon prix = la cote » : sur une liste filtrée seulement, avec le nombre',g18.sansFiltre===true&&g18.texte==='Mon prix = la cote (150)',JSON.stringify(g18));
+chk('...en bon état et sans prix, elles seules changent, en une écriture',g18.apres==='2.5|2.5|9|||'&&g18.feuille==='2.5|9|'&&g18.ecritures==='150'&&g18.ligne==='2,5',JSON.stringify(g18));
+chk('...le bouton s\'efface une fois servi, et Annuler vide les prix',g18.parti===true&&g18.annule==='||9||||true',JSON.stringify(g18));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);
