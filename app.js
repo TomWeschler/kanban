@@ -22830,8 +22830,11 @@ function caConseilHtml(){
 // prix (qui en dépend), un commentaire, « à vendre », puis Entrée passe à la
 // suivante. Valider sans rien changer confirme le prix : la date de revue
 // avance. Les cartes viennent de la vue affichée (filtres et recherche
-// compris), la plus chère d'abord ; la file est figée au départ.
-const CA_REVUE_CRIT=[['arevoir','À revoir'],['sansetat','Sans état'],['sansprix','Sans mon prix'],['toutes','Toutes']];
+// compris), la plus chère d'abord ; la file est figée au départ. Les cadeaux
+// (« Noé », hors des totaux) n'y passent pas, sauf si on filtre sur eux. Une
+// carte sans étiquette se range sur place : les étiquettes les plus utilisées
+// sont proposées, la première choisie sert au regroupement.
+const CA_REVUE_CRIT=[['arevoir','À revoir'],['sansetat','Sans état'],['sansprix','Sans mon prix'],['sansetiquette','Sans étiquette'],['toutes','Toutes']];
 const CA_REVUE_JOURS=90;
 const LS_CA_REVUE='kanban_cartes_revue';
 let caRv=null;
@@ -22843,8 +22846,10 @@ function caARevoir(c){
   const lim=new Date(td()+'T12:00:00'); lim.setDate(lim.getDate()-CA_REVUE_JOURS);
   return d<ymd(lim);
 }
-const caRevueTest={arevoir:caARevoir,sansetat:c=>!c.condition,sansprix:c=>c.vente==null,toutes:()=>true};
-const caRevueSource=()=>caGroupe==='ventes'?caAVendre():(caGroupe==='etat'?caSectionsEtat():caSections()).flatMap(s=>caVisibles(s));
+const caRevueTest={arevoir:caARevoir,sansetat:c=>!c.condition,sansprix:c=>c.vente==null,sansetiquette:c=>!caTags(c.tags).length,toutes:()=>true};
+const caRevueCadeaux=()=>caHors.some(h=>caOrdreNorm(h)===caOrdreNorm(caOu));     // on a choisi l'étiquette des cadeaux
+const caRevueSource=()=>(caGroupe==='ventes'?caAVendre():(caGroupe==='etat'?caSectionsEtat():caSections()).flatMap(s=>caVisibles(s)))
+  .filter(c=>caRevueCadeaux()||!caHorsTotal(c));
 function caRevueFile(crit){
   const t=caRevueTest[crit]||caARevoir;
   return caRevueSource().filter(t).sort((a,b)=>((caEstimee(b)??-1)-(caEstimee(a)??-1))||((b.prix??-1)-(a.prix??-1))||a.nom.localeCompare(b.nom,'fr')).map(c=>c.id);
@@ -22860,11 +22865,12 @@ function caRevueFiltresDessiner(){
   const src=caRevueSource();
   document.getElementById('caRevueFiltres').innerHTML=CA_REVUE_CRIT.map(([k,l])=>
     `<button class="sb-tag${caRevueCrit===k?' active':''}" onclick="caRevueOuvrir('${k}')">${l} <b>${src.filter(caRevueTest[k]).length}</b></button>`).join('')
-    +`<span class="ca-aide">parmi les ${src.length} carte${src.length>1?'s':''} de la vue</span>`;
+    +`<span class="ca-aide">parmi ${src.length} carte${src.length>1?'s':''}${caHors.length&&!caRevueCadeaux()?`, sans ${tdEsc(caHors.join(', '))}`:''}</span>`;
 }
 function caRevueFermer(){
   modalFerme('caRevueModal');
   const fait=caRv&&caRv.faites; caRv=null;
+  if(fait)caCompacter();                               // une étiquette posée change la carte de section
   caVider();
   if(fait&&curPage==='cartes')renderCartes();
 }
@@ -22883,7 +22889,8 @@ async function caRevueDessiner(){
   }
   const c=caParId(rv.ids[rv.i]);
   if(!c){ rv.ids.splice(rv.i,1); caRevueDessiner(); return; }
-  rv.ed={condition:c.condition||''};
+  const etiq=caRevueCrit==='sansetiquette'||!caTags(c.tags).length;
+  rv.ed={condition:c.condition||'',tags:etiq?caTags(c.tags):null};
   const lg=caLangue(c), t=caTags(c.tags), revu=caRevuLe(c.id), h=caHistDe(c.id).slice(-4).reverse(), set=caSetDe(c);
   corps.innerHTML=`<div class="ca-revue">
     <div class="ca-revue-img" id="caRevueImg">${caImmediate(c)||c.image?`<img src="${MD_ATT(caImmediate(c)||c.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'<div class="ca-apercu-vide">Pas d\'image</div>'}</div>
@@ -22896,21 +22903,23 @@ async function caRevueDessiner(){
         ${c.cote!=null?`<span title="La cote de la base : la même pour tous les états">Cote <b>${caEur(c.cote)}</b> <small>tous états</small></span>`:''}
         <span>${revu?`Revu le <b>${caDateCourte(revu)}</b>`:'<span class="ca-jamais">Jamais revu</span>'}</span></div>
       ${h.length?`<div class="ca-revue-hist">${h.map(p=>`<span>${caDateCourte(p.date)} · ${p.vente!=null?caEur(p.vente):'—'}${p.etat?` <i class="ca-mini-cond ca-cond-${p.etat}">${p.etat}</i>`:''}</span>`).join('')}</div>`:''}
-      <div class="field"><label>État <span class="ca-aide">— touches 1 à 6</span></label><div class="ca-lgs" id="caRevueEtats"></div></div>
+      <div class="field"><label>État <span class="ca-aide ca-revue-tch">— touches 1 à 6</span></label><div class="ca-lgs" id="caRevueEtats"></div></div>
+      ${etiq?`<div class="field"><label>Étiquettes <span class="ca-aide">— la première sert au regroupement</span></label><div class="ca-lgs"><span class="ca-lgs" id="caRevueTags"></span>
+        <input type="text" id="caRevueTagIn" autocomplete="off" spellcheck="false" placeholder="autre…" aria-label="Autre étiquette" oninput="caRevueTagsDessiner()" onkeydown="caRevueTagTouche(event)"></div></div>`:''}
       <div class="field"><label>Mon prix de vente</label>
         <div class="ca-revue-prix"><input type="text" inputmode="decimal" id="caRevuePrix" value="${caTabNum(c.vente)}" placeholder="${c.cote!=null?MD_ATT(caTabNum(c.cote)):'—'}" autocomplete="off"> €
         ${c.cote!=null?`<button type="button" class="btn-nav out" onclick="document.getElementById('caRevuePrix').value='${caTabNum(c.cote)}'" title="Reprendre la cote">= cote</button>`:''}
         ${caLienCm(c,/cardmarket\.com/i.test(c.url||'')?'Vérifier sur Cardmarket':'Voir la fiche')}</div></div>
-      <div class="field"><label>Commentaire sur l'état</label><input type="text" id="caRevueComm" value="${MD_ATT(c.commentaire||'')}" autocomplete="off" placeholder="rayure, coin blanchi…"></div>
+      <div class="field"><label>Commentaire sur l'état</label><input type="text" id="caRevueComm" value="${MD_ATT(c.commentaire||'')}" autocomplete="off"></div>
       <label class="ca-manq"><input type="checkbox" id="caRevueAV" ${c.statut==='a_vendre'?'checked':''}> À vendre</label>
       <div class="ca-revue-act">
         <button class="btn-nav out" onclick="caRevueAller(-1)" ${rv.i?'':'disabled'}>←</button>
         <button class="btn-nav out" onclick="caRevuePasser()">Passer</button>
         <button class="btn-nav" onclick="caRevueValider()">✓ Valider</button></div>
-      <div class="ca-aide">Entrée : valider · → : passer · ← : revenir (hors des champs)</div>
+      <div class="ca-aide ca-revue-tch">Entrée : valider · → : passer · ← : revenir (hors des champs)</div>
     </div></div>`;
-  caRevueEtatsDessiner();
-  const pr=document.getElementById('caRevuePrix'); setTimeout(()=>{ if(document.activeElement!==pr){ pr.focus(); pr.select(); } },30);
+  caRevueEtatsDessiner(); caRevueTagsDessiner();
+  const pr=document.getElementById(caRevueCrit==='sansetiquette'?'caRevueTagIn':'caRevuePrix'); setTimeout(()=>{ if(document.activeElement!==pr){ pr.focus(); pr.select(); } },30);
   if(!caImmediate(c)&&c.drive_id&&c.drive_id!=='-'){ const src=await caLocale(c);
     if(src&&caRv===rv&&rv.ids[rv.i]===c.id){ const b=document.getElementById('caRevueImg'); if(b)b.innerHTML=`<img src="${MD_ATT(src)}" alt="">`; } }
 }
@@ -22919,6 +22928,29 @@ function caRevueEtatsDessiner(){
   el.innerHTML=CA_ETATS.map(([v,l],i)=>`<button type="button" class="ca-lg-choix ca-cond-c ca-cond-${v}${rv.ed.condition===v?' on':''}" title="${l} (${i+1})"
     onclick="caRevueEtat('${v}')">${v}</button>`).join('');
 }
+// Les étiquettes : celles qu'on a choisies, dans l'ordre, puis les plus
+// utilisées — ou celles qui commencent par ce qu'on tape.
+function caRevueTagsDessiner(){
+  const rv=caRv, el=document.getElementById('caRevueTags'); if(!rv||!el||!rv.ed.tags)return;
+  const q=caOrdreNorm(document.getElementById('caRevueTagIn').value.trim()), pris=rv.ed.tags, n=new Map();
+  cartes.forEach(c=>caTags(c.tags).forEach(t=>{ const k=caOrdreNorm(t); n.set(k,(n.get(k)||0)+1); }));
+  rv.prop=caToutesEtiquettes().filter(t=>!pris.some(x=>caOrdreNorm(x)===caOrdreNorm(t))&&caOrdreNorm(t).startsWith(q)).sort((a,b)=>n.get(caOrdreNorm(b))-n.get(caOrdreNorm(a))).slice(0,8);
+  el.innerHTML=pris.map((t,i)=>`<button type="button" class="ca-lg-choix on" title="Retirer" aria-pressed="true" onclick="caRevueTag(${i},true)">${tdEsc(t)}</button>`).join('')
+    +rv.prop.map((t,i)=>`<button type="button" class="ca-lg-choix" aria-pressed="false" onclick="caRevueTag(${i})">${tdEsc(t)}</button>`).join('');
+}
+function caRevueTag(i,retirer){
+  if(!caRv||!caRv.ed.tags)return;
+  if(retirer)caRv.ed.tags.splice(i,1); else caRv.ed.tags=caTags(caRv.ed.tags.concat(caRv.prop[i]));
+  document.getElementById('caRevueTagIn').value=''; caRevueTagsDessiner();
+}
+// Ce qui est tapé devient une étiquette : l'existante qui commence ainsi, sinon la nouvelle.
+function caRevueTagPrendre(){
+  const v=document.getElementById('caRevueTagIn'), t=v&&v.value.trim(); if(!t||!caRv.ed.tags)return false;
+  const deja=caRv.ed.tags.some(x=>caOrdreNorm(x)===caOrdreNorm(t));
+  if(caRv.prop.length&&!deja)caRevueTag(0); else { if(!deja)caRv.ed.tags=caTags(caRv.ed.tags.concat(t.split(','))); v.value=''; caRevueTagsDessiner(); }
+  return true;
+}
+function caRevueTagTouche(e){ if((e.key==='Enter'||e.key===',')&&caRevueTagPrendre()){ e.preventDefault(); e.stopPropagation(); } }
 function caRevueEtat(v){ if(!caRv)return; caRv.ed.condition=caRv.ed.condition===v?'':v; caRevueEtatsDessiner(); }
 function caRevueAller(d){ if(!caRv)return; caRv.i=Math.max(0,Math.min(caRv.ids.length,caRv.i+d)); caRevueDessiner(); }
 function caRevuePasser(){ if(!caRv)return; caRv.passees++; caRevueAller(1); }
@@ -22927,6 +22959,8 @@ function caRevueValider(){
   const c=caParId(rv.ids[rv.i]); if(!c){ caRevueAller(1); return; }
   const inp=document.getElementById('caRevuePrix'), v=inp.value.trim(), n=v===''?null:nbFr(v,null);
   if(v!==''&&(n==null||n<0)){ inp.classList.add('ko'); inp.focus(); return; }
+  caRevueTagPrendre();
+  if(rv.ed.tags&&rv.ed.tags.join()!==caTags(c.tags).join()){ c.tags=rv.ed.tags; caEnDernier(c); }
   c.condition=rv.ed.condition; c.vente=n;
   c.commentaire=document.getElementById('caRevueComm').value.trim();
   c.statut=document.getElementById('caRevueAV').checked?'a_vendre':'';
@@ -27957,7 +27991,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.34.0';
+const APP_VERSION='v2.35.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

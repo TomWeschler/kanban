@@ -177,6 +177,7 @@ const r4=await p.evaluate(async()=>{
   out.ouverte=document.getElementById('caRevueModal').classList.contains('open');
   out.filtres=[...document.querySelectorAll('#caRevueFiltres .sb-tag')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).join('|');
   out.arevoir=caRv.ids.join();
+  out.parmi=document.querySelector('#caRevueFiltres .ca-aide').textContent;
   caRevueOuvrir('toutes'); await attendre(60);
   out.file=caRv.ids.join();
   out.prog=document.getElementById('caRevueProg').textContent;
@@ -212,9 +213,9 @@ const r4=await p.evaluate(async()=>{
   out.ecrit=ONGLETS.cartes.find(x=>x[0]===out.file.split(',')[1])[20];
   return out;
 });
-chk('« ⚡ Revue » ouvre la revue, sur les cartes à revoir',r4.ouverte&&/^À revoir \d+\|Sans état \d+\|Sans mon prix \d+\|Toutes \d+$/.test(r4.filtres),JSON.stringify(r4));
+chk('« ⚡ Revue » ouvre la revue, sur les cartes à revoir',r4.ouverte&&/^À revoir \d+\|Sans état \d+\|Sans mon prix \d+\|Sans étiquette \d+\|Toutes \d+$/.test(r4.filtres),JSON.stringify(r4));
 chk('À revoir : sans état, sans mon prix, ou prix pas revu depuis 3 mois (le départ ne compte pas)',r4.arevoir==='e,c',r4.arevoir);
-chk('...« Toutes » : la plus chère d\'abord, la progression affichée',r4.file==='a,b,d,e,c'&&r4.premiere==='Dracaufeu'&&r4.prog==='1 / 5',JSON.stringify([r4.file,r4.premiere,r4.prog]));
+chk('...« Toutes » : la plus chère d\'abord, la progression affichée',r4.file==='a,b,e,c'&&r4.premiere==='Dracaufeu'&&r4.prog==='1 / 4',JSON.stringify([r4.file,r4.premiere,r4.prog]));
 chk('Valider sans rien changer confirme le prix : la date de revue avance',r4.confirme===true);
 chk('Les touches 1 à 6 choisissent l\'état',r4.etatClavier==='EX',r4.etatClavier);
 chk('Entrée valide : état, prix, « à vendre » enregistrés, carte suivante',r4.enregistre==='EX|60|a_vendre',r4.enregistre);
@@ -852,6 +853,37 @@ chk('Une photo envoyée pendant qu\'on change d\'exemplaire va au bon',g19.photo
 chk('Supprimer un exemplaire garde les retouches de l\'autre',g19.suppr==='sb:gardé',g19.suppr);
 chk('Hors des sets : même fiche Cardmarket = mêmes exemplaires ; le nom seul ne suffit pas',g19.hors==='u1,u2'&&g19.nomSeul==='u3',JSON.stringify([g19.hors,g19.nomSeul]));
 chk('Une carte seule ou neuve : pas de rangée',g19.seule===true&&g19.neuve===true,JSON.stringify([g19.seule,g19.neuve]));
+
+console.log('=== 20. LA REVUE : SANS LES CADEAUX, ET LES CARTES SANS ÉTIQUETTE ===');
+const g20=await p.evaluate(async()=>{
+  const out={}, sauve=cartes, onglets=ONGLETS, $=id=>document.getElementById(id), vaCrit=caRevueCrit;
+  const c=(id,vente,tags,x)=>({id,nom:'Carte '+id,url:'',prix:1,vente,cote:null,tags,image:'',drive_id:'',ref:'',ordre:1,etat:'',raison:'',created_at:'2026-10-01',updated_at:'2026-10-01',langue:'fr',case:'',condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:'',...x});
+  cartes=[c('w1',9,['Wizard']),c('w2',8,['Wizard']),c('a1',7,['Alakazam','Wizard']),c('g1',90,['Noé']),c('g2',80,['Wizard','Noé']),c('n1',30,[]),c('n2',20,[]),c('n3',10,[])];
+  ONGLETS={cartes:[CA_HEADER.slice()].concat(cartes.map(caRow)),cartes_prix:[CA_HIST_HEADER.slice()]};
+  const feuille=(id,f)=>(ONGLETS.cartes.find(r=>r[0]===id)||[])[CA_HEADER.indexOf(f)], puces=()=>[...document.querySelectorAll('#caRevueTags button')].map(b=>b.textContent+(b.classList.contains('on')?'!':'')).join();
+  const touche=(el,key)=>el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true})), tape=v=>{ $('caRevueTagIn').value=v; $('caRevueTagIn').dispatchEvent(new Event('input',{bubbles:true})); };
+  caGroupe='etiquette'; caOu=''; caRecherche=''; caEtatFiltre=''; renderCartes(); await attendre(60);
+  caRevueOuvrir('toutes'); await attendre(50); out.toutes=caRv.ids.join(); out.parmi=document.querySelector('#caRevueFiltres .ca-aide').textContent; caRevueAller(3); out.champEtiquetee=!!$('caRevueTagIn'); caRevueFermer();
+  caOu='Noé'; caRedessiner(); caRevueOuvrir('toutes'); out.cadeaux=caRv.ids.join(); caRevueFermer(); caOu=''; caRedessiner();
+  caRevueOuvrir('sansetiquette'); await attendre(80); out.file=caRv.ids.join(); out.foyer=document.activeElement.id; out.puces=puces();
+  // Au doigt : deux étiquettes, dans l'ordre choisi.
+  document.querySelectorAll('#caRevueTags button')[1].click(); [...document.querySelectorAll('#caRevueTags button')].find(b=>b.textContent==='Wizard').click(); out.choisies=puces();
+  document.querySelector('.ca-revue-act .btn-nav:last-child').click(); await attendre(60);
+  // Au clavier : le début d'une étiquette connue, Entrée la prend ; Entrée encore valide la carte.
+  tape('wiz'); out.tape=puces(); touche($('caRevueTagIn'),'Enter'); out.pris=caRv.i+'|'+puces().split(',')[0]; touche($('caRevueTagIn'),'Enter'); await attendre(60); out.suivante=caRv.ids[caRv.i];
+  // Une étiquette nouvelle, encore dans le champ au moment de valider.
+  tape('Vitrine'); caRevueValider(); await attendre(40); caRevueAller(-1); out.retour=puces().split(',')[0]; caRevueAller(1);
+  caRevueFermer(); await attendre(100); out.feuille=['n1','n2','n3'].map(i=>feuille(i,'etiquettes')).join('|');
+  out.ordres=cartes.filter(x=>x.tags[0]==='Wizard').map(x=>x.ordre).sort().join(); out.reste=cartes.filter(x=>!x.tags.length).length;
+  cartes=sauve; ONGLETS=onglets; caRevueCrit=vaCrit; renderCartes(); await attendre(50); return out; });
+chk('Revue : les cadeaux (« Noé ») n\'y passent plus, et c\'est dit',g20.toutes==='n1,n2,n3,w1,w2,a1'&&g20.parmi==='parmi 6 cartes, sans Noé'&&/sans Noé/.test(r4.parmi),JSON.stringify([g20.toutes,g20.parmi,r4.parmi]));
+chk('...sauf si on filtre exprès sur eux',g20.cadeaux==='g1,g2',g20.cadeaux);
+chk('« Sans étiquette » : ces cartes seules, le curseur prêt, les étiquettes les plus utilisées proposées',g20.file==='n1,n2,n3'&&g20.foyer==='caRevueTagIn'&&g20.puces==='Wizard,Noé,Alakazam',JSON.stringify([g20.file,g20.foyer,g20.puces]));
+chk('...on choisit au doigt, dans l\'ordre',g20.choisies==='Noé!,Wizard!,Alakazam',g20.choisies);
+chk('...ou au clavier : le début suffit, Entrée prend, Entrée valide',g20.tape==='Wizard'&&g20.pris==='1|Wizard!'&&g20.suivante==='n3',JSON.stringify([g20.tape,g20.pris,g20.suivante]));
+chk('...une étiquette neuve est gardée, et on peut revenir la corriger',g20.retour==='Vitrine!',g20.retour);
+chk('...tout est écrit, et chaque carte se range à la fin de sa section',g20.feuille==='Noé, Wizard|Wizard|Vitrine'&&g20.ordres==='1,2,3,4'&&g20.reste===0,JSON.stringify([g20.feuille,g20.ordres,g20.reste]));
+chk('Une carte déjà étiquetée ne montre pas ce champ dans les autres revues',g20.champEtiquetee===false,JSON.stringify(g20));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
