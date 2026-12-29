@@ -438,3 +438,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Neuvième set de « Par set » : Célébrations (cel25), 25 cartes, puis la Collection Classique (CC 1 à CC 25). Noms et images d'après TCGdex, clés et images de la Collection Classique d'après pokemontcg.io.
 - Fiche d'une nouvelle carte › « Plusieurs cartes d'un coup ? » : on colle un tableau (Nom, N°, Lien, Achat, Vente, État, Langue, Étiquettes) ou des adresses Cardmarket seules. Aperçu avec ce qu'on a déjà, une écriture, un seul Annuler.
 - La colonne N° sert quand l'adresse Cardmarket donne l'extension sans le numéro (« …/Celebrations/Lugia »).
+
+**v2.37.0 : un « Mini » vaut la moitié** (29/12/2026), serveur inchangé (version 17).
+- Une habitude faite en version minimale rapportait tout. Elle rapporte maintenant la moitié : or (au centime supérieur), XP, coup au monstre, et sa part de la prime de la quête (tout en mini : 25 XP au lieu de 50).
+- La quête et la série restent tenues. Les minis d'avant le 29/12/2026 gardent ce qu'ils ont rapporté.
+- Le total d'or de la semaine, page Habitudes, additionne ce qui a vraiment été gagné.

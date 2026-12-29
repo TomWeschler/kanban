@@ -2351,7 +2351,7 @@ function renderHabGrid() {
       foot += `<td class="hg-foot-day${isToday?' hg-col-today':''}"><b>${ds>TODAY&&!cnt?'':cnt}</b></td>`;
     });
     const weekEur = filtered.reduce((s,h) =>
-      s + week.reduce((ss,d) => ss + (habitsLog.some(l => String(l.habit_id)===String(h.id) && l.date===habDateToYmd(d))?h.reward_eur:0), 0), 0);
+      s + week.reduce((ss,d) => ss + ((habitsLog.find(l => String(l.habit_id)===String(h.id) && l.date===habDateToYmd(d))||{}).reward_eur||0), 0), 0);
     foot += `<td class="hg-foot-eur">+${eur(weekEur)}</td></tr>`;
     if(coches)body += foot;
   });
@@ -2366,8 +2366,13 @@ function renderHabGrid() {
 // ════════════════════════════════════════════════════
 // HABIT TOGGLE
 // ════════════════════════════════════════════════════
-// Cocher une habitude en entier ou en version minimale. Le mini compte comme
-// fait (XP, or, quête, combat) ; seuls les indicateurs font la différence.
+// LE MINI VAUT LA MOITIÉ : l'or (au centime supérieur), l'XP, le coup porté au
+// monstre, et sa part de la prime. La quête et la série, elles, sont tenues :
+// une mauvaise journée ne casse rien, mais elle ne paie pas comme une bonne.
+// Ce qui a été coché avant garde ce qu'il a rapporté.
+const MINI_MOITIE='2026-12-29', miniMoitie=l=>!!l.mini&&l.date>=MINI_MOITIE;
+const habOr=(h,mini,date)=>miniMoitie({mini,date})?Math.ceil(Math.round((h.reward_eur||0)*100)/2)/100:h.reward_eur;
+// Cocher une habitude en entier ou en version minimale.
 // Recliquer le même niveau décoche ; l'autre niveau change la coche.
 async function toggleHabitNiveau(habitId, niveau, dateStr){
   if(!await habPret('n'+habitId+'|'+dateStr))return;
@@ -2375,10 +2380,10 @@ async function toggleHabitNiveau(habitId, niveau, dateStr){
   const mini=niveau==='mini', e=habitsLog.find(l=>String(l.habit_id)===String(h.id)&&l.date===day);
   if(!e)return toggleHabit(h.id,day,mini);
   if(!!e.mini===mini)return toggleHabit(h.id,day);
-  const avant=!!e.mini; if(mini)e.mini=true; else delete e.mini;
+  const avant=!!e.mini, orAvant=e.reward_eur; if(mini)e.mini=true; else delete e.mini; e.reward_eur=habOr(h,mini,day);
   renderHabitsPage();if(curPage==='today')renderTodayPage();updateHStats();
-  offerUndo(`${h.title} : ${mini?'version minimale':'faite en entier'}`,async()=>{
-    if(avant)e.mini=true; else delete e.mini;
+  offerUndo(`${h.title} : ${mini?'version minimale':'faite en entier'}, +${eur(e.reward_eur)}`,async()=>{
+    if(avant)e.mini=true; else delete e.mini; e.reward_eur=orAvant;
     renderHabitsPage();if(curPage==='today')renderTodayPage();updateHStats(); await rewriteHabitsLog(); });
   await rewriteHabitsLog();
 }
@@ -2413,13 +2418,13 @@ async function toggleHabit(habitId, dateStr, mini) {
     await rewriteHabitsLog();
   } else {
     // Check — append to log
-    const entry = { id: uid(), habit_id: habitId, date: day, reward_eur: h.reward_eur, category: h.category, ...(mini?{mini:true}:{}) };
+    const entry = { id: uid(), habit_id: habitId, date: day, reward_eur: habOr(h,mini,day), category: h.category, ...(mini?{mini:true}:{}) };
     habitsLog.push(entry);
     renderHabitsPage();if(curPage==='today')renderTodayPage();updateHStats();
     // Cocher le rituel du soir ouvre le journal du jour, ses trois lignes prêtes.
     if(day===td()&&typeof sysEstRituel==='function'&&sysEstRituel(h))sysRituelDuSoir();
     await appendHabitsLog(entry);
-    offerUndo(`✓${mini?' (mini)':''} +${eur(h.reward_eur)} · ${h.title}`,async()=>{
+    offerUndo(`✓${mini?' (mini)':''} +${eur(entry.reward_eur)} · ${h.title}`,async()=>{
       const i=habitsLog.indexOf(entry);
       if(i>=0)habitsLog.splice(i,1);
       renderHabitsPage();if(curPage==='today')renderTodayPage();updateHStats();
@@ -2555,6 +2560,17 @@ function sysDebutRetour(s){
 }
 const sysRetour=d=>[0,1,2].some(i=>sysDebutRetour(sysDecale(d,-i)));
 const sysQueteRequis=(date,n)=>sysRetour(date)?Math.ceil(n/2):n;
+// Ce que rapporte une coche, puis la prime d'une quête accomplie : chaque mini
+// (depuis la règle de la moitié) y compte pour une demi-habitude. « espere » :
+// la prime encore possible aujourd'hui, si le reste est fait en entier.
+const sysXpCoche=l=>{ const x=sysQueteDu(l.date).includes(String(l.habit_id))?SYS_XP.quete:SYS_XP.habitude; return miniMoitie(l)?Math.ceil(x/2):x; };
+const sysJoursMini=()=>new Set(habitsLog.filter(miniMoitie).map(l=>l.date));
+function sysPrime(d,minis,espere){
+  const plein=SYS_XP.queteComplete*(sysRachat(d)?2:1); if(!(minis||sysJoursMini()).has(d))return plein;
+  const q=sysQueteJour(d), jour=new Map(habitsLog.filter(l=>l.date===d).map(l=>[String(l.habit_id),l]));
+  const parts=q.reduce((t,h)=>{ const l=jour.get(String(h.id)); return t+(!l?(espere?1:0):l.mini?0.5:1); },0);
+  return Math.ceil(plein*Math.min(1,parts/sysQueteRequis(d,q.length)));
+}
 // La ZONE DE PÉNALITÉ : la quête ratée la veille, la prime du jour double si
 // on l'accomplit. On ne perd jamais rien.
 const sysDebutQuete=()=>sysQuete.versions.length?sysQuete.versions.map(v=>v.depuis).sort()[0]:'';
@@ -2606,13 +2622,13 @@ function sysEtat(){
   habitsLog.forEach(l=>{
     const k=l.habit_id+'|'+l.date; if(vus.has(k))return; vus.add(k);
     const h=habit.get(String(l.habit_id)), cat=(h&&h.category)||l.category||'Autre';
-    const g=sysQueteDu(l.date).includes(String(l.habit_id))?SYS_XP.quete:SYS_XP.habitude;
+    const g=sysXpCoche(l);
     xp+=g; stat[SYS_CAT_STAT[cat]||'perception']+=g;
   });
   // Les quêtes complètes — et leur rachat, qui double la prime.
   const jours=sysJoursActifs();
   const faites=jours.filter(d=>sysQueteFaite(d)), quetes=faites.length, rachats=faites.filter(sysRachat).length;
-  xp+=(quetes+rachats)*SYS_XP.queteComplete;
+  const minis=sysJoursMini(); faites.forEach(d=>{ xp+=sysPrime(d,minis); });
   let serie=0, serieMax=0, prec=null;
   faites.forEach(d=>{ serie=prec&&sysEcart(prec,d)===1?serie+1:1; serieMax=Math.max(serieMax,serie); prec=d; });
   // Les quêtes urgentes accomplies.
@@ -3007,8 +3023,8 @@ function sysCombat(lundi,rec,e){
   habitsLog.forEach(l=>{ if(!dans(l.date))return; const k=l.habit_id+'|'+l.date; if(vus.has(k))return; vus.add(k);
     const h=habit.get(String(l.habit_id)), cat=(h&&h.category)||l.category||'Autre';
     const st=SYS_CAT_STAT[cat]||'perception', dq=sysQueteDu(l.date).includes(String(l.habit_id));
-    frappe(l.date,h?h.title:'Habitude',dq?SYS_XP.quete:SYS_XP.habitude,S[st],k,st,dq?'queteH':'sec'); });
-  sysJoursActifs().filter(dans).filter(d=>sysQueteFaite(d)).forEach(d=>frappe(d,'Quête quotidienne accomplie',SYS_XP.queteComplete*(sysRachat(d)?2:1),moy,'q|'+d,'general','quete'));
+    frappe(l.date,(h?h.title:'Habitude')+(miniMoitie(l)?' (mini)':''),sysXpCoche(l),S[st],k,st,dq?'queteH':'sec'); });
+  sysJoursActifs().filter(dans).filter(d=>sysQueteFaite(d)).forEach(d=>frappe(d,'Quête quotidienne accomplie',sysPrime(d),moy,'q|'+d,'general','quete'));
   (sportLogs||[]).filter(s=>dans(String(s.date))&&(s.status==='done'||s.status==='partial'))
     .forEach(s=>frappe(String(s.date),'Séance de sport',s.status==='done'||E.sportPlein?SYS_XP.sport:SYS_XP.sportPartiel,S.force,'s|'+s.date,'force'));
   (sportLogs||[]).filter(s=>dans(String(s.date))&&s.bonusDone).forEach(s=>frappe(String(s.date),'Activité bonus',SYS_XP.sportBonus,S.force,'sb|'+s.date,'force'));
@@ -3249,8 +3265,8 @@ function sysEvenements(){
   const ev=[], habit=new Map(habits.map(h=>[String(h.id),h])), vus=new Set();
   habitsLog.forEach(l=>{ const k=l.habit_id+'|'+l.date; if(vus.has(k))return; vus.add(k);
     const h=habit.get(String(l.habit_id)), cat=(h&&h.category)||l.category||'Autre';
-    ev.push([l.date,sysQueteDu(l.date).includes(String(l.habit_id))?SYS_XP.quete:SYS_XP.habitude,SYS_CAT_STAT[cat]||'perception']); });
-  sysJoursActifs().forEach(d=>{ if(sysQueteFaite(d))ev.push([d,SYS_XP.queteComplete*(sysRachat(d)?2:1),'general']); });
+    ev.push([l.date,sysXpCoche(l),SYS_CAT_STAT[cat]||'perception']); });
+  const minis=sysJoursMini(); sysJoursActifs().forEach(d=>{ if(sysQueteFaite(d))ev.push([d,sysPrime(d,minis),'general']); });
   (sportLogs||[]).forEach(s=>{ const g=(s.status==='done'?SYS_XP.sport:s.status==='partial'?SYS_XP.sportPartiel:0)+(s.bonusDone?SYS_XP.sportBonus:0); if(g)ev.push([String(s.date),g,'force']); });
   Object.entries(sysUrgences).forEach(([d,u])=>{ if(u&&u.statut==='faite')ev.push([d,Number(u.xp)||SYS_XP.urgence,'general']); });
   Object.entries(sysChasses).forEach(([l,r])=>{ if(r&&r.vaincu)ev.push([r.le||sysDecale(l,6),r.elite?SYS_XP.elite:SYS_XP.monstre,'general']); });
@@ -4014,7 +4030,7 @@ function renderSysteme(){
   const faits=new Set(habitsLog.filter(l=>l.date===aujd).map(l=>String(l.habit_id)));
   const nMini=q.filter(h=>habitsLog.some(l=>String(l.habit_id)===String(h.id)&&l.date===aujd&&l.mini)).length;
   const nOk=q.filter(h=>faits.has(String(h.id))).length, requis=sysQueteRequis(aujd,q.length), complete=q.length&&nOk>=requis;
-  const rachat=q.length&&sysRachat(aujd), retour=sysRetour(aujd), prime=SYS_XP.queteComplete*(rachat?2:1);
+  const rachat=q.length&&sysRachat(aujd), retour=sysRetour(aujd), prime=sysPrime(aujd,null,!complete);
   // L'urgence acceptée d'une habitude s'accomplit d'elle-même, en la cochant.
   const urg=sysUrgenceDuJour();
   if(urg&&urg.statut==='acceptee'&&urg.type==='habit'&&faits.has(String(urg.habit))){ setTimeout(()=>sysUrgenceStatut('faite'),0); }
@@ -4047,8 +4063,8 @@ function renderSysteme(){
         const cc=HAB_CAT_COLOR[h.category]||'var(--text-mid)';
         return `<div class="sys-ligne-w" style="--cat:${cc}"><button class="sys-ligne${ok?' ok':enMini?' mini':''}" onclick="toggleHabitNiveau(${hid},'complet')" title="Faite en entier">
           <span class="sys-case">${ok?'✓':''}</span><span class="sys-lib"><i class="sys-cat">${tdEsc(h.category)}</i>${tdEsc(h.title)}${sysQuandTxt(h.id)?`<em class="sys-quand">${sysQuandTxt(h.id)}</em>`:''}${mini||sysQueteRaison(aujd,h.id)?`<small>${[sysQueteRaison(aujd,h.id),mini?'minimum : '+tdEsc(mini):''].filter(Boolean).join(' · ')}</small>`:''}</span>
-          <span class="sys-gain">+${SYS_XP.quete} XP</span></button>
-          <button class="sys-mini-b${enMini?' on':''}" onclick="toggleHabitNiveau(${hid},'mini')" title="${MD_ATT(mini?'Version minimale : '+mini:'Version minimale')}" aria-pressed="${enMini}"><span class="sys-case">${enMini?'✓':''}</span>Mini</button></div>`; }).join('')}
+          <span class="sys-gain">+${enMini?sysXpCoche(l):SYS_XP.quete} XP</span></button>
+          <button class="sys-mini-b${enMini?' on':''}" onclick="toggleHabitNiveau(${hid},'mini')" title="${MD_ATT((mini?'Version minimale : '+mini:'Version minimale')+' (moitié de la récompense)')}" aria-pressed="${enMini}"><span class="sys-case">${enMini?'✓':''}</span>Mini</button></div>`; }).join('')}
       <div class="sys-pied">${complete?`<span class="sys-ok">QUÊTE ACCOMPLIE${nMini?` (dont ${nMini} en mini)`:''} · +${prime} XP</span>`
         :`<span>${nOk}/${requis<q.length?requis+' (sur '+q.length+')':q.length}${nMini?` (dont ${nMini} mini)`:''} · prime +${prime} XP</span><span class="sys-temps" id="sysTemps" title="Temps restant avant minuit">⏳ ${sysRestant()}</span>`}</div>`}
       ${urg&&urg.statut!=='refusee'?`<div class="sys-urg${urg.statut==='faite'?' faite':''}"><div class="sys-urg-t">⚠ Quête urgente <span>+${urg.xp||SYS_XP.urgence} XP</span></div>
@@ -4105,7 +4121,7 @@ function sysAnnonces(e,complete,coffres,cl,famNiv){
   else if(e.niveau>vu.niveau){ const r=sysRangDe(vu.niveau);
     sysFenetre('LEVEL UP !',`Niveau ${e.niveau}`,`+${(e.niveau-vu.niveau)*SYS_POINTS_NIVEAU} points de stat à attribuer.${e.rang!==r?`<br><b>Nouveau rang : ${e.rang}</b>`:''}`); }
   // La quête accomplie s'annonce aussi quand elle fait passer un niveau.
-  if(vu&&complete&&vu.quete!==aujd)toast(`[ Quête accomplie ] +${SYS_XP.queteComplete*(sysRachat(aujd)?2:1)} XP`);
+  if(vu&&complete&&vu.quete!==aujd)toast(`[ Quête accomplie ] +${sysPrime(aujd)} XP`);
   // Les titres et les donjons nouveaux ; la première fois, on prend note sans fanfare.
   const titres=sysTitresGagnes(e), faits=goals.filter(g=>sysDonjonDe(g)&&goalReached(g)).map(g=>String(g.id));
   if(vu&&vu.titres)titres.filter(t=>!vu.titres.includes(t)).forEach(t=>toast(`[ Titre obtenu ] « ${SYS_TITRES.find(x=>x[0]===t)[1]} »`));
@@ -4165,7 +4181,7 @@ function sysQueteOuvrir(){
     modalOuvre('sysQueteModal'); return;
   }
   titre.textContent='QUÊTE QUOTIDIENNE';
-  aide.textContent='Les 3 à 5 habitudes qui comptent le plus. Pour chacune, une version minimale : les jours difficiles, la faire suffit. Les autres restent des quêtes secondaires.';
+  aide.textContent='Les 3 à 5 habitudes qui comptent le plus. Pour chacune, une version minimale : les jours difficiles, la faire suffit à tenir la quête, pour la moitié de la récompense. Les autres restent des quêtes secondaires.';
   const cur=new Set(sysQueteActuelle());
   const l=habits.filter(h=>h.active).sort((a,b)=>HAB_CAT_ORDER.indexOf(a.category)-HAB_CAT_ORDER.indexOf(b.category)||String(a.title).localeCompare(String(b.title)));
   document.getElementById('sysQListe').innerHTML=l.map(h=>`<label class="sys-ql">
@@ -4884,8 +4900,8 @@ function habRowToday(h,doneSet,today){
       <span class="hg-cat-dot" style="background:${color}" title="${tdEsc(h.category)}"></span><span class="td-name">${tdEsc(h.title)}</span>
       <span class="td-meta">${typeof sysQuandTxt==='function'&&sysQuandTxt(h.id)?sysQuandTxt(h.id)+' · ':''}${tdEsc(freqLabel(h.frequency))}${streak>0?` · 🔥 ${streak}`:''}${mini?` · minimum : ${tdEsc(mini)}`:''}</span>
     </span>
-    <button class="td-mini${enMini?' on':''}" onclick="toggleHabitNiveau(${h.id},'mini','${today}')" title="${MD_ATT(mini?'Version minimale : '+mini:'Version minimale')}" aria-pressed="${enMini}">${enMini?'✓ ':''}Mini</button>
-    <span class="td-eur">+${eur(h.reward_eur)}</span>
+    <button class="td-mini${enMini?' on':''}" onclick="toggleHabitNiveau(${h.id},'mini','${today}')" title="${MD_ATT((mini?'Version minimale : '+mini:'Version minimale')+' (moitié de la récompense)')}" aria-pressed="${enMini}">${enMini?'✓ ':''}Mini</button>
+    <span class="td-eur">+${eur(enMini?l.reward_eur:h.reward_eur)}</span>
   </div>`;
 }
 
@@ -28041,7 +28057,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.36.0';
+const APP_VERSION='v2.37.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

@@ -871,19 +871,26 @@ const p9=await p.evaluate(async()=>{
   out.cases=document.querySelectorAll('#sysBox .sys-ligne-w').length+'|'+document.querySelectorAll('#sysBox .sys-mini-b').length;
   out.titreMini=(document.querySelector('#sysBox .sys-mini-b')||{}).title;
   const or0=cagnotte(), xp0=sysEtat().xp;
-  // Le mini : même comportement (XP, or), noté « mini ».
+  // Le mini : la moitié (XP, or), noté « mini ».
   await toggleHabitNiveau(11,'mini');
   out.mini=habitsLog.length===1&&habitsLog[0].mini===true&&ajout&&ajout.mini===true;
-  out.memeOr=Math.round((cagnotte()-or0)*100)/100; out.memeXp=sysEtat().xp-xp0;
+  out.memeOr=Math.round((cagnotte()-or0)*100)/100; out.memeXp=sysEtat().xp-xp0; out.gain=document.querySelector('#sysBox .sys-ligne.mini .sys-gain').textContent+'|'+document.querySelector('#sysBox .sys-pied').textContent.replace(/\s+/g,' ');
   out.vue=!!document.querySelector('#sysBox .sys-mini-b.on')&&!!document.querySelector('#sysBox .sys-ligne.mini');
   // Passer du mini au complet, et l'inverse, sans décocher.
-  await toggleHabitNiveau(11,'complet'); out.complet=habitsLog.length===1&&!habitsLog[0].mini&&ecrit==='11:';
-  await toggleHabitNiveau(11,'mini'); out.retour=habitsLog.length===1&&habitsLog[0].mini===true&&ecrit==='11:mini';
+  await toggleHabitNiveau(11,'complet'); out.complet=habitsLog.length===1&&!habitsLog[0].mini&&habitsLog[0].reward_eur===0.5&&ecrit==='11:';
+  await toggleHabitNiveau(11,'mini'); out.retour=habitsLog.length===1&&habitsLog[0].mini===true&&habitsLog[0].reward_eur===0.25&&ecrit==='11:mini';
   // Recliquer le même niveau décoche.
   await toggleHabitNiveau(11,'mini'); out.decoche=habitsLog.length===0;
   // La quête accomplie avec des minis : la prime tombe, le pied dit combien en mini.
   await toggleHabitNiveau(11,'mini'); await toggleHabitNiveau(12,'complet'); await toggleHabitNiveau(13,'mini'); await toggleHabitNiveau(14,'complet');
   out.quete=sysQueteFaite(aujd)&&/QUÊTE ACCOMPLIE \(dont 2 en mini\)/.test(document.querySelector('#sysBox .sys-pied').textContent);
+  // Deux minis sur quatre : 10+20+10+20, et trois quarts de la prime ; tout en mini : la moitié de tout, série tenue.
+  out.prime=/\+38 XP/.test(document.querySelector('#sysBox .sys-pied').textContent)+'|'+(sysEtat().xp-xp0)+'|'+sysEvenements().reduce((t,x)=>t+x[1],0);
+  habitsLog.forEach(l=>{ l.mini=true; }); const eM=sysEtat(); out.toutMini=(eM.xp-xp0)+'|'+eM.quetes+'|'+eM.serieMax;
+  out.coup=sysCombat(sysLundi(aujd),{pv:1e6,elite:false},eM).coups.filter(c=>/\(mini\)/.test(c.lib)).length;
+  // Avant la règle, rien ne change ; les centimes impairs s'arrondissent vers le haut.
+  habitsLog=[{id:'v1',habit_id:11,date:'2026-12-28',reward_eur:0.5,category:'Esprit',mini:true}]; out.avant=(sysEtat().xp-xp0)+'|'+habOr({reward_eur:0.5},true,'2026-12-28');
+  out.arrondi=[0.5,0.25,0.15,0.05,0].map(v=>habOr({reward_eur:v},true,aujd)).join();
   // Le point faible : un mini compte pour moitié.
   habitsLog=[{id:'m1',habit_id:11,date:J(1),reward_eur:0.5,category:'Esprit',mini:true},{id:'m2',habit_id:12,date:J(1),reward_eur:0.5,category:'Esprit'}];
   out.tenue=sysQueteTaux(11,aujd)*28+'|'+sysQueteTaux(12,aujd)*28;
@@ -900,7 +907,10 @@ const p9=await p.evaluate(async()=>{
 });
 chk('Deux cases par habitude de la quête : « Fait » et « Mini » (avec la version minimale)',p9.cases==='4|4'&&/10 cartes/.test(p9.titreMini),JSON.stringify([p9.cases,p9.titreMini]));
 chk('Le mini coché : noté « mini » dans le classeur',p9.mini===true);
-chk('...même comportement : même or, même XP',p9.memeOr===0.5&&p9.memeXp===20,JSON.stringify([p9.memeOr,p9.memeXp]));
+chk('...il rapporte la moitié : or et XP, et la ligne le dit',p9.memeOr===0.25&&p9.memeXp===10&&/^\+10 XP\|1\/4 \(dont 1 mini\) · prime \+44 XP/.test(p9.gain),JSON.stringify([p9.memeOr,p9.memeXp,p9.gain]));
+chk('...la prime suit la part de minis, partout pareil',p9.prime==='true|98|98',p9.prime);
+chk('...tout en mini : la moitié de tout, mais la quête et la série tiennent',p9.toutMini==='65|1|1'&&p9.coup===4,JSON.stringify([p9.toutMini,p9.coup]));
+chk('...les minis d\'avant gardent leur dû ; l\'or s\'arrondit au centime supérieur',p9.avant==='10|0.5'&&p9.arrondi==='0.25,0.13,0.08,0.03,0',JSON.stringify([p9.avant,p9.arrondi]));
 chk('...la case Mini allumée, la ligne en ambre',p9.vue===true);
 chk('Passer du mini au complet et inversement, sans décocher',p9.complet&&p9.retour,JSON.stringify([p9.complet,p9.retour]));
 chk('...recliquer le même niveau décoche',p9.decoche===true);
