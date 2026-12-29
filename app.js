@@ -23974,7 +23974,7 @@ function caOuvrir(id){
   document.getElementById('caSuppr').style.display=c?'':'none';
   caLienMaj(c?c.url:'');
   caApercu(c);
-  modalOuvre('caModal');
+  modalOuvre('caModal'); document.getElementById('caFicheCorps').scrollTop=0;
 }
 // Étiquettes : des pastilles qu'on retire d'un clic, un champ pour en ajouter.
 function caTagsDessiner(){
@@ -24061,8 +24061,8 @@ function caVersionDessiner(c){
   el.innerHTML=vs.map(x=>`<button type="button" class="ca-lg-choix${x.ver===cur?' on':''}" onclick="caEd.caseFixe='${MD_ATT(x.k)}';caVersionDessiner(caEd.id?caParId(caEd.id):null)">${x.ver?CA_VERSIONS[x.ver]:x.holo?'Holo':'Normale'}</button>`).join('');
 }
 function caLgsDessiner(){
-  document.getElementById('caLgs').innerHTML=[['','—','—']].concat(CA_LANGUES).map(([v,l,c])=>
-    `<button type="button" class="ca-lg-choix${caEd.langue===v?' on':''}" onclick="caEd.langue='${v}';caLgsDessiner()" title="${l}">${v?`<span class="ca-lg ca-lg-${v}" aria-hidden="true"></span>${c}`:'Aucune'}</button>`).join('');
+  document.getElementById('caLgs').innerHTML=[['','']].concat(CA_LANGUES).map(([v,l])=>
+    `<button type="button" class="ca-lg-choix${caEd.langue===v?' on':''}" onclick="caEd.langue='${v}';caLgsDessiner()" title="${v?l:'Aucune'}" aria-label="${v?l:'Aucune langue'}" aria-pressed="${caEd.langue===v}">${v?`<span class="ca-lg ca-lg-${v}" aria-hidden="true"></span>`:'—'}</button>`).join('');
 }
 function caCaseFiche(c){
   const el=document.getElementById('caCaseFiche'); if(!el)return;
@@ -27877,7 +27877,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.33.0';
+const APP_VERSION='v2.33.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

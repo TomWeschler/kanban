@@ -711,9 +711,9 @@ const lg=await p.evaluate(async()=>{
   const out={};
   const c=cartes.find(x=>x.nom==='Limonde AR');
   caOuvrir(c.id); await new Promise(r=>setTimeout(r,150));
-  out.choixLangues=[...document.querySelectorAll('#caLgs button')].map(b=>b.textContent);
+  out.choixLangues=[...document.querySelectorAll('#caLgs button')].map(b=>b.title); out.lettres=document.getElementById('caLgs').textContent.trim();
   // Langue : japonais.
-  [...document.querySelectorAll('#caLgs button')].find(b=>b.textContent==='JP').click();
+  [...document.querySelectorAll('#caLgs button')].find(b=>b.title==='Japonais').click();
   // Étiquettes : on en ajoute deux, au clavier, puis on change la première.
   const inp=document.getElementById('caTagIn');
   inp.value='Alakazam'; inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
@@ -760,7 +760,7 @@ const lg=await p.evaluate(async()=>{
   out.selectGroupe=[...document.querySelectorAll('.ca-tri')].some(x=>[...x.options].some(o=>o.value==='set'));
   return out;
 });
-chk('Cinq langues proposées, et « aucune »',lg.choixLangues.join()==='Aucune,FR,JP,EN,KR,CN',lg.choixLangues.join());
+chk('Cinq langues proposées, et « aucune » : des drapeaux seuls, nommés au survol',lg.choixLangues.join()==='Aucune,Français,Japonais,Anglais,Coréen,Chinois'&&lg.lettres==='—',lg.choixLangues.join()+' | '+lg.lettres);
 chk('Plusieurs étiquettes, sans doublon même en changeant la casse',
     lg.tagsFiche.join('|')==='Classeur|Alakazam|Gradée|PSA 9',lg.tagsFiche.join('|'));
 chk('On peut changer la première étiquette',lg.tagsApres[0]==='Alakazam',lg.tagsApres.join('|'));

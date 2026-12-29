@@ -2256,13 +2256,13 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-lg-choix{border:1px solid var(--border2);background:var(--surface2);color:var(--text-dim);border-radius:99px;
   font-family:var(--font-mono);font-size:max(0.62rem,var(--tx));padding:0.2rem 0.6rem;cursor:pointer;opacity:0.55}
 .ca-lg-choix.on{opacity:1;color:#fff;border-color:#fff;background:var(--surface3)}
-#caLgs .ca-lg-choix{display:inline-flex;align-items:center;gap:0.35rem}
+#caLgs{flex-wrap:nowrap}#caLgs .ca-lg-choix{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem}
 .ca-tags{display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;background:var(--surface2);border:1px solid var(--border);
   padding:0.3rem 0.4rem;min-height:2.2rem;cursor:text}
 .ca-tags{position:relative}
 .ca-code{display:flex;gap:0.4rem}
 .ca-code input{flex:1;font-family:var(--font-mono)!important}
-.ca-sugg{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:2px;background:var(--surface);
+.ca-sugg[hidden]{display:none!important}.ca-sugg{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:2px;background:var(--surface);
   border:1px solid var(--border2);border-radius:7px;box-shadow:0 8px 20px rgba(0,0,0,0.45);max-height:12rem;overflow-y:auto;
   display:flex;flex-direction:column}
 .ca-sugg-i{text-align:left;background:none;border:none;color:var(--text);font:inherit;font-size:0.78rem;padding:0.35rem 0.6rem;cursor:pointer}
@@ -2398,6 +2398,11 @@ body.ca-glisse-on{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .ca-vide-t{font-weight:700;color:var(--text);font-size:1rem}
 .ca-vide-s{color:var(--text-dim);font-size:0.78rem;padding:0.5rem 0}
 .ca-fiche{display:grid;grid-template-columns:220px 1fr;gap:1rem}
+/* Sur PC, ce qui se lit (tendance, historique) tient sous l'image ; ce qui se remplit garde toute la hauteur à droite. */
+#caFicheCorps{grid-template-rows:auto 1fr;align-content:start}#caFicheCorps>.ca-fiche-ch{grid-column:2;grid-row:1/3;min-width:0}
+#caFicheCorps .tn-f{gap:0.35rem 0.9rem}#caFicheCorps .ca-sugg{top:auto;bottom:100%;margin:0 0 2px}
+@media (min-width:641px){#caFicheCorps .ca-prix-l{grid-template-columns:1fr 1fr auto}#caNbL{white-space:nowrap}}
+@media (max-width:640px){#caFicheCorps{grid-template-rows:none}#caFicheCorps>.ca-fiche-ch{grid-column:auto;grid-row:auto}}
 .ca-apercu{aspect-ratio:63/88;border-radius:10px;overflow:hidden;background:var(--surface2);
   display:flex;align-items:center;justify-content:center}
 .ca-apercu img{width:100%;height:100%;object-fit:contain}
@@ -4065,10 +4070,10 @@ body,body *{font-family:var(--font-body)}
 
 <!-- CARTES : fiche d'une carte -->
 <div class="modal-bg" id="caModal">
-  <div class="modal" style="width:min(640px,94vw)">
+  <div class="modal modal-flex" style="width:min(680px,94vw)">
     <div class="modal-hdr" id="caModalTitre">CARTE</div>
     <button class="modal-close" onclick="caFermer()">✕</button>
-    <div class="ca-fiche">
+    <div class="ca-fiche modal-corps" id="caFicheCorps">
       <div class="ca-fiche-img">
         <div class="ca-apercu" id="caApercu"></div>
         <div class="ca-info" id="caInfo"></div>
@@ -4096,12 +4101,11 @@ body,body *{font-family:var(--font-body)}
         </div>
         <div class="field"><label>Langue</label><div class="ca-lgs" id="caLgs"></div></div>
         <div class="field"><label>État</label><div class="ca-lgs" id="caEtats"></div></div>
-        <div class="field"><label>Commentaire sur l'état <span class="ca-aide">— rayure, coin blanchi, centrage…</span></label>
+        <div class="field"><label>Commentaire sur l'état</label>
           <input type="text" id="caComm" autocomplete="off" placeholder="ex : léger blanchiment au dos, coin haut gauche"></div>
         <div class="ca-info" id="caCaseFiche"></div>
         <div class="field" id="caStatutF"><label>Vente</label><div class="ca-lgs" id="caStatut"></div></div>
         <div class="field" id="caVersionF" hidden><label>Version</label><div class="ca-lgs" id="caVersion"></div></div>
-        <div id="caFicheTend"></div><div id="caFicheHist"></div>
         <div class="field"><label>Étiquettes <span class="ca-aide">— la première sert au regroupement</span></label>
           <div class="ca-tags" id="caTagsBox" onclick="document.getElementById('caTagIn').focus()">
             <span id="caTagsListe"></span>
@@ -4111,6 +4115,7 @@ body,body *{font-family:var(--font-body)}
             <div class="ca-sugg" id="caSugg" hidden></div>
           </div><datalist id="caOuListe"></datalist></div>
       </div>
+      <div class="ca-fiche-su"><div id="caFicheTend"></div><div id="caFicheHist"></div></div>
     </div>
     <div class="modal-footer">
       <button class="btn-del" id="caSuppr" onclick="caSupprimer()">Supprimer</button>
@@ -4708,6 +4713,6 @@ body,body *{font-family:var(--font-body)}
 <div id="annonce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="icones.js?i=1"></script>
-<script src="app.js?v=v2.33.0"></script>
+<script src="app.js?v=v2.33.1"></script>
 </body>
 </html>

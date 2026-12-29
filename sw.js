@@ -3,7 +3,7 @@
 // Règle absolue : on n'intercepte JAMAIS les appels authentifiés à Google
 // (Sheets, identité). Ce sont des données vivantes et personnelles ; les servir
 // depuis un cache afficherait un état périmé, ou pire, après déconnexion.
-const VERSION = 'v2.33.0';
+const VERSION = 'v2.33.1';
 const SHELL   = 'kanban-shell-' + VERSION;   // la page et le code d'UNE version, toujours ensemble
 const ASSETS  = 'kanban-assets';             // polices, fonds, images : gardés d'une version à l'autre
 const IMAGES  = 'kanban-images';             // les cartes Pokémon, prises une fois chez les bases publiques

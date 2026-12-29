@@ -267,6 +267,11 @@ chk('...et les relevés, en tableau',e5.releves>=3,String(e5.releves));
 chk('Sur 30 jours sans changement : rien n\'a bougé, et la période est mémorisée',/Aucun changement de prix sur les 30 jours/.test(e5.plusRien)&&e5.periodeMemo==='30',JSON.stringify([e5.plusRien,e5.periodeMemo]));
 chk('La fiche montre l\'historique de mon prix, le plus récent d\'abord',/^12\/12\/26 220 € NM revue \| 01\/12\/26 220 € NM fiche \| 30\/11\/26 200 € NM départ du suivi$/.test(e5.fiche)&&e5.ficheCourbe,e5.fiche);
 chk('...rien pour une carte nouvelle',e5.ficheNeuve===true);
+// Quoi qu'on ajoute dans la fiche, ses boutons restent à l'écran : seul le milieu défile.
+{ const l=[]; for(const [w,h] of [[1400,950],[1400,560],[820,700],[390,640]]){ await p.setViewportSize({width:w,height:h});
+    l.push(await p.evaluate(async()=>{ caOuvrir('a'); await attendre(260); const R=x=>x.getBoundingClientRect(), k=document.getElementById('caFicheCorps'), b=[...document.querySelectorAll('#caModal .modal-footer button')].filter(x=>x.offsetParent), t=[...document.querySelectorAll('#caLgs button')], y=R(b[0]).top; k.scrollTop=9999; await attendre(40);
+      const r=[b.length===3&&b.every(x=>R(x).top>=0&&R(x).bottom<=innerHeight),R(b[0]).top===y,R(document.getElementById('caTagsBox')).bottom<=y||R(document.getElementById('caFicheHist')).bottom<=y,new Set(t.map(x=>R(x).top)).size===1&&R(t[5]).right<=R(k).right,k.scrollWidth<=k.clientWidth]; caFermer(); caOuvrir('a'); await attendre(60); r.push(k.scrollTop===0); caFermer(); return r; })); }
+  await p.setViewportSize({width:1400,height:950}); chk('Fiche : boutons toujours visibles, langues sur une ligne, réouverte en haut (quatre écrans)',l.every(r=>r.every(Boolean)),JSON.stringify(l)); }
 
 console.log('=== 6. LES VENTES ===');
 const v6=await p.evaluate(async()=>{
