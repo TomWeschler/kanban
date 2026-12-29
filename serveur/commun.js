@@ -205,14 +205,13 @@ function dpPlan(habitudes,dep){ const m=dpMarches(dep), der=m.length-1, n=m.map(
 const dpNeuves=(dep,habitudes,j)=>dpVrai(dep)?habitudes.filter(x=>(dep.h||{})[String(x.id)]===j):[];
 // Deux séances courtes par semaine de montée, sur tes jours, jamais un jour férié.
 function dpSeances(dep,jours){ const l=[]; let s=-1, n=0; if(!dpVrai(dep))return l; for(let j=dep.du;j<dep.plein;j=jvPlus(j,1)){ const k=Math.floor(jvEcart(dep.du,j)/7); if(k!==s){ s=k; n=0; } if(n<2&&jours.indexOf(jvJourSem(j))>=0&&!jvFerie(j)){ n++; l.push(j); } } return l; }
-// Ce qui a été tenu depuis le départ, la veille comprise. du : cette fréquence tombe-t-elle ce jour-là ?
-function dpTenu(dep,habitudes,coches,auj,du){ let n=0, f=0; if(dpVrai(dep))for(let j=dep.du;j<auj&&j<dep.plein;j=jvPlus(j,1))habitudes.forEach(h=>{ if(!du(h.frequency||'daily',j)||!dpHab(dep,h.id,j))return; n++; if(coches.some(c=>String(c.habit_id)===String(h.id)&&c.date===j))f++; }); return {du:n,fait:f,pc:n?Math.round(f/n*100):0}; }
 // Le retour au travail : ce qui attendait se répartit sur les quatre jours ouvrés qui suivent, le plus important d'abord.
 const dpAttendait=(taches,auj,c,ids)=>taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&t.due_date&&t.due_date<auj&&jvAuTravail(t,c)&&ids.indexOf(String(t.id))<0).sort((a,b)=>jvScore(b,auj)-jvScore(a,auj));
 function dpEtaler(taches,auj,c,ids){ const l=dpAttendait(taches,auj,c,ids), J=[]; let j=auj; while(J.length<4){ j=jvReprise(j,c); J.push(j); } const n=Math.ceil(l.length/4); return l.map((t,i)=>({id:String(t.id),due:J[Math.floor(i/n)]})); }
 // « Je commence en douceur le 28 décembre, plein régime le 4 janvier » : les deux dates. Une seule : une semaine de montée.
-const DP_MOIS=JV_MOIS.join('|'), DP_JOUR=new RegExp(`\\b(?:(aujourd'hui|demain)|(?:(?:${JV_JOURS.join('|')}) )?(\\d{1,2})(?:er)? (${DP_MOIS})(?: (\\d{4}))?|(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?|(${JV_JOURS.join('|')})(?: prochain)?)(?![\\w/])`,'g');
+const DP_MOIS=JV_MOIS.join('|'), DP_JOUR=new RegExp(`\\b(?:(aujourd'hui|demain)|(?:(?:${JV_JOURS.join('|')}) )?(\\d{1,2})(?:er)? (${DP_MOIS})(?: (\\d{4}))?|(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?|(${JV_JOURS.join('|')})(?: prochain)?|le (\\d{1,2})(?:er)?(?! (?:${DP_MOIS})))(?![\\w/])`,'g');
 function dpDates(p,auj){ const l=[]; let m; DP_JOUR.lastIndex=0; while((m=DP_JOUR.exec(p))){ let j=''; if(m[1])j=jvPlus(auj,m[1]==='demain'?1:0); else if(m[8])j=jvProchain(l[l.length-1]||auj,JV_JOURS.indexOf(m[8]),!l.length);
+    else if(m[9]){ const der=l[l.length-1]; j=der?jvPlus(der,1):auj; for(let i=0;i<62&&+j.slice(8)!==+m[9];i++)j=jvPlus(j,1); if(+j.slice(8)!==+m[9])continue; }      // « le 28 » : le prochain, ou celui qui suit la date d'avant
     else{ const q=+(m[2]||m[5]), mo=m[3]?JV_MOIS.indexOf(m[3])+1:+m[6], an=+(m[4]||m[7])||0; let a=an||+auj.slice(0,4); if(!jvValide(a,mo,q))continue; j=jvIso(a,mo,q); if(!an&&j<auj){ a++; if(!jvValide(a,mo,q))continue; j=jvIso(a,mo,q); } } l.push(j); } return l; }
 function dpLit(txt,auj){ const p=jvPlat(txt).replace(/\s+/g,' ').trim(); if(p.length>300||/\?/.test(p))return null;
   if(/^(?:(?:ou en est|montre|voir|affiche)[- ]?(?:moi )?)?(?:(?:ma|la) )?mise en route$/.test(p.replace(/[\s.!…]+$/,'')))return {quoi:'voir'}; if(/^(?:arrete|annule|enleve|supprime|stoppe?)[rz]? (?:ma|la) mise en route\b/.test(p))return {quoi:'fin'};
@@ -707,7 +706,6 @@ function coVerdict(o){ const p=o.p, dep=dpVrai(p.depart)&&o.auj>=(p.depart.le||p
 
 // ── Les moments difficiles ──
 // « J'ai faim », « j'ai envie de sucre », « j'ai craqué » : un geste, jamais un reproche. L'heure est gardée, pour voir ce qui revient.
-const MD_NOMS={faim:'Faim',envie:'Envie',craque:'Écart',tenu:'Tenu'};
 const MD_CAUSES={stress:['😣 Stress','le stress'],fatigue:['😴 Fatigue','la fatigue'],ennui:['😑 Ennui','l\'ennui'],saute:['🍽 Repas sauté','un repas sauté'],groupe:['👥 À plusieurs','les moments à plusieurs'],envie:['🤷 Juste envie','']};
 const MD_MANGER=/\b(?:manger|grignoter|craquer|bouffer|sucres?|sucreries?|sales?|gras|chocolats?|bonbons?|gateaux?|biscuits?|cookies?|glaces?|chips|pizzas?|burgers?|kebabs?|tacos|sushis?|fast[- ]?food|mcdo|viennoiseries?|croissants?|patisseries?|frites|alcool|bieres?|vin|sodas?|coca|nutella|fromage|charcuterie|cochonneries?|desserts?)\b/;
 const MD_AIDE='Tu n\'as pas à porter ça sans aide, et ça se soigne. Parles-en à ton médecin, ou appelle Anorexie Boulimie Info Écoute : 09 69 325 900, de 16 h à 18 h en semaine, sauf le mercredi.';

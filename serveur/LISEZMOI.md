@@ -191,6 +191,9 @@ Les propriétés sont dans Apps Script : **⚙ Paramètres du projet** → **Pro
 - **Rappels.** Une tâche du jour qui porte une heure te vaut un message à cette heure, avec
   « Fait », « Dans 1 h » et « Demain ». Il peut tomber quatre minutes en avance, jamais en
   retard. Le délai se règle dans ⋯ → **Jarvis** (à l'heure, 10, 30 ou 60 minutes avant, jamais).
+- **Le matin, sans bruit** (version 17). Le message du matin arrive sans son ni vibration, tous les jours,
+  quelle que soit son heure. Avant neuf heures, un bilan ou une leçon ratée ne sonnent pas non plus. Sonnent toujours :
+  le rappel d'une tâche à son heure, une réponse, et le quart d'heure avant ta séance (il se coupe dans ⋯ → **Jarvis**).
 - **Week-ends et jours fériés.** Les projets du travail (GLD, DCB, Airside, à changer dans les
   réglages) sortent des trois priorités ; une ligne dit combien de tâches attendent, et
   jusqu'à quand. `/taches` les montre toujours, et une tâche choisie à la main reste.

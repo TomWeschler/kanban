@@ -870,14 +870,13 @@ function dpPlan(habitudes,dep){ const m=dpMarches(dep), der=m.length-1, n=m.map(
 const dpNeuves=(dep,habitudes,j)=>dpVrai(dep)?habitudes.filter(x=>(dep.h||{})[String(x.id)]===j):[];
 // Deux séances courtes par semaine de montée, sur tes jours, jamais un jour férié.
 function dpSeances(dep,jours){ const l=[]; let s=-1, n=0; if(!dpVrai(dep))return l; for(let j=dep.du;j<dep.plein;j=jvPlus(j,1)){ const k=Math.floor(jvEcart(dep.du,j)/7); if(k!==s){ s=k; n=0; } if(n<2&&jours.indexOf(jvJourSem(j))>=0&&!jvFerie(j)){ n++; l.push(j); } } return l; }
-// Ce qui a été tenu depuis le départ, la veille comprise. du : cette fréquence tombe-t-elle ce jour-là ?
-function dpTenu(dep,habitudes,coches,auj,du){ let n=0, f=0; if(dpVrai(dep))for(let j=dep.du;j<auj&&j<dep.plein;j=jvPlus(j,1))habitudes.forEach(h=>{ if(!du(h.frequency||'daily',j)||!dpHab(dep,h.id,j))return; n++; if(coches.some(c=>String(c.habit_id)===String(h.id)&&c.date===j))f++; }); return {du:n,fait:f,pc:n?Math.round(f/n*100):0}; }
 // Le retour au travail : ce qui attendait se répartit sur les quatre jours ouvrés qui suivent, le plus important d'abord.
 const dpAttendait=(taches,auj,c,ids)=>taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&t.due_date&&t.due_date<auj&&jvAuTravail(t,c)&&ids.indexOf(String(t.id))<0).sort((a,b)=>jvScore(b,auj)-jvScore(a,auj));
 function dpEtaler(taches,auj,c,ids){ const l=dpAttendait(taches,auj,c,ids), J=[]; let j=auj; while(J.length<4){ j=jvReprise(j,c); J.push(j); } const n=Math.ceil(l.length/4); return l.map((t,i)=>({id:String(t.id),due:J[Math.floor(i/n)]})); }
 // « Je commence en douceur le 28 décembre, plein régime le 4 janvier » : les deux dates. Une seule : une semaine de montée.
-const DP_MOIS=JV_MOIS.join('|'), DP_JOUR=new RegExp(`\\b(?:(aujourd'hui|demain)|(?:(?:${JV_JOURS.join('|')}) )?(\\d{1,2})(?:er)? (${DP_MOIS})(?: (\\d{4}))?|(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?|(${JV_JOURS.join('|')})(?: prochain)?)(?![\\w/])`,'g');
+const DP_MOIS=JV_MOIS.join('|'), DP_JOUR=new RegExp(`\\b(?:(aujourd'hui|demain)|(?:(?:${JV_JOURS.join('|')}) )?(\\d{1,2})(?:er)? (${DP_MOIS})(?: (\\d{4}))?|(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?|(${JV_JOURS.join('|')})(?: prochain)?|le (\\d{1,2})(?:er)?(?! (?:${DP_MOIS})))(?![\\w/])`,'g');
 function dpDates(p,auj){ const l=[]; let m; DP_JOUR.lastIndex=0; while((m=DP_JOUR.exec(p))){ let j=''; if(m[1])j=jvPlus(auj,m[1]==='demain'?1:0); else if(m[8])j=jvProchain(l[l.length-1]||auj,JV_JOURS.indexOf(m[8]),!l.length);
+    else if(m[9]){ const der=l[l.length-1]; j=der?jvPlus(der,1):auj; for(let i=0;i<62&&+j.slice(8)!==+m[9];i++)j=jvPlus(j,1); if(+j.slice(8)!==+m[9])continue; }      // « le 28 » : le prochain, ou celui qui suit la date d'avant
     else{ const q=+(m[2]||m[5]), mo=m[3]?JV_MOIS.indexOf(m[3])+1:+m[6], an=+(m[4]||m[7])||0; let a=an||+auj.slice(0,4); if(!jvValide(a,mo,q))continue; j=jvIso(a,mo,q); if(!an&&j<auj){ a++; if(!jvValide(a,mo,q))continue; j=jvIso(a,mo,q); } } l.push(j); } return l; }
 function dpLit(txt,auj){ const p=jvPlat(txt).replace(/\s+/g,' ').trim(); if(p.length>300||/\?/.test(p))return null;
   if(/^(?:(?:ou en est|montre|voir|affiche)[- ]?(?:moi )?)?(?:(?:ma|la) )?mise en route$/.test(p.replace(/[\s.!…]+$/,'')))return {quoi:'voir'}; if(/^(?:arrete|annule|enleve|supprime|stoppe?)[rz]? (?:ma|la) mise en route\b/.test(p))return {quoi:'fin'};
@@ -1372,7 +1371,6 @@ function coVerdict(o){ const p=o.p, dep=dpVrai(p.depart)&&o.auj>=(p.depart.le||p
 
 // ── Les moments difficiles ──
 // « J'ai faim », « j'ai envie de sucre », « j'ai craqué » : un geste, jamais un reproche. L'heure est gardée, pour voir ce qui revient.
-const MD_NOMS={faim:'Faim',envie:'Envie',craque:'Écart',tenu:'Tenu'};
 const MD_CAUSES={stress:['😣 Stress','le stress'],fatigue:['😴 Fatigue','la fatigue'],ennui:['😑 Ennui','l\'ennui'],saute:['🍽 Repas sauté','un repas sauté'],groupe:['👥 À plusieurs','les moments à plusieurs'],envie:['🤷 Juste envie','']};
 const MD_MANGER=/\b(?:manger|grignoter|craquer|bouffer|sucres?|sucreries?|sales?|gras|chocolats?|bonbons?|gateaux?|biscuits?|cookies?|glaces?|chips|pizzas?|burgers?|kebabs?|tacos|sushis?|fast[- ]?food|mcdo|viennoiseries?|croissants?|patisseries?|frites|alcool|bieres?|vin|sodas?|coca|nutella|fromage|charcuterie|cochonneries?|desserts?)\b/;
 const MD_AIDE='Tu n\'as pas à porter ça sans aide, et ça se soigne. Parles-en à ton médecin, ou appelle Anorexie Boulimie Info Écoute : 09 69 325 900, de 16 h à 18 h en semaine, sauf le mercredi.';
@@ -8709,7 +8707,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=16;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=17;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -8825,7 +8823,7 @@ function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
   if(!b)return [['','Serveur','pas encore installé']];
   const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000, v=Number(b.version)||1;
-  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli',v<13&&'changer objectifs et habitudes d\'une phrase, les signaux de bourse',v<14&&'les alertes de stop, le bilan du portefeuille',v<15&&'les moments difficiles, la lecture, la leçon du jour et la petite journée',v<16&&'la mise en route en douceur'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
+  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli',v<13&&'changer objectifs et habitudes d\'une phrase, les signaux de bourse',v<14&&'les alertes de stop, le bilan du portefeuille',v<15&&'les moments difficiles, la lecture, la leçon du jour et la petite journée',v<16&&'la mise en route en douceur',v<17&&'le message du matin sans bruit'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
   if(jvWebVieux())L.push(['ko','Une étape manque','le nouveau code est collé, mais l\'application web sert encore l\'ancien. Dans Apps Script : Déployer → Gérer les déploiements → crayon → Nouvelle version']);
   L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
   L.push([b.assistant?'ok':'','Assistant',b.assistant?'branché sur ton abonnement Claude':'pas encore branché (étape 2 du guide)']);
@@ -8848,7 +8846,7 @@ function openJarvis(){
     <div role="radiogroup" aria-label="Ce que Jarvis voit de mes finances">${FC_ACCES.map(([k,l,h])=>`<label class="jv-c jv-f"><input type="radio" name="jvFin" value="${k}"${c.finances===k?' checked':''}> <span>${l}<em>${h}</em></span></label>`).join('')}</div>
     <div class="fld-hint">${jvBranche()&&jvVersion()<3?'Il faut d\'abord remettre le serveur à jour. ':''}Le nom de ton employeur est retiré de tes finances. Une question posée sur Telegram reçoit sa réponse sur Telegram.</div>
     <div class="mh-sec">Les trois envois</div>
-    ${JV_ENVOIS.map(([k,l,h])=>`<div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_${k}"${c.actifs[k]?' checked':''}> ${l}<em>${h}</em></label><input type="time" id="jvH_${k}" value="${tdEsc(c.envois[k])}" aria-label="Heure : ${l}"></div>`).join('')}
+    ${JV_ENVOIS.map(([k,l,h])=>`<div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_${k}"${c.actifs[k]?' checked':''}> ${l}<em>${h}${k==='matin'?v>=17?'. Il arrive sans bruit':'. Sans bruit, après la mise à jour du serveur':''}</em></label><input type="time" id="jvH_${k}" value="${tdEsc(c.envois[k])}" aria-label="Heure : ${l}"></div>`).join('')}
     <div class="jv-e"><label class="jv-c" for="jvRappel">Rappel d'une tâche du jour qui a une heure<em>sur Telegram, à cinq minutes près${b&&v<5?' — après la mise à jour du serveur':''}</em></label><select id="jvRappel" class="ca-tri">${JV_RAPPELS.map(([k,l])=>`<option value="${k}"${String(c.rappel)===k?' selected':''}>${l}</option>`).join('')}</select></div>
     <div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_seance"${c.actifs.seance!==false?' checked':''}> La séance de sport<em>un quart d'heure avant, avec de quoi la commencer ou la déplacer. L'heure se règle dans le profil du coach, ou en l'écrivant au bot : « séance à 18h30 »</em></label></div>
     <div class="jv-e"><label class="jv-c"><input type="checkbox" id="jvA_culture"${c.actifs.culture!==false?' checked':''}> La leçon du jour<em>une ligne dans le message du matin : la leçon, les questions à revoir, les pages de ton livre</em></label></div>
@@ -27879,7 +27877,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.32.1';
+const APP_VERSION='v2.33.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

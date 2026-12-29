@@ -252,7 +252,12 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Les épreuves ne dépendent plus du vrai Google.
 
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
-- **À corriger avec le prochain serveur** : « je commence le 28, à fond le 4 janvier » (un jour sans son mois) est compris comme un départ le 4. « demain » et « le 28 décembre » marchent.
+- « Je commence le 28, à fond le 4 janvier » (un jour sans son mois) était compris comme un départ le 4 : corrigé au serveur 17.
+
+**v2.33.0 : le message du matin sans bruit** (29/12/2026). **À coller : serveur 17.** `tests/serveur.js` : 721 sur 721.
+- Le message du matin part avec `disable_notification`, tous les jours et quelle que soit son heure (`sansBruit`, lu par `dire`). Pas de réglage en plus.
+- Avant neuf heures (`SV_REVEIL`), se taisent aussi : une préparation ratée, le bilan de japonais du 1er, la nuit arrivée en retard, le bilan de bourse. Sonnent toujours : une réponse (ou son échec), le rappel d'une tâche, le quart d'heure avant la séance, midi, le soir, le dimanche.
+- « Le 28 » sans son mois : le prochain 28, et la seconde date suit la première. `dpTenu` et `MD_NOMS` ne servaient qu'au serveur : sortis du bloc commun.
 
 **v2.32.1 : Finances, le choix des années et la place perdue** (28/12/2026), serveur inchangé (version 16). `tests/finances.js` : 84 sur 84.
 - Les années préparées dans le fichier (une colonne de « Comptes » ou un onglet) se choisissent, même à venir : « Patrimoine prévu », « Dépenses prévues ». Une année à venir sans aucune ligne n'affiche qu'une phrase.
