@@ -8,6 +8,7 @@ On coche ici **au moment où c'est publié**, pour pouvoir reprendre après une 
 - Pas de clé API : l'intelligence passe par les tâches planifiées de Claude (abonnement).
 - Aucun secret dans ce dépôt, qui est public : tout vit dans les propriétés du script Google.
 - Une étape = du code, ses épreuves, une version publiée, une case cochée.
+- Quand `Code.gs` est à recoller, donner à chaque fois les deux liens : le fichier brut sur GitHub et le projet Apps Script de l'utilisateur (à retrouver dans son Drive ; son adresse ne s'écrit pas ici, le dépôt est public).
 
 ## A. Moteur
 - [x] 4. Épreuves du cœur (tâches, ADP, objectifs, automatismes, signaux, sauvegarde)
