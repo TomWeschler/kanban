@@ -443,3 +443,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Une habitude faite en version minimale rapportait tout. Elle rapporte maintenant la moitié : or (au centime supérieur), XP, coup au monstre, et sa part de la prime de la quête (tout en mini : 25 XP au lieu de 50).
 - La quête et la série restent tenues. Les minis d'avant le 29/12/2026 gardent ce qu'ils ont rapporté.
 - Le total d'or de la semaine, page Habitudes, additionne ce qui a vraiment été gagné.
+
+**v2.38.0 : le japonais en grand** (29/12/2026), serveur inchangé (version 17).
+- Phrases, exemples, questions et mots à ranger : 26 px (au lieu de 15 à 18). Mots, réponses au choix, corrections, carnet : 22 px (au lieu de 13 à 15). Lecture au-dessus des kanji : 12 à 13 px (au lieu de 8 à 10).
+- Dans une phrase en français, seuls les morceaux de japonais grossissent (`jpT`, `jpMarquer`). Tout se règle à un endroit : `--ja`, `--ja-g`, `--ja-p` dans `index.html`.
+- Une épreuve mesure chaque texte japonais, sur téléphone et sur ordinateur : rien sous 16 px, rien qui déborde.

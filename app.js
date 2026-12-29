@@ -15479,21 +15479,21 @@ let exMinuteur=null;
 const exReste=()=>Math.max(0,Math.round(ex.minutes*60-(Date.now()-ex.debut)/1000));
 function exTemps(){ if(!ex||ex.etat==='fin')return clearInterval(exMinuteur); const r=exReste(), e=document.getElementById('exTps'); if(e)e.textContent=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`; if(r<=0)exFinir(); }
 function exDessiner(){
-  if(!ex)return; const b=document.getElementById('exCorps'), x=ex.items[ex.i], E=tdEsc, r=ex.rep[ex.i], K=x&&x.ruby?jpRuby:E;
-  document.getElementById('exTitre').textContent=ex.titre; document.getElementById('exPas').textContent=ex.etat==='fin'?'':`${ex.i+1}${ex.suite?'':' / '+ex.items.length}`;
+  if(!ex)return; const b=document.getElementById('exCorps'), x=ex.items[ex.i], E=tdEsc, r=ex.rep[ex.i], K=x&&x.ruby?jpRuby:E, T=t=>jpT(t,x.ruby);
+  document.getElementById('exTitre').innerHTML=jpT(ex.titre); document.getElementById('exPas').textContent=ex.etat==='fin'?'':`${ex.i+1}${ex.suite?'':' / '+ex.items.length}`;
   if(ex.etat==='fin')return;
   const vu=ex.etat==='corrige', son=x.type==='ecoute'||(vu&&/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.bon+x.q));
-  const bouton=(c,i)=>`<button class="ex-c${vu&&c===x.bon?' bon':''}${vu&&r&&r.v===c&&!r.ok?' faux':''}"${vu?' disabled':''} data-i="${i}" onclick="exRepondre(ex.items[ex.i].choix[${i}])"><kbd>${i+1}</kbd><span>${K(c)}</span></button>`;
+  const bouton=(c,i)=>`<button class="ex-c${vu&&c===x.bon?' bon':''}${vu&&r&&r.v===c&&!r.ok?' faux':''}"${vu?' disabled':''} data-i="${i}" onclick="exRepondre(ex.items[ex.i].choix[${i}])"><kbd>${i+1}</kbd><span>${T(c)}</span></button>`;
   b.innerHTML=`${ex.suite?'':`<div class="ex-bar"><i style="width:${Math.round(100*ex.i/ex.items.length)}%"></i></div>`}
     ${x.texte?`<div class="ex-texte" lang="ja">${E(x.texte)}</div>`:''}
     ${son?`<button class="clo-b" onclick="exSon()">🔊 ${x.type==='ecoute'?'Réécouter':'Écouter'}</button>`:''}
-    <div class="ex-q">${K(x.q)}</div>
+    <div class="ex-q">${T(x.q)}</div>
     ${x.type==='qcm'||x.type==='ecoute'?`<div class="ex-cs">${x.choix.map(bouton).join('')}</div>`:''}
     ${x.type==='trou'?(vu?`<div class="jp-io-v on" lang="ja">${E(r&&r.v||'—')}</div>`:jpSaisie('exIn',{valider:'exRepondre',ex:'Ta réponse : tabete'})):''}
     ${x.type==='ordre'?`<div class="ex-ph" lang="ja">${ex.choisis.map((k,i)=>`<button class="clo-b"${vu?' disabled':''} onclick="exMot(${i},1)">${K(x.mots[k])}</button>`).join('')||'<span>Touche les mots dans l\'ordre</span>'}</div>
       <div class="ex-ph libre" lang="ja">${x.mots.map((m,k)=>ex.choisis.includes(k)?'':`<button class="clo-b" onclick="exMot(${k})">${K(m)}</button>`).join('')}</div>`:''}
     ${x.type==='rappel'?(vu?'':`<div class="clo-p">Tu avais répondu : <s>${E(x.faux||'—')}</s></div>`):''}
-    ${vu?`<div class="ex-r ${r&&r.ok?'ok':'ko'}">${x.type==='rappel'?'':r&&r.ok?'<b>Juste.</b> ':'<b>Non.</b> '}${r&&r.ok&&x.type!=='rappel'?'':`<span lang="ja">${K(x.bon)}</span>`}${x.type==='ecoute'?`<div class="ex-ja" lang="ja">${K(x.ja)}</div>`:''}${x.pourquoi?`<div>${E(x.pourquoi)}</div>`:''}</div>`:''}
+    ${vu?`<div class="ex-r ${r&&r.ok?'ok':'ko'}">${x.type==='rappel'?'':r&&r.ok?'<b>Juste.</b> ':'<b>Non.</b> '}${r&&r.ok&&x.type!=='rappel'?'':`<b class="ex-bon">${T(x.bon)}</b>`}${x.type==='ecoute'?`<div class="ex-ja" lang="ja">${K(x.ja)}</div>`:''}${x.pourquoi?`<div>${jpT(x.pourquoi)}</div>`:''}</div>`:''}
     <div class="ex-pied">${x.type==='rappel'?(vu?'<button class="clo-b" onclick="exRappel(false)">Pas encore</button><button class="btn-nav" onclick="exRappel(true)">Je le savais</button>':'<button class="btn-nav" onclick="exVoir()">Voir la réponse</button>')
       :vu?`${/trou|ordre/.test(x.type)&&r&&r.v&&!r.ok?'<button class="clo-b" onclick="exJuste()">C\'était juste</button>':''}<button class="btn-nav" id="exSuiv" onclick="exSuivant()">Suivant</button>`
       :`${x.type==='trou'?'<button class="btn-nav" onclick="exRepondre(jpLireChamp(\'exIn\'))">Valider</button>':x.type==='ordre'&&ex.choisis.length===x.mots.length?'<button class="btn-nav" onclick="exRepondre(exPhrase())">Valider</button>':''}<button class="clo-b" onclick="exRepondre('')">Je ne sais pas</button>`}</div>`;
@@ -15518,7 +15518,7 @@ async function exFinir(){
   if(!ex||ex.etat==='fin')return; ex.etat='fin'; clearInterval(exMinuteur); if('speechSynthesis' in window)speechSynthesis.cancel();
   const e=ex, res=e.items.map((x,i)=>({x,...(e.rep[i]||{v:'',ok:false})})), bons=res.filter(r=>r.ok).length, minutes=Math.max(1,Math.round((Date.now()-e.debut)/60000)), rates=res.filter(r=>!r.ok);
   exDessiner(); const html=await e.fin({res,bons,total:res.length,minutes,rates}); if(ex!==e)return;
-  document.getElementById('exCorps').innerHTML=(html||'')+(rates.length&&!e.muet?`<div class="mh-sec">À revoir</div>${rates.map(r=>`<div class="ex-rate"><span lang="ja">${tdEsc((r.x.texte?'':r.x.ja)||r.x.q)}</span><b lang="ja">${tdEsc(r.x.bon)}</b>${r.x.pourquoi?`<em>${tdEsc(r.x.pourquoi)}</em>`:''}</div>`).join('')}`:'')
+  document.getElementById('exCorps').innerHTML=(html||'')+(rates.length&&!e.muet?`<div class="mh-sec">À revoir</div>${rates.map(r=>`<div class="ex-rate"><span>${jpT((r.x.texte?'':r.x.ja)||r.x.q)}</span><b>${jpT(r.x.bon)}</b>${r.x.pourquoi?`<em>${jpT(r.x.pourquoi)}</em>`:''}</div>`).join('')}`:'')
     +'<div class="ex-pied"><button class="btn-nav" onclick="exFermer()">Terminer</button></div>'; }
 function exFermer(){ if(ex&&ex.etat!=='fin'&&ex.rep.length>2&&!confirm('Arrêter maintenant ? Les réponses déjà données ne seront pas gardées.'))return; clearInterval(exMinuteur); if('speechSynthesis' in window)speechSynthesis.cancel(); ex=null; modalFerme('exModal'); renderCurrentPage(); }
 document.addEventListener('keydown',e=>{ if(!ex||ex.etat!=='question'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return; const x=ex.items[ex.i], n=toucheChiffre(e); if(x&&x.choix&&n>=1&&n<=x.choix.length){ e.preventDefault(); e.stopPropagation(); exRepondre(x.choix[n-1]); } },true);
@@ -16124,8 +16124,11 @@ const jpLireCours=t=>jpDecoupe(t).map(([a,b])=>b||a).join('');
 // La lecture au-dessus des kanji seulement : お茶 → お + 茶(ちゃ).
 const jpRuby=t=>jpDecoupe(String(t||'')).map(([a,b])=>{ if(!b)return tdEsc(a); const h=jpHira(a); let d=0, f=0; while(d<a.length&&h[d]===b[d]&&!/[\u4e00-\u9fff]/.test(a[d]))d++; while(f<a.length-d&&h[a.length-1-f]===b[b.length-1-f]&&!/[\u4e00-\u9fff]/.test(a[a.length-1-f]))f++;
   return tdEsc(a.slice(0,d))+`<ruby>${tdEsc(a.slice(d,a.length-f))}<rt>${tdEsc(b.slice(d,b.length-f))}</rt></ruby>`+tdEsc(a.slice(a.length-f)); }).join('');
-// La même chose dans un texte déjà mis en forme.
-function jpRubyDans(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), l=[]; while(w.nextNode())if(/[\u4e00-\u9fff]/.test(w.currentNode.data))l.push(w.currentNode); l.forEach(n=>{ const s=document.createElement('span'); s.innerHTML=jpRuby(n.data); n.replaceWith(...s.childNodes); }); }
+// Dans une phrase en français, chaque morceau de japonais est balisé (avec ses chiffres : 7時) : c'est ce qui l'affiche en grand.
+const jpT=(t,ruby)=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${ruby?jpRuby(x):tdEsc(x)}</span>`:tdEsc(x)).join('');
+// La même chose dans une page déjà mise en forme.
+function jpMarquer(el,ruby){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), l=[]; while(w.nextNode()){ const n=w.currentNode; if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(n.data)&&!n.parentElement.closest('[lang="ja"],textarea,option'))l.push(n); } l.forEach(n=>{ const s=document.createElement('span'); s.innerHTML=jpT(n.data,ruby); n.replaceWith(...s.childNodes); }); }
+const leMontrer=()=>{ jpMarquer(document.getElementById('leModal')); modalOuvre('leModal'); };
 const jpCoursNote=e=>JP_LEC.trouver(e.id), jpCoursSu=e=>{ const n=jpCoursNote(e); return !!n&&+n.total>0&&+n.bons/+n.total>=0.6; };
 const jpCoursSuivante=()=>jpCours().E.find(e=>!jpCoursSu(e))||null, jpCoursReste=()=>jpCours().L.filter(e=>!jpCoursSu(e)).length;
 const jpCoursDuJour=()=>JP_LEC.lignes.filter(x=>x.type==='cours'&&x.date===td());
@@ -16134,7 +16137,7 @@ function jpCoursOuvrir(id){ const e=jpCours().E.find(x=>x.id===id)||jpCoursSuiva
   document.getElementById('leTitre').textContent=`${e.n} · ${e.t}`;
   document.getElementById('leCorps').innerHTML=`<div class="jp-co-f">${tdEsc(e.f)}</div><div class="jv-xr md">${mdRender(e.x)}</div>${jpPhrases(e.e.map(p=>({...p,kana:jpLireCours(p.ja)})),'cours',true)}
     ${e.m.length?`<details class="jp-co-m"><summary>Les mots de la leçon · ${e.m.length}</summary>${e.m.map(([a,b,f],i)=>`<label class="jv-c clo-c"><input type="checkbox" data-mot="${i}"> <b lang="ja">${tdEsc(a)}</b> ${a===b?'':`<em lang="ja">${tdEsc(b)}</em>`} ${tdEsc(f)}</label>`).join('')}<div class="clo-p">Coche ceux que tu ne savais pas : ils partiront dans Anki.</div></details>`:''}
-    <div class="modal-footer"><button class="btn-secondary" onclick="jpProgramme()">Le programme</button><button class="btn-primary" onclick="jpCoursExos('${e.id}')">Les exercices</button></div>`; jpRubyDans(document.querySelector('#leCorps .jv-xr')); modalOuvre('leModal'); }
+    <div class="modal-footer"><button class="btn-secondary" onclick="jpProgramme()">Le programme</button><button class="btn-primary" onclick="jpCoursExos('${e.id}')">Les exercices</button></div>`; jpMarquer(document.querySelector('#leCorps .jv-xr'),true); leMontrer(); }
 // Trois exemples déjà lus, réentendus sans le texte : l'écoute commence à la première leçon.
 async function jpCoursExos(id){ const e=jpCours().L.find(x=>x.id===id); if(!e)return; const mots=[...document.querySelectorAll('[data-mot]:checked')].map(b=>e.m[+b.dataset.mot]); modalFerme('leModal');
   if(mots.length)await jpCartesAjouter(mots.map(m=>({recto:m[0],verso:(m[0]===m[1]?'':m[1]+' — ')+m[2],note:e.t})));
@@ -16146,7 +16149,7 @@ function jpCoursBilan(b){ const L=jpCours().L, ch=L.slice((b.bilan-1)*5,b.bilan*
   pris.push(...(av.length?exMelange(av).slice(0,2).flatMap(o=>jpItems(o,exMelange(o.q).slice(0,1))):exMelange(ch.flatMap(o=>jpItems(o)).filter(q=>!pris.some(p=>p.q===q.q))).slice(0,2)));
   exLancer({titre:`${b.t} · ${b.f}`,items:exMelange(pris),async fin(r){ const er=await exErreurs(r.rates,'bilan N5'); await jpNoter('cours',`N5 bilan ${b.bilan} · ${b.f}`,r,{id:b.id,niveau:'N5',section:'grammaire'}); await jpFait('lecon',r.minutes); return exBilan(r,er.length)+`<div class="clo-p">${jpCoursSu(b)?'Chapitre tenu.':'Relis les leçons ratées, puis refais ce bilan.'}</div>`; }}); }
 function jpProgramme(){ const {E}=jpCours(), sv=jpCoursSuivante(); document.getElementById('leTitre').textContent='Grammaire N5';
-  document.getElementById('leCorps').innerHTML=JP_CHAPITRES.map((c,k)=>`<div class="mh-sec">${k+1} · ${tdEsc(c)}</div>${E.slice(k*6,k*6+6).map(e=>{ const n=jpCoursNote(e); return `<button class="jp-co-l${jpCoursSu(e)?' su':''}${e===sv?' ici':''}" onclick="jpCoursOuvrir('${e.id}')"><span>${jpCoursSu(e)?'✓':e.bilan?'◆':e.n}</span><b lang="ja">${tdEsc(e.t)}</b><em>${e.bilan?'douze questions':tdEsc(e.f)}</em>${n&&+n.total?`<i>${n.bons}/${n.total}</i>`:''}</button>`; }).join('')}`).join(''); modalOuvre('leModal'); const i=document.querySelector('#leCorps .ici'); if(i)i.scrollIntoView({block:'center'}); }
+  document.getElementById('leCorps').innerHTML=JP_CHAPITRES.map((c,k)=>`<div class="mh-sec">${k+1} · ${tdEsc(c)}</div>${E.slice(k*6,k*6+6).map(e=>{ const n=jpCoursNote(e); return `<button class="jp-co-l${jpCoursSu(e)?' su':''}${e===sv?' ici':''}" onclick="jpCoursOuvrir('${e.id}')"><span>${jpCoursSu(e)?'✓':e.bilan?'◆':e.n}</span><b>${jpT(e.t)}</b><em>${e.bilan?'douze questions':tdEsc(e.f)}</em>${n&&+n.total?`<i>${n.bons}/${n.total}</i>`:''}</button>`; }).join('')}`).join(''); leMontrer(); const i=document.querySelector('#leCorps .ici'); if(i)i.scrollIntoView({block:'center'}); }
 
 // ── Ce que l'assistant prépare ──
 const jpRecues=type=>JV_DEM.lignes.filter(x=>x.type===type&&x.reponse&&x.etat!=='echec').sort((a,b)=>Number(b.id)-Number(a.id));
@@ -16157,7 +16160,7 @@ const jpSuivante=type=>jpRecues(type).find(x=>!jpFaite(x)&&x.date>=plusDays(-7)&
 function jpLecon(){ const x=jpSuivante('jp_lecon'); if(!x)return; const c=jpContenu(x), E=tdEsc;
   document.getElementById('leTitre').textContent=c.titre||'Leçon'; const l=Array.isArray(c.exemples)?c.exemples:[];
   document.getElementById('leCorps').innerHTML=`<div class="jv-xr md">${mdRender(String(c.explication||'').replace(/!\[/g,'['))}</div>${jpPhrases(l,'lecon')}
-    <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('leModal')">Plus tard</button><button class="btn-primary" onclick="jpLeconExos('${E(x.id)}')">Les exercices</button></div>`; modalOuvre('leModal'); }
+    <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('leModal')">Plus tard</button><button class="btn-primary" onclick="jpLeconExos('${E(x.id)}')">Les exercices</button></div>`; leMontrer(); }
 // Des phrases qu'on peut écouter ; la lecture et la traduction se montrent d'un toucher.
 let jpPhrasesL={};
 const jpPhrases=(l,k,ruby)=>{ jpPhrasesL[k]=l; return `<div class="le-ps">${l.map((p,i)=>`<div class="le-p" onclick="this.classList.toggle('on')"><button class="clo-b" title="Écouter" aria-label="Écouter" onclick="event.stopPropagation();jpDire(jpPhrasesL['${k}'][${i}].ja)">🔊</button><div><b lang="ja">${ruby?jpRuby(p.ja):tdEsc(p.ja)}</b><span lang="ja">${tdEsc(p.kana||'')}</span><em>${tdEsc(p.fr||'')}</em></div></div>`).join('')}</div>`; };
@@ -16170,7 +16173,7 @@ function jpLecture(){ const x=jpSuivante('jp_lecture'); if(!x)return; const c=jp
   document.getElementById('leTitre').textContent=c.titre||'Lecture';
   document.getElementById('leCorps').innerHTML=`<div class="clo-p">Lis d'abord sans aide. Touche une phrase pour voir sa lecture et son sens.</div>${jpPhrases(c.phrases||[],'lecture')}
     ${(c.vocabulaire||[]).length?`<div class="mh-sec">Les mots</div>${c.vocabulaire.map((m,i)=>`<label class="jv-c clo-c"><input type="checkbox" data-mot="${i}"> <b lang="ja">${tdEsc(m.mot)}</b> <em lang="ja">${tdEsc(m.lecture||'')}</em> ${tdEsc(m.sens||'')}</label>`).join('')}<div class="clo-p">Coche ceux que tu ne savais pas : ils partiront dans Anki.</div>`:''}
-    <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('leModal')">Plus tard</button><button class="btn-primary" onclick="jpLectureExos('${tdEsc(x.id)}')">Les questions</button></div>`; modalOuvre('leModal'); }
+    <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('leModal')">Plus tard</button><button class="btn-primary" onclick="jpLectureExos('${tdEsc(x.id)}')">Les questions</button></div>`; leMontrer(); }
 async function jpLectureExos(id){ const x=JV_DEM.trouver(id), c=x&&jpContenu(x); if(!c)return; const mots=[...document.querySelectorAll('[data-mot]:checked')].map(b=>c.vocabulaire[+b.dataset.mot]); modalFerme('leModal');
   if(mots.length)await jpCartesAjouter(mots.map(m=>({recto:m.mot,verso:`${m.lecture||''}${m.lecture?' — ':''}${m.sens||''}`,note:c.titre||''})));
   exLancer({titre:c.titre||'Lecture',items:c.questions,async fin(r){ const e=await exErreurs(r.rates,'lecture'); await jpNoter('lecture',c.titre||'Lecture',r,{id,niveau:c.niveau,section:'lecture'}); await jpFait('lecture',r.minutes);
@@ -16328,7 +16331,7 @@ function renderJp(){
   const prochain=jpProchainCheck();
   el.innerHTML=`
     <div class="jp-hdr">
-      <div class="jp-titre"><span class="jp-kanji">日本語</span>
+      <div class="jp-titre"><span class="jp-kanji" lang="ja">日本語</span>
         <button class="jp-sous" onclick="openJpPlan()" title="Voir le plan">${JP_CIBLE} dans ${jExam} j${serie?` · série ${serie} j`:''} · ${E(p?p.titre.replace(/^Phase \d+ — /,''):'plan non chargé')} ›</button></div>
     </div>
     <div class="jp-kpis" data-jv="progres">
@@ -16343,7 +16346,7 @@ function renderJp(){
       ${jpKpi('Ce mois',jpMinutes(td().slice(0,8)+'01')+' min','', 'Temps actif cumulé')}
     </div>`;
   renderJpSeance(); renderJpCote(); renderJpPiliers(); renderJpProf();
-  renderJpCheckpoints(); renderJpJournal();
+  renderJpCheckpoints(); renderJpJournal(); jpMarquer(document.getElementById('pagejp'));
 }
 const jpKpi=(l,v,c,t)=>`<div class="jp-kpi"${t?` title="${tdEsc(t)}"`:''}>
   <div class="jp-kpi-l">${tdEsc(l)}</div>
@@ -28057,7 +28060,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.37.0';
+const APP_VERSION='v2.38.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
