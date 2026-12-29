@@ -259,6 +259,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Les étiquettes hors des totaux (« Noé ») ne passent plus dans la revue, sauf si on filtre exprès dessus. Le bandeau le dit.
 - Nouveau critère « Sans étiquette » : l'étiquette se pose dans la revue (les plus utilisées proposées, ou les premières lettres puis Entrée). La carte se range à la fin de sa section.
 - Textes d'aide remis à leur taille ; rappels du clavier masqués au doigt.
+- Passe complète rejouée sur cette version : 33 suites, 3 464 vérifications sur 3 464.
 
 **v2.34.0 : les exemplaires d'une même carte, un par un** (29/12/2026), serveur inchangé (version 17).
 - La fiche aligne en tête les exemplaires de la carte (numéro, état, première étiquette). Un clic passe de l'un à l'autre ; ce qu'on retouche reste en brouillon (un point le marque) et « Enregistrer » écrit tout d'un coup, une ligne par exemplaire changé. « Annuler » n'écrit rien, et l'annulation après coup remet tout.
