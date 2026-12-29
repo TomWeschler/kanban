@@ -88,7 +88,7 @@ await p.goBack({waitUntil:'commit'}).catch(()=>{}); await attendre(300); o=await
 
 console.log('=== 5. LA CORBEILLE ===');
 const feuille=()=>(C.O.corbeille||[]).slice(1);
-await p.evaluate(async()=>{ switchPage('board'); openModal(1); await deleteTask(); clearUndo(); switchPage('brain'); openNote('n4'); await deleteNote(); clearUndo(); await goalUpsert(goals[0]); openGoalModal('g1'); await deleteGoal(); clearUndo(); openFiche('proches','p1'); await deleteFiche(); clearUndo(); await sportDeletePlan('2026-12-27'); clearUndo(); caEd={id:'k1'}; await caSupprimer(); clearUndo(); document.getElementById('hfId').value='13'; });
+await p.evaluate(async()=>{ switchPage('board'); openModal(1); await deleteTask(); clearUndo(); switchPage('brain'); openNote('n4'); await deleteNote(); clearUndo(); await goalUpsert(goals[0]); openGoalModal('g1'); await deleteGoal(); clearUndo(); openFiche('proches','p1'); await deleteFiche(); clearUndo(); await sportDeletePlan('2026-12-27'); clearUndo(); caOuvrir('k1'); await caSupprimer(); clearUndo(); document.getElementById('hfId').value='13'; });
 await p.evaluate(async()=>{ window.confirm=()=>true; const h=document.getElementById('hfId'); h.value='13'; await deleteHabit(); clearUndo(); }); await attendre(500);
 o=await p.evaluate(()=>CORBEILLE.lignes.map(x=>x.genre+':'+x.titre)); if(!o.some(x=>/habitude/.test(x))){ await p.evaluate(()=>{ const x=document.querySelector('.toast.act button'); if(x)x.click(); }); await attendre(400); o=await p.evaluate(()=>CORBEILLE.lignes.map(x=>x.genre+':'+x.titre)); }
 chk('tout ce qui se supprime y arrive',['tache:Réserver','note:Longue','objectif:Courir','proches:Marie','seance:Footing','carte:Dracaufeu','habitude:Étirements'].every(x=>o.some(y=>y.startsWith(x))),o);

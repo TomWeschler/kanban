@@ -269,7 +269,7 @@ chk('La fiche montre l\'historique de mon prix, le plus récent d\'abord',/^12\/
 chk('...rien pour une carte nouvelle',e5.ficheNeuve===true);
 // Quoi qu'on ajoute dans la fiche, ses boutons restent à l'écran : seul le milieu défile.
 { const l=[]; for(const [w,h] of [[1400,950],[1400,560],[820,700],[390,640]]){ await p.setViewportSize({width:w,height:h});
-    l.push(await p.evaluate(async()=>{ caOuvrir('a'); await attendre(260); const R=x=>x.getBoundingClientRect(), k=document.getElementById('caFicheCorps'), b=[...document.querySelectorAll('#caModal .modal-footer button')].filter(x=>x.offsetParent), t=[...document.querySelectorAll('#caLgs button')], y=R(b[0]).top; k.scrollTop=9999; await attendre(40);
+    l.push(await p.evaluate(async()=>{ caOuvrir('a'); await attendre(60); /* l'ouverture est animée : on attend sa vraie fin */ await Promise.all(document.getElementById('caModal').getAnimations({subtree:true}).filter(x=>x.effect.getComputedTiming().endTime<1e5).map(x=>x.finished.catch(()=>{}))); await attendre(60); const R=x=>x.getBoundingClientRect(), k=document.getElementById('caFicheCorps'), b=[...document.querySelectorAll('#caModal .modal-footer button')].filter(x=>x.offsetParent), t=[...document.querySelectorAll('#caLgs button')], y=R(b[0]).top; k.scrollTop=9999; await attendre(40);
       const r=[b.length===3&&b.every(x=>R(x).top>=0&&R(x).bottom<=innerHeight),R(b[0]).top===y,R(document.getElementById('caTagsBox')).bottom<=y||R(document.getElementById('caFicheHist')).bottom<=y,new Set(t.map(x=>R(x).top)).size===1&&R(t[5]).right<=R(k).right,k.scrollWidth<=k.clientWidth]; caFermer(); caOuvrir('a'); await attendre(60); r.push(k.scrollTop===0); caFermer(); return r; })); }
   await p.setViewportSize({width:1400,height:950}); chk('Fiche : boutons toujours visibles, langues sur une ligne, réouverte en haut (quatre écrans)',l.every(r=>r.every(Boolean)),JSON.stringify(l)); }
 
@@ -780,6 +780,78 @@ const g18=await p.evaluate(async()=>{
 chk('« Mon prix = la cote » : sur une liste filtrée seulement, avec le nombre',g18.sansFiltre===true&&g18.texte==='Mon prix = la cote (150)',JSON.stringify(g18));
 chk('...en bon état et sans prix, elles seules changent, en une écriture',g18.apres==='2.5|2.5|9|||'&&g18.feuille==='2.5|9|'&&g18.ecritures==='150'&&g18.ligne==='2,5',JSON.stringify(g18));
 chk('...le bouton s\'efface une fois servi, et Annuler vide les prix',g18.parti===true&&g18.annule==='||9||||true',JSON.stringify(g18));
+
+console.log('=== 19. PLUSIEURS EXEMPLAIRES D\'UNE CARTE ===');
+const g19=await p.evaluate(async()=>{
+  const out={}, sauve=cartes, onglets=ONGLETS, $=id=>document.getElementById(id), vaCaseV=caSetFiltre;
+  const c=(id,tags,x)=>({id,nom:'Alakazam',url:'',prix:20,vente:30,cote:null,tags,image:'',drive_id:'',ref:'',ordre:1,etat:'',raison:'',created_at:'2026-10-01',updated_at:'2026-10-01',langue:'fr',case:'base1/1',condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:'',...x});
+  // Celui du Set de base est saisi AVANT : sans la règle, les deux collections le montreraient.
+  cartes=[c('sb',['Set de base','Alakazam','Wizard'],{condition:'EX'}),c('al',['Alakazam','Set de base','Wizard']),
+    c('ro',['Rocket'],{nom:'Autre',case:'base5/2'}),c('ro0',['Vitrine','Rocket'],{nom:'Autre',case:'base5/2'}),
+    c('u1',['Vitrine'],{nom:'Hors set',case:'',url:'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Lot-Inconnu/Hors-Set-XX1?language=2'}),
+    c('u2',['Boîte'],{nom:'Hors set, bis',case:'',url:'https://www.cardmarket.com/en/Pokemon/Products/Singles/Lot-Inconnu/Hors-Set-XX1'}),
+    c('u3',['Boîte'],{nom:'Hors set',case:''}),c('seule',['Boîte'],{nom:'Seule',case:''})];
+  ONGLETS={cartes:[CA_HEADER.slice()].concat(cartes.map(caRow)),cartes_prix:[CA_HIST_HEADER.slice()]};
+  const feuille=(id,f)=>(ONGLETS.cartes.find(r=>r[0]===id)||[])[CA_HEADER.indexOf(f)];
+  caGroupe='set'; caRecherche=''; caOu=''; caEtatFiltre=''; caManquantes=false; caSetFiltre=''; renderCartes(); await attendre(200);
+  const sec=t=>[...document.querySelectorAll('.ca-sec')].find(x=>x.dataset.t===t), tuile=(t,n)=>[...sec(t).querySelectorAll('.ca-tuile[data-k]')].filter(x=>x.querySelector('.ca-nb')).map(x=>x.dataset.k+x.querySelector('.ca-nb').textContent).join();
+  const LI=CA_COLLECTIONS.find(x=>x.id==='alakazam').nom, SB=CA_COLLECTIONS.find(x=>x.id==='base1').nom, TR=CA_COLLECTIONS.find(x=>x.id==='base5').nom;
+  out.mini=[tuile(LI),tuile(SB),tuile(TR)];
+  caEtatFiltre='EX'; caRedessiner(); await attendre(60); out.filtre=[...sec(LI).querySelectorAll('.ca-tuile[data-k]')].map(x=>x.dataset.k).join(); caEtatFiltre=''; caRedessiner(); await attendre(60);
+  // Une carte montrée deux fois reçoit son image dans les deux tuiles.
+  caMontrer(caParId('ro'),'data:,x'); out.images=document.querySelectorAll('.ca-tuile[data-k="ro"] .ca-img img').length;
+  // La fiche : une pastille par exemplaire, celle de la tuile allumée.
+  const rang=()=>[...document.querySelectorAll('#caEx .ca-ex-b')].map(x=>x.textContent+(x.classList.contains('on')?'!':'')).join(' / '), clic=i=>document.querySelectorAll('#caEx .ca-ex-b')[i].click();
+  sec(LI).querySelector('.ca-tuile[data-k="al"]').click(); await attendre(60); out.rang=rang(); out.tagsAl=caEd.tags.join();
+  // Retoucher l'un, passer à l'autre, revenir : tout est gardé, rien n'est écrit.
+  ECRITURES.length=0; ANNUL.length=0;
+  $('caVente').value='45,5'; $('caComm').value='coin blanchi'; caEd.condition='LP'; caEtatsDessiner(); out.vivant=rang();
+  clic(0); out.autre=[caEd.id,$('caVente').value,$('caComm').value,caEd.condition].join('|'); out.point=rang();
+  $('caPrix').value='12'; clic(1); out.revenu=[caEd.id,$('caVente').value,$('caComm').value,caEd.condition].join('|');
+  await attendre(60); out.rien=ECRITURES.length+'|'+caParId('al').vente+'|'+caParId('sb').prix;
+  await caEnregistrer(); await attendre(80);
+  out.ecrit=ECRITURES.filter(e=>e[0]==='cartes').map(e=>e[1]).join(); out.message=ANNUL[0].m;
+  out.feuille=[feuille('al','vente'),feuille('al','condition'),feuille('al','prix'),feuille('sb','vente'),feuille('sb','condition'),feuille('sb','prix')].join('|');
+  await ANNUL[0].fn(); await attendre(60); out.defait=[feuille('al','vente'),feuille('al','condition'),feuille('sb','prix'),cartes.length].join('|');
+  // Annuler la fenêtre n'écrit rien, même après être passé de l'un à l'autre.
+  caOuvrir('al'); $('caPrix').value='99'; clic(0); $('caPrix').value='98'; caFermer(); await attendre(40); out.annule=[caParId('al').prix,caParId('sb').prix].join('|'); caOuvrir('al'); out.propre=$('caPrix').value; caFermer();
+  // N'en retoucher qu'un, enregistrer depuis l'autre : une seule ligne écrite.
+  ECRITURES.length=0; ANNUL.length=0; caOuvrir('al'); $('caComm').value='un seul'; clic(0); await caEnregistrer(); await attendre(80);
+  out.un=ECRITURES.filter(e=>e[0]==='cartes').map(e=>e[1]).join()+'|'+feuille('al','commentaire')+'|'+ANNUL[0].m;
+  // Un nom vide retient : on ne quitte pas l'exemplaire.
+  caOuvrir('al'); $('caNom').value=''; clic(0); out.retenu=caEd.id; caFermer();
+  // Des exemplaires en plus demandés sur le premier restent sur le premier.
+  ANNUL.length=0; caOuvrir('al'); $('caNb').value='2'; clic(0); out.nb0=$('caNb').value; await caEnregistrer(); await attendre(80);
+  out.plus=cartes.filter(x=>x.nom==='Alakazam').map(x=>x.tags[0]).join()+'|'+ANNUL[0].m; await ANNUL[0].fn(); await attendre(60); out.moins=cartes.length;
+  // Une photo envoyée pendant qu'on change d'exemplaire va au bon.
+  const vE=window.caDriveEnvoyer, vR=window.caReduire; let lache; caReduire=async f=>f; caDriveEnvoyer=()=>new Promise(r=>lache=r);
+  caOuvrir('al'); const ph=caPhotoPrise(new Blob(['x'],{type:'image/webp'})); await attendre(20); clic(0); lache('DRV9'); await ph; await caEnregistrer(); await attendre(80);
+  out.photo=[caParId('al').drive_id,caParId('sb').drive_id].join('|'); caDriveEnvoyer=vE; caReduire=vR;
+  // Changer l'ordre des étiquettes change la miniature.
+  caOuvrir('sb'); caTagPremier(1); await caEnregistrer(); await attendre(100); out.apres=[tuile(LI),tuile(SB)];
+  // Supprimer un exemplaire garde ce qu'on a retouché sur l'autre.
+  caOuvrir('sb'); $('caComm').value='gardé'; clic(1); await caSupprimer(); await attendre(60); out.suppr=cartes.filter(x=>x.nom==='Alakazam').map(x=>x.id+':'+x.commentaire).join();
+  // Hors des sets : même fiche Cardmarket, quelle que soit la langue du lien. Un nom commun ne suffit pas.
+  caOuvrir('u1'); out.hors=caEd.freres.join(); caFermer(); caOuvrir('u3'); out.nomSeul=caEd.freres.join(); caFermer();
+  caOuvrir('seule'); out.seule=$('caEx').hidden&&getComputedStyle($('caEx')).display==='none'; caFermer(); caOuvrir(null); out.neuve=$('caEx').hidden; caFermer();
+  cartes=sauve; ONGLETS=onglets; caSetFiltre=vaCaseV; caGroupe='etiquette'; renderCartes(); await attendre(50); return out; });
+chk('Par set : chaque collection montre l\'exemplaire dont elle est la PREMIÈRE étiquette',g19.mini[0]==='al×2'&&g19.mini[1]==='sb×2',JSON.stringify(g19.mini));
+chk('...« Rocket » vaut « Team Rocket », et la première place passe avant la deuxième',g19.mini[2]==='ro×2',JSON.stringify(g19.mini));
+chk('...le filtre d\'état choisit parmi les exemplaires de cet état',g19.filtre==='sb',g19.filtre);
+chk('...et changer l\'ordre des étiquettes change la miniature',g19.apres.join()==='sb×2,sb×2',JSON.stringify(g19.apres));
+chk('La fiche aligne les exemplaires (état, première étiquette), celui de la tuile allumé',g19.rang==='1EXSet de base / 2NMAlakazam!'&&g19.tagsAl==='Alakazam,Set de base,Wizard',g19.rang);
+chk('...la pastille suit la saisie, et un point marque celui qui attend d\'être enregistré',g19.vivant==='1EXSet de base / 2LPAlakazam!'&&g19.point==='1EXSet de base! / 2•LPAlakazam',JSON.stringify([g19.vivant,g19.point]));
+chk('Passer à l\'autre montre SES valeurs ; revenir retrouve les retouches',g19.autre==='sb|30||EX'&&g19.revenu==='al|45,5|coin blanchi|LP',JSON.stringify([g19.autre,g19.revenu]));
+chk('...rien n\'est écrit avant « Enregistrer », puis tout part en une fois, chacun le sien',g19.rien==='0|30|20'&&g19.ecrit==='2'&&g19.feuille==='45.5|LP|20|30|EX|12',JSON.stringify([g19.rien,g19.ecrit,g19.feuille]));
+chk('...le message le dit, et Annuler remet les deux',/2 exemplaires modifiés/.test(g19.message)&&g19.defait==='30|NM|20|8',JSON.stringify([g19.message,g19.defait]));
+chk('Fermer sans enregistrer n\'écrit aucun des deux',g19.annule==='20|20'&&g19.propre==='20',JSON.stringify([g19.annule,g19.propre]));
+chk('Un seul retouché : une seule ligne écrite, même enregistrée depuis l\'autre',g19.un==='1|un seul|« Alakazam » modifiée',g19.un);
+chk('Un nom vide retient sur l\'exemplaire',g19.retenu==='al',g19.retenu);
+chk('« Exemplaires en plus » reste à celui où on l\'a demandé',g19.nb0==='0'&&g19.plus.startsWith('Set de base,Alakazam,Alakazam,Alakazam|')&&/\+2 exemplaires/.test(g19.plus)&&g19.moins===8,JSON.stringify([g19.nb0,g19.plus,g19.moins]));
+chk('Une photo envoyée pendant qu\'on change d\'exemplaire va au bon',g19.photo==='DRV9|',g19.photo);
+chk('Supprimer un exemplaire garde les retouches de l\'autre',g19.suppr==='sb:gardé',g19.suppr);
+chk('Hors des sets : même fiche Cardmarket = mêmes exemplaires ; le nom seul ne suffit pas',g19.hors==='u1,u2'&&g19.nomSeul==='u3',JSON.stringify([g19.hors,g19.nomSeul]));
+chk('Une carte seule ou neuve : pas de rangée',g19.seule===true&&g19.neuve===true,JSON.stringify([g19.seule,g19.neuve]));
 
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();

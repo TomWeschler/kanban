@@ -23197,11 +23197,13 @@ function caRedessiner(){
   caChargerImages(vis.flatMap(x=>x.l),++caGen);
 }
 const caTuileImg=c=>document.querySelector(`.ca-tuile[data-k="${CSS.escape(c.id)}"] .ca-img`);
+// Une carte peut avoir deux tuiles : son set et sa lignée.
 function caMontrer(c,src){
-  const t=caTuileImg(c); if(!t)return;
-  const i=t.querySelector('img');
-  if(i&&i.getAttribute('src')===src)return;
-  t.classList.remove('attente'); t.innerHTML=caImgTag(src);
+  document.querySelectorAll(`.ca-tuile[data-k="${CSS.escape(c.id)}"] .ca-img`).forEach(t=>{
+    const i=t.querySelector('img');
+    if(i&&i.getAttribute('src')===src)return;
+    t.classList.remove('attente'); t.innerHTML=caImgTag(src);
+  });
 }
 
 // ── LA COTE, SYNCHRONISÉE ─────────────────────────────────────────────────
@@ -23645,6 +23647,18 @@ function caSetFiltrer(id,rapide){ caSetFiltre=id; try{ localStorage.setItem(LS_C
   if(!rapide||!rang||caReordonner||caGroupe!=='set'){ renderCartes(); return; }
   rang.querySelectorAll('.sb-tag[data-s]').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
   caRedessiner(); }
+// LA MINIATURE D'UNE CASE À PLUSIEURS EXEMPLAIRES : celui dont la PREMIÈRE
+// étiquette est cette collection, sinon celui qui la porte en deuxième, etc.
+// Un Alakazam étiqueté « Alakazam, Set de base » se montre dans la lignée, son
+// double « Set de base, Alakazam » dans le Set de base. À égalité, ou sans
+// étiquette parlante, l'ordre ne change pas. « Rocket » vaut « Team Rocket »,
+// « Fossil » vaut « Fossile ».
+function caRangDans(c,col){
+  const m=col.mots||(col.mots=caMembres(col).flatMap(caMots));
+  const i=caTags(c.tags).findIndex(t=>{ const w=caMots(t); return w.length&&w.every(x=>m.some(y=>y===x||(x.length>3&&y.startsWith(x)))); });
+  return i<0?99:i;
+}
+const caPourSet=(l,col)=>l.length<2?l:l.slice().sort((a,b)=>caRangDans(a,col)-caRangDans(b,col));
 function caSetsVue(){
   const q=tabSansAccent(caRecherche.trim());
   const eues={};
@@ -23669,11 +23683,11 @@ function caSetsVue(){
     // Dans une lignée, le numéro seul ne dit rien : on l'accompagne de l'extension.
     const etiq=e=>col.lignee?`${e.ext} ${e.num}`:e.num;
     const tuiles=cases.map(e=>{
-      const l2=eues[e.k]&&caEtatFiltre?eues[e.k].filter(caEtatOk):eues[e.k];
+      const l2=eues[e.k]&&caPourSet(caEtatFiltre?eues[e.k].filter(caEtatOk):eues[e.k],col);
       const autres=(e.alt||[]).map(a=>a.slice(3).replace('/',' '));
       const num=`<span class="ca-num" title="${MD_ATT(e.ext+' n° '+e.num+(e.ver?' — '+(CA_TIRAGES[e.k]?CA_TIRAGES[e.k][0]:CA_VERSIONS[e.ver]):'')+(autres.length?' — aussi en japonais : '+autres.join(', '):''))}">${tdEsc(etiq(e))}${e.ver?` <span class="ca-ver ca-ver-${caVerClasse(e.ver)}">${CA_VERSIONS[e.ver]}</span>`:''}${autres.length?' <span class="ca-alt">+JP</span>':''}</span>`;
       if(l2){ vues.push(l2[0]);
-        return caTu(col.id+'|'+e.k,caTuile(l2[0],num+caRarHtml(e.k)+(l2.length>1?`<span class="ca-nb" title="${l2.length} exemplaires">×${l2.length}</span>`:''))); }
+        return caTu(col.id+'|'+e.k,caTuile(l2[0],num+caRarHtml(e.k)+(l2.length>1?`<span class="ca-nb" title="${l2.length} exemplaires : ouvre la fiche pour passer de l'un à l'autre">×${l2.length}</span>`:''))); }
       return caTu(col.id+'|'+e.k,`<button class="ca-tuile ca-manque${caCocher?' cochable':''}" onclick="${caCocher?'caCocherCase':'caCase'}('${col.id}','${MD_ATT(e.k)}')" title="${caCocher?'Clic : je l\'ai':'Il te manque'} : ${MD_ATT(e.nom)} (${MD_ATT(e.ext+' '+e.num)})">
         ${num}${caRarHtml(e.k)}${jp(e)?'<span class="ca-coin"><span class="ca-lg ca-lg-jp" title="Japonaise" role="img" aria-label="Japonaise">JP</span></span>':''}
         <div class="ca-img"><img src="${caCaseImage(e.k)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="caImgRepli(this)"></div>
@@ -23946,10 +23960,49 @@ function caReessayer(){
 }
 
 // ── La fiche : voir, modifier, ajouter ────────────────────────────────────
-function caOuvrir(id){
-  const c=id?caParId(id):null;
+// LES EXEMPLAIRES D'UNE MÊME CARTE. Chacun est une carte à part entière (son
+// état, ses étiquettes, ses prix, sa photo) ; la fiche les aligne en tête et
+// passe de l'un à l'autre. Ce qu'on a retouché est gardé en brouillon (« lot »)
+// jusqu'à « Enregistrer », qui écrit tout ; « Annuler » n'écrit rien.
+// Même carte : même case d'un set ou d'une lignée ; hors des sets, même
+// impression, même fiche Cardmarket, ou même nom et même image.
+function caExemplaires(c){
+  const cs=caCaseDe(c), k=cs||caCleDe(c), nom=x=>tabSansAccent(x.nom).toLowerCase().trim();
+  const url=x=>((/\/Singles\/([^?#]+)/i.exec(x.url||'')||[])[1]||x.url||'').toLowerCase();
+  const img=x=>x.drive_id&&x.drive_id!=='-'?x.drive_id:x.image||'';
+  return cartes.filter(x=>{
+    if(x.id===c.id)return true;
+    const cx=caCaseDe(x); if(cs||cx)return cs===cx;
+    return !!((k&&caCleDe(x)===k)||(url(c)&&url(x)===url(c))||(img(c)&&img(x)===img(c)&&nom(x)===nom(c)));
+  });
+}
+// La carte telle que la fiche la connaît : son brouillon, sinon l'enregistrée.
+const caFicheDe=id=>id?((caEd&&caEd.lot.get(id)||{}).c||caParId(id)):null;
+const caChangee=x=>{ const a=caParId(x.c.id), r=c=>caRow({...c,updated_at:''}).join('\u0001'); return !a||x.nb>0||r(a)!==r(x.c); };
+// Les autres exemplaires retouchés pendant que la fiche est ouverte.
+const caFicheAutres=()=>[...caEd.lot.values()].filter(x=>x.c.id!==caEd.id&&caParId(x.c.id)&&caChangee(x));
+function caExDessiner(){
+  const el=document.getElementById('caEx'), l=caEd.freres.map(caFicheDe).filter(Boolean);
+  el.hidden=l.length<2;
+  el.innerHTML=l.length<2?'':`<span class="ca-ex-t">${l.length} exemplaires</span>`+l.map((x,i)=>{
+    const on=x.id===caEd.id, et=on?caEd.condition:x.condition, t=(on?caEd.tags:caTags(x.tags))[0]||'';
+    const modif=!on&&caEd.lot.has(x.id)&&caChangee(caEd.lot.get(x.id));
+    return `<button type="button" class="ca-lg-choix ca-ex-b${on?' on':''}" aria-pressed="${on}" title="Exemplaire ${i+1}${modif?' — modifié, pas encore enregistré':''}" onclick="caExAller('${MD_ATT(x.id)}')"><b>${i+1}${modif?'•':''}</b>${
+      et?`<i class="ca-mini-cond ca-cond-${et}">${et}</i>`:''}${t?`<span>${tdEsc(t)}</span>`:''}</button>`; }).join('');
+}
+function caExAller(id){
+  if(!caEd||id===caEd.id)return;
+  const x=caFicheLire(); if(!x)return;
+  const {lot,freres}=caEd, corps=document.getElementById('caFicheCorps'), haut=corps.scrollTop;
+  lot.set(caEd.id,x);
+  caOuvrir(id,{lot,freres});
+  corps.scrollTop=haut;
+}
+function caOuvrir(id,suite){
+  const c=id?(suite&&suite.lot.get(id)||{}).c||caParId(id):null;
   if(id&&!c){ toast('Carte introuvable','err'); renderCartes(); return; }
-  caEd={id:id||null,image:null,photo:null,trouve:null,urlInitiale:c?c.url:'',ref:null,cote:null,nomPre:''};
+  caEd={id:id||null,image:null,photo:null,trouve:null,urlInitiale:c?c.url:'',ref:null,cote:null,nomPre:'',
+    lot:suite?suite.lot:new Map(),freres:suite?suite.freres:c&&c.statut!=='vendue'?caExemplaires(c).map(x=>x.id):[]};
   document.getElementById('caCode').value='';
   document.getElementById('caSuivante').style.display=c?'none':'';
   document.getElementById('caModalTitre').textContent=c?'CARTE':'NOUVELLE CARTE';
@@ -23959,7 +24012,7 @@ function caOuvrir(id){
   document.getElementById('caVente').value=c&&c.vente!=null?String(c.vente).replace('.',','):'';
   // Nouvelle carte : combien d'exemplaires. Carte existante : combien de plus.
   const nbIn=document.getElementById('caNb');
-  nbIn.value=c?'0':'1'; nbIn.min=c?'0':'1';
+  nbIn.value=c?String((caEd.lot.get(id)||{}).nb||0):'1'; nbIn.min=c?'0':'1';
   document.getElementById('caNbL').textContent=c?'Exemplaires en plus':'Exemplaires';
   caEd.tags=c?caTags(c.tags):[]; caEd.langue=c?c.langue||'':''; caEd.condition=c?c.condition||'':'';
   document.getElementById('caComm').value=c?c.commentaire||'':'';
@@ -23978,6 +24031,7 @@ function caOuvrir(id){
 }
 // Étiquettes : des pastilles qu'on retire d'un clic, un champ pour en ajouter.
 function caTagsDessiner(){
+  caExDessiner();
   document.getElementById('caTagsListe').innerHTML=caEd.tags.map((t,i)=>
     `<span class="ca-tag${i?'':' premiere'}" title="${i?'':'Première étiquette : sert au regroupement'}">${tdEsc(t)}`+
     (i?`<button type="button" class="ca-tag-g" title="Mettre en premier" onclick="event.stopPropagation();caTagPremier(${i})">↑</button>`:'')+
@@ -24030,6 +24084,7 @@ function caTagRetirer(i){ caEd.tags.splice(i,1); caTagsDessiner(); }
 function caTagPremier(i){ const t=caEd.tags.splice(i,1)[0]; caEd.tags.unshift(t); caTagsDessiner(); }
 // L'état : MT → PO ; un second clic sur l'état choisi le retire.
 function caEtatsDessiner(){
+  caExDessiner();
   document.getElementById('caEtats').innerHTML=[['','Aucun']].concat(CA_ETATS).map(([v,l])=>
     `<button type="button" class="ca-lg-choix${caEd.condition===v?' on':''}${v?' ca-cond-c ca-cond-'+v:''}" onclick="caEd.condition=caEd.condition==='${v}'?'':'${v}';caEtatsDessiner()" title="${l}">${v||'—'}</button>`).join('');
 }
@@ -24058,7 +24113,7 @@ function caVersionDessiner(c){
   if(vs.length<2){ f.hidden=true; el.innerHTML=''; return; }
   f.hidden=false;
   const cur=caVersionDe(cle);
-  el.innerHTML=vs.map(x=>`<button type="button" class="ca-lg-choix${x.ver===cur?' on':''}" onclick="caEd.caseFixe='${MD_ATT(x.k)}';caVersionDessiner(caEd.id?caParId(caEd.id):null)">${x.ver?CA_VERSIONS[x.ver]:x.holo?'Holo':'Normale'}</button>`).join('');
+  el.innerHTML=vs.map(x=>`<button type="button" class="ca-lg-choix${x.ver===cur?' on':''}" onclick="caEd.caseFixe='${MD_ATT(x.k)}';caVersionDessiner(caFicheDe(caEd.id))">${x.ver?CA_VERSIONS[x.ver]:x.holo?'Holo':'Normale'}</button>`).join('');
 }
 function caLgsDessiner(){
   document.getElementById('caLgs').innerHTML=[['','']].concat(CA_LANGUES).map(([v,l])=>
@@ -24072,9 +24127,10 @@ function caCaseFiche(c){
 function caLienMaj(u){
   document.getElementById('caLien').innerHTML=caWeb(u)?`<a href="${MD_ATT(caWeb(u))}" target="_blank" rel="noopener">Ouvrir la fiche ↗</a>`:'';
 }
+let caApercuN=0;
 async function caApercu(c){
-  const box=document.getElementById('caApercu'), info=document.getElementById('caInfo');
-  const pose=(src,txt)=>{ box.innerHTML=src?`<img src="${MD_ATT(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
+  const box=document.getElementById('caApercu'), info=document.getElementById('caInfo'), n=++caApercuN;
+  const pose=(src,txt)=>{ if(n!==caApercuN)return; box.innerHTML=src?`<img src="${MD_ATT(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
     :'<div class="ca-apercu-vide">Pas d\'image</div>'; info.innerHTML=txt||''; };
   if(caEd&&caEd.photo){ pose(caEd.photo.src,'Ta photo — enregistrée dans Google Drive.'); return; }
   if(caEd&&caEd.image){ pose(caEd.image,'Image choisie — elle sera enregistrée dans Google Drive.'); return; }
@@ -24098,30 +24154,29 @@ async function caApercu(c){
 // d'enregistrer — c'est le moment où l'on veut savoir si elle est reconnue.
 async function caUrlChange(){
   if(!caEd)return;
-  const u=caWeb(document.getElementById('caUrl').value);
+  const ed=caEd, u=caWeb(document.getElementById('caUrl').value);
   caLienMaj(u);
   if(caEd.image||caEd.photo||!u){ caEd.trouve=null; return; }
-  if(u===caEd.urlInitiale){ caEd.trouve=null; caApercu(caEd.id?caParId(caEd.id):null); return; }
+  if(u===caEd.urlInitiale){ caEd.trouve=null; caApercu(caFicheDe(caEd.id)); return; }
   document.getElementById('caApercu').innerHTML='<div class="ca-apercu-vide">Recherche de l\'image…</div>';
   document.getElementById('caInfo').innerHTML='';
   const r=await caResoudreUrl(u);
-  if(!caEd||caWeb(document.getElementById('caUrl').value)!==u)return;
+  if(caEd!==ed||caWeb(document.getElementById('caUrl').value)!==u)return;
   caEd.trouve=r; caApercu(null);
 }
 function caFermer(){ modalFerme('caModal'); caEd=null; }
 const CA_NB_MAX=200;
-async function caEnregistrer(suivante){
-  if(!caEd)return;
+// La carte telle que la fiche ouverte la décrit, et combien d'exemplaires en
+// plus ; rien si le nom manque ou si l'adresse ne va pas.
+function caFicheLire(){
   const nom=document.getElementById('caNom').value.trim();
   const url=document.getElementById('caUrl').value.trim();
-  if(!nom){ toast('Le nom est obligatoire','err'); return; }
-  if(url&&!caWeb(url)){ toast('Adresse invalide : elle doit commencer par https://','err'); return; }
+  if(!nom){ toast('Le nom est obligatoire','err'); return null; }
+  if(url&&!caWeb(url)){ toast('Adresse invalide : elle doit commencer par https://','err'); return null; }
   const num=id=>{ const v=document.getElementById(id).value.trim(); return v===''?null:nbFr(v,null); };
-  const avant=caEd.id?caParId(caEd.id):null;
-  // Plusieurs exemplaires : autant de lignes, toutes pareilles, chacune la
-  // sienne — on en vend une, on en donne une, les autres restent.
+  const avant=caFicheDe(caEd.id);
   const nbV=parseInt(document.getElementById('caNb').value,10);
-  const enPlus=Math.min(CA_NB_MAX,Math.max(0,(Number.isFinite(nbV)?nbV:avant?0:1)-(avant?0:1)));
+  const nb=Math.min(CA_NB_MAX,Math.max(0,(Number.isFinite(nbV)?nbV:avant?0:1)-(avant?0:1)));
   const c=avant?{...avant}:{id:caId(),created_at:td(),drive_id:'',image:'',etat:'',raison:'',ref:'',cote:null,
     ordre:cartes.reduce((m,x)=>Math.max(m,x.ordre||0),0)+1};
   Object.assign(c,{nom,url:caWeb(url),
@@ -24141,34 +24196,54 @@ async function caEnregistrer(suivante){
       image:t&&t.img?t.img:'',etat:t&&t.introuvable?CA_ABSENTE:'',raison:t&&t.introuvable||''});
     if(t&&t.img){ c.ref=t.ref||''; c.cote=t.cote==null?null:t.cote; }
   }
+  return {c,nb};
+}
+// Écrit des fiches ({carte, exemplaires en plus}) en une fois. Plusieurs
+// exemplaires : autant de lignes, toutes pareilles, chacune la sienne — on en
+// vend une, on en donne une, les autres restent. Rend de quoi annuler.
+function caFichesPoser(fiches){
+  const lot=[], avants=[], neuves=[], cleG=caGroupeCle();
+  fiches.forEach(({c,nb})=>{
+    const avant=caParId(c.id);
+    // Nouvelle carte, ou carte changée de section : en dernier dans sa section.
+    if(!avant||cleG(avant)!==cleG(c))caEnDernier(c);
+    const k=cleG(c), dernier=Math.max(c.ordre||0,...cartes.filter(x=>x.id!==c.id&&cleG(x)===k).map(x=>x.ordre||0));
+    const copies=Array.from({length:nb},(_,i)=>({...c,id:caId(),created_at:td(),ordre:dernier+1+i,
+      ...(c.statut==='vendue'?{statut:'',vendue_prix:null,vendue_le:''}:{})}));
+    if(avant)avants.push(avant); else neuves.push(c);
+    neuves.push(...copies); lot.push(c,...copies);
+  });
+  caSauverVite(lot,'fiche');
+  caCompacter();
+  return {avants,neuves};
+}
+async function caEnregistrer(suivante){
+  if(!caEd)return;
+  const x=caFicheLire(); if(!x)return;
+  const {c,nb}=x, nom=c.nom, neuve=!caEd.id, autres=caFicheAutres();
+  const fiches=autres.length&&!caChangee(x)?autres:[x,...autres];
   // « Enregistrer + suivante » : une fiche neuve, mêmes étiquettes et même
   // langue, le curseur dans le champ du code — pour enchaîner une pile.
   const suite=suivante?{tags:caTags(c.tags),langue:c.langue||''}:null;
   caFermer();
-  // Nouvelle carte, ou carte changée de section : en dernier dans sa section.
-  const cleG=caGroupeCle();
-  if(!avant||cleG(avant)!==cleG(c))caEnDernier(c);
-  const k=cleG(c), dernier=Math.max(c.ordre||0,...cartes.filter(x=>x.id!==c.id&&cleG(x)===k).map(x=>x.ordre||0));
-  const copies=Array.from({length:enPlus},(_,i)=>({...c,id:caId(),created_at:td(),ordre:dernier+1+i,
-    ...(c.statut==='vendue'?{statut:'',vendue_prix:null,vendue_le:''}:{})}));
-  const lot=[c,...copies];
-  caSauverVite(lot,'fiche');
-  caCompacter();
+  const {avants,neuves}=caFichesPoser(fiches);
   renderCartes();
   if(suite){ caOuvrir(null); caEd.tags=suite.tags; caEd.langue=suite.langue; caTagsDessiner(); caLgsDessiner();
     setTimeout(()=>document.getElementById('caCode').focus(),50); }
-  const xN=lot.length>1?` ×${avant?enPlus:lot.length}`:'';
-  offerUndo(avant?`« ${nom} » modifiée${enPlus?` (+${enPlus} exemplaire${enPlus>1?'s':''})`:''}`:`« ${nom} »${xN} ajoutée${lot.length>1?'s':''}`,async()=>{
-    const retirer=(avant?copies:lot).map(x=>x.id);
-    if(avant)await caSauver([avant],'annulation');
-    if(retirer.length){ cartes=cartes.filter(x=>!retirer.includes(x.id)); cacheSet('cartes',caTout());
+  const plus=fiches.reduce((t,f)=>t+f.nb,0), enPlus=plus?` (+${plus} exemplaire${plus>1?'s':''})`:'';
+  offerUndo(neuve?`« ${nom} »${nb?` ×${nb+1}`:''} ajoutée${nb?'s':''}`
+    :fiches.length>1?`« ${nom} » : ${fiches.length} exemplaires modifiés${enPlus}`:`« ${nom} » modifiée${enPlus}`,async()=>{
+    const retirer=neuves.map(y=>y.id);
+    if(avants.length)await caSauver(avants,'annulation');
+    if(retirer.length){ cartes=cartes.filter(y=>!retirer.includes(y.id)); cacheSet('cartes',caTout());
           if(accessToken)await sheetBatchUpsert(CA_SHEET,retirer.map(caTombe)); }
     caCompacter(); renderCartes();
   });
 }
 async function caSupprimer(){
   if(!caEd||!caEd.id)return;
-  const c=caParId(caEd.id); caFermer(); if(!c)return;
+  const c=caParId(caEd.id), autres=caFicheAutres(); caFermer(); if(!c)return;
+  if(autres.length)caFichesPoser(autres);              // les autres exemplaires retouchés restent retouchés
   cartes=cartes.filter(x=>x.id!==c.id); cartesVendues=cartesVendues.filter(x=>x.id!==c.id); cacheSet('cartes',caTout());
   if(accessToken)await sheetBatchUpsert(CA_SHEET,[caTombe(c.id)]);
   caCompacter();                                      // le trou laissé se referme
@@ -24216,14 +24291,19 @@ function caPhoto(){ document.getElementById('caPhotoIn').value=''; document.getE
 async function caPhotoPrise(f){
   if(!caEd||!f)return;
   if(!accessToken||!navigator.onLine){ toast('Il faut être connecté pour enregistrer une photo','err'); return; }
+  const ed=caEd;
   document.getElementById('caInfo').innerHTML='Envoi vers Google Drive…';
   const p=await caReduire(f);
   const nom=document.getElementById('caNom').value.trim()||'carte';
   const id=await caDriveEnvoyer(p,`${nom} — photo.webp`);
-  if(!caEd)return;
-  if(!id){ toast('Échec de l\'envoi vers Google Drive','err'); caApercu(caEd.id?caParId(caEd.id):null); return; }
+  if(!caEd||caEd.lot!==ed.lot)return;
+  if(!id){ toast('Échec de l\'envoi vers Google Drive','err'); if(caEd.id===ed.id)caApercu(caFicheDe(caEd.id)); return; }
   await caIdb.set(id,p);
-  caEd.photo={id,src:caObj[id]=URL.createObjectURL(p)}; caEd.image=null; caEd.trouve=null;
+  const src=caObj[id]=URL.createObjectURL(p);
+  if(!caEd||caEd.lot!==ed.lot)return;
+  // On est passé à un autre exemplaire pendant l'envoi : la photo va au bon.
+  if(caEd.id!==ed.id){ Object.assign(caEd.lot.get(ed.id).c,{drive_id:id,image:'',etat:'',raison:''}); caExDessiner(); return; }
+  caEd.photo={id,src}; caEd.image=null; caEd.trouve=null;
   caApercu(null);
 }
 function caRetirerImage(){
@@ -27877,7 +27957,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.33.1';
+const APP_VERSION='v2.34.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

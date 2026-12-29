@@ -2256,6 +2256,8 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-lg-choix{border:1px solid var(--border2);background:var(--surface2);color:var(--text-dim);border-radius:99px;
   font-family:var(--font-mono);font-size:max(0.62rem,var(--tx));padding:0.2rem 0.6rem;cursor:pointer;opacity:0.55}
 .ca-lg-choix.on{opacity:1;color:#fff;border-color:#fff;background:var(--surface3)}
+.ca-ex{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin:0 0 0.8rem;max-height:5.6rem;overflow-y:auto;flex:none}.ca-ex[hidden]{display:none}
+.ca-ex-t{font-size:0.72rem;color:var(--text-dim);margin-right:0.25rem}.ca-ex-b{display:inline-flex;align-items:center;gap:0.35rem;opacity:0.8}
 #caLgs{flex-wrap:nowrap}#caLgs .ca-lg-choix{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem}
 .ca-tags{display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;background:var(--surface2);border:1px solid var(--border);
   padding:0.3rem 0.4rem;min-height:2.2rem;cursor:text}
@@ -4073,6 +4075,7 @@ body,body *{font-family:var(--font-body)}
   <div class="modal modal-flex" style="width:min(680px,94vw)">
     <div class="modal-hdr" id="caModalTitre">CARTE</div>
     <button class="modal-close" onclick="caFermer()">✕</button>
+    <div class="ca-ex" id="caEx" role="group" aria-label="Exemplaires de cette carte" hidden></div>
     <div class="ca-fiche modal-corps" id="caFicheCorps">
       <div class="ca-fiche-img">
         <div class="ca-apercu" id="caApercu"></div>
@@ -4713,6 +4716,6 @@ body,body *{font-family:var(--font-body)}
 <div id="annonce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="icones.js?i=1"></script>
-<script src="app.js?v=v2.33.1"></script>
+<script src="app.js?v=v2.34.0"></script>
 </body>
 </html>

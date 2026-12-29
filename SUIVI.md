@@ -255,6 +255,12 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **Publié en v2.28.2** (27/12/2026). **Rien à coller : serveur 16.** La ligne 🌱 « Reprendre en douceur ? » du Board s'affiche aussi quand la montre a coché les pas toute seule.
 - « Je commence le 28, à fond le 4 janvier » (un jour sans son mois) était compris comme un départ le 4 : corrigé au serveur 17.
 
+**v2.34.0 : les exemplaires d'une même carte, un par un** (29/12/2026), serveur inchangé (version 17).
+- La fiche aligne en tête les exemplaires de la carte (numéro, état, première étiquette). Un clic passe de l'un à l'autre ; ce qu'on retouche reste en brouillon (un point le marque) et « Enregistrer » écrit tout d'un coup, une ligne par exemplaire changé. « Annuler » n'écrit rien, et l'annulation après coup remet tout.
+- Vue « Par set » : la miniature d'une case est l'exemplaire dont la première étiquette est cette collection, sinon celui qui la porte en deuxième, etc. (`caPourSet`). « Rocket » vaut « Team Rocket », « Fossil » vaut « Fossile ».
+- Même carte = même case d'un set ou d'une lignée ; hors des sets, même impression, même fiche Cardmarket, ou même nom et même image (`caExemplaires`).
+- Une carte montrée à la fois dans son set et dans sa lignée reçoit son image dans les deux tuiles dès le premier affichage.
+
 **v2.33.1 : la fiche d'une carte, boutons toujours visibles** (29/12/2026), serveur inchangé (version 17).
 - Seul le milieu de la fiche défile (`modal-flex`) ; Supprimer, Annuler et Enregistrer restent en bas. Sur PC, la tendance et l'historique passent sous l'image.
 - Langues : les drapeaux seuls, sur une ligne. L'aide « rayure, coin blanchi… » est partie. Une liste d'étiquettes vide laissait un trait bleu : corrigé.
