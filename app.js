@@ -21018,10 +21018,10 @@ function caColonnes(tete){
   let nom=idx(/carte|^nom\b|^name|pokemon/); if(nom<0)nom=0;
   const vente=idx(/vente|revente|cession|sale/);
   const prix=t.findIndex((h,i)=>i!==vente&&i!==nom&&/prix|achat|cout|valeur|cote|€/.test(h));
-  const ou=idx(/^ou\b|^ou ?\?|lieu|emplacement|classeur|proprietaire|^pour\b|^qui\b/);
+  const ou=idx(/^ou\b|^ou ?\?|lieu|emplacement|classeur|proprietaire|etiquette|^pour\b|^qui\b/);
   const url=t.findIndex((h,i)=>i!==nom&&/url|lien|link|cardmarket/.test(h));
   const img=t.findIndex((h,i)=>i!==nom&&/image|img|visuel|photo|scan/.test(h));
-  return {nom,prix,vente,ou,url,img};
+  return {nom,prix,vente,ou,url,img,etat:idx(/^etat|condition/),langue:idx(/^langue|language/),num:idx(/^(n°|no$|num)/)};
 }
 // Le titre d'une section : la dernière ligne de texte au-dessus du tableau.
 function caTitreAvant(lignes,debut){
@@ -21053,7 +21053,7 @@ function caLire(n){
         img:cols.img>=0?caUrlDe(cel(cols.img)):'',
         prix:cols.prix>=0?nbFr(cel(cols.prix),null):null,
         vente:cols.vente>=0?nbFr(cel(cols.vente),null):null,
-        ou:cols.ou>=0?caNet(cel(cols.ou)):''});
+        ou:cols.ou>=0?caNet(cel(cols.ou)):'',etat:caNet(cel(cols.etat)),langue:caNet(cel(cols.langue)),num:caNet(cel(cols.num))});
     });
     return {rang,titre:caTitreAvant(lignes,a)||`Tableau ${rang+1}`,tete,cols,cartes};
   });
@@ -23493,6 +23493,13 @@ Object.assign(CA_RARETES,{"sv3pt5/1":"C","sv3pt5/2":"U","sv3pt5/3":"X","sv3pt5/4
 CA_SETS.push(["me55","30 ans",[["1","Noeunoeuf",0,"",""],["2","Noadkoko d'Alola",0,"",""],["3","Muciole",0,"",""],["4","Lumivole",0,"",""],["5","Tropius",0,"",""],["6","Ceribou",0,"",""],["7","Ceriflor",0,"",""],["8","Prismillon",0,"",""],["9","Goupix",0,"",""],["10","Feunard",0,"",""],["11","Sulfura",0,"",""],["12","Ho-Oh",0,"",""],["13","Victini",0,"",""],["14","Reshiram",0,"",""],["15","Chochodile-ex",1,"",""],["16","Ramoloss",0,"",""],["17","Lokhlass",0,"",""],["18","Artikodin",0,"",""],["19","Kyogre",0,"",""],["20","Palkia",0,"",""],["21","Amphinobi-ex",1,"",""],["22","Froussardine",0,"",""],["23","Pikachu",1,"",""],["24","Pikachu",1,"",""],["25","Pikachu",1,"",""],["26","Pikachu",1,"",""],["27","Pikachu",1,"",""],["28","Pikachu",1,"",""],["29","Pikachu",1,"",""],["30","Pikachu",1,"",""],["31","Pikachu",1,"",""],["32","Pikachu",1,"",""],["33","Pikachu",1,"",""],["34","Pikachu",1,"",""],["35","Pikachu",1,"",""],["36","Pikachu",1,"",""],["37","Pikachu",1,"",""],["38","Pikachu",1,"",""],["39","Pikachu",1,"",""],["40","Pikachu",1,"",""],["41","Pikachu",1,"",""],["42","Pikachu",1,"",""],["43","Pikachu",1,"",""],["44","Pikachu",1,"",""],["45","Pikachu",1,"",""],["46","Pikachu",1,"",""],["47","Pikachu",1,"",""],["48","Pikachu",1,"",""],["49","Pikachu",1,"",""],["50","Pikachu",1,"",""],["51","Pikachu",1,"",""],["52","Pikachu",1,"",""],["53","Pikachu-ex",1,"",""],["54","Pikachu-ex",1,"",""],["55","Électhor",0,"",""],["56","Zekrom",0,"",""],["57","Zeraora",0,"",""],["58","Toxizap",0,"",""],["59","Salarsen",0,"",""],["60","Salarsen",0,"",""],["61","Morpeko",0,"",""],["62","Miraidon",0,"",""],["63","Mewtwo",0,"",""],["64","Mewtwo-ex",1,"",""],["65","Mew",0,"",""],["66","Mew-ex",1,"",""],["67","Marill",0,"",""],["68","Azumarill",0,"",""],["69","Mentali",0,"",""],["70","Mentali-ex",1,"",""],["71","Nymphali-ex",1,"",""],["72","Zarbi",0,"",""],["73","Baudrive",0,"",""],["74","Cresselia",0,"",""],["75","Lugulabre",0,"",""],["76","Xerneas",0,"",""],["77","Guérilande",0,"",""],["78","Cosmog",0,"",""],["79","Cosmovum",0,"",""],["80","Lunala",0,"",""],["81","Mordudor",0,"",""],["82","Groudon",0,"",""],["83","Lucario",0,"",""],["84","Crapustule",0,"",""],["85","Lougaroc",0,"",""],["86","Koraidon",0,"",""],["87","Nidoran♀",0,"",""],["88","Nidorina",0,"",""],["89","Miaouss d'Alola",0,"",""],["90","Ectoplasma-ex",1,"",""],["91","Noctali",0,"",""],["92","Noctali-ex",1,"",""],["93","Cornèbre",0,"",""],["94","Baggiguane",0,"",""],["95","Zorua",0,"",""],["96","Zoroark",0,"",""],["97","Solochi",0,"",""],["98","Diamat",0,"",""],["99","Trioxhydre",0,"",""],["100","Yveltal",0,"",""],["101","Miaouss de Galar",0,"",""],["102","Jirachi-ex",1,"",""],["103","Dialga",0,"",""],["104","Noacier",0,"",""],["105","Solgaleo",0,"",""],["106","Zacian",0,"",""],["107","Zamazenta",0,"",""],["108","Gromago",0,"",""],["109","Drattak-ex",1,"",""],["110","Bébécaille",0,"",""],["111","Écaïd",0,"",""],["112","Ékaïser",0,"",""],["113","Miaouss",0,"",""],["114","Kangourex",0,"",""],["115","Métamorph",0,"",""],["116","Évoli",0,"",""],["117","Évoli",0,"",""],["118","Évoli",0,"",""],["119","Ronflex",0,"",""],["120","Toudoudou",0,"",""],["121","Lugia",0,"",""],["122","Zorua de Hisui",0,"",""],["123","Zoroark de Hisui",0,"",""],["124","Météno",0,"",""],["125","Famignol",0,"",""],["126","Poké Registre",0,"",""],["127","Échange",0,"",""],["128","Hyper Ball",0,"",""],["129","Noadkoko d'Alola",1,"",""],["130","Sulfura",1,"",""],["131","Lokhlass",1,"",""],["132","Artikodin",1,"",""],["133","Électhor",1,"",""],["134","Salarsen",1,"",""],["135","Morpeko",1,"",""],["136","Baudrive",1,"",""],["137","Lugulabre",1,"",""],["138","Lougaroc",1,"",""],["139","Miaouss d'Alola",1,"",""],["140","Baggiguane",1,"",""],["141","Miaouss de Galar",1,"",""],["142","Gromago",1,"",""],["143","Ékaïser",1,"",""],["144","Miaouss",1,"",""],["145","Zorua de Hisui",1,"",""],["146","Famignol",1,"",""],["147","Chochodile-ex",1,"",""],["148","Amphinobi-ex",1,"",""],["149","Pikachu-ex",1,"",""],["150","Pikachu-ex",1,"",""],["151","Mewtwo-ex",1,"",""],["152","Mew-ex",1,"",""],["153","Nymphali-ex",1,"",""],["154","Ectoplasma-ex",1,"",""],["155","Jirachi-ex",1,"",""],["156","Drattak-ex",1,"",""],["157","Mewtwo-ex",1,"",""],["158","Mew-ex",1,"",""],["B","Mew",1,"",""],["G","Mew",1,"",""],["R","Mew",1,"",""],["CC 1","Dracaufeu",1,"me55c/1",""],["CC 2","Delcatty",1,"me55c/2",""],["CC 3","Metalosse",1,"me55c/3",""],["CC 4","Genesect EX",1,"me55c/4",""],["CC 5","Ondine",1,"me55c/5",""],["CC 6","Tyranocif obscur",1,"me55c/6",""],["CC 7","Farfuret",1,"me55c/7",""],["CC 8","Pikachu et Zekrom GX",1,"me55c/8",""],["CC 9","Amphinobi TURBO",1,"me55c/9",""],["CC 10","Créhelf",1,"me55c/10",""],["CC 11","Nostenfert G",1,"me55c/11",""],["CC 12","Raikou",1,"me55c/12",""],["CC 13","Mouscoto GX",1,"me55c/13",""],["CC 14","Pikachu",1,"me55c/14",""],["CC 15","Rondoudou d'Erika",1,"me55c/15",""],["CC 16","Rayquaza EX",1,"me55c/16",""],["CC 17","Solgaleo GX",1,"me55c/17",""],["CC 18","Ectoplasma",1,"me55c/18",""],["CC 19","Darkrai & Cresselia LÉGENDE",1,"me55c/19",""],["CC 20","Darkrai & Cresselia LÉGENDE",1,"me55c/20",""],["CC 21","N",1,"me55c/21",""],["CC 22","Palkia",1,"me55c/22",""],["CC 23","M-Gardevoir EX",1,"me55c/23",""],["CC 24","Celebi brillant",1,"me55c/24",""],["CC 25","Cizayox ex",1,"me55c/25",""],["CC 26","Mew-VMAX",1,"me55c/26",""],["CC 27","Arceus-VSTAR",1,"me55c/27",""],["CC 28","Zacian-V",1,"me55c/28",""],["CC 29","Lugia",1,"me55c/29",""],["CC 30","Magicarpe",1,"me55c/30",""],["MEP 94","Noadkoko d'Alola",1,"mep/94",""],["MEP 95","Lucario",1,"mep/95",""],["MEP 96","Sulfura",1,"mep/96",""],["MEP 97","Artikodin",1,"mep/97",""],["MEP 98","Électhor",1,"mep/98",""],["MEP 99","Amphinobi-ex",1,"mep/99",""],["MEP 100","Nymphali-ex",1,"mep/100",""],["MEP 101","Nidorina",1,"mep/101",""],["MEP 102","Victini",1,"mep/102",""],["MEP 103","Zeraora",1,"mep/103",""],["MEP 104","Mewtwo",1,"mep/104",""],["MEP 105","Mew",1,"mep/105",""],["MEP 106","Métamorph",1,"mep/106",""],["MEP 107","Pikachu-ex",1,"mep/107",""],["MEP 108","Mentali-ex",1,"mep/108",""],["MEP 109","Pikachu-ex",1,"mep/109",""],["MEP 110","Noctali-ex",1,"mep/110",""]]]);
 Object.assign(CA_RARETES,{"me55/1":"C","me55/2":"C","me55/3":"C","me55/4":"C","me55/5":"C","me55/6":"C","me55/7":"C","me55/8":"C","me55/9":"C","me55/10":"C","me55/11":"C","me55/12":"R","me55/13":"C","me55/14":"R","me55/15":"X","me55/16":"C","me55/17":"C","me55/18":"C","me55/19":"R","me55/20":"R","me55/21":"X","me55/22":"C","me55/23":"H","me55/24":"H","me55/25":"H","me55/26":"H","me55/27":"H","me55/28":"H","me55/29":"H","me55/30":"H","me55/31":"H","me55/32":"H","me55/33":"H","me55/34":"H","me55/35":"H","me55/36":"H","me55/37":"H","me55/38":"H","me55/39":"H","me55/40":"H","me55/41":"H","me55/42":"H","me55/43":"H","me55/44":"H","me55/45":"H","me55/46":"H","me55/47":"H","me55/48":"H","me55/49":"H","me55/50":"H","me55/51":"H","me55/52":"H","me55/53":"X","me55/54":"X","me55/55":"C","me55/56":"R","me55/57":"C","me55/58":"C","me55/59":"C","me55/60":"C","me55/61":"C","me55/62":"R","me55/63":"R","me55/64":"X","me55/65":"R","me55/66":"X","me55/67":"C","me55/68":"C","me55/69":"C","me55/70":"X","me55/71":"X","me55/72":"C","me55/73":"C","me55/74":"C","me55/75":"C","me55/76":"R","me55/77":"C","me55/78":"C","me55/79":"C","me55/80":"R","me55/81":"C","me55/82":"R","me55/83":"C","me55/84":"C","me55/85":"C","me55/86":"R","me55/87":"C","me55/88":"C","me55/89":"C","me55/90":"X","me55/91":"C","me55/92":"X","me55/93":"C","me55/94":"C","me55/95":"C","me55/96":"C","me55/97":"C","me55/98":"C","me55/99":"C","me55/100":"R","me55/101":"C","me55/102":"X","me55/103":"R","me55/104":"C","me55/105":"R","me55/106":"R","me55/107":"R","me55/108":"C","me55/109":"X","me55/110":"C","me55/111":"C","me55/112":"C","me55/113":"C","me55/114":"C","me55/115":"C","me55/116":"C","me55/117":"C","me55/118":"C","me55/119":"C","me55/120":"C","me55/121":"R","me55/122":"C","me55/123":"C","me55/124":"C","me55/125":"C","me55/126":"C","me55/127":"C","me55/128":"C","me55/129":"I","me55/130":"I","me55/131":"I","me55/132":"I","me55/133":"I","me55/134":"I","me55/135":"I","me55/136":"I","me55/137":"I","me55/138":"I","me55/139":"I","me55/140":"I","me55/141":"I","me55/142":"I","me55/143":"I","me55/144":"I","me55/145":"I","me55/146":"I","me55/147":"S","me55/148":"S","me55/149":"S","me55/150":"S","me55/151":"S","me55/152":"S","me55/153":"S","me55/154":"S","me55/155":"S","me55/156":"S","me55/157":"G","me55/158":"G","me55/B":"G","me55/G":"G","me55/R":"G","me55c/1":"H","me55c/2":"H","me55c/3":"H","me55c/4":"H","me55c/5":"H","me55c/6":"H","me55c/7":"H","me55c/8":"H","me55c/9":"H","me55c/10":"H","me55c/11":"H","me55c/12":"H","me55c/13":"H","me55c/14":"H","me55c/15":"H","me55c/16":"H","me55c/17":"H","me55c/18":"H","me55c/19":"H","me55c/20":"H","me55c/21":"H","me55c/22":"H","me55c/23":"H","me55c/24":"H","me55c/25":"H","me55c/26":"H","me55c/27":"H","me55c/28":"H","me55c/29":"H","me55c/30":"H","mep/94":"P","mep/95":"P","mep/96":"P","mep/97":"P","mep/98":"P","mep/99":"P","mep/100":"P","mep/101":"P","mep/102":"P","mep/103":"P","mep/104":"P","mep/105":"P","mep/106":"P","mep/107":"P","mep/108":"P","mep/109":"P","mep/110":"P"});
 CA_DEX_PT['30th-c']='me55c';
+// LES 25 ANS (Célébrations, cel25) : les 25 cartes, toutes holo, puis la
+// Collection Classique (25 rééditions, « CC 1 » à « CC 25 »). Chez
+// pokemontcg.io, celles-ci gardent le numéro d'origine suivi de « _A » ; la clé
+// l'omet (« cel25c/66 »). Quatre portaient le numéro 15 : « 15 », puis « 15_B »,
+// « 15_C » et « 15_D », comme leurs images.
+CA_SETS.push(["cel25","25 ans",[["1","Ho-Oh",1,"",""],["2","Reshiram",1,"",""],["3","Kyogre",1,"",""],["4","Palkia",1,"",""],["5","Pikachu",1,"",""],["6","Pikachu Volant V",1,"",""],["7","Pikachu Volant VMAX",1,"",""],["8","Pikachu Surfeur V",1,"",""],["9","Pikachu Surfeur VMAX",1,"",""],["10","Zekrom",1,"",""],["11","Mew",1,"",""],["12","Xerneas",1,"",""],["13","Cosmog",1,"",""],["14","Cosmovum",1,"",""],["15","Lunala",1,"",""],["16","Zacian V",1,"",""],["17","Groudon",1,"",""],["18","Zamazenta V",1,"",""],["19","Yveltal",1,"",""],["20","Dialga",1,"",""],["21","Solgaleo",1,"",""],["22","Lugia",1,"",""],["23","Recherches Professorales (Professeur Chen)",1,"",""],["24","Recherches Professorales (Professeur Chen)",1,"",""],["25","Mew",1,"",""],["CC 1","Tortank",1,"cel25c/2",""],["CC 2","Dracaufeu",1,"cel25c/4",""],["CC 3","Florizarre",1,"cel25c/15",""],["CC 4","Faux Professeur Chen",1,"cel25c/73",""],["CC 5","Léviator obscur",1,"cel25c/8",""],["CC 6","Et voila les Team Rocket !",1,"cel25c/15_B",""],["CC 7","Électhor de Rocket",1,"cel25c/15_C",""],["CC 8","Pikachu de ____",1,"cel25c/24",""],["CC 9","Mélo",1,"cel25c/20",""],["CC 10","Magicarpe Brillant",1,"cel25c/66",""],["CC 11","Groudon de Team Magma",1,"cel25c/9",""],["CC 12","Admin Rocket",1,"cel25c/86",""],["CC 13","Mew ex",1,"cel25c/88",""],["CC 14","Gardevoir ex δ",1,"cel25c/93",""],["CC 15","Noctali ☆",1,"cel25c/17",""],["CC 16","Kaorine",1,"cel25c/15_D",""],["CC 17","Luxray GL NIV.X",1,"cel25c/109",""],["CC 18","Carchacrok C NIV.X",1,"cel25c/145",""],["CC 19","Donphan",1,"cel25c/107",""],["CC 20","Reshiram",1,"cel25c/113",""],["CC 21","Zekrom",1,"cel25c/114",""],["CC 22","Mewtwo-EX",1,"cel25c/54",""],["CC 23","Xerneas-EX",1,"cel25c/97",""],["CC 24","M-Rayquaza-EX",1,"cel25c/76",""],["CC 25","Tokopiyon-GX",1,"cel25c/60",""]]]);
+Object.assign(CA_RARETES,{"cel25/1":"H","cel25/2":"H","cel25/3":"H","cel25/4":"H","cel25/5":"H","cel25/6":"X","cel25/7":"X","cel25/8":"X","cel25/9":"X","cel25/10":"H","cel25/11":"H","cel25/12":"H","cel25/13":"H","cel25/14":"H","cel25/15":"H","cel25/16":"X","cel25/17":"H","cel25/18":"X","cel25/19":"H","cel25/20":"H","cel25/21":"H","cel25/22":"H","cel25/23":"H","cel25/24":"X","cel25/25":"G","cel25c/2":"H","cel25c/4":"H","cel25c/15":"H","cel25c/73":"H","cel25c/8":"H","cel25c/15_B":"H","cel25c/15_C":"H","cel25c/24":"H","cel25c/20":"H","cel25c/66":"B","cel25c/9":"H","cel25c/86":"H","cel25c/88":"H","cel25c/93":"H","cel25c/17":"H","cel25c/15_D":"H","cel25c/109":"H","cel25c/145":"H","cel25c/107":"H","cel25c/113":"H","cel25c/114":"H","cel25c/54":"H","cel25c/97":"H","cel25c/76":"H","cel25c/60":"H"});
 // Les collections affichées « par set » : les sets, puis les lignées.
 // Une case porte une CLÉ d'impression : « base1/58 » (extension pokemontcg.io,
 // numéro sans zéros) ou « ja:SV4a/326 » (extension japonaise TCGdex).
@@ -23510,8 +23517,8 @@ const caNumPt=n=>/^\d+$/.test(n)?String(+n):String(n).toUpperCase();
 function caCleDe(c){
   const lire=u=>{
     u=u||'';
-    let m=/images\.pokemontcg\.io\/([a-z0-9]+)\/([A-Za-z0-9]+?)(?:_hires)?\.png/i.exec(u);
-    if(m)return m[1].toLowerCase()+'/'+caNumPt(m[2]);
+    let m=/images\.pokemontcg\.io\/([a-z0-9]+)\/([A-Za-z0-9_]+?)(?:_hires)?\.png/i.exec(u);
+    if(m)return m[1].toLowerCase()+'/'+caNumPt(m[2].replace(/_A$/i,''));
     m=/assets\.tcgdex\.net\/ja\/[^/]+\/([^/]+)\/([A-Za-z0-9]+)(?:\/|$)/i.exec(u);
     if(m)return 'ja:'+m[1]+'/'+m[2];
     m=/assets\.tcgdex\.net\/[a-z-]+\/[^/]+\/([^/]+)\/([A-Za-z0-9]+)(?:\/|$)/i.exec(u);
@@ -23573,7 +23580,7 @@ const caCaseLibelle=k=>{ for(const col of CA_COLLECTIONS){ const e=col.cases.fin
 // L'image d'une case, à partir de sa seule clé. Les sets les plus récents
 // (les 30 ans, sa Collection Classique, les promos MEP) prennent l'image
 // française de TCGdex, numéro sur trois chiffres.
-const CA_CASE_DEX={me55:'me/30th',me55c:'me/30th-c',mep:'me/mep'};
+const CA_CASE_DEX={me55:'me/30th',me55c:'me/30th-c',mep:'me/mep',cel25:'swsh/cel25'};
 // LES VIGNETTES. pokemontcg.io ne sert que des PNG ; TCGdex a les mêmes cartes en
 // WebP, bien plus légères. Les extensions ci-dessous (par série) y ont leurs
 // images, vérifié le 27/12/2026 ; « + » : numéros sur trois chiffres. Une image
@@ -23611,8 +23618,9 @@ function caCaseImage(k,q){
     return `https://assets.tcgdex.net/ja/${serie}/${set}/${local}/${q==='hd'?'high':'low'}.webp`; }
   const [sid,n]=k.split('/');
   const dx=CA_CASE_DEX[sid];
-  if(dx)return `https://assets.tcgdex.net/fr/${dx}/${/^\d+$/.test(n)?n.padStart(3,'0'):n}/${q==='hd'?'high':'low'}.webp`;
-  return (q!=='hd'&&caLegere(sid,n))||`https://images.pokemontcg.io/${sid}/${n}${q==='hd'?'_hires':''}.png`;
+  // Le Mew « Magnifique rare » (n° 25) n'a pas d'image chez TCGdex.
+  if(dx&&k!=='cel25/25')return `https://assets.tcgdex.net/fr/${dx}/${dx.startsWith('me/')&&/^\d+$/.test(n)?n.padStart(3,'0'):n}/${q==='hd'?'high':'low'}.webp`;
+  return (q!=='hd'&&caLegere(sid,n))||`https://images.pokemontcg.io/${sid}/${n}${sid==='cel25c'&&/^\d+$/.test(n)?'_A':''}${q==='hd'?'_hires':''}.png`;
 }
 const caCaseImg=(sid,n,q)=>caCaseImage(`${sid}/${n}`,q);
 const caCaseTrouver=(cid,k)=>{ const col=CA_COLLECTIONS.find(x=>x.id===cid); if(!col)return null;
@@ -24059,6 +24067,7 @@ function caOuvrir(id,suite){
   caEd.statut=c?c.statut||'':''; caStatutDessiner(c);
   caVersionDessiner(c);
   document.getElementById('caSuppr').style.display=c?'':'none';
+  document.getElementById('caPlusieurs').hidden=!!c;
   caLienMaj(c?c.url:'');
   caApercu(c);
   modalOuvre('caModal'); document.getElementById('caFicheCorps').scrollTop=0;
@@ -24251,6 +24260,53 @@ function caFichesPoser(fiches){
   caCompacter();
   return {avants,neuves};
 }
+async function caFichesDefaire({avants,neuves}){
+  const retirer=neuves.map(y=>y.id);
+  if(avants.length)await caSauver(avants,'annulation');
+  if(retirer.length){ cartes=cartes.filter(y=>!retirer.includes(y.id)); cacheSet('cartes',caTout());
+        if(accessToken)await sheetBatchUpsert(CA_SHEET,retirer.map(caTombe)); }
+  caCompacter(); renderCartes();
+}
+// ── PLUSIEURS CARTES D'UN COUP ────────────────────────────────────────────
+// Une liste collée : un tableau (colonnes séparées par « | », ou copiées d'un
+// tableur) dont la première ligne nomme les colonnes, ou des adresses de fiche
+// seules. L'aperçu dit ce qui sera ajouté et ce qu'on a déjà ; rien ne s'écrit
+// avant « Ajouter », et l'ajout s'annule d'un coup.
+function caListeLire(txt){
+  let l=String(txt||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^```/.test(x));
+  if(!l.length)return {cartes:[]};
+  if(l.every(x=>caWeb(x)))l=['Nom | Lien'].concat(l.map(u=>`${(caLireUrl(u)||{}).nom||'Carte'} | ${u}`));
+  if(!/(^|[|\t])\s*(nom|carte|name)\s*([|\t]|$)/i.test(l[0]))return {cartes:[],erreur:'La première ligne nomme les colonnes : Nom | N° | Lien | Achat | Vente | État | Langue | Étiquettes.'};
+  const lg=v=>{ const x=tabSansAccent(v).toLowerCase(), t=CA_LANGUES.find(a=>a[0]===x||a[2].toLowerCase()===x||tabSansAccent(a[1]).toLowerCase()===x); return t?t[0]:x==='ja'?'jp':''; };
+  const lues=caLire({content:l.map(x=>`| ${x.replace(/\t/g,' | ').replace(/^\||\|$/g,'').trim()} |`).join('\n')}).flatMap(s=>s.cartes).slice(0,CA_NB_MAX);
+  return {cartes:lues.map(x=>{
+    const c={id:caId(),section:'',nom:x.nom,url:x.url,prix:x.prix,vente:x.vente,tags:caTags(x.ou),langue:lg(x.langue),condition:caEtatLu(x.etat),commentaire:'',
+      image:x.img,drive_id:'',ref:'',cote:null,case:'',ordre:0,etat:'',raison:'',statut:'',vendue_prix:null,vendue_le:'',created_at:td(),updated_at:td()};
+    // L'adresse dit parfois l'extension sans le numéro (« …/Celebrations/Lugia ») : la colonne N° la complète.
+    const i=x.num&&caLireUrl(c.url), n=i&&!i.num&&caCandidats({...i,code:'',num:x.num.replace(/\/.*/,'').trim()})[0];
+    c.case=caCaseDe(n?{image:n.img}:c);
+    if(c.case){ c.ref=caCaseLibelle(c.case); if(!c.image)c.image=caCaseImage(c.case,'hd'); if(!c.langue&&c.case.startsWith('ja:'))c.langue='jp'; }
+    return c; })};
+}
+function caListeOuvrir(){
+  if(caEd)caFermer();
+  document.getElementById('caListeTxt').value=''; caListeDessiner();
+  modalOuvre('caListeModal'); document.getElementById('caListeTxt').focus();
+}
+function caListeDessiner(){
+  const {cartes:l,erreur}=caListeLire(document.getElementById('caListeTxt').value), b=document.getElementById('caListeOk');
+  b.disabled=!l.length; b.textContent=l.length?`Ajouter ${l.length} carte${l.length>1?'s':''}`:'Ajouter';
+  const deja=l.map(c=>caExemplaires(c).length), n=deja.filter(Boolean).length;
+  document.getElementById('caListeRes').innerHTML=erreur?`<p class="ca-li-t">${erreur}</p>`:!l.length?'':`<p class="ca-li-t">${l.length} carte${l.length>1?'s':''} · ${caEur(caSomme(l))} d'achat${n?` · <b>${n} déjà dans ta collection</b>`:''}</p>`
+    +l.map((c,i)=>`<div class="ca-li"><b>${tdEsc(c.nom)}</b><span>${tdEsc([c.ref,c.condition,(caLangue(c)||[])[2],c.tags.filter(t=>!c.ref.startsWith(t+' ')).join(', '),caWeb(c.url)?'lien':''].filter(Boolean).join(' · '))}${deja[i]?` · <i>déjà ${deja[i]}</i>`:''}</span><span>${caEur(c.prix)} → ${caEur(c.vente)}</span></div>`).join('');
+}
+function caListeAjouter(){
+  const l=caListeLire(document.getElementById('caListeTxt').value).cartes; if(!l.length)return;
+  modalFerme('caListeModal');
+  const p=caFichesPoser(l.map(c=>({c,nb:0})));
+  renderCartes();
+  offerUndo(l.length>1?`${l.length} cartes ajoutées`:`« ${l[0].nom} » ajoutée`,()=>caFichesDefaire(p),12000);
+}
 async function caEnregistrer(suivante){
   if(!caEd)return;
   const x=caFicheLire(); if(!x)return;
@@ -24260,19 +24316,13 @@ async function caEnregistrer(suivante){
   // langue, le curseur dans le champ du code — pour enchaîner une pile.
   const suite=suivante?{tags:caTags(c.tags),langue:c.langue||''}:null;
   caFermer();
-  const {avants,neuves}=caFichesPoser(fiches);
+  const pose=caFichesPoser(fiches);
   renderCartes();
   if(suite){ caOuvrir(null); caEd.tags=suite.tags; caEd.langue=suite.langue; caTagsDessiner(); caLgsDessiner();
     setTimeout(()=>document.getElementById('caCode').focus(),50); }
   const plus=fiches.reduce((t,f)=>t+f.nb,0), enPlus=plus?` (+${plus} exemplaire${plus>1?'s':''})`:'';
   offerUndo(neuve?`« ${nom} »${nb?` ×${nb+1}`:''} ajoutée${nb?'s':''}`
-    :fiches.length>1?`« ${nom} » : ${fiches.length} exemplaires modifiés${enPlus}`:`« ${nom} » modifiée${enPlus}`,async()=>{
-    const retirer=neuves.map(y=>y.id);
-    if(avants.length)await caSauver(avants,'annulation');
-    if(retirer.length){ cartes=cartes.filter(y=>!retirer.includes(y.id)); cacheSet('cartes',caTout());
-          if(accessToken)await sheetBatchUpsert(CA_SHEET,retirer.map(caTombe)); }
-    caCompacter(); renderCartes();
-  });
+    :fiches.length>1?`« ${nom} » : ${fiches.length} exemplaires modifiés${enPlus}`:`« ${nom} » modifiée${enPlus}`,()=>caFichesDefaire(pose));
 }
 async function caSupprimer(){
   if(!caEd||!caEd.id)return;
@@ -27991,7 +28041,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.35.0';
+const APP_VERSION='v2.36.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

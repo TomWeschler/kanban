@@ -433,3 +433,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Board** : boutons des cartes sur une ligne, colonnes de 15 rem sur tablette, filtres sur une rangée qui défile.
 - Mesuré : premier affichage sous 0,3 s, appli prête en moins d'une seconde avec un processeur six fois plus lent.
 - `tests/epure.js` : sept largeurs, en-tête bien rempli, taille des boutons et des textes. Passe complète : 24 suites, 2 388 vérifications, aucun échec.
+
+**v2.36.0 : le set « 25 ans », et plusieurs cartes d'un coup** (29/12/2026), serveur inchangé (version 17).
+- Neuvième set de « Par set » : Célébrations (cel25), 25 cartes, puis la Collection Classique (CC 1 à CC 25). Noms et images d'après TCGdex, clés et images de la Collection Classique d'après pokemontcg.io.
+- Fiche d'une nouvelle carte › « Plusieurs cartes d'un coup ? » : on colle un tableau (Nom, N°, Lien, Achat, Vente, État, Langue, Étiquettes) ou des adresses Cardmarket seules. Aperçu avec ce qu'on a déjà, une écriture, un seul Annuler.
+- La colonne N° sert quand l'adresse Cardmarket donne l'extension sans le numéro (« …/Celebrations/Lugia »).

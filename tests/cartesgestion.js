@@ -885,6 +885,44 @@ chk('...une étiquette neuve est gardée, et on peut revenir la corriger',g20.re
 chk('...tout est écrit, et chaque carte se range à la fin de sa section',g20.feuille==='Noé, Wizard|Wizard|Vitrine'&&g20.ordres==='1,2,3,4'&&g20.reste===0,JSON.stringify([g20.feuille,g20.ordres,g20.reste]));
 chk('Une carte déjà étiquetée ne montre pas ce champ dans les autres revues',g20.champEtiquetee===false,JSON.stringify(g20));
 
+console.log('=== 21. LES 25 ANS, ET PLUSIEURS CARTES COLLÉES D\'UN COUP ===');
+const g21=await p.evaluate(async()=>{
+  const out={}, sauve=cartes, onglets=ONGLETS, $=id=>document.getElementById(id), CM='https://www.cardmarket.com/fr/Pokemon/Products/Singles/Celebrations/', f='?language=2';
+  const mk=(id,nom,cle)=>({id,nom,url:'',prix:1,vente:2,cote:null,tags:['25 ans'],image:'',drive_id:'',ref:'',ordre:1,section:'',etat:'',raison:'',created_at:'2026-10-01',updated_at:'2026-10-01',langue:'fr',case:cle,condition:'NM',commentaire:'',statut:'',vendue_prix:null,vendue_le:''});
+  cartes=[mk('d1','Dialga','cel25/20')];
+  ONGLETS={cartes:[CA_HEADER.slice()].concat(cartes.map(caRow)),cartes_prix:[CA_HIST_HEADER.slice()]};
+  const col=n=>CA_HEADER.indexOf(n), tape=t=>{ $('caListeTxt').value=t; $('caListeTxt').dispatchEvent(new Event('input',{bubbles:true})); };
+  const lignes=()=>[...document.querySelectorAll('#caListeRes .ca-li')].map(x=>x.textContent.replace(/\s+/g,' ').trim());
+  // Les images et les clés du set.
+  out.img=[caCaseImage('cel25/1','hd'),caCaseImage('cel25/25','hd'),caCaseImage('cel25c/66','hd'),caCaseImage('cel25c/15'),caCaseImage('cel25c/15_B')];
+  out.cles=CA_SETS.find(x=>x[0]==='cel25')[2].filter(e=>{ const k=e[3]||'cel25/'+e[0]; return caCaseDe({image:caCaseImage(k,'hd'),url:''})!==k||!CA_RARETES[k]; }).map(e=>e[0]).join();
+  // Le lien est dans la fiche d'une carte neuve seulement.
+  caOuvrir('d1'); out.vieille=$('caPlusieurs').hidden; caFermer(); caOuvrir(null); out.neuve=$('caPlusieurs').hidden; $('caPlusieurs').click(); await attendre(60);
+  out.ouverte=$('caListeModal').classList.contains('open')&&!$('caModal').classList.contains('open')&&!caEd; out.vide=$('caListeOk').disabled;
+  tape('Mew | 11 | '+CM+'Mew-V1'); out.sansTete=$('caListeOk').disabled+'|'+/première ligne/.test($('caListeRes').textContent);
+  const bloc=['Nom | N° | Lien | Achat | Vente | État | Langue | Étiquettes','Reshiram | 2 | '+CM+'Reshiram-V1-CEL002'+f+' | 1,25 | 3 | NM | FR | 25 ans','Mew | 11 | '+CM+'Mew-V1'+f+' | 1,25 | 3 | NM | FR | 25 ans',
+    'Cosmovum | 14 | '+CM+'Cosmoem'+f+' | 1,25 | 3 | NM | FR | 25 ans','Dialga | 20 | '+CM+'Dialga'+f+' | 1,25 | 3 | NM | FR | 25 ans, Double'];
+  tape(bloc.join('\n')); out.bouton=$('caListeOk').textContent; out.tete=document.querySelector('#caListeRes .ca-li-t').textContent; out.lignes=lignes();
+  out.rien=ONGLETS.cartes.length+'|'+cartes.length;
+  $('caListeOk').click(); await attendre(250);
+  out.feuille=ONGLETS.cartes.slice(2).map(r=>['nom','case','prix','vente','condition','langue','etiquettes','url'].map(n=>r[col(n)]).join('~'));
+  out.message=ANNUL[ANNUL.length-1].m; out.image=(cartes.find(c=>c.nom==='Cosmovum')||{}).image;
+  caGroupe='set'; caSetFiltre='cel25'; renderCartes(); await attendre(120); const sec=[...document.querySelectorAll('.ca-sec')].find(x=>x.dataset.t==='25 ans'); out.set=sec?sec.querySelector('.ca-sec-n').textContent.replace(/\s+/g,' ').trim():'';
+  await ANNUL[ANNUL.length-1].fn(); await attendre(250); out.defait=cartes.map(c=>c.id).join(); out.feuilleDefaite=ONGLETS.cartes.slice(1).filter(r=>r[col('nom')]).length;
+  // Copié d'un tableur (tabulations), entouré d'un bloc de code ; puis des adresses seules.
+  caListeOuvrir(); tape('```\n'+bloc.slice(0,2).join('\n').replace(/ \| /g,'\t')+'\n```'); out.tableur=lignes();
+  tape(CM+'Reshiram-V1-CEL002'+f+'\n'+CM+'Lugia'+f); out.seules=lignes(); modalFerme('caListeModal');
+  cartes=sauve; ONGLETS=onglets; caSetFiltre=''; caGroupe='etiquette'; renderCartes(); await attendre(50); return out; });
+chk('25 ans : images françaises, repli pour le Mew n° 25, Collection Classique',g21.img.join()==='https://assets.tcgdex.net/fr/swsh/cel25/1/high.webp,https://images.pokemontcg.io/cel25/25_hires.png,https://images.pokemontcg.io/cel25c/66_A_hires.png,https://images.pokemontcg.io/cel25c/15_A.png,https://images.pokemontcg.io/cel25c/15_B.png',g21.img.join());
+chk('...chaque carte retrouve sa case par son image, et a sa rareté',g21.cles==='',g21.cles);
+chk('« Plusieurs cartes d\'un coup » : proposé pour une carte neuve seulement, sa fenêtre remplace la fiche',g21.vieille===true&&g21.neuve===false&&g21.ouverte===true&&g21.vide===true,JSON.stringify(g21));
+chk('...sans ligne de titres, on dit quoi écrire',g21.sansTete==='true|true',g21.sansTete);
+chk('L\'aperçu : le nombre, le total, ce qu\'on a déjà ; rien n\'est écrit',g21.bouton==='Ajouter 4 cartes'&&/^4 cartes · 5 € d'achat · 1 déjà/.test(g21.tete)&&/déjà 1/.test(g21.lignes[3])&&!/déjà/.test(g21.lignes[1])&&g21.rien==='2|1',JSON.stringify([g21.bouton,g21.tete,g21.lignes,g21.rien]));
+chk('Ajouter écrit tout : la case (le N° complète l\'adresse), prix, état, langue, étiquettes, lien',g21.feuille.length===4&&g21.feuille[1]==='Mew~cel25/11~1.25~3~NM~fr~25 ans~https://www.cardmarket.com/fr/Pokemon/Products/Singles/Celebrations/Mew-V1?language=2'&&/^Reshiram~cel25\/2~/.test(g21.feuille[0])&&/^Dialga~cel25\/20~.*~25 ans, Double~/.test(g21.feuille[3]),JSON.stringify(g21.feuille));
+chk('...avec l\'image française, et le set avance',/fr\/swsh\/cel25\/14\/high/.test(g21.image)&&/^4 \/ 50/.test(g21.set),JSON.stringify([g21.image,g21.set]));
+chk('...et s\'annule d\'un coup',g21.message==='4 cartes ajoutées'&&g21.defait==='d1'&&g21.feuilleDefaite===1,JSON.stringify([g21.message,g21.defait,g21.feuilleDefaite]));
+chk('Collé d\'un tableur, ou des adresses seules',g21.tableur.length===1&&/^Reshiram.*lien.*1,25 € → 3 €$/.test(g21.tableur[0])&&g21.seules.length===2&&/^Lugia/.test(g21.seules[1]),JSON.stringify([g21.tableur,g21.seules]));
+
 chk('Aucune erreur JS',errs.length===0,errs.join(' | '));
 await b.close();
 const ko=R.filter(x=>!x[1]);

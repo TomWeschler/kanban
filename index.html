@@ -2257,6 +2257,8 @@ button.fin-cat-pill{cursor:pointer;line-height:inherit}
 .ca-lg-choix{border:1px solid var(--border2);background:var(--surface2);color:var(--text-dim);border-radius:99px;
   font-family:var(--font-mono);font-size:max(0.62rem,var(--tx));padding:0.2rem 0.6rem;cursor:pointer;opacity:0.55}
 .ca-lg-choix.on{opacity:1;color:#fff;border-color:#fff;background:var(--surface3)}
+#caPlusieurs{font-size:0.76rem;margin-top:0.6rem}#caPlusieurs[hidden]{display:none}#caListeTxt{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:0.5rem 0.6rem;font-family:var(--font-mono);font-size:max(0.72rem,var(--tx));line-height:1.5;resize:vertical;white-space:pre;overflow-x:auto}
+.ca-li-t{font-size:0.78rem;color:var(--text-mid);margin:0.4rem 0 0.6rem}.ca-li{display:grid;grid-template-columns:minmax(6rem,1fr) 2fr auto;gap:0.7rem;align-items:baseline;font-size:0.8rem;padding:0.32rem 0;border-top:1px solid var(--border)}.ca-li span{font-size:0.72rem;color:var(--text-dim)}.ca-li span:last-child{font-family:var(--font-mono);color:var(--text)}.ca-li i{color:var(--warn);font-style:normal}
 .ca-ex{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin:0 0 0.8rem;max-height:5.6rem;overflow-y:auto;flex:none}.ca-ex[hidden]{display:none}
 .ca-ex-t{font-size:0.72rem;color:var(--text-dim);margin-right:0.25rem}.ca-ex-b{display:inline-flex;align-items:center;gap:0.35rem;opacity:0.8}
 #caLgs{flex-wrap:nowrap}#caLgs .ca-lg-choix{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem}
@@ -4119,13 +4121,30 @@ body,body *{font-family:var(--font-body)}
             <div class="ca-sugg" id="caSugg" hidden></div>
           </div><datalist id="caOuListe"></datalist></div>
       </div>
-      <div class="ca-fiche-su"><div id="caFicheTend"></div><div id="caFicheHist"></div></div>
+      <div class="ca-fiche-su"><div id="caFicheTend"></div><div id="caFicheHist"></div>
+        <button type="button" class="ca-lienbtn" id="caPlusieurs" onclick="caListeOuvrir()">Plusieurs cartes d'un coup ?</button></div>
     </div>
     <div class="modal-footer">
       <button class="btn-del" id="caSuppr" onclick="caSupprimer()">Supprimer</button>
       <button class="btn-secondary" onclick="caFermer()">Annuler</button>
       <button class="btn-secondary" id="caSuivante" onclick="caEnregistrer(true)" title="Enregistrer, puis ouvrir une nouvelle fiche avec les mêmes étiquettes et la même langue">+ suivante</button>
       <button class="btn-primary" onclick="caEnregistrer()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<!-- CARTES : plusieurs d'un coup, d'une liste collée -->
+<div class="modal-bg" id="caListeModal">
+  <div class="modal modal-flex" style="width:min(620px,94vw)">
+    <div class="modal-hdr">PLUSIEURS CARTES</div>
+    <button class="modal-close" onclick="modalFerme('caListeModal')">✕</button>
+    <div class="modal-corps">
+      <p class="ca-li-t">Colle un tableau, une carte par ligne, ou des adresses Cardmarket seules.</p>
+      <textarea id="caListeTxt" rows="6" spellcheck="false" aria-label="Liste de cartes" oninput="caListeDessiner()" placeholder="Nom | N° | Lien | Achat | Vente | État | Langue | Étiquettes&#10;Pikachu | 58 | https://www.cardmarket.com/… | 2,50 | 4 | NM | FR | Wizard"></textarea>
+      <div id="caListeRes"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="modalFerme('caListeModal')">Annuler</button>
+      <button class="btn-primary" id="caListeOk" onclick="caListeAjouter()" disabled>Ajouter</button>
     </div>
   </div>
 </div>
@@ -4717,6 +4736,6 @@ body,body *{font-family:var(--font-body)}
 <div id="annonce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="icones.js?i=1"></script>
-<script src="app.js?v=v2.35.0"></script>
+<script src="app.js?v=v2.36.0"></script>
 </body>
 </html>
