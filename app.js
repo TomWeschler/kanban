@@ -8723,7 +8723,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=19;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=20;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -15021,7 +15021,7 @@ const JP_PILIERS=[
   ['lecture','Lecture','読解','Todaii filtre par niveau et donne le dico au tap.']];
 const jpPilier=k=>JP_PILIERS.find(p=>p[0]===k)||JP_PILIERS[0];
 
-// Le catalogue des étapes. `ou` distingue le matin (Anki), le soir, au calme, et
+// Le catalogue des étapes. `ou` distingue Anki (libre, à toute heure), le soir, au calme, et
 // la voiture : trois budgets de temps différents, qu'on n'additionne jamais. Une phase dit lesquelles sont permises ; le
 // professeur choisit celles du jour (jpSeance). `lance` : l'appli les ouvre ;
 // les autres se cochent à la main.
@@ -15038,11 +15038,11 @@ const JP_BLOCS=[
   titre:'Pratique',             detail:'Ce que tu as vu, remis en situation : dialogue, dictée, phrases à dire.'},
  {code:'parler', pilier:'ecoute',   ou:'soir',   min:10, essentiel:false, lance:"jpAller('prof')",
   titre:'Conversation',         detail:'Une scène dans Claude, à l\'écrit ou à la voix.'},
- {code:'anki_v', pilier:'vocab',    ou:'matin',  min:15, essentiel:true,
-  titre:'Anki, le matin',                 detail:'Le paquet du professeur d\'abord, puis Kaishi : audio natif, phrase, lecture.'},
- {code:'anki_k', pilier:'vocab',    ou:'matin',  min:5,  essentiel:false,
+ {code:'anki_v', pilier:'vocab',    ou:'libre',  min:15, essentiel:true,
+  titre:'Anki, quand tu veux',         detail:'Le paquet du professeur d\'abord, puis Kaishi : audio natif, phrase, lecture.'},
+ {code:'anki_k', pilier:'vocab',    ou:'libre',  min:5,  essentiel:false,
   titre:'Anki kanji (RTK)',     detail:'Conservé : le sens des kanji. Les lectures, elles, viennent avec les mots.'},
- {code:'anki_g', pilier:'grammaire',ou:'matin',  min:5,  essentiel:false,
+ {code:'anki_g', pilier:'grammaire',ou:'libre',  min:5,  essentiel:false,
   titre:'Anki grammaire',       detail:'En pause : la grammaire se révise ici.'},
  {code:'lecture',pilier:'lecture',  ou:'soir',   min:8,  essentiel:false,
   titre:'Lecture',              detail:'Un texte à ton niveau, et ses questions.'},
@@ -15100,11 +15100,11 @@ function jpJoursSansRien(){
 //      tournent mal, ou si le rythme de la semaine est tenu : on consolide ;
 //   3. de la pratique, les jours sans leçon ou quand il reste du temps ;
 //   4. un contrôle d'écoute et un texte, chacun à son rythme, quand la soirée le permet.
-// Trois budgets, jamais additionnés : Anki le matin, quand la tête est fraîche ; le
-// soir, actif et court ; le trajet, passif et long. Un dimanche d'examen blanc, le
+// Trois budgets : Anki, à toute heure, sinon pour finir la soirée ; le soir, actif et
+// court ; le trajet, passif et long. Un dimanche d'examen blanc, le
 // neuf s'efface. Une journée ne change pas d'avis en cours de route : ce qui
-// est fait reste affiché, coché, et la décision tient compte du matin.
-const JP_MATIN=15;             // Anki, avant la journée
+// est fait reste affiché, coché, et la décision tient compte de ce qui l'est.
+const JP_ANKI=15;              // Anki, le matin ou en fin de soirée
 const JP_SOIR=30;              // un soir de semaine
 const JP_SOIR_LONG=60;         // le dimanche
 const JP_SOIR_REPRISE=15;      // au retour d'une absence
@@ -15149,7 +15149,6 @@ function jpSeance(jour){
   const faits=jpFaits(j), fait=c=>faits.includes(c), permis=new Set(jpBlocsDe(p).map(b=>b.code)), blocs=[], pl=(n,s)=>`${n} ${s}${n>1?'s':''}`;
   const met=(code,x)=>{ const b={...jpBloc(code),...x}; b.fait=x&&'fait' in x?x.fait:fait(code); blocs.push(b); return b; };
   const budget=reprise?JP_SOIR_REPRISE:long?JP_SOIR_LONG:JP_SOIR, soir=()=>blocs.reduce((s,b)=>s+(b.ou==='soir'?b.min:0),0);
-  if(permis.has('anki_v'))met('anki_v',reprise?{min:8}:{});
   // Un dimanche d'examen blanc, il prend la place du neuf
   const bl=long&&!reprise?fait('mock')?JP_BLANCS.filter(x=>x.d<=j).pop():jpBlancDu(j):null;
   // Les kana, tant qu'ils hésitent
@@ -15176,6 +15175,8 @@ function jpSeance(jour){
   if(permis.has('annales')&&!bl&&(jpRangJour(j)%2===0||fait('annales')))met('annales');
   else if(pr&&!reprise&&!bl&&(fait('pratique')||soir()+pr.min<=budget))met('pratique',pr);
   if(long&&!reprise&&!bl)['parler','serie'].forEach(c=>{ if((permis.has(c)||c==='parler'&&permis.has('lecon')&&pr)&&soir()+jpBloc(c).min<=budget)met(c); });
+  // Anki ferme la marche : le cours d'abord, tant que la tête est fraîche. Fait plus tôt dans la journée, il est déjà coché.
+  if(permis.has('anki_v'))met('anki_v',reprise?{min:8}:{});
   const minutes=blocs.reduce((s,b)=>s+b.min,0); blocs.push(...jpBlocsDe(p).filter(b=>b.ou==='trajet').map(b=>({...b,fait:fait(b.code)})));
   return {phase:p,blocs,minutes,trajet:blocs.reduce((s,b)=>s+b.min,0)-minutes,cartes:reprise?Math.ceil((p.cartes||0)/2):(p.cartes||0),reprise,doux,absent,ecartes:[],budget,pause};
 }
@@ -15566,7 +15567,7 @@ async function exFinir(){
   document.getElementById('exCorps').innerHTML=(html||'')+(rates.length&&!e.muet?`<div class="mh-sec">À revoir</div>${rates.map(r=>`<div class="ex-rate"><span>${jpT((r.x.texte||r.x.type==='dictee'?'':r.x.ja)||r.x.q)}</span><b>${jpT(r.x.bon)}</b>${r.x.pourquoi?`<em>${jpT(r.x.pourquoi)}</em>`:''}</div>`).join('')}`:'')
     +exSuite(e); }
 // La fin d'une étape de la séance mène à la suivante.
-function exSuite(e){ const b=e.seance?jpPas():null; return `<div class="ex-pied">${b?`<button class="clo-b" onclick="exFermer()">M'arrêter là</button><button class="btn-nav" id="exSuiv" onclick="exFermer();${tdEsc(b.lance)}">La suite : ${jpT(b.titre)}</button>`:`<button class="btn-nav" onclick="exFermer()">${e.seance&&jpSeance().minutes?'Séance terminée':'Terminer'}</button>`}</div>`; }
+function exSuite(e){ const s=e.seance?jpSeance():null, b=s?jpPas():null, a=s&&s.blocs.find(x=>x.code==='anki_v'&&!x.fait); return `<div class="ex-pied">${b?`<button class="clo-b" onclick="exFermer()">M'arrêter là</button><button class="btn-nav" id="exSuiv" onclick="exFermer();${tdEsc(b.lance)}">La suite : ${jpT(b.titre)}</button>`:`<button class="btn-nav" onclick="exFermer()">${a?`Il reste Anki · ${a.min} min`:s&&s.minutes?'Séance terminée':'Terminer'}</button>`}</div>`; }
 function exFermer(){ const e=ex; if(e&&e.etat!=='fin'&&e.partiel){ const res=exResultats(e,true), bons=res.filter(r=>r.ok).length; if(res.length)Promise.resolve(e.fin({res,bons,total:res.length,minutes:Math.max(1,Math.round((Date.now()-e.debut)/60000)),rates:res.filter(r=>!r.ok)})).then(()=>renderCurrentPage()); }
   else if(ex&&ex.etat!=='fin'&&ex.rep.length>2&&!confirm('Arrêter maintenant ? Les réponses déjà données ne seront pas gardées.'))return; clearInterval(exMinuteur); jpTaire(); ex=null; modalFerme('exModal'); renderCurrentPage(); }
 document.addEventListener('keydown',e=>{ if(!ex||ex.etat!=='question'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return; const x=ex.items[ex.i], n=toucheChiffre(e); if(x&&x.choix&&n>=1&&n<=x.choix.length){ e.preventDefault(); e.stopPropagation(); exRepondre(x.choix[n-1]); } },true);
@@ -16263,7 +16264,7 @@ function openJpPlan(){
   document.getElementById('adpModalTitle').textContent='LE PLAN';
   document.getElementById('adpFields').innerHTML=`
     <div class="jp-plv">${pas.map(x=>x.h).join('')}</div>
-    <div class="clo-p">D'ici l'examen, au rythme prévu : environ ${Math.round(sem*(7*JP_MATIN+6*JP_SOIR+JP_SOIR_LONG)/60)} h de travail (${JP_MATIN} min d'Anki le matin, ${JP_SOIR} min le soir, une heure le dimanche) et ${Math.round(sem*2.5)} h d'écoute en trajet. Le JLPT N4 de décembre dit si N3 tient en juillet ; N4 reste le plancher.</div>
+    <div class="clo-p">D'ici l'examen, au rythme prévu : environ ${Math.round(sem*(7*JP_ANKI+6*JP_SOIR+JP_SOIR_LONG)/60)} h de travail (${JP_ANKI+JP_SOIR} min par jour, dont ${JP_ANKI} d'Anki, et un peu plus le dimanche) et ${Math.round(sem*2.5)} h d'écoute en trajet. Le JLPT N4 de décembre dit si N3 tient en juillet ; N4 reste le plancher.</div>
     <div class="clo-h"><button class="clo-b" onclick="closeAdpModal();jpRecalculer()">Refaire depuis aujourd'hui</button>${dat?`<button class="clo-b" onclick="jpDaterObjectifs()">Dater mes ${dat} objectif${dat>1?'s':''} JLPT</button>`:''}</div>
     <details class="jp-ple"><summary>Modifier à la main, Drive</summary>
       <div class="fld-hint">Une phase par bloc, séparées par une ligne vide : titre, début → fin, blocs, cartes par jour, résumé, note. Blocs : <span class="jp-codes">${E(JP_BLOCS.map(b=>b.code).join(' · '))}</span>.</div>
@@ -16430,7 +16431,7 @@ function jpMdProjet(){
 - Plafond de cartes de la phase : **${s.cartes}/jour**, tous decks confondus
 ${s.reprise?`- ⚠️ En reprise : ${s.doux?'mise en route':s.absent+' jours sans rien'}, dose réduite en cours.\n`:''}
 ## Contraintes qui dictent le design
-- 15 min le matin pour Anki, ~30 min le soir en actif, ~1 h de trajet en passif. Fatigue le soir : le plus dur d'abord, et court.
+- 45 min par jour en actif, le plus souvent d'une traite le soir, dont 15 d'Anki ; ~1 h de trajet en passif. Le plus dur d'abord, Anki pour finir.
 - **Le décrochage arrive vers deux semaines** : c'est le risque numéro un.
 - Répond mieux aux échéances externes qu'à celles qu'il s'impose.
 - Préfère greffer sur l'existant que créer une routine de plus.
@@ -16451,7 +16452,7 @@ ${jpPlan.map(p2=>`### ${p2.titre}\n- ${p2.debut} → ${p2.fin}\n- Blocs : ${p2.b
 
 ## Comment les blocs d'une phase deviennent une séance
 Les blocs listés par une phase disent ce qui est **permis**, pas la journée type.
-Chaque jour : **${JP_MATIN} min d'Anki le matin**, puis une seule séance d'environ **${JP_SOIR} min**
+Chaque jour : une seule séance d'environ **${JP_SOIR} min**, et **${JP_ANKI} min d'Anki**, à toute heure
 (**${JP_SOIR_LONG} min le dimanche**, ${JP_SOIR_REPRISE} min en reprise) composée par le professeur : les points sur le point
 d'être oubliés (mémoire FSRS par point), puis **une** leçon neuve — sauf si les
 révisions débordent, si elles tournent mal ou si le rythme de la semaine est tenu —,
@@ -16459,7 +16460,7 @@ un contrôle d'écoute et un texte à leur rythme, et de la pratique s'il reste 
 Le trajet est un budget séparé.
 
 > Conséquence pour la revue : retirer \`lecon\` d'une phase arrête le neuf ;
-> ajouter un bloc n'allonge pas la soirée. Aujourd'hui : ${s.minutes} min pour ${s.budget+JP_MATIN}.
+> ajouter un bloc n'allonge pas la soirée. Aujourd'hui : ${s.minutes} min pour ${s.budget+JP_ANKI}.
 
 ## Comment ce projet est piloté
 - **Quotidien** : la page 日本語 seule, une trentaine de secondes.
@@ -16509,7 +16510,7 @@ ${der?`- Date : ${der.date} — phase : ${der.phase}
 ${der.note?`\n> ${der.note}\n`:''}`:'Aucun point posé pour l\'instant.'}
 
 ## Séance générée aujourd'hui
-${s.blocs.length?s.blocs.map(b=>`- [${b.fait?'x':' '}] **${b.titre}** — ${b.min} min · ${b.ou==='trajet'?'en trajet':b.ou==='matin'?'le matin':'le soir'}`).join('\n')
+${s.blocs.length?s.blocs.map(b=>`- [${b.fait?'x':' '}] **${b.titre}** — ${b.min} min · ${b.ou==='trajet'?'en trajet':b.ou==='libre'?'à toute heure':'le soir'}`).join('\n')
   :'Aucune phase active.'}
 ${s.reprise?`\n> Reprise en douceur : ${s.doux?'mise en route':s.absent+' jours d\'absence'}. Révisions d'abord, plafond de cartes divisé par deux.\n`:''}`;
 }
@@ -16585,9 +16586,9 @@ const jpJsonPlan=()=>({
   genere_le:td(), examen:JP_EXAMEN, decision:JP_DECISION, inscription:JP_INSCRIPTION,
   // Le budget est exposé pour que la revue sache que les blocs d'une phase sont
   // un catalogue en rotation, et non une soirée à additionner.
-  budget_matin:JP_MATIN,
+  budget_anki:JP_ANKI,
   budget_soir:{semaine:JP_SOIR,dimanche:JP_SOIR_LONG,reprise:JP_SOIR_REPRISE,
-    regle:'Révisions dues, une leçon neuve au plus, écoute et lecture à leur rythme, pratique s\'il reste du temps. Anki le matin. Le trajet est un budget distinct.'},
+    regle:'Révisions dues, une leçon neuve au plus, écoute et lecture à leur rythme, pratique s\'il reste du temps. Anki à toute heure, sinon en dernier. Le trajet est un budget distinct.'},
   blocs_disponibles:JP_BLOCS.map(b=>({code:b.code,pilier:b.pilier,ou:b.ou,minutes:b.min,
     essentiel:!!b.essentiel,titre:b.titre})),
   phases:jpPlan.map(p=>({ordre:p.ordre,titre:p.titre,debut:p.debut,fin:p.fin,
@@ -27744,7 +27745,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.44.0';
+const APP_VERSION='v2.44.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

@@ -328,14 +328,14 @@ saute ce qui n'a pas lieu d'être. Chaque réponse coche l'habitude qui va avec.
 ## Le japonais
 
 Tout se joue dans l'appli : **Savoir → 日本語**, bouton **Commencer**. Une seule séance par jour, que le professeur compose :
-quinze minutes d'Anki le matin, une trentaine de minutes le soir.
+quarante-cinq minutes environ, d'une traite le soir ou en deux fois.
 
-1. **Anki, le matin.** Le paquet du professeur d'abord.
-2. **Ce que tu allais oublier.** Chaque leçon tenue garde sa propre date de retour, calculée sur tes réponses. Tes fautes reviennent aussi.
-3. **Une leçon neuve, une seule**, du N5 au N3, dans l'ordre. Trop de révisions, ou trop de fautes : il n'en donne pas ce jour-là, et dit pourquoi.
-4. **Une écoute** tous les quatre jours : quatre questions sur des dialogues par de vraies voix.
-5. **Un texte** : un par semaine en N5, tous les quatre jours en N4, tous les trois jours en N3. D'abord ceux du cours, un par chapitre ; ensuite ceux que Claude écrit pour toi, préparés d'avance.
-6. **De la pratique**, quand il reste du temps : dialogues, dictée, mots en phrase, du français vers le japonais, ou un atelier écrit par Claude.
+1. **Ce que tu allais oublier.** Chaque leçon tenue garde sa propre date de retour, calculée sur tes réponses. Tes fautes reviennent aussi.
+2. **Une leçon neuve, une seule**, du N5 au N3, dans l'ordre. Trop de révisions, ou trop de fautes : il n'en donne pas ce jour-là, et dit pourquoi.
+3. **Une écoute** tous les quatre jours : quatre questions sur des dialogues par de vraies voix.
+4. **Un texte** : un par semaine en N5, tous les quatre jours en N4, tous les trois jours en N3. D'abord ceux du cours, un par chapitre ; ensuite ceux que Claude écrit pour toi, préparés d'avance.
+5. **De la pratique**, quand il reste du temps : dialogues, dictée, mots en phrase, du français vers le japonais, ou un atelier écrit par Claude.
+6. **Anki**, quinze minutes, quand tu veux dans la journée. Pas encore fait le soir : il ferme la séance.
 
 **En voiture** : bouton **En voiture**, réseau nécessaire. La leçon d'écoute du moment, quelques phrases de tes leçons, la leçon encore, puis les
 deux précédentes. Les boutons du volant et du casque marchent. Les questions arrivent dans la séance du soir. Les voix viennent

@@ -503,3 +503,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Les examens blancs.** `japonais/examen.txt` et `examen.js` : 31 octobre et 21 novembre 2027 (N4), puis un par mois du 30 janvier au 18 juin 2028 (N3). Trois sections, textes et pistes qui ne servent qu'une fois, note estimée sur 180, minimum par section. La section faible revient plus souvent.
 - **45 minutes.** Anki le matin (15), le reste le soir (30), une heure le dimanche. Gros retard d'Anki : 90 révisions par jour au lieu de 60. Le message du matin le dit.
 - À confirmer : les dates de décembre 2027 (Inalco). Bloqué : `www.nhk.or.jp`. En maintenance le 30/12/2026 : jlpt.jp, donc aucun exemple officiel repris.
+
+**v2.44.1** (30/12/2026), serveur 20, à recoller (à la place du 19).
+- Les 45 minutes ne sont plus coupées en deux : le cours d'abord, Anki pour finir, à toute heure si l'occasion se présente plus tôt. La fin de séance rappelle Anki s'il reste à faire.
+- Le message du matin dit le programme de japonais, sans horaire.
