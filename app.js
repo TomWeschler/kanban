@@ -15021,37 +15021,38 @@ const JP_PILIERS=[
   ['lecture','Lecture','読解','Todaii filtre par niveau et donne le dico au tap.']];
 const jpPilier=k=>JP_PILIERS.find(p=>p[0]===k)||JP_PILIERS[0];
 
-// Le catalogue des blocs. `ou` distingue ce qui se fait le soir, au calme, de
+// Le catalogue des étapes. `ou` distingue ce qui se fait le soir, au calme, de
 // ce qui se fait en voiture — ce sont deux budgets de temps différents et il ne
-// faut jamais les additionner.
-//   essentiel : ce qui subsiste quand on revient d'une absence
+// faut jamais les additionner. Une phase dit lesquelles sont permises ; le
+// professeur choisit celles du jour (jpSeance). `lance` : l'appli les ouvre ;
+// les autres se cochent à la main.
 const JP_BLOCS=[
- {code:'kana',   pilier:'vocab',    ou:'soir',   min:5,  essentiel:true,
-  titre:'Kana — Tofugu',        detail:'Prérequis bloquant : tant qu\'ils hésitent, tout le reste coûte double.'},
- {code:'lecon',  pilier:'grammaire',ou:'soir',   min:10, essentiel:true,
-  titre:'Leçon du jour',        detail:'Un point de grammaire, trois exemples, des exercices corrigés tout de suite.'},
- {code:'erreurs',pilier:'grammaire',ou:'soir',   min:5,  essentiel:false,
-  titre:'Carnet d\'erreurs',     detail:'Ce que tu as raté revient jusqu\'à ce que ça tienne.'},
- {code:'parler', pilier:'ecoute',   ou:'soir',   min:10, essentiel:false,
+ {code:'kana',   pilier:'vocab',    ou:'soir',   min:2,  essentiel:true, lance:"jpVers('jpcKana')",
+  titre:'Kana',                 detail:'Vingt kana au clavier : l\'étape disparaît après trois contrôles tenus.'},
+ {code:'erreurs',pilier:'grammaire',ou:'soir',   min:5,  essentiel:true, lance:"jpVers('jpcReviser')",
+  titre:'Révisions',            detail:'Les points que tu es sur le point d\'oublier, et tes erreurs.'},
+ {code:'lecon',  pilier:'grammaire',ou:'soir',   min:12, essentiel:true, lance:"jpCoursOuvrir()",
+  titre:'Leçon',                detail:'Un point de grammaire, un dialogue, des exercices corrigés tout de suite.'},
+ {code:'pratique',pilier:'lecture', ou:'soir',   min:6,  essentiel:false,
+  titre:'Pratique',             detail:'Ce que tu as vu, remis en situation : dialogue, dictée, phrases à dire.'},
+ {code:'parler', pilier:'ecoute',   ou:'soir',   min:10, essentiel:false, lance:"jpAller('prof')",
   titre:'Conversation',         detail:'Une scène dans Claude, à l\'écrit ou à la voix.'},
- {code:'anki_g', pilier:'grammaire',ou:'soir',   min:5,  essentiel:false,
-  titre:'Anki grammaire',       detail:'Jtest4you — 3 nouvelles cartes, révisions comprises.'},
  {code:'anki_v', pilier:'vocab',    ou:'soir',   min:10, essentiel:true,
-  titre:'Anki vocabulaire',     detail:'Kaishi 1.5k puis Tango. Audio natif, phrase, furigana : les lectures viennent avec.'},
+  titre:'Anki',                 detail:'Kaishi d\'abord : audio natif, phrase, lecture. Les mots viennent d\'ici.'},
  {code:'anki_k', pilier:'vocab',    ou:'soir',   min:5,  essentiel:false,
-  titre:'Anki kanji (RTK)',     detail:'Conservé pour le plaisir et le gist. Ne pas chercher à le finir.'},
- {code:'gram',   pilier:'grammaire',ou:'soir',   min:10, essentiel:false,
-  titre:'Grammaire expliquée',  detail:'Tae Kim ou manuel : Anki mémorise, il n\'enseigne pas.'},
- {code:'ecoute', pilier:'ecoute',   ou:'trajet', min:30, essentiel:true,
-  titre:'Écoute en trajet',     detail:'Comprehensible input. Rien à cocher, rien à comprendre entièrement.'},
+  titre:'Anki kanji (RTK)',     detail:'Conservé : le sens des kanji. Les lectures, elles, viennent avec les mots.'},
+ {code:'anki_g', pilier:'grammaire',ou:'soir',   min:5,  essentiel:false,
+  titre:'Anki grammaire',       detail:'En pause : la grammaire se révise ici.'},
+ {code:'lecture',pilier:'lecture',  ou:'soir',   min:10, essentiel:false, lance:"jpAller('prof')",
+  titre:'Lecture',              detail:'Un texte à ton niveau, préparé par ton professeur, ou un article de Todaii.'},
  {code:'serie',  pilier:'ecoute',   ou:'soir',   min:20, essentiel:false,
   titre:'Série en VO',          detail:'CrunchyRoll, audio japonais. Sous-titres français, puis japonais une fois N4 tenu.'},
- {code:'lecture',pilier:'lecture',  ou:'soir',   min:10, essentiel:false,
-  titre:'Lecture Todaii',       detail:'Un article au filtre du niveau courant, dico au tap.'},
- {code:'annales',pilier:'lecture',  ou:'soir',   min:15, essentiel:false,
-  titre:'Annales chronométrées',detail:'UNE section officielle, au chronomètre — pas l\'épreuve entière. jlpt.jp et Todaii.'},
+ {code:'annales',pilier:'lecture',  ou:'soir',   min:15, essentiel:false, lance:"jpAller('prof')",
+  titre:'Annales chronométrées',detail:'UNE section, au chronomètre, pas l\'épreuve entière. jlpt.jp et Todaii.'},
  {code:'mock',   pilier:'lecture',  ou:'soir',   min:60, essentiel:false,
-  titre:'Examen blanc complet', detail:'Conditions réelles, puis revue des erreurs — la revue vaut l\'examen.'}];
+  titre:'Examen blanc complet', detail:'Conditions réelles, puis revue des erreurs — la revue vaut l\'examen.'},
+ {code:'ecoute', pilier:'ecoute',   ou:'trajet', min:30, essentiel:true,
+  titre:'Écoute en trajet',     detail:'Tes leçons à l\'oral (Professeur → Écoute en voiture), ou un podcast facile.'}];
 const jpBloc=c=>JP_BLOCS.find(b=>b.code===c)||null;
 
 // Le plan se calcule depuis la date du jour, le dernier test de niveau et l'examen
@@ -15091,67 +15092,62 @@ function jpJoursSansRien(){
   }
   return n;
 }
-// ── Le budget du soir ─────────────────────────────────────────────────────
+// ── La séance du jour ─────────────────────────────────────────────────────
+// Une seule séance, et c'est le professeur qui la compose, dans cet ordre :
+//   1. ce que la mémoire est sur le point de lâcher ;
+//   2. une leçon neuve, UNE seule — sauf si les révisions débordent, si elles
+//      tournent mal, ou si le rythme de la semaine est tenu : on consolide ;
+//   3. de la pratique, les jours sans leçon ou quand il reste du temps ;
+//   4. Anki pour les mots.
 // Deux budgets, jamais additionnés : le soir est actif et court, le trajet est
-// passif et long. Le soir tient en 20 à 30 minutes — c'est la contrainte de
-// départ, pas un souhait. Une phase qui liste sept blocs le soir en réclame
-// quarante-cinq : empiler tout tous les soirs, c'est reconstruire exactement le
-// pile-up qui fait décrocher vers J14. On tient donc le budget en faisant
-// TOURNER les blocs optionnels d'un jour à l'autre, jamais en les cumulant.
+// passif et long. Une journée ne change pas d'avis en cours de route : ce qui
+// est fait reste affiché, coché, et la décision tient compte du matin.
 const JP_SOIR=30;              // un soir de semaine
-const JP_SOIR_LONG=90;         // le dimanche : le seul jour où un blanc tient
+const JP_SOIR_LONG=60;         // le dimanche
 const JP_SOIR_REPRISE=15;      // au retour d'une absence
 const JP_JOUR_LONG=0;          // dimanche
-// Rang du jour dans le calendrier : la rotation est déterministe, donc la
-// séance d'un jour donné ne change pas si on rouvre la page à minuit moins dix.
+const JP_RYTHME={N5:6,N4:5,N3:5};            // étapes neuves par semaine, bilans compris
+const JP_REVUE_MAX=12, JP_ERR_MAX=8;         // points et erreurs par séance
+const JP_PRATIQUES={dialogue:['Dialogues','Retrouve la réplique qui suit'],dictee:['Dictée','Écris ce que tu entends'],dire:['Dis-le en japonais','Du français vers le japonais']};
 const jpRangJour=d=>Math.floor(Date.parse((d||td())+'T00:00:00Z')/864e5);
 const jpJourLong=d=>new Date((d||td())+'T00:00:00Z').getUTCDay()===JP_JOUR_LONG;
-
-// Choisit les blocs du soir : les essentiels d'abord, puis on remplit le reste
-// du budget en démarrant la rotation là où le jour la place. Sur un cycle, tous
-// les blocs optionnels passent ; un soir donné, aucun ne fait déborder.
-function jpBlocsSoir(p,jour,reprise){
-  const soir=jpBlocsDe(p).filter(b=>b.ou==='soir');
-  const budget=reprise?JP_SOIR_REPRISE:(jpJourLong(jour)?JP_SOIR_LONG:JP_SOIR);
-  const opt=soir.filter(b=>!b.essentiel);
-  const pris=[]; let t=0;
-  soir.filter(b=>b.essentiel).forEach(b=>{
-    // Un essentiel entre même s'il déborde seul : sans lui il n'y a plus de séance.
-    if(t+b.min<=budget||!pris.length){ pris.push(b); t+=b.min; }
-  });
-  if(!reprise&&opt.length){
-    // Le jour long sert précisément à loger ce qui ne tient nulle part ailleurs :
-    // on y sert le plus gros d'abord, sinon l'examen blanc ne passerait jamais.
-    const ordre=jpJourLong(jour)
-      ? opt.slice().sort((a,b)=>b.min-a.min)
-      : (()=>{ const d=jpRangJour(jour)%opt.length;
-               return opt.map((_,i)=>opt[(d+i)%opt.length]); })();
-    ordre.forEach(b=>{ if(t+b.min<=budget){ pris.push(b); t+=b.min; } });
-  }
-  const rang=b=>JP_BLOCS.findIndex(x=>x.code===b.code);
-  return pris.sort((a,b)=>rang(a)-rang(b));
-}
+const jpRevueMax=()=>{ const d=dpEtat(dpDe(),td()); return d||jpJoursSansRien()>=JP_REPRISE_SEUIL?8:JP_REVUE_MAX; };
+// La pratique du jour : l'atelier du professeur s'il est prêt, sinon les trois genres à tour de rôle.
+function jpPratiqueDu(j){ if(jpProg().L.filter(jpCoursSu).length<3)return null; const a=jpSuivante('jp_lecon'); if(a)return {titre:'Atelier',detail:jpContenu(a).titre||'Préparé par ton professeur',min:8,lance:'jpLecon()'};
+  const g=Object.keys(JP_PRATIQUES).filter(k=>k!=='dictee'||jpVoix()), k=g[jpRangJour(j)%g.length]; return {titre:JP_PRATIQUES[k][0],detail:JP_PRATIQUES[k][1],min:6,lance:`jpVers('jpcPratique','${k}')`}; }
 function jpSeance(jour){
-  const j=jour||td();
-  const p=jpPhaseAu(j);
-  if(!p)return {phase:null,blocs:[],minutes:0,trajet:0,cartes:0,reprise:false,absent:0,
-                budget:JP_SOIR,ecartes:[]};
-  const absent=jpJoursSansRien();
-  const doux=!!dpEtat(dpDe(),j), reprise=doux||absent>=JP_REPRISE_SEUIL;      // la mise en route aussi se fait à dose réduite
-  const soirPris=jpBlocsSoir(p,j,reprise);
-  let trajetPris=jpBlocsDe(p).filter(b=>b.ou==='trajet');
-  if(reprise)trajetPris=trajetPris.filter(b=>b.essentiel);
-  const blocs=soirPris.concat(trajetPris);
-  // Ce qui a été écarté aujourd'hui : on le dit, pour qu'écarter ne ressemble
-  // pas à oublier — et pour qu'on sache que ça revient d'ici quelques jours.
-  const ecartes=jpBlocsDe(p).filter(b=>b.ou==='soir'&&!soirPris.some(x=>x.code===b.code));
-  const soir=soirPris.reduce((s,b)=>s+b.min,0);
-  const trajet=trajetPris.reduce((s,b)=>s+b.min,0);
-  return {phase:p,blocs,minutes:soir,trajet,
-          cartes:reprise?Math.ceil((p.cartes||0)/2):(p.cartes||0),
-          reprise,doux,absent,ecartes,
-          budget:reprise?JP_SOIR_REPRISE:(jpJourLong(j)?JP_SOIR_LONG:JP_SOIR)};
+  const j=jour||td(), p=jpPhaseAu(j), long=jpJourLong(j);
+  if(!p)return {phase:null,blocs:[],minutes:0,trajet:0,cartes:0,reprise:false,absent:0,budget:JP_SOIR,ecartes:[],pause:''};
+  const absent=jpJoursSansRien(), doux=!!dpEtat(dpDe(),j), reprise=doux||absent>=JP_REPRISE_SEUIL;      // la mise en route aussi se fait à dose réduite
+  const faits=jpFaits(j), fait=c=>faits.includes(c), permis=new Set(jpBlocsDe(p).map(b=>b.code)), blocs=[], pl=(n,s)=>`${n} ${s}${n>1?'s':''}`;
+  const met=(code,x)=>{ const b={...jpBloc(code),...x}; b.fait=x&&'fait' in x?x.fait:fait(code); blocs.push(b); return b; };
+  const budget=reprise?JP_SOIR_REPRISE:long?JP_SOIR_LONG:JP_SOIR, soir=()=>blocs.reduce((s,b)=>s+b.min,0);
+  // Les kana, tant qu'ils hésitent
+  const kana=JP_MEM.trouver('kana'); if(permis.has('kana')&&(!kana||kana.statut!=='acquis'||fait('kana')))met('kana');
+  // Les révisions : dues, plus celles déjà faites aujourd'hui
+  const dus=jpDus(j).length, revus=jpVus().filter(m=>m.derniere===j&&+m.vues>1).length, er=jpErrDues().length, n=Math.min(dus,reprise?8:JP_REVUE_MAX), e=Math.min(er,JP_ERR_MAX);
+  if(n||e||fait('erreurs')){ const reste=n||e, dit=[n&&pl(n,'point')+' à rafraîchir',e&&pl(e,'erreur')].filter(Boolean).join(', '); met('erreurs',reste?{detail:dit+(dus>n?`. Les ${dus-n} autres suivront`:''),min:Math.max(2,Math.round(n*0.75+e*0.3)),fait:false}:{detail:pl(revus,'point')+` revu${revus>1?'s':''}, le reste tient encore`,min:4,fait:true}); }
+  // La leçon neuve, ou la raison de s'en passer
+  const sv=jpCoursSuivante(), hui=jpCoursDuJour(j); let pause='';
+  if(permis.has('lecon')&&(sv||hui.length)){
+    const charge=dus+revus, sem=jpDe(JP_LEC).filter(x=>x.type==='cours'&&x.section!=='acquis'&&x.date<j&&x.date>=jvPlus(j,-6)).length, rv=jpDe(JP_LEC).filter(x=>x.type==='revision'&&x.date<j&&x.date>=jvPlus(j,-7)&&+x.total>5).slice(-3), taux=rv.length?rv.reduce((s,x)=>s+ +x.bons,0)/rv.reduce((s,x)=>s+ +x.total,0):1, reprend=sv&&!!jpCoursNote(sv);
+    if(hui.length){ const x=jpProg().par.get(hui[hui.length-1].id)||{}; met('lecon',{titre:hui.length>1?hui.length+' leçons':x.bilan?x.t:'Leçon '+(x.n||''),detail:hui.map(h=>(jpProg().par.get(h.id)||{}).t).filter(Boolean).join(', '),fait:true,lance:x.id&&!x.bilan?`jpCoursOuvrir('${x.id}')`:''}); }
+    else if(reprise&&charge)pause='Reprise en douceur : on retrouve d\'abord ce que tu savais, la leçon neuve attendra.';
+    else if(charge>JP_REVUE_MAX)pause=`Jour de consolidation : ${charge} points à revoir, rien de neuf aujourd'hui.`;
+    else if(taux<0.7)pause=`Tes révisions sont à ${Math.round(100*taux)} % : on consolide avant d'avancer.`;
+    else if(sem>=JP_RYTHME[sv.niv]&&!reprend)pause=`${sem} leçons en une semaine : on laisse reposer, on s'en sert.`;
+    else met('lecon',{titre:sv.bilan?sv.t:'Leçon '+sv.n,detail:`${sv.t===('Bilan '+sv.bilan)?'':sv.t+' — '}${sv.f}`,encore:!!reprend}); }
+  // La pratique : les jours sans leçon, ou s'il reste du temps avant Anki
+  const pr=jpPratiqueDu(j), anki=permis.has('anki_v')?jpBloc('anki_v').min:0;
+  if(permis.has('mock')&&long)met('mock'); else if(permis.has('annales')&&(jpRangJour(j)%2===0||fait('annales')))met('annales');
+  else if(pr&&!reprise&&(fait('pratique')||pause||!permis.has('lecon')||!sv||soir()+pr.min+anki<=budget))met('pratique',pr);
+  if(permis.has('anki_v'))met('anki_v');
+  if(long&&!reprise)['parler','serie'].forEach(c=>{ if((permis.has(c)||c==='parler'&&permis.has('lecon')&&pr)&&soir()+jpBloc(c).min<=budget)met(c); });
+  const minutes=soir(); blocs.push(...jpBlocsDe(p).filter(b=>b.ou==='trajet').map(b=>({...b,fait:fait(b.code)})));
+  return {phase:p,blocs,minutes,trajet:blocs.reduce((s,b)=>s+b.min,0)-minutes,cartes:reprise?Math.ceil((p.cartes||0)/2):(p.cartes||0),reprise,doux,absent,ecartes:[],budget,pause};
 }
+// L'étape à faire maintenant : celle que le bouton ouvre, et vers laquelle un exercice fini enchaîne.
+const jpPas=()=>jpSeance().blocs.find(b=>b.ou==='soir'&&b.lance&&!b.fait)||null;
 // Le plafond se répartit entre les decks présents dans la séance. Une seule
 // valeur à régler, jamais trois : trois réglages, c'est trois occasions de se
 // retrouver avec quarante nouvelles cartes un mardi soir.
@@ -15255,12 +15251,12 @@ function jpSemerSiVide(){
 // ne demande jamais à quelqu'un de saisir une durée le soir.
 async function jpBasculer(code){
   const d=td();
-  const faits=new Set(jpFaits(d));
-  faits.has(code)?faits.delete(code):faits.add(code);
+  const faits=new Set(jpFaits(d)), pose=!faits.has(code);
+  pose?faits.add(code):faits.delete(code);
   const codes=[...faits];
   const j=jpJour(d)||{date:d,minutes:0,blocs:'',ressenti:0,note:''};
   j.blocs=codes.join(',');
-  j.minutes=codes.map(jpBloc).filter(Boolean).reduce((s,b)=>s+b.min,0);
+  j.minutes=Math.max(0,(+j.minutes||0)+(pose?1:-1)*((jpBloc(code)||{}).min||0));
   renderJp();                                   // l'écran répond tout de suite
   const ok=await jpSauverJour(j);
   if(!ok)toast("ÉCHEC de l'enregistrement",'err');
@@ -15438,7 +15434,8 @@ const JP_ERR=tableau('jp_erreurs','Japonais, carnet d\'erreurs',['id','date','la
 const JP_LEC=tableau('jp_lecons','Japonais, exercices faits',['id','date','langue','type','titre','section','niveau','bons','total','minutes','statut','updated_at']);
 const JP_CAR=tableau('jp_cartes','Japonais, cartes pour Anki',['id','date','langue','recto','verso','note','statut','updated_at']);
 const JP_ANK=tableau('jp_anki','Japonais, relevés d\'Anki',['date','mures','jeunes','neuves','retard','revues','reussite','mots','updated_at']);
-const JP_ONGLETS=['jp_niveau','jp_erreurs','jp_lecons','jp_cartes','jp_anki'];
+const JP_MEM=tableau('jp_memoire','Japonais, mémoire des points',['id','date','langue','titre','niveau','stabilite','difficulte','prochaine','derniere','vues','oublis','statut','updated_at']);
+const JP_ONGLETS=['jp_niveau','jp_erreurs','jp_lecons','jp_cartes','jp_anki','jp_memoire'];
 const jpDe=T=>T.lignes.filter(x=>(x.langue||'ja')===jpLg);
 const JP_COMP=[['vocab','Vocabulaire','語彙'],['grammaire','Grammaire','文法'],['lecture','Lecture','読解'],['ecoute','Écoute','聴解']];
 
@@ -15450,26 +15447,49 @@ function jpDire(txt,lang,vitesse){ return new Promise(ok=>{ const v=jpVoix(lang)
   let fini=false; const f=()=>{ if(!fini){ fini=true; ok(true); } };
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(txt); u.voice=v; u.lang=v.lang; u.rate=vitesse||0.9; u.onend=u.onerror=f; speechSynthesis.speak(u); setTimeout(f,3000+txt.length*450); }catch(e){ f(); } }); }
 
+// ── Les lectures ──
+// Elles suivent le kanji entre crochets, 学生[がくせい] : c'est la forme du cours,
+// et ce que l'assistant peut envoyer. jpNu les retire, jpKanaDe les prend à la
+// place des kanji, jpRuby les pose au-dessus.
+const JP_FURI=/([\u3400-\u9fff々〆ヶ]+)\[([ぁ-ヿ]+)\]/g;
+const jpNu=t=>String(t||'').replace(JP_FURI,'$1'), jpKanaDe=t=>String(t||'').replace(JP_FURI,'$2');
+const jpRuby=t=>tdEsc(t).replace(JP_FURI,'<ruby>$1<rt>$2</rt></ruby>');
+// 食べ物 + たべもの → 食[た]べ物[もの]
+function jpAnnote(mot,lu){ const P=mot.match(/[\u3400-\u9fff々〆ヶ]+|[^\u3400-\u9fff々〆ヶ]+/g)||[], k=x=>/[\u3400-\u9fff]/.test(x), m=new RegExp('^'+P.map(x=>k(x)?'(.+?)':jpHira(x).replace(/[^ぁ-ゖー]/g,'.')).join('')+'$').exec(jpHira(lu)); let i=0; return m?P.map(x=>k(x)?`${x}[${m[++i]}]`:x).join(''):mot; }
+// Dans une phrase en français, chaque morceau de japonais est balisé (avec ses chiffres : 7時) : c'est ce qui l'affiche en grand.
+const jpT=t=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:\[[ぁ-ヿ]+\]|(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${jpRuby(x)}</span>`:tdEsc(x)).join('');
+// La même chose dans une page déjà mise en forme.
+function jpMarquer(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), l=[]; while(w.nextNode()){ const n=w.currentNode; if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(n.data)&&!n.parentElement.closest('[lang="ja"],textarea,option'))l.push(n); } l.forEach(n=>{ const s=document.createElement('span'); s.innerHTML=jpT(n.data); n.replaceWith(...s.childNodes); }); }
+// Avec ou sans les lectures : un bouton, retenu sur l'appareil.
+const jpFuriVoir=()=>document.documentElement.classList.toggle('sans-furi',localStorage.getItem('kanban_furi')==='0');
+function jpFuri(){ try{ localStorage.setItem('kanban_furi',localStorage.getItem('kanban_furi')==='0'?'1':'0'); }catch(e){} jpFuriVoir(); }
+jpFuriVoir();
+// La même réponse, en kanji ou en kana, mot par mot ; à défaut, d'après le dictionnaire de la saisie.
+const jpSonNet=s=>jpHira(String(s||'').normalize('NFKC').toLowerCase().replace(/[\s。、．，.,!?！？「」]/g,''));
+function jpMemeRep(b,v){ if(exNorm(b)===exNorm(v))return true; if(!v||!JP_JA.test(v))return false; let i=0, re=''; const t=jpSonNet(b), lit=x=>x.replace(/[^ぁ-ゖ\u3400-\u9fff々〆ヶー0-9a-z]/g,'\\$&'); t.replace(JP_FURI,(m,k,f,o)=>{ re+=lit(t.slice(i,o))+`(?:${k}|${f})`; i=o+m.length; }); re+=lit(t.slice(i));
+  return new RegExp('^'+re+'$').test(jpSonNet(v))||jpMemeSon(jpNu(b),v)||jpMemeSon(jpKanaDe(b),v); }
+
 // ── Les exercices ──
 // Une seule fenêtre pour tout : test de niveau, leçon, lecture, examen, carnet.
-// Types : qcm, trou (à écrire), ordre (mots à ranger), ecoute, rappel (carnet).
-const EX_TYPES=['qcm','trou','ordre','ecoute','rappel'];
+// Types : qcm, trou (à écrire), ordre (mots à ranger), ecoute, dictee, rappel (carnet).
+const EX_TYPES=['qcm','trou','ordre','ecoute','dictee','rappel'];
 let ex=null;
-const exNorm=s=>String(s||'').normalize('NFKC').replace(/[\s。、．，.,!?！？「」]/g,'').toLowerCase();
+const exNorm=s=>jpNu(s).normalize('NFKC').replace(/[\s。、．，.,!?！？「」]/g,'').toLowerCase();
 const exMelange=l=>{ const a=l.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 // Ce que l'assistant envoie est relu avant d'être montré : une question sans bonne réponse ne passe pas.
 function exPropre(x){
   if(!x||typeof x!=='object')return null; const t=EX_TYPES.includes(x.type)?x.type:'qcm', s=v=>String(v==null?'':v).trim();
-  const o={type:t,q:s(x.q),texte:s(x.texte),ja:s(x.ja),bon:s(x.bon),point:s(x.point),pourquoi:s(x.pourquoi),accepte:(Array.isArray(x.accepte)?x.accepte:[]).map(s).filter(Boolean),comp:x.comp||'',niv:x.niv||'',ref:x.ref||'',faux:s(x.faux),ruby:!!x.ruby};
+  const o={type:t,q:s(x.q),texte:s(x.texte),ja:s(x.ja),bon:s(x.bon),point:s(x.point),pourquoi:s(x.pourquoi),accepte:(Array.isArray(x.accepte)?x.accepte:[]).map(s).filter(Boolean),comp:x.comp||'',niv:x.niv||'',ref:x.ref||'',faux:s(x.faux),indice:s(x.indice),mot:x.mot||'',dire:!!x.dire};
   if(!o.bon||(!o.q&&!o.texte&&!o.ja))return null;
-  if(t==='ecoute'&&(!o.ja||!jpVoix()))return null;
+  if((t==='ecoute'||t==='dictee')&&(!o.ja||!jpVoix()))return null;
   if(t==='qcm'||t==='ecoute'){ const c=[...new Set((Array.isArray(x.choix)?x.choix:[]).map(s).filter(Boolean))]; if(!c.includes(o.bon)||c.length<2)return null; o.choix=exMelange(c.slice(0,6)); }
   if(t==='ordre'){ const m=(Array.isArray(x.mots)?x.mots:[]).map(s).filter(Boolean); if(m.length<2||exNorm(m.join('')).length!==exNorm(o.bon).length)return null; o.mots=exMelange(m); }
   return o; }
 // La banque : « question|bonne|fausse|fausse|fausse|explication ».
 function exBanque(comp,niv){ return (jpL().banque[niv]||{})[comp].map((x,i)=>{ const p=(typeof x==='string'?x:x.l).split('|');
   return {type:comp==='ecoute'?'ecoute':'qcm',q:p[0],bon:p[1],choix:p.slice(1,5),pourquoi:p[5]||'',texte:x.texte||'',ja:x.ja||'',comp,niv,point:p[5]||(comp==='vocab'?'Vocabulaire '+niv:''),ref:`${niv}.${comp}.${i}`}; }); }
-// o : {titre, items, minutes, aveugle (pas de correction en cours de route), suite(ex) → items ou null, fin(resultat) → HTML}
+// o : {titre, items, minutes, aveugle (pas de correction en cours de route), suite(ex) → items ou null, fin(resultat) → HTML,
+//      reprend (une question ratée revient à la fin, sans compter dans la note), partiel (fermer en route garde ce qui est fait), seance (enchaîne sur l'étape suivante)}
 function exLancer(o){
   const items=(o.items||[]).map(exPropre).filter(Boolean); if(!items.length){ toast('Aucun exercice utilisable','info'); return false; }
   ex={...o,items,i:0,rep:[],debut:Date.now(),etat:'question',choisis:[]}; clearInterval(exMinuteur); exMinuteur=o.minutes?setInterval(exTemps,1000):null;
@@ -15479,48 +15499,55 @@ let exMinuteur=null;
 const exReste=()=>Math.max(0,Math.round(ex.minutes*60-(Date.now()-ex.debut)/1000));
 function exTemps(){ if(!ex||ex.etat==='fin')return clearInterval(exMinuteur); const r=exReste(), e=document.getElementById('exTps'); if(e)e.textContent=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`; if(r<=0)exFinir(); }
 function exDessiner(){
-  if(!ex)return; const b=document.getElementById('exCorps'), x=ex.items[ex.i], E=tdEsc, r=ex.rep[ex.i], K=x&&x.ruby?jpRuby:E, T=t=>jpT(t,x.ruby);
+  if(!ex)return; const b=document.getElementById('exCorps'), x=ex.items[ex.i], E=tdEsc, r=ex.rep[ex.i], K=jpRuby, T=jpT;
   document.getElementById('exTitre').innerHTML=jpT(ex.titre); document.getElementById('exPas').textContent=ex.etat==='fin'?'':`${ex.i+1}${ex.suite?'':' / '+ex.items.length}`;
   if(ex.etat==='fin')return;
-  const vu=ex.etat==='corrige', son=x.type==='ecoute'||(vu&&/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.bon+x.q));
+  const vu=ex.etat==='corrige', ecrit=x.type==='trou'||x.type==='dictee', son=x.type==='ecoute'||x.type==='dictee'||(vu&&/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.bon+x.q));
   const bouton=(c,i)=>`<button class="ex-c${vu&&c===x.bon?' bon':''}${vu&&r&&r.v===c&&!r.ok?' faux':''}"${vu?' disabled':''} data-i="${i}" onclick="exRepondre(ex.items[ex.i].choix[${i}])"><kbd>${i+1}</kbd><span>${T(c)}</span></button>`;
   b.innerHTML=`${ex.suite?'':`<div class="ex-bar"><i style="width:${Math.round(100*ex.i/ex.items.length)}%"></i></div>`}
-    ${x.texte?`<div class="ex-texte" lang="ja">${E(x.texte)}</div>`:''}
-    ${son?`<button class="clo-b" onclick="exSon()">🔊 ${x.type==='ecoute'?'Réécouter':'Écouter'}</button>`:''}
-    <div class="ex-q">${T(x.q)}</div>
+    ${x.texte?`<div class="ex-texte" lang="ja">${K(x.texte).replace(/\n/g,'<br>')}</div>`:''}
+    ${x.bis?'<div class="ex-bis">Encore une fois</div>':''}${son?`<button class="clo-b" onclick="exSon()">🔊 ${x.ja?'Réécouter':'Écouter'}</button>${x.ja?' <button class="clo-b" onclick="exSon(0.6)">Lentement</button>':''}`:''}
+    ${x.dire?'<div class="ex-ind">En japonais</div>':''}<div class="ex-q">${T(x.q)}</div>${x.indice?`<div class="ex-ind">${E(x.indice)}</div>`:''}
     ${x.type==='qcm'||x.type==='ecoute'?`<div class="ex-cs">${x.choix.map(bouton).join('')}</div>`:''}
-    ${x.type==='trou'?(vu?`<div class="jp-io-v on" lang="ja">${E(r&&r.v||'—')}</div>`:jpSaisie('exIn',{valider:'exRepondre',ex:'Ta réponse : tabete'})):''}
+    ${ecrit?(vu?`<div class="jp-io-v on" lang="ja">${E(r&&r.v||'—')}</div>`:jpSaisie('exIn',{valider:'exRepondre',ex:x.dire||x.ja?'Ta phrase : watashi wa…':'Ta réponse : tabete'})):''}
     ${x.type==='ordre'?`<div class="ex-ph" lang="ja">${ex.choisis.map((k,i)=>`<button class="clo-b"${vu?' disabled':''} onclick="exMot(${i},1)">${K(x.mots[k])}</button>`).join('')||'<span>Touche les mots dans l\'ordre</span>'}</div>
       <div class="ex-ph libre" lang="ja">${x.mots.map((m,k)=>ex.choisis.includes(k)?'':`<button class="clo-b" onclick="exMot(${k})">${K(m)}</button>`).join('')}</div>`:''}
     ${x.type==='rappel'?(vu?'':`<div class="clo-p">Tu avais répondu : <s>${E(x.faux||'—')}</s></div>`):''}
     ${vu?`<div class="ex-r ${r&&r.ok?'ok':'ko'}">${x.type==='rappel'?'':r&&r.ok?'<b>Juste.</b> ':'<b>Non.</b> '}${r&&r.ok&&x.type!=='rappel'?'':`<b class="ex-bon">${T(x.bon)}</b>`}${x.type==='ecoute'?`<div class="ex-ja" lang="ja">${K(x.ja)}</div>`:''}${x.pourquoi?`<div>${jpT(x.pourquoi)}</div>`:''}</div>`:''}
     <div class="ex-pied">${x.type==='rappel'?(vu?'<button class="clo-b" onclick="exRappel(false)">Pas encore</button><button class="btn-nav" onclick="exRappel(true)">Je le savais</button>':'<button class="btn-nav" onclick="exVoir()">Voir la réponse</button>')
-      :vu?`${/trou|ordre/.test(x.type)&&r&&r.v&&!r.ok?'<button class="clo-b" onclick="exJuste()">C\'était juste</button>':''}<button class="btn-nav" id="exSuiv" onclick="exSuivant()">Suivant</button>`
-      :`${x.type==='trou'?'<button class="btn-nav" onclick="exRepondre(jpLireChamp(\'exIn\'))">Valider</button>':x.type==='ordre'&&ex.choisis.length===x.mots.length?'<button class="btn-nav" onclick="exRepondre(exPhrase())">Valider</button>':''}<button class="clo-b" onclick="exRepondre('')">Je ne sais pas</button>`}</div>`;
-  if(!vu&&x.type==='ecoute')exSon(); const f=document.getElementById(vu?'exSuiv':'exIn'); if(f)f.focus();
+      :vu?`${/trou|ordre|dictee/.test(x.type)&&r&&r.v&&!r.ok?'<button class="clo-b" onclick="exJuste()">C\'était juste</button>':''}<button class="btn-nav" id="exSuiv" onclick="exSuivant()">Suivant</button>`
+      :`${ecrit?'<button class="btn-nav" onclick="exRepondre(jpLireChamp(\'exIn\'))">Valider</button>':x.type==='ordre'&&ex.choisis.length===x.mots.length?'<button class="btn-nav" onclick="exRepondre(exPhrase())">Valider</button>':''}<button class="clo-b" onclick="exRepondre('')">Je ne sais pas</button>`}</div>`;
+  if(!vu&&x.ja&&son)exSon(); const f=document.getElementById(vu?'exSuiv':'exIn'); if(f)f.focus();
 }
 const exPhrase=()=>ex.choisis.map(k=>ex.items[ex.i].mots[k]).join('');
 function exMot(k,retirer){ if(retirer)ex.choisis.splice(k,1); else ex.choisis.push(k); exDessiner(); }
-function exSon(){ const x=ex.items[ex.i]; jpDire(x.type==='ecoute'?x.ja:/[＿_]/.test(x.q)?x.q.replace(/[＿_]+/,x.bon):/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.bon)?x.bon:x.q); }
+// Ce que la voix dit : le japonais seulement, sans les lectures ni les mots français de la question.
+const jpAVoix=t=>(jpNu(t).match(/[0-9]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f][0-9\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f]*/g)||[]).join('、');
+function exSon(v){ const x=ex.items[ex.i]; jpDire(jpNu(x.ja)||jpAVoix(/[＿_]/.test(x.q)?x.q.replace(/[＿_]+/,x.bon):/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.bon)?x.bon:x.q),null,v); }
 function exVoir(){ ex.etat='corrige'; exDessiner(); }
 function exRepondre(v){
   if(!ex||ex.etat!=='question')return; const x=ex.items[ex.i]; v=String(v==null?'':v).trim();
-  ex.rep[ex.i]={v,ok:!!v&&[x.bon,...x.accepte].some(b=>exNorm(b)===exNorm(v)||x.type==='trou'&&jpMemeSon(b,v))};
+  ex.rep[ex.i]={v,ok:!!v&&[x.bon,...x.accepte].some(b=>exNorm(b)===exNorm(v)||/trou|dictee/.test(x.type)&&jpMemeRep(b,v))};
+  if(!ex.rep[ex.i].ok&&ex.reprend&&!(x.bis>1)){ ex.revient=x; ex.items.push({...x,bis:(x.bis||0)+1,choix:x.choix&&exMelange(x.choix),mots:x.mots&&exMelange(x.mots)}); }
   if(ex.aveugle)return exSuivant(); ex.etat='corrige'; exDessiner(); }
 // Une réponse juste que l'appli n'a pas su reconnaître (un kanji qu'elle ne sait pas lire, un synonyme).
-function exJuste(){ ex.rep[ex.i].ok=true; exSuivant(); }
+function exJuste(){ ex.rep[ex.i].ok=true; if(ex.revient===ex.items[ex.i])ex.items.pop(); exSuivant(); }
 function exRappel(ok){ ex.rep[ex.i]={v:'',ok}; exSuivant(); }
 function exSuivant(){
   if('speechSynthesis' in window)speechSynthesis.cancel(); ex.i++; ex.etat='question'; ex.choisis=[];
   if(ex.i>=ex.items.length&&ex.suite){ const n=(ex.suite(ex)||[]).map(exPropre).filter(Boolean); ex.items.push(...n); }
   if(ex.i>=ex.items.length)return exFinir(); exDessiner(); }
+const exResultats=(e,faits)=>e.items.map((x,i)=>({x,i,...(e.rep[i]||{v:'',ok:false})})).filter(y=>!y.x.bis&&(!faits||e.rep[y.i]));
 async function exFinir(){
   if(!ex||ex.etat==='fin')return; ex.etat='fin'; clearInterval(exMinuteur); if('speechSynthesis' in window)speechSynthesis.cancel();
-  const e=ex, res=e.items.map((x,i)=>({x,...(e.rep[i]||{v:'',ok:false})})), bons=res.filter(r=>r.ok).length, minutes=Math.max(1,Math.round((Date.now()-e.debut)/60000)), rates=res.filter(r=>!r.ok);
+  const e=ex, res=exResultats(e), bons=res.filter(r=>r.ok).length, minutes=Math.max(1,Math.round((Date.now()-e.debut)/60000)), rates=res.filter(r=>!r.ok);
   exDessiner(); const html=await e.fin({res,bons,total:res.length,minutes,rates}); if(ex!==e)return;
-  document.getElementById('exCorps').innerHTML=(html||'')+(rates.length&&!e.muet?`<div class="mh-sec">À revoir</div>${rates.map(r=>`<div class="ex-rate"><span>${jpT((r.x.texte?'':r.x.ja)||r.x.q)}</span><b>${jpT(r.x.bon)}</b>${r.x.pourquoi?`<em>${jpT(r.x.pourquoi)}</em>`:''}</div>`).join('')}`:'')
-    +'<div class="ex-pied"><button class="btn-nav" onclick="exFermer()">Terminer</button></div>'; }
-function exFermer(){ if(ex&&ex.etat!=='fin'&&ex.rep.length>2&&!confirm('Arrêter maintenant ? Les réponses déjà données ne seront pas gardées.'))return; clearInterval(exMinuteur); if('speechSynthesis' in window)speechSynthesis.cancel(); ex=null; modalFerme('exModal'); renderCurrentPage(); }
+  document.getElementById('exCorps').innerHTML=(html||'')+(rates.length&&!e.muet?`<div class="mh-sec">À revoir</div>${rates.map(r=>`<div class="ex-rate"><span>${jpT((r.x.texte||r.x.type==='dictee'?'':r.x.ja)||r.x.q)}</span><b>${jpT(r.x.bon)}</b>${r.x.pourquoi?`<em>${jpT(r.x.pourquoi)}</em>`:''}</div>`).join('')}`:'')
+    +exSuite(e); }
+// La fin d'une étape de la séance mène à la suivante.
+function exSuite(e){ const b=e.seance?jpPas():null; return `<div class="ex-pied">${b?`<button class="clo-b" onclick="exFermer()">M'arrêter là</button><button class="btn-nav" id="exSuiv" onclick="exFermer();${tdEsc(b.lance)}">La suite : ${jpT(b.titre)}</button>`:`<button class="btn-nav" onclick="exFermer()">${e.seance&&jpSeance().minutes?'Séance terminée':'Terminer'}</button>`}</div>`; }
+function exFermer(){ const e=ex; if(e&&e.etat!=='fin'&&e.partiel){ const res=exResultats(e,true), bons=res.filter(r=>r.ok).length; if(res.length)Promise.resolve(e.fin({res,bons,total:res.length,minutes:Math.max(1,Math.round((Date.now()-e.debut)/60000)),rates:res.filter(r=>!r.ok)})).then(()=>renderCurrentPage()); }
+  else if(ex&&ex.etat!=='fin'&&ex.rep.length>2&&!confirm('Arrêter maintenant ? Les réponses déjà données ne seront pas gardées.'))return; clearInterval(exMinuteur); if('speechSynthesis' in window)speechSynthesis.cancel(); ex=null; modalFerme('exModal'); renderCurrentPage(); }
 document.addEventListener('keydown',e=>{ if(!ex||ex.etat!=='question'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return; const x=ex.items[ex.i], n=toucheChiffre(e); if(x&&x.choix&&n>=1&&n<=x.choix.length){ e.preventDefault(); e.stopPropagation(); exRepondre(x.choix[n-1]); } },true);
 
 // ── Le carnet d'erreurs ──
@@ -15534,17 +15561,46 @@ async function jpErreursAjouter(l,source){
   if(xs.length)await JP_ERR.mettre(...xs); return xs; }
 const exErreurs=(rates,source)=>jpErreursAjouter(rates.filter(r=>r.x.type!=='rappel').map(r=>({point:r.x.point,question:(r.x.type==='ecoute'?r.x.ja+' — ':'')+r.x.q,faux:r.v,juste:r.x.bon,pourquoi:r.x.pourquoi})),source);
 const jpErrDues=()=>jpDe(JP_ERR).filter(x=>x.statut==='ouverte'&&x.prochaine<=td()).sort((a,b)=>a.prochaine.localeCompare(b.prochaine));
+const jpErrItem=x=>({type:'rappel',q:x.question||x.point,bon:x.juste,faux:x.faux,pourquoi:x.pourquoi,ref:x.id});
+// Range les réponses du carnet, et rend le nombre d'erreurs acquises.
+async function jpErrNoter(res){ const xs=[]; res.forEach(y=>{ const x=y.x.type==='rappel'&&JP_ERR.trouver(y.x.ref); if(!x)return; const p=y.ok?(+x.palier||0)+1:0; xs.push(Object.assign(x,{palier:String(p),prochaine:plusDays(JP_PALIERS[Math.min(p,JP_PALIERS.length-1)]),statut:p>=JP_PALIERS.length?'acquise':'ouverte'})); });
+  if(xs.length)await JP_ERR.mettre(...xs); return xs.filter(x=>x.statut==='acquise').length; }
 function jpReviser(toutes){
   const l=(toutes?jpDe(JP_ERR).filter(x=>x.statut==='ouverte'):jpErrDues()).slice(0,15); if(!l.length){ toast('Rien à revoir aujourd\'hui','ok'); return; }
-  exLancer({titre:'Carnet d\'erreurs',muet:true,items:l.map(x=>({type:'rappel',q:x.question||x.point,bon:x.juste,faux:x.faux,pourquoi:x.pourquoi,ref:x.id})),
-    async fin(r){ const xs=[]; r.res.forEach(y=>{ const x=JP_ERR.trouver(y.x.ref); if(!x)return; const p=y.ok?(+x.palier||0)+1:0; xs.push(Object.assign(x,{palier:String(p),prochaine:plusDays(JP_PALIERS[Math.min(p,JP_PALIERS.length-1)]),statut:p>=JP_PALIERS.length?'acquise':'ouverte'})); });
-      if(xs.length)await JP_ERR.mettre(...xs); await jpFait('erreurs',r.minutes); const a=xs.filter(x=>x.statut==='acquise').length; return `<div class="ex-score">${r.bons} / ${r.total}</div><div class="clo-p">${a?`${a} point${a>1?'s':''} acquis pour de bon. `:''}Les autres reviendront d'eux-mêmes.</div>`; }}); }
+  exLancer({titre:'Carnet d\'erreurs',muet:true,partiel:true,items:l.map(jpErrItem),async fin(r){ const a=await jpErrNoter(r.res); await jpFait('erreurs',r.minutes); return `<div class="ex-score">${r.bons} / ${r.total}</div><div class="clo-p">${a?`${a} point${a>1?'s':''} acquis pour de bon. `:''}Les autres reviendront d'eux-mêmes.</div>`; }}); }
+
+// ── La mémoire des points ──
+// Chaque leçon tenue devient un point qui se révise. Quand ? Le modèle FSRS-6
+// (celui d'Anki, réglages d'origine) estime la stabilité de chaque souvenir : le
+// point revient quand la chance de s'en souvenir tombe vers 90 %. Réussi, il
+// s'éloigne ; raté, il revient demain.
+const FS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const FS_F=Math.pow(0.9,-1/FS_W[20])-1, fsRappel=(s,j)=>Math.pow(1+FS_F*Math.max(0,j)/s,-FS_W[20]);
+// m : {s, d} ou null pour un point neuf ; j : jours depuis la dernière fois ; note : 1 raté, 2 difficile, 3 bien.
+function fsSuite(m,note,j){ const w=FS_W, borne=x=>Math.min(10,Math.max(1,x)), d0=n=>w[4]-Math.exp(w[5]*(n-1))+1; if(!m)return {s:w[note-1],d:borne(d0(note))};
+  const {s,d}=m, r=fsRappel(s,j), d1=d+(10-d)*(-w[6]*(note-3))/9, dn=borne(w[7]*d0(4)+(1-w[7])*d1); let sn;
+  if(j<=0){ const k=Math.exp(w[17]*(note-3+w[18]))*Math.pow(s,-w[19]); sn=s*(note>2?Math.max(1,k):k); }
+  else if(note===1)sn=Math.min(w[11]*Math.pow(d,-w[12])*(Math.pow(s+1,w[13])-1)*Math.exp((1-r)*w[14]),s/Math.exp(w[17]*w[18]));
+  else sn=s*(1+Math.exp(w[8])*(11-d)*Math.pow(s,-w[9])*(Math.exp((1-r)*w[10])-1)*(note===2?w[15]:1));
+  return {s:Math.max(0.1,sn),d:dn}; }
+const JP_MEM_MAX=120;                        // jamais plus de quatre mois sans revoir un point
+const jpNoteDe=p=>p>=0.9?3:p>=0.6?2:1;
+const jpMemLigne=(e,r,date,o={})=>({id:e.id,date:o.date||date,langue:jpLg,titre:e.t,niveau:e.niv,stabilite:r.s.toFixed(2),difficulte:r.d.toFixed(2),prochaine:jvPlus(date,Math.min(JP_MEM_MAX,Math.max(1,Math.round(r.s)))),derniere:date,vues:String(o.vues||1),oublis:String(o.oublis||0),statut:'actif'});
+// Une leçon faite avant que cette mémoire existe en reçoit une, d'après sa note.
+function jpMem(id){ const x=JP_MEM.trouver(id); if(x)return x; const e=jpProg().par.get(id), n=e&&!e.bilan&&JP_LEC.trouver(id); return n&&+n.total?jpMemLigne(e,fsSuite(null,jpNoteDe(+n.bons/+n.total)),n.date):null; }
+const jpVus=()=>jpProg().L.filter(jpCoursSu).map(e=>jpMem(e.id)).filter(Boolean);
+// Quand un point revient, en clair.
+const jpQuand=m=>{ const n=m?jvEcart(td(),m.prochaine):1; return n<1?'aujourd\'hui':n<2?'demain':n<14?`dans ${n} jours`:n<60?`dans ${Math.round(n/7)} semaines`:`dans ${Math.round(n/30)} mois`; };
+const jpChance=(m,j)=>fsRappel(+m.stabilite||0.2,jvEcart(m.derniere,j||td()));
+const jpDus=j=>jpVus().filter(m=>m.prochaine<=(j||td())).sort((a,b)=>jpChance(a)-jpChance(b));
+// l : [id, note, déjà connu ?], enregistrés d'un coup. Un point sans mémoire commence la sienne.
+async function jpMemNoter(l){ const xs=l.map(([id,note,deja])=>{ const e=jpProg().par.get(id), m=deja?jpMem(id):null; if(!e)return null; const r=fsSuite(m&&{s:+m.stabilite||0.2,d:+m.difficulte||5},note,m?jvEcart(m.derniere,td()):0), x=jpMemLigne(e,r,td(),m?{date:m.date,vues:(+m.vues||1)+1,oublis:(+m.oublis||0)+(note===1?1:0)}:{}); return x; }).filter(Boolean); if(xs.length)await JP_MEM.mettre(...xs); return xs; }
 
 // ── Marquer une activité ──
 async function jpFait(code,minutes){ const d=td(), j=jpJour(d)||{date:d,minutes:0,blocs:'',ressenti:0,note:''}, l=String(j.blocs||'').split(',').filter(Boolean), b=jpBloc(code);
-  if(l.includes(code))return; l.push(code); j.blocs=l.join(','); j.minutes=(+j.minutes||0)+(minutes||(b?b.min:0)); await jpSauverJour(j); updateHStats(); autoHabitudes(); }
+  if(l.includes(code)&&!minutes)return; if(!l.includes(code))l.push(code); j.blocs=l.join(','); j.minutes=(+j.minutes||0)+(minutes||(b?b.min:0)); await jpSauverJour(j); updateHStats(); autoHabitudes(); }
 async function jpNoter(type,titre,r,o={}){ await JP_LEC.mettre({id:String(o.id||uid()),date:td(),langue:jpLg,type,titre,section:o.section||'',niveau:o.niveau||'',bons:String(r.bons),total:String(r.total),minutes:String(r.minutes),statut:'fait'}); }
-const exBilan=(r,n)=>`<div class="ex-score">${r.bons} / ${r.total}</div><div class="clo-p">${r.minutes} min${n?` · ${n} au carnet d'erreurs`:''}</div>`;
+const exBilan=(r,n)=>`<div class="ex-score">${r.bons} / ${r.total}</div><div class="clo-p">${r.minutes} min${r.rates&&r.rates.length?' · du premier coup':''}${n?` · ${n} au carnet d'erreurs`:''}</div>`;
 
 // ── Le test de niveau ──
 // Quatre compétences, du plus simple au plus dur : on passe au niveau suivant
@@ -15560,17 +15616,17 @@ function jpTest(){
     async fin(r){ const complet=comps.every(c=>c in faits), v=comps.map(c=>faits[c]||0); if(!complet)return '<div class="clo-p">Test interrompu : le résultat n\'est pas gardé.</div>';
       const g=v.reduce((a,b)=>a+b,0)/v.length, l={id:String(uid()),date:td(),langue:jpLg,global:g.toFixed(2),vocab:'',grammaire:'',lecture:'',ecoute:'',detail:`${r.bons}/${r.total}`}; comps.forEach(c=>{ l[c]=faits[c].toFixed(2); });
       await JP_NIV.mettre(l); const n=await exErreurs(r.rates.filter(x=>faits[x.x.comp]>=N.indexOf(x.x.niv)),'test de niveau');
-      return `<div class="ex-score">${jpNivTxt(g)}</div>${jpNivBarres(l)}<div class="clo-p">${r.bons} bonnes réponses sur ${r.total}, en ${r.minutes} min.${n.length?` ${n.length} erreurs vont au carnet.`:''}${comps.includes('ecoute')?'':' L\'écoute n\'a pas été testée : cet appareil n\'a pas de voix japonaise.'}</div>${jpPlanPerime()||jpPlanDecale(g)?'<div class="clo-h"><button class="btn-nav" onclick="exFermer();jpRecalculer()">Recalculer le plan avec ce niveau</button></div>':''}`; }}); }
+      return `<div class="ex-score">${jpNivTxt(g)}</div>${jpNivBarres(l)}<div class="clo-p">${r.bons} bonnes réponses sur ${r.total}, en ${r.minutes} min.${n.length?` ${n.length} erreurs vont au carnet.`:''}${comps.includes('ecoute')?'':' L\'écoute n\'a pas été testée : cet appareil n\'a pas de voix japonaise.'}</div>`; }}); }
 const jpNiv=()=>jpDe(JP_NIV).slice().sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id)).pop()||null;
 const jpNivVal=()=>{ const n=jpNiv(); return n?+n.global||0:null; };
 function jpNivTxt(v){ const N=jpL().niveaux, k=Math.floor(v+0.001); return v==null?'—':k>=N.length?N[N.length-1]+' acquis':k?`${N[k-1]} acquis, ${N[k]} en cours`:`${N[0]} en cours`; }
-// Tant que le cours N5 n'est pas fini, tout reste en N5 : c'est la base qu'on reconstruit.
-const jpNivCible=()=>{ const N=jpL().niveaux, v=jpCoursReste()?0:jpNivVal(); return N[Math.min(N.length-1,Math.floor(v||0))]; };
+// Le niveau de travail est celui de la prochaine leçon ; le cours fini, celui du dernier test.
+const jpNivCible=()=>{ const N=jpL().niveaux, sv=jpCoursSuivante(); return sv?sv.niv:N[Math.min(N.length-1,Math.floor(jpNivVal()||0))]; };
 const jpNivBarres=l=>`<div class="jp-niv">${JP_COMP.map(([k,t,j])=>`<div><span>${j} ${t}</span><i><b style="width:${l[k]===''?0:Math.round(100*(+l[k]||0)/jpL().niveaux.length)}%"></b></i><em>${l[k]===''?'non testé':jpNivTxt(+l[k])}</em></div>`).join('')}</div>`;
 
 // ── L'entraînement libre : dix questions, à ton niveau, sans réseau ──
 function jpEntrainer(){ const n=jpNivCible(), pris=JP_COMP.map(c=>c[0]).filter(c=>c!=='ecoute'||jpVoix()).flatMap(c=>exMelange(exBanque(c,n)).slice(0,c==='lecture'?1:3));
-  exLancer({titre:`Entraînement ${n}`,items:exMelange(pris),async fin(r){ const e=await exErreurs(r.rates,'entraînement'); await jpNoter('entrainement','Entraînement '+n,r,{niveau:n}); await jpFait('lecon',r.minutes); return exBilan(r,e.length); }}); }
+  exLancer({titre:`Entraînement ${n}`,items:exMelange(pris),async fin(r){ const e=await exErreurs(r.rates,'entraînement'); await jpNoter('entrainement','Entraînement '+n,r,{niveau:n}); await jpFait('pratique',r.minutes); return exBilan(r,e.length); }}); }
 
 // ── Le plan ──
 // Le repère de mots n'est pas officiel : le JLPT ne publie plus de listes depuis 2010.
@@ -15578,594 +15634,133 @@ const JP_MOTS={N5:800,N4:1500,N3:3700}, JP_CIBLE='N3';
 const jpMotsSus=()=>{ const a=jpDe(JP_ANK).slice().sort((x,y)=>x.date.localeCompare(y.date)).pop(), m=jpMesure('vocab_connus'); return Math.max(a?+a.mots||0:0,m?+m.valeur||0:0); };
 const jpRythme=()=>{ const j=jpJ(JP_EXAMEN)-30; return j>0?Math.max(0,Math.ceil((JP_MOTS[JP_CIBLE]-jpMotsSus())/j)):0; };
 const jpPlanPerime=()=>jpPlan.length&&Math.max(...jpPlan.map(p=>Date.parse(p.fin)||0))<Date.parse(JP_EXAMEN)-40*864e5;
-const jpPlanDecale=g=>!!jpPlan.length&&!jpCoursReste()&&/N5/.test((jpPhaseCour()||{}).titre||'')!==(g<1);
+// Le plan dit N4 et la prochaine leçon est en N5, ou l'inverse : l'avance a changé.
+const jpPlanDecale=()=>{ const sv=jpCoursSuivante(), n=(/N[345]/.exec((jpPhaseCour()||{}).titre||'')||[])[0]; return !!(sv&&n&&n!==sv.niv); };
 // Où en serait le vocabulaire un jour donné, au rythme prévu.
 const jpMotsAu=j=>Math.min(JP_MOTS[JP_CIBLE],Math.round((jpMotsSus()+jpRythme()*Math.max(0,jvEcart(td(),j)))/50)*50);
-function jpPlanCalculer(depuis,niveau){
-  const cartes=Math.min(15,Math.max(6,Math.round(jpRythme()/0.6))), P=[], fin1='2028-05-31';
-  const etapes=[niveau<1&&['Reprendre les bases, N5',0.23,'Grammaire N5 depuis zéro, dans l\'ordre : les 40 leçons du cours, quatre ou cinq par semaine, et un bilan toutes les cinq. Rien de N4 avant la fin.','kana,anki_v,lecon,erreurs,anki_k,ecoute','le cours fini, N5 acquis au test'],niveau<2&&['Tenir N4',0.32,'Formes composées, conditionnels, passif et causatif. Écoute lente, lecture courte.','anki_v,lecon,erreurs,anki_g,anki_k,ecoute,lecture,serie','N4 acquis au test'],
-    ['Construire N3',0.45,'Les nuances de N3, l\'écoute à vitesse naturelle, des textes de plus en plus longs.','anki_v,lecon,erreurs,anki_g,ecoute,lecture,serie','le point de février, qui tranche entre N3 et N4']].filter(Boolean);
-  const total=etapes.reduce((s,e)=>s+e[1],0), jours=Math.max(0,jvEcart(depuis,JP_DECISION)); let d=depuis;
-  if(jours>20)etapes.forEach((e,i)=>{ const f=i===etapes.length-1?JP_DECISION:jvPlus(d,Math.round(jours*e[1]/total)-1); P.push({debut:d,fin:f,titre:e[0],resume:e[2],blocs:e[3],cartes,note:`À la fin : environ ${jpMotsAu(f)} mots, ${e[4]}.`}); d=jvPlus(f,1); });
-  if(d<fin1){ P.push({debut:d,fin:fin1,titre:'Annales et point faible',resume:'Inscription en mars. Sections chronométrées, et la plus faible en priorité.',blocs:'anki_v,lecon,erreurs,ecoute,lecture,annales',cartes:Math.max(6,cartes-3),note:'Pour réussir : 95 sur 180, et au moins 19 dans chaque section.'}); d=jvPlus(fin1,1); }
-  if(d<JP_EXAMEN)P.push({debut:d,fin:JP_EXAMEN,titre:'Rodage',resume:'Examens blancs, revue des erreurs, puis on lève le pied.',blocs:'anki_v,erreurs,ecoute,annales,mock',cartes:5,note:'Rien de neuf dans les quatre dernières semaines.'});
+// Combien d'étapes compte chaque niveau (leçons et bilans), et combien il en reste.
+const JP_ETAPES={N5:60,N4:60,N3:66};
+const jpReste=niv=>JP_ETAPES[niv]-jpProg().E.filter(e=>e.niv===niv&&jpCoursSu(e)).length;
+// Le cours avance au rythme prévu (JP_RYTHME), avec quinze pour cent de marge pour les
+// jours de consolidation ; ce qui reste jusqu'au point de février sert à l'usage réel.
+function jpPlanCalculer(depuis,reste){
+  const cartes=Math.min(15,Math.max(6,Math.round(jpRythme()/0.6))), P=[], fin1='2028-05-31'; let d=depuis;
+  const T={N5:['Reprendre les bases, N5','Le cours depuis zéro, une leçon par jour, une journée de repos par semaine, et un bilan par chapitre. Les révisions passent avant le neuf.','kana,erreurs,lecon,pratique,anki_v,anki_k,ecoute','le cours N5 fini, N5 acquis au test'],
+    N4:['Tenir N4','Formes composées, conditionnels, passif et causatif. Écoute lente, lecture courte.','kana,erreurs,lecon,pratique,anki_v,anki_k,ecoute,lecture,serie','N4 acquis au test, et le vrai JLPT N4 de décembre en vue'],
+    N3:['Construire N3','Les nuances de N3, l\'écoute à vitesse naturelle, des textes de plus en plus longs.','erreurs,lecon,pratique,anki_v,ecoute,lecture,serie','tout le cours vu une fois']};
+  const jours=n=>Math.ceil(reste[n]/JP_RYTHME[n]*7*1.15), libre=Math.max(0,jvEcart(depuis,JP_DECISION)-14), N=Object.keys(T).filter(n=>reste[n]>0), k=Math.min(1,libre/Math.max(1,N.reduce((t,n)=>t+jours(n),0)));
+  if(libre>20)N.forEach(n=>{ const f=jvPlus(d,Math.max(7,Math.round(jours(n)*k))-1), t=T[n]; P.push({debut:d,fin:f,titre:t[0],resume:`${reste[n]} étapes. ${t[1]}`,blocs:t[2],cartes,note:`À la fin : environ ${jpMotsAu(f)} mots, ${t[3]}.`}); d=jvPlus(f,1); });
+  if(jvEcart(d,JP_DECISION)>=7){ P.push({debut:d,fin:JP_DECISION,titre:'Consolider N3',resume:'Plus rien de neuf en grammaire : révisions, lectures, conversations, et une section d\'examen de temps en temps.',blocs:'erreurs,pratique,anki_v,ecoute,lecture,annales,serie',cartes,note:'À la fin : le point de février, qui tranche entre N3 et N4.'}); d=jvPlus(JP_DECISION,1); }
+  if(d<fin1){ P.push({debut:d,fin:fin1,titre:'Annales et point faible',resume:'Inscription en mars. Sections chronométrées, et la plus faible en priorité.',blocs:'erreurs,pratique,anki_v,ecoute,lecture,annales',cartes:Math.max(6,cartes-3),note:'Pour réussir : 95 sur 180, et au moins 19 dans chaque section.'}); d=jvPlus(fin1,1); }
+  if(d<JP_EXAMEN)P.push({debut:d,fin:JP_EXAMEN,titre:'Rodage',resume:'Examens blancs, revue des erreurs, puis on lève le pied.',blocs:'erreurs,anki_v,ecoute,annales,mock',cartes:5,note:'Rien de neuf dans les quatre dernières semaines.'});
   return P.map((p,i)=>({...p,ordre:i+1,id:'ph'+(i+1),titre:`Phase ${i+1} — ${p.titre}`,updated_at:td()})); }
-// D'où partir : des bases tant que le cours N5 n'est pas fini, du dernier test ensuite.
-const jpDepart=()=>jpCoursReste()?0:Math.max(1,jpNivVal()||0);
+// D'où partir : de ce qui reste du cours, à chaque niveau.
+const jpDepart=()=>({N5:jpReste('N5'),N4:jpReste('N4'),N3:jpReste('N3')});
 async function jpRecalculer(){ const av=JSON.stringify(jpPlan); jpPlan=jpPlanCalculer(td(),jpDepart()); renderJp(); const ok=await jpSauverPlan();
-  if(!ok)toast("ÉCHEC de l'enregistrement",'err'); offerUndo(`Plan refait : ${jpPlan.length} phases, des bases N5 au ${dateLongue(JP_EXAMEN)}`,async()=>{ jpPlan=JSON.parse(av); await jpSauverPlan(); renderJp(); }); }
-// L'ancien plan visait juillet 2027 : il se refait seul, une fois, et l'annulation reste possible.
-function jpPlanAJour(){ if(!jpPlanPerime()||!accessToken||!navigator.onLine||!adpLoaded||localStorage.getItem('jpPlan2028'))return; localStorage.setItem('jpPlan2028',td()); jpRecalculer(); }
+  if(!ok)toast("ÉCHEC de l'enregistrement",'err'); offerUndo(`Plan refait : ${jpPlan.length} phases jusqu'au ${dateLongue(JP_EXAMEN)}`,async()=>{ jpPlan=JSON.parse(av); await jpSauverPlan(); renderJp(); }); }
+// Un plan d'avant le cours complet se refait seul, une fois, et l'annulation reste possible.
+const jpPlanAncien=()=>jpPlanPerime()||jpPlan.some(p=>/40 leçons/.test(p.resume||''));
+function jpPlanAJour(){ if(!jpPlan.length||!jpPlanAncien()||!accessToken||!navigator.onLine||!adpLoaded||localStorage.getItem('jpPlanCours'))return; localStorage.setItem('jpPlanCours',td()); jpRecalculer(); }
 // Les jalons entre aujourd'hui et l'examen. En France, le JLPT se tient en juillet et en décembre.
 const JP_JALONS=[['2027-09-01','Inscription à la session de décembre, facultatif'],['2027-12-05','Répétition : le vrai JLPT N4, facultatif'],[JP_DECISION,'Point de février : N3 ou N4'],[JP_INSCRIPTION,'Inscription à la session de juillet'],[JP_EXAMEN,'JLPT '+JP_CIBLE]];
 const dateLongue=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 // Les objectifs JLPT sans échéance reçoivent celle du plan.
 const jpObjDates=()=>{ const n5=jpPlan.find(p=>/N5/.test(p.titre)), D={3:JP_EXAMEN,4:'2027-12-05',5:n5?n5.fin:''}; return goals.filter(g=>/J\s*L\s*[PT]\s*[TP]/i.test(g.title||'')&&!g.target_date&&!['done','paused'].includes(g.status)).map(g=>[g,D[(/N\s*([345])/i.exec(g.title)||[])[1]]]).filter(x=>x[1]); };
 async function jpDaterObjectifs(){ const l=jpObjDates(); if(!l.length)return; for(const [g,d] of l){ g.target_date=d; await goalUpsert(g); } openJpPlan(); offerUndo(`${l.length} objectif${l.length>1?'s':''} JLPT daté${l.length>1?'s':''}`,async()=>{ for(const [g] of l){ g.target_date=''; await goalUpsert(g); } renderCurrentPage(); }); }
-// ── Le cours N5 : la grammaire depuis zéro, dans l'ordre ──
-// Quarante leçons d'une dizaine de minutes et un bilan toutes les cinq. Rien ne passe par le réseau.
-// # titre|en français · x explication · m mot|lecture|sens;… · e exemple|traduction
-// c question à choix|bonne|trois fausses|pourquoi · t à écrire|réponse|pourquoi · o français|mots dans l'ordre
-const JP_COURS_TXT=`# は … です|Dire ce qu'est quelque chose
-x **A は B です** : « A est B ». は se prononce **wa** et annonce de quoi on parle. です ferme la phrase poliment. Pas d'article, pas de pluriel, et le verbe ne change pas selon la personne. Quand le sujet est évident, on ne le dit pas.
-m 私|わたし|je, moi;学生|がくせい|étudiant;先生|せんせい|professeur;会社員|かいしゃいん|employé;日本人|にほんじん|Japonais;フランス人|ふらんすじん|Français
-e 私は学生です。|Je suis étudiant.
-e 田中さんは先生です。|M. ou Mme Tanaka est professeur.
-e フランス人です。|Je suis français. (le sujet est évident)
-c 私＿フランス人です。|は|を|に|の|は annonce de quoi on parle
-c Comment se prononce は dans 私は ?|wa|ha|ho|ba|La particule は se lit toujours wa
-c 「田中さんは会社員です。」|Tanaka est employé.|Tanaka est étudiant.|Je suis Tanaka.|Tanaka a une société.|会社員 : employé
-t 私は学生＿。|です|です ferme la phrase
-t 田中さん＿先生です。|は|La particule は, tapée « wa »
-o Je suis français.|私 は フランス人 です
-# じゃないです・か|Dire non, poser une question
-x Pour nier, です devient **じゃないです** (ou じゃありません, plus soutenu). Pour demander, on ajoute **か** à la fin : l'ordre des mots ne bouge pas. On répond はい (oui) ou いいえ (non).
-m 学生|がくせい|étudiant;医者|いしゃ|médecin;何|なに|quoi (なん devant です)
-e 私は医者じゃないです。|Je ne suis pas médecin.
-e 学生ですか。|Tu es étudiant ?
-e いいえ、学生じゃありません。|Non, je ne suis pas étudiant.
-c 私は先生＿。会社員です。|じゃないです|です|ですか|か|La suite dit autre chose : il faut nier
-c 田中さんは日本人です＿。— はい、日本人です。|か|は|の|じゃ|か fait la question
-c 「いいえ、医者じゃありません。」|Non, je ne suis pas médecin.|Oui, je suis médecin.|Non, je suis médecin.|Est-ce un médecin ?|じゃありません = じゃないです
-t 学生です＿。(Tu es étudiant ?)|か|か à la fin
-t 私は医者＿ないです。|じゃ|じゃないです
-o Tanaka n'est pas étudiant.|田中さん は 学生 じゃないです
-# の|Relier deux noms
-x **A の B** : « le B de A ». L'ordre est l'inverse du français : le possesseur vient d'abord. の sert aussi à préciser : 日本語の先生, « professeur **de** japonais ».
-m 本|ほん|livre;友だち|ともだち|ami;日本語|にほんご|japonais (la langue);車|くるま|voiture;名前|なまえ|nom
-e これは私の本です。|C'est mon livre.
-e 田中さんの車です。|C'est la voiture de Tanaka.
-e 日本語の先生です。|C'est un professeur de japonais.
-c 私＿名前はトムです。|の|は|を|が|Mon nom : 私の名前
-c « Le livre de mon ami »|友だちの本|本の友だち|友だちは本|本は友だち|Le possesseur d'abord
-c 「日本語の先生」|professeur de japonais|professeur japonais|le japonais du professeur|un livre de japonais|Japonais de nationalité se dirait 日本人の先生
-t これは友だち＿車です。|の|の relie les deux noms
-t 田中さん＿名前|の|Le nom de Tanaka
-o C'est le livre du professeur.|先生 の 本 です
-# これ・それ・あれ|Montrer
-x **これ** : près de moi. **それ** : près de toi. **あれ** : loin de nous deux. Devant un nom, la forme change : **この本** (ce livre-ci), **その本**, **あの本**. これ remplace le nom, この l'accompagne : on ne dit jamais この tout seul.
-m 本|ほん|livre;車|くるま|voiture;何|なに|quoi (なん devant です);人|ひと|personne
-e これは何ですか。|Qu'est-ce que c'est ?
-e それは私のかばんです。|Ça, c'est mon sac.
-e あの人は先生です。|Cette personne, là-bas, est professeur.
-c ＿本は私のです。(ce livre-ci)|この|これ|ここ|あれ|Devant un nom : この
-c ＿は何ですか。(l'objet dans ta main)|それ|その|あの|この|Près de toi, sans nom derrière : それ
-c 「あの車は友だちのです。」|La voiture là-bas est à un ami.|Cette voiture-ci est à un ami.|Mon ami est dans la voiture.|C'est la voiture là-bas ?|あの : loin de nous deux
-t これは何です＿。|か|Une question finit par か
-t ＿は私の本です。(près de moi)|これ|これ remplace le nom
-o Cette personne, là-bas, est médecin.|あの 人 は 医者 です
-# ここ・そこ・どこ|Dire où
-x **ここ** ici, **そこ** là, **あそこ** là-bas, **どこ** où. Même famille que これ, それ, あれ : こ près de moi, そ près de toi, あ loin, ど pour la question. **A は どこですか** : « Où est A ? »
-m 駅|えき|gare;学校|がっこう|école;トイレ|といれ|toilettes;銀行|ぎんこう|banque
-e トイレはどこですか。|Où sont les toilettes ?
-e 駅はあそこです。|La gare est là-bas.
-e ここは学校です。|Ici, c'est une école.
-c 銀行は＿ですか。(où)|どこ|ここ|これ|どれ|どこ : où
-c 駅は＿です。(loin de nous deux)|あそこ|ここ|あれ|どこ|あそこ : là-bas
-c 「ここは銀行じゃないです。」|Ici, ce n'est pas une banque.|La banque est ici.|Où est la banque ?|La banque est là-bas.|じゃないです : négation
-t すみません、トイレは＿ですか。|どこ|La phrase la plus utile du voyage
-t ＿は私の学校です。(ici)|ここ|ここ : ici
-o Où est la gare ?|駅 は どこ です か
-# も・と|Aussi, et
-x **も** remplace は : 私**も**学生です, « moi **aussi** ». **と** relie deux noms : 本**と**ペン, « un livre **et** un stylo ». と ne relie que des noms, jamais deux phrases.
-m 水|みず|eau;お茶|おちゃ|thé;犬|いぬ|chien;ねこ|ねこ|chat
-e 私も学生です。|Moi aussi, je suis étudiant.
-e 水とお茶をください。|De l'eau et du thé, s'il vous plaît.
-e 田中さんも山田さんも先生です。|Tanaka et Yamada sont tous deux professeurs.
-c 田中さんは学生です。私＿学生です。|も|と|の|を|Moi aussi : も
-c 犬＿ねこ|と|も|は|か|と relie deux noms
-c 「これも私のです。」|Ça aussi, c'est à moi.|C'est à moi.|Ça et moi.|Est-ce à moi ?|も remplace は
-t 水＿お茶をください。|と|と relie deux noms
-t 私はフランス人です。友だち＿フランス人です。|も|も : aussi
-o Moi aussi, je suis employé.|私 も 会社員 です
-# 〜時・から・まで|L'heure
-x L'heure : chiffre + **時**. Trois lectures à retenir : 四時 **よじ**, 七時 **しちじ**, 九時 **くじ**. La demie : **半**. **から** : à partir de. **まで** : jusqu'à.
-m 今|いま|maintenant;何時|なんじ|quelle heure;半|はん|la demie;四時|よじ|quatre heures;七時|しちじ|sept heures;九時|くじ|neuf heures;五時|ごじ|cinq heures;三時|さんじ|trois heures;会議|かいぎ|réunion
-e 今、何時ですか。|Quelle heure est-il ?
-e 七時半です。|Il est sept heures et demie.
-e 会議は三時から五時までです。|La réunion va de trois heures à cinq heures.
-c 四時 se lit…|よじ|よんじ|しじ|ようじ|Une des trois exceptions
-c 九時 se lit…|くじ|きゅうじ|ここのじ|きゅじ|Une des trois exceptions
-c 学校は九時＿三時までです。|から|まで|に|と|から : à partir de
-t 会議は五時＿です。(jusqu'à cinq heures)|まで|まで : jusqu'à
-t 今、＿ですか。(quelle heure)|何時|なんじ
-o La banque est ouverte de neuf heures à trois heures.|銀行 は 九時 から 三時 まで です
-# 〜ます・〜ません|Dire ce qu'on fait
-x Les verbes polis finissent par **ます**. La même forme sert au présent et au futur : 食べます, « je mange » ou « je mangerai ». Pour nier, ます devient **ません**. Le verbe se place toujours **à la fin**.
-m 食べます|たべます|manger;飲みます|のみます|boire;行きます|いきます|aller;見ます|みます|regarder;起きます|おきます|se lever;寝ます|ねます|se coucher;毎日|まいにち|chaque jour;明日|あした|demain
-e 毎日、日本語を勉強します。|J'étudie le japonais chaque jour.
-e 明日、行きません。|Demain, je n'irai pas.
-e お茶を飲みますか。|Tu bois du thé ?
-m 勉強します|べんきょうします|étudier
-c 私は肉を食べ＿。(je n'en mange pas)|ません|ます|です|じゃない|ます → ません
-c 「明日、起きます。」 parle…|du futur|du passé|d'hier|d'une habitude finie|ます : présent ou futur
-c Où se place le verbe ?|À la fin|Au début|Après le sujet|Où on veut|Le verbe ferme la phrase
-m 肉|にく|viande
-t 毎日、七時に起き＿。|ます|起きます
-t コーヒーは飲み＿。(je n'en bois pas)|ません|La négation de ます
-o J'étudie chaque jour.|毎日 勉強 します
-# を|Ce qu'on fait, ce qu'on mange
-x **を** (prononcé **o**) suit ce sur quoi porte l'action : パン**を**食べます, « je mange du pain ». L'ordre est : qui は, quoi を, verbe. Au clavier : « wo ».
-m 読みます|よみます|lire;買います|かいます|acheter;書きます|かきます|écrire;聞きます|ききます|écouter;新聞|しんぶん|journal;手紙|てがみ|lettre;音楽|おんがく|musique
-e パンを食べます。|Je mange du pain.
-e 毎日、新聞を読みます。|Je lis le journal chaque jour.
-e 何を買いますか。|Qu'est-ce que tu achètes ?
-c 音楽＿聞きます。|を|は|に|の|Ce qu'on écoute : を
-c 手紙を＿。|書きます|飲みます|食べます|起きます|書きます : écrire
-c 「何を飲みますか。」|Qu'est-ce que tu bois ?|Tu bois ?|Où bois-tu ?|Qui boit ?|何を : quoi
-t 本＿読みます。|を|Tape « wo »
-t 水を＿。(boire)|飲みます|のみます
-o J'achète un journal.|新聞 を 買います
-# へ・に|Où l'on va
-x Avec 行きます (aller), 来ます (venir) et 帰ります (rentrer), la destination prend **へ** (prononcé **e**) ou **に**. Les deux sont justes. 帰ります, c'est rentrer **chez soi**, ou dans son pays.
-m 来ます|きます|venir;帰ります|かえります|rentrer;家|いえ|maison;日本|にほん|Japon;会社|かいしゃ|entreprise
-e 明日、日本へ行きます。|Je vais au Japon demain.
-e 六時に家に帰ります。|Je rentre à la maison à six heures.
-m 六時|ろくじ|six heures
-e 友だちが来ます。|Un ami vient.
-c 会社＿行きます。|に|を|で|の|La destination : に ou へ
-c Rentrer chez soi se dit…|帰ります|行きます|来ます|起きます|帰ります : revenir à son point d'attache
-c へ, comme particule, se prononce…|e|he|be|o|Comme は se dit wa
-t 学校＿行きます。|に|に ou へ, les deux comptent
-t 家に＿。(rentrer)|帰ります|かえります
-o Demain, je vais à l'école.|明日 学校 へ 行きます
-# に : le moment|Quand
-x Un moment **précis**, avec un chiffre ou un jour de la semaine, prend **に** : 七時**に**, 月曜日**に**. Les moments relatifs n'en prennent **pas** : 今日, 明日, 昨日, 毎日, 今.
-m 月曜日|げつようび|lundi;日曜日|にちようび|dimanche;今日|きょう|aujourd'hui;昨日|きのう|hier;朝|あさ|matin;夜|よる|soir
-e 七時に起きます。|Je me lève à sept heures.
-e 日曜日に映画を見ます。|Je regarde un film dimanche.
-m 映画|えいが|film
-e 今日、友だちが来ます。|Un ami vient aujourd'hui.
-c 月曜日＿学校へ行きます。|に|を|で|へ|Un jour de la semaine : に
-c Laquelle est juste ?|明日、行きます。|明日に、行きます。|明日を、行きます。|明日で、行きます。|明日 est relatif : pas de に
-c 九時＿寝ます。|に|を|は|と|Une heure précise : に
-t 七時＿起きます。|に|Un moment précis
-t 日曜日＿本を読みます。|に|Un jour précis
-o Je me couche à neuf heures.|九時 に 寝ます
-# で : le lieu|Où l'on fait quelque chose
-x **で** suit le lieu où se passe une **action** : 家**で**食べます, « je mange à la maison ». À ne pas confondre avec に, qui marque la destination (行きます) ou l'endroit où l'on **est** (います, bientôt).
-m 図書館|としょかん|bibliothèque;部屋|へや|chambre, pièce;レストラン|れすとらん|restaurant
-e 家で食べます。|Je mange à la maison.
-e 図書館で本を読みます。|Je lis à la bibliothèque.
-e どこで日本語を勉強しますか。|Où étudies-tu le japonais ?
-c 部屋＿音楽を聞きます。|で|に|を|へ|Une action dans un lieu : で
-c 図書館＿行きます。|に|で|を|と|Une destination : に
-c レストラン＿晩ご飯を食べます。|で|に|へ|の|On y fait une action
-m 晩ご飯|ばんごはん|dîner
-t 家＿テレビを見ます。|で|で : lieu de l'action
-t 学校＿勉強します。|で|で : lieu de l'action
-o J'achète de l'eau à la gare.|駅 で 水 を 買います
-# で・と|Avec quoi, avec qui
-x **で** marque aussi le **moyen** : 電車**で**行きます, « j'y vais **en** train » ; はし**で**食べます, « avec des baguettes ». Avec quelqu'un : **と**. À pied : 歩いて, sans で.
-m 電車|でんしゃ|train;バス|ばす|bus;歩いて|あるいて|à pied;家族|かぞく|famille;日本語|にほんご|japonais
-e 電車で会社に行きます。|Je vais au travail en train.
-e 友だちと映画を見ます。|Je regarde un film avec un ami.
-e 駅まで歩いて行きます。|Je vais à pied jusqu'à la gare.
-c バス＿帰ります。|で|と|を|に|Le moyen de transport : で
-c 先生＿食べます。|と|で|を|へ|Avec quelqu'un : と
-c « En japonais, s'il vous plaît » : 日本語＿お願いします。|で|と|を|は|La langue est un moyen : で
-m お願いします|おねがいします|s'il vous plaît
-t 電車＿行きます。|で|で : le moyen
-t 友だち＿日本へ行きます。(avec)|と|と : avec quelqu'un
-o Je vais à l'école en bus.|バス で 学校 に 行きます
-# 〜ました・〜ませんでした|Le passé
-x ます devient **ました** : 食べました, « j'ai mangé ». ません devient **ませんでした** : 食べませんでした, « je n'ai pas mangé ». Pour です : **でした**, et じゃなかったです. Aucun verbe n'échappe à la règle.
-m 昨日|きのう|hier;先週|せんしゅう|la semaine dernière;昼ご飯|ひるごはん|déjeuner
-e 昨日、映画を見ました。|Hier, j'ai regardé un film.
-e 昼ご飯を食べませんでした。|Je n'ai pas déjeuné.
-e 昨日は日曜日でした。|Hier, c'était dimanche.
-c 先週、日本に＿。|行きました|行きます|行きません|行きますか|La semaine dernière : passé
-c La négation passée de 飲みます|飲みませんでした|飲みません|飲みました|飲みないでした|ません + でした
-c 昨日は月曜日＿。|でした|です|ました|ます|です au passé : でした
-t 昨日、本を買い＿。|ました|ます → ました
-t 今日は食べ＿。(je n'ai pas mangé)|ませんでした|ません + でした
-o Hier, je suis rentré à cinq heures.|昨日 五時 に 帰りました
-# あります・います|Il y a
-x **あります** pour les objets, les plantes et les évènements ; **います** pour les personnes et les animaux. Ce qui existe prend **が**, le lieu prend **に** : 部屋**に**犬**が**います, « il y a un chien dans la chambre ». Ces verbes disent aussi « avoir ».
-m 犬|いぬ|chien;時間|じかん|temps;机|つくえ|bureau (le meuble);お金|おかね|argent
-e 部屋に犬がいます。|Il y a un chien dans la chambre.
-e 時間がありません。|Je n'ai pas le temps.
-e 駅に銀行があります。|Il y a une banque à la gare.
-c 部屋にねこが＿。|います|あります|です|します|Un animal : います
-c 机に本＿あります。|が|を|で|へ|Ce qui existe : が
-c お金が＿。(je n'en ai pas)|ありません|いません|じゃないです|ないます|Un objet : あります → ありません
-t 学校に先生が＿。|います|Une personne : います
-t 駅＿銀行があります。|に|Le lieu où ça se trouve : に
-o Il y a un médecin ici.|ここ に 医者 が います
-# 上・下・中・前|Dire la position
-x En japonais, la position est un **nom**, relié par の : 机**の上**に, mot à mot « au dessus du bureau ». 上 sur, 下 sous, 中 dans, 前 devant, 後ろ derrière, 横 à côté, 近く près.
-m 上|うえ|sur, dessus;下|した|sous;中|なか|dans;前|まえ|devant;後ろ|うしろ|derrière;横|よこ|à côté;近く|ちかく|près
-e 机の上に本があります。|Il y a un livre sur le bureau.
-e ねこは車の下にいます。|Le chat est sous la voiture.
-e 駅の前で友だちに会います。|Je retrouve un ami devant la gare.
-m 会います|あいます|rencontrer
-c 机の＿にかばんがあります。(sous)|下|上|中|前|下 : した
-c かばん＿中に本があります。|の|に|が|は|La position est un nom : の
-c 「銀行の横」|à côté de la banque|devant la banque|dans la banque|derrière la banque|横 : よこ
-t 車の＿に犬がいます。(devant)|前|まえ
-t 机＿上|の|の relie les deux noms
-o Il y a une école près de la gare.|駅 の 近く に 学校 が あります
-# Les adjectifs en い|Grand, cher, bon
-x Ils finissent par い et **se conjuguent eux-mêmes**. Pour nier, い devient **くない** : 高い → 高**くない**です. です ne fait que rendre poli. L'exception : **いい** (bien) → **よくない**.
-m 高い|たかい|cher, haut;安い|やすい|bon marché;大きい|おおきい|grand;小さい|ちいさい|petit;新しい|あたらしい|neuf;忙しい|いそがしい|occupé
-e この車は高いです。|Cette voiture est chère.
-e 今日は忙しくないです。|Je ne suis pas occupé aujourd'hui.
-e 天気がよくないです。|Il ne fait pas beau.
-m 天気|てんき|le temps qu'il fait
-c このかばんは高＿。(il n'est pas cher)|くないです|じゃないです|いじゃないです|ないです|い → くない
-c La négation de いいです|よくないです|いくないです|いいじゃないです|よいないです|La seule exception
-c 「この部屋は小さいです。」|Cette pièce est petite.|Cette pièce est grande.|Cette pièce est neuve.|Cette pièce est chère.|小さい : ちいさい
-t 新し＿ないです。|く|い → く
-t 今日は＿です。(occupé)|忙しい|いそがしい
-o Cette école n'est pas grande.|この 学校 は 大きくない です
-# Les adjectifs en な|Calme, pratique, célèbre
-x Ils se comportent comme des noms : 静か**です**, 静か**じゃないです**. Le な n'apparaît que **devant un nom** (leçon suivante). Attention aux faux amis : **きれい** (joli, propre) et **有名** sont en な.
-m 静か|しずか|calme;有名|ゆうめい|célèbre;元気|げんき|en forme;便利|べんり|pratique;きれい|きれい|joli, propre;町|まち|ville
-e この町は静かです。|Cette ville est calme.
-e 部屋はきれいじゃないです。|La chambre n'est pas propre.
-e お元気ですか。|Comment allez-vous ?
-c この町は便利＿。(négation)|じゃないです|くないです|ないです|くじゃないです|Comme un nom : じゃないです
-c La négation de きれいです|きれいじゃないです|きれくないです|きれいくないです|きれないです|きれい est un adjectif en な
-c 「この人は有名です。」|Cette personne est célèbre.|Cette personne est calme.|Cette personne va bien.|Cette ville est célèbre.|有名 : ゆうめい
-t 静か＿ないです。|じゃ|Comme un nom
-t 電車は＿です。(pratique)|便利|べんり
-o La bibliothèque est calme.|図書館 は 静か です
-# Adjectif + nom, et relier|Une ville calme et jolie
-x Devant un nom : い reste, な apparaît. 高い車, 静か**な**町. Pour relier deux adjectifs : い devient **くて** (安**くて**おいしい), な devient **で** (静か**で**きれい).
-m 大きい|おおきい|grand;古い|ふるい|vieux (objet);町|まち|ville;おいしい|おいしい|bon (goût)
-e 静かな町です。|C'est une ville calme.
-e 安くておいしいレストランです。|C'est un restaurant bon marché et bon.
-e この部屋は静かできれいです。|Cette chambre est calme et jolie.
-c 有名＿人です。|な|の|い|で|Adjectif en な devant un nom
-c この車は＿、高いです。(neuve et…)|新しくて|新しいで|新しで|新しな|い → くて
-c Laquelle est juste ?|古い本|古いな本|古いの本|古くて本|い reste devant un nom
-t きれい＿部屋|な|きれい est en な
-t 安く＿おいしいです。|て|い → くて
-o C'est une grande école.|大きい 学校 です
-# Le passé des adjectifs|C'était bon, c'était calme
-x En い : い devient **かった** : 高**かった**です ; négation **くなかった**です. En な, comme un nom : 静か**でした**, 静か**じゃなかった**です. いい → **よかった**. Le piège : jamais 高いでした.
-m 寒い|さむい|froid (temps);暑い|あつい|chaud (temps);楽しい|たのしい|amusant;昨日|きのう|hier
-e 昨日は寒かったです。|Il a fait froid hier.
-e 映画は楽しくなかったです。|Le film n'était pas amusant.
-e 町は静かでした。|La ville était calme.
-c 昨日は暑＿。|かったです|いでした|でした|くでした|い → かった
-c いいです au passé|よかったです|いかったです|いいでした|よいでした|いい suit よい
-c 先生は元気＿。|でした|かったです|くなかったです|いでした|En な : でした
-t 映画は楽し＿です。|かった|い → かった
-t 部屋は静か＿。(passé)|でした|Comme un nom
-o Hier, il n'a pas fait froid.|昨日 は 寒くなかった です
-# が 好き・上手・わかります|Aimer, savoir faire, comprendre
-x Ces mots prennent **が**, pas を : すし**が**好きです, « j'aime les sushis ». Même chose pour 嫌い (détester), 上手 (doué), 下手 (pas doué), ほしい (vouloir un objet), わかります (comprendre). 好き et 嫌い sont des adjectifs en な.
-m 好き|すき|aimé;嫌い|きらい|détesté;上手|じょうず|doué;下手|へた|pas doué;料理|りょうり|cuisine
-e 音楽が好きです。|J'aime la musique.
-e 日本語がわかりますか。|Tu comprends le japonais ?
-e 新しい車がほしいです。|Je veux une nouvelle voiture.
-c 私は犬＿好きです。|が|を|に|で|好き prend が
-c 母は料理が＿です。(douée)|上手|下手|嫌い|好き|上手 : じょうず
-m 母|はは|ma mère
-c 「肉が好きじゃないです。」|Je n'aime pas la viande.|J'aime la viande.|Je déteste cuisiner.|Il n'y a pas de viande.|好き se nie comme un nom
-t 日本語＿わかりません。|が|わかります prend が
-t お茶が＿です。(j'aime)|好き|すき
-o Je veux de l'argent.|お金 が ほしい です
-# だれ・いつ・いくら・どう|Les mots de question
-x Le mot de question prend la place de la réponse : rien d'autre ne bouge. **だれ** qui, **いつ** quand, **いくら** combien (prix), **どう** comment, **どんな** + nom quel genre de, **どれ** lequel, **なぜ / どうして** pourquoi. Après un mot de question sujet : **が**, jamais は.
-m 誕生日|たんじょうび|anniversaire;旅行|りょこう|voyage;人|ひと|personne
-e これはいくらですか。|Combien ça coûte ?
-e 誕生日はいつですか。|C'est quand, ton anniversaire ?
-e だれが来ますか。|Qui vient ?
-c あの人は＿ですか。— 田中さんです。|だれ|いつ|どこ|いくら|だれ : qui
-c 旅行は＿でしたか。— 楽しかったです。|どう|だれ|いくら|なに|どう : comment
-c だれ＿行きますか。|が|は|を|の|Mot de question sujet : が
-t この本は＿ですか。— 五百円です。|いくら|Un prix
-m 五百円|ごひゃくえん|500 yens
-t 日本へ＿行きますか。— 来週です。|いつ|Un moment
-m 来週|らいしゅう|la semaine prochaine
-o Quel genre de film aimes-tu ?|どんな 映画 が 好き です か
-# 〜ましょう・〜ませんか|Proposer
-x **〜ませんか** invite : 行き**ませんか**, « ça te dit d'y aller ? ». **〜ましょう** entraîne : 行き**ましょう**, « allons-y ». **〜ましょうか** propose son aide. Pour refuser avec tact : すみません、ちょっと…, sans finir la phrase.
-m 一緒に|いっしょに|ensemble;今晩|こんばん|ce soir;休みます|やすみます|se reposer
-e 一緒に映画を見ませんか。|Tu veux voir un film avec moi ?
-e はい、行きましょう。|Oui, allons-y.
-e 今晩はちょっと…。|Ce soir, c'est un peu…
-c 一緒に昼ご飯を食べ＿。(invitation)|ませんか|ません|ました|ませんでした|ませんか invite, ce n'est pas une négation
-c 時間です。帰り＿。(allons)|ましょう|ました|ません|ますか|ましょう : allons
-c « 日曜日はちょっと… » veut dire|Non, avec tact|Oui, un peu|Peut-être dimanche|C'est dimanche|Le refus poli à la japonaise
-t ちょっと休み＿。(reposons-nous)|ましょう|やすみましょう
-t 一緒に行き＿か。|ません|ませんか
-o Étudions ensemble.|一緒に 勉強 しましょう
-# 〜たい|Avoir envie
-x On enlève ます et on ajoute **たい** : 行き**ます** → 行き**たい**です. Le résultat est un adjectif en い : 行きた**くない**です, 行きた**かった**です. On l'emploie pour soi, ou pour questionner ; pas pour dire les envies d'un autre.
-m 飲みます|のみます|boire;海|うみ|mer;水|みず|eau
-e 日本に行きたいです。|Je veux aller au Japon.
-e 何が食べたいですか。|Qu'est-ce que tu veux manger ?
-e 今日は勉強したくないです。|Je n'ai pas envie d'étudier aujourd'hui.
-c 水が飲み＿です。|たい|ます|ほしい|たく|Verbe sans ます + たい
-c 海に行き＿です。(je n'en ai pas envie)|たくない|たいない|たくなかった|ませんたい|たい → たくない
-c Vouloir un **objet** se dit…|がほしいです|たいです|ましょう|が好きです|たい va avec un verbe, ほしい avec un nom
-t 日本で寿司が食べ＿です。|たい|食べたい
-m 寿司|すし|sushi
-t 昨日は寝＿です。(j'avais envie de dormir)|たかった|たい → たかった
-o Je veux acheter une nouvelle voiture.|新しい 車 を 買いたい です
-# Compter|Un, deux, trois… quoi ?
-x On compte avec un **classificateur**, placé après を ou が, sans particule : りんごを**三つ**ください. **つ** pour les objets (一つ, 二つ, 三つ), **人** pour les gens (一人 ひとり, 二人 ふたり, 三人 さんにん), **枚** pour le plat, **本** pour le long.
-m 一つ|ひとつ|un (objet);二つ|ふたつ|deux (objets);三つ|みっつ|trois (objets);一人|ひとり|une personne;二人|ふたり|deux personnes;三人|さんにん|trois personnes;二枚|にまい|deux (plats, minces);子ども|こども|enfant
-e コーヒーを二つください。|Deux cafés, s'il vous plaît.
-e 子どもが三人います。|J'ai trois enfants.
-e 切符を二枚買いました。|J'ai acheté deux billets.
-m 切符|きっぷ|billet
-c 二人 se lit…|ふたり|ににん|にひと|ふたにん|Une et deux personnes sont irrégulières
-c 切符を＿ください。|二枚|二人|二つ人|二本|枚 : ce qui est plat
-c Laquelle est juste ?|パンを三つください。|三つをパンください。|パン三つはください。|パンをください三つ。|Le nombre suit を
-t りんごを＿ください。(un)|一つ|ひとつ
-t 家族は＿です。(trois personnes)|三人|さんにん
-o Il y a deux étudiants.|学生 が 二人 います
-# 〜に行きます|Aller faire quelque chose
-x Verbe sans ます + **に行きます** : 食べ**に行きます**, « je vais manger ». Avec un nom d'activité : 買い物**に**行きます. Marche aussi avec 来ます et 帰ります. La destination garde へ ou に.
-m 買い物|かいもの|courses;遊びます|あそびます|s'amuser;泳ぎます|およぎます|nager
-e 映画を見に行きます。|Je vais voir un film.
-e 友だちが遊びに来ました。|Un ami est venu passer un moment.
-e 日本へ日本語を勉強しに行きます。|Je vais au Japon étudier le japonais.
-c 昼ご飯を食べ＿行きます。|に|を|で|て|Le but : に
-c 海へ＿に行きました。|泳ぎ|泳ぎます|泳いで|泳ぐ|Verbe sans ます
-c 「買い物に行きませんか。」|On va faire des courses ?|Tu ne fais pas de courses ?|J'ai fait des courses.|Où sont les courses ?|ませんか invite
-t 本を買い＿行きます。|に|Le but
-t 友だちに＿に行きます。(rencontrer)|会い|会います sans ます
-o Je rentre dîner à la maison.|家 へ 晩ご飯 を 食べに 帰ります
-# La forme du dictionnaire|Les trois groupes de verbes
-x Le verbe tel qu'on le cherche. **Groupe 2** : ます → **る** (食べます → 食べる, 見ます → 見る). **Groupe 1** : la voyelle passe de i à **u** (飲みます → 飲む, 行きます → 行く, 話します → 話す). **Irréguliers** : します → **する**, 来ます → **来る**. Exemple d'emploi : 〜**ことができます**, « pouvoir ».
-m 話します|はなします|parler;泳ぐ|およぐ|nager;来る|くる|venir;漢字|かんじ|kanji
-e 日本語を話すことができます。|Je sais parler japonais.
-e 漢字を読むことができません。|Je ne sais pas lire les kanji.
-e 私の趣味は本を読むことです。|Mon loisir, c'est la lecture.
-m 趣味|しゅみ|loisir
-c 飲みます → ?|飲む|飲みる|飲る|飲う|Groupe 1 : mi → mu
-c 起きます → ?|起きる|起く|起きす|起くる|Groupe 2 : ます → る
-c します → ?|する|しる|す|しむ|Irrégulier
-t 買います → 買＿|う|kai → kau
-t 書きます → ?|書く|ki → ku
-o Je sais nager.|泳ぐ こと が できます
-# La forme en て|La clé de tout le reste
-x **Groupe 2** : る → **て** (食べて). **Groupe 1** : う・つ・る → **って** (買って, 待って, 帰って) ; む・ぶ・ぬ → **んで** (飲んで, 遊んで) ; く → **いて** (書いて), ぐ → **いで** (泳いで) ; す → **して** (話して). **Irréguliers** : して, 来て (きて), et **行って**.
-m 待ちます|まちます|attendre;飲む|のむ|boire;遊ぶ|あそぶ|s'amuser;書く|かく|écrire
-e ちょっと待ってください。|Attends un peu, s'il te plaît.
-e 名前を書いてください。|Écrivez votre nom.
-e こちらに来てください。|Venez par ici.
-c 飲む → ?|飲んで|飲みて|飲って|飲いて|む → んで
-c 行く → ?|行って|行いて|行きて|行んで|La seule exception en く
-c 話す → ?|話して|話って|話すて|話んで|す → して
-t 食べる → 食べ＿|て|Groupe 2 : る → て
-t 書く → ?|書いて|く → いて
-t 待つ → ?|待って|つ → って
-# 〜てください|Demander
-x Forme en て + **ください** : « s'il vous plaît, faites… ». 見**てください**, « regardez ». Plus doux : 〜てくださいませんか. Pour demander un **objet** : 水**を**ください.
-m 言います|いいます|dire;ゆっくり|ゆっくり|lentement;もう一度|もういちど|encore une fois;窓|まど|fenêtre;開けます|あけます|ouvrir
-e もう一度言ってください。|Répétez, s'il vous plaît.
-e ゆっくり話してください。|Parlez lentement, s'il vous plaît.
-e 窓を開けてください。|Ouvrez la fenêtre, s'il vous plaît.
-c ここに名前を＿ください。|書いて|書く|書き|書いた|Forme en て + ください
-c 「ちょっと待ってください。」|Attendez un peu.|Mangez un peu.|Venez vite.|Parlez moins.|待つ : attendre
-c もう一度＿ください。(dire)|言って|言いて|言んで|言うて|う → って
-t ゆっくり話し＿ください。|て|話して
-t これを＿ください。(regarder)|見て|見る → 見て
-o Lisez ce livre, s'il vous plaît.|この 本 を 読んで ください
-# 〜ています|En train de, et les états
-x Forme en て + **います**. 1. Action **en cours** : 食べ**ています**, « je suis en train de manger ». 2. **Habitude** ou métier : 銀行で働い**ています**. 3. **État** qui dure : 結婚し**ています**, « je suis marié » ; 知っ**ています**, « je sais » (négation : 知りません).
-m 働きます|はたらきます|travailler;住みます|すみます|habiter;結婚|けっこん|mariage;知ります|しります|apprendre, savoir;今|いま|maintenant
-e 今、ご飯を食べています。|Je suis en train de manger.
-m ご飯|ごはん|repas, riz
-e 会社で働いています。|Je travaille dans une entreprise.
-e パリに住んでいます。|J'habite à Paris.
-c 今、本を＿います。|読んで|読む|読み|読んだ|む → んで
-c « J'habite au Japon »|日本に住んでいます|日本に住みます|日本で住んでいます|日本を住んでいます|Un état : ています, et le lieu en に
-c 「田中さんを知っていますか。」 — いいえ、…|知りません|知っていません|知らないでした|知ってないです|La réponse négative est 知りません
-t 今、テレビを見＿います。|て|見ています
-t 銀行で＿います。(travailler)|働いて|く → いて
-o Ma mère est en train de cuisiner.|母 は 今 料理 を しています
-# 〜てもいいです・〜てはいけません|Permis, interdit
-x Forme en て + **もいいです(か)** : « on peut… », « est-ce que je peux… ? ». Forme en て + **はいけません** : « il ne faut pas… ». Ici は se prononce **wa**. Pour répondre oui : はい、どうぞ.
-m 写真|しゃしん|photo;撮ります|とります|prendre (une photo);入ります|はいります|entrer;たばこ|たばこ|tabac
-e 写真を撮ってもいいですか。|Je peux prendre une photo ?
-e ここに入ってはいけません。|Il ne faut pas entrer ici.
-e 帰ってもいいです。|Tu peux rentrer.
-c ここで写真を撮って＿いいですか。|も|は|に|を|てもいい : permission
-c 図書館で食べて＿いけません。|は|も|が|を|てはいけません : interdiction
-c 「入ってもいいですか。」|Je peux entrer ?|Il est interdit d'entrer ?|Vous êtes entré ?|Entrez.|入る → 入って
-t 水を飲んでも＿ですか。|いい|てもいいですか
-t ここで寝て＿いけません。|は|Tape « wa »
-o Je peux regarder ce livre ?|この 本 を 見ても いい です か
-# 〜て、〜て・〜てから|Enchaîner
-x La forme en て relie les actions **dans l'ordre** : 起き**て**、食べ**て**、行きます. Seul le dernier verbe porte le temps. **〜てから** insiste : « **après** avoir… ».
-m 顔|かお|visage;洗います|あらいます|laver;朝ご飯|あさごはん|petit-déjeuner;それから|それから|ensuite
-e 朝起きて、顔を洗います。|Le matin, je me lève et je me lave le visage.
-e ご飯を食べてから、勉強します。|J'étudie après avoir mangé.
-e 駅へ行って、電車に乗りました。|Je suis allé à la gare et j'ai pris le train.
-m 乗ります|のります|monter dans, prendre
-c 家に＿、テレビを見ました。|帰って|帰りました|帰る|帰り|Les actions s'enchaînent en て
-c 本を読んで＿寝ます。(après avoir lu)|から|まで|に|は|てから : après avoir
-c Le temps de la phrase est porté par…|le dernier verbe|le premier verbe|chaque verbe|la particule|Les formes en て n'ont pas de temps
-t 顔を洗っ＿、朝ご飯を食べます。|て|洗って
-t 仕事が終わって＿、行きます。(après)|から|てから
-m 仕事|しごと|travail;終わります|おわります|finir
-o Je prends mon petit-déjeuner, puis je vais au travail.|朝ご飯 を 食べて 会社 へ 行きます
-# La forme en ない|Ne pas
-x **Groupe 2** : る → **ない** (食べない). **Groupe 1** : u → **a** + ない (飲む → 飲**ま**ない, 行く → 行**か**ない) ; mais う → **わ** (買う → 買**わ**ない). **Irréguliers** : しない, 来ない (こない). Et ある → **ない**. Pour demander de ne pas faire : **〜ないでください**.
-m 忘れます|わすれます|oublier;使います|つかいます|utiliser;心配します|しんぱいします|s'inquiéter
-e ここで写真を撮らないでください。|Ne prenez pas de photo ici.
-e 心配しないでください。|Ne vous inquiétez pas.
-e 今日は学校に行かない。|Je ne vais pas à l'école aujourd'hui. (familier)
-c 飲む → ?|飲まない|飲みない|飲むない|飲めない|mu → ma + ない
-c 買う → ?|買わない|買あない|買いない|買らない|う → わ
-c 名前を＿ください。(n'oubliez pas)|忘れないで|忘れなくて|忘れて|忘れません|ないでください
-t 食べる → 食べ＿|ない|Groupe 2
-t 行く → ?|行かない|ku → ka + ない
-o N'utilisez pas le téléphone ici.|ここ で 電話 を 使わないで ください
-m 電話|でんわ|téléphone
-# 〜なければなりません・〜なくてもいいです|Devoir, ne pas être obligé
-x On part de la forme en ない et on remplace い. **〜なければなりません** : « il faut » (mot à mot : si on ne fait pas, ça ne va pas). **〜なくてもいいです** : « ce n'est pas la peine ». À l'oral, on entend souvent 〜なきゃ.
-m 薬|くすり|médicament;早く|はやく|tôt, vite;明日|あした|demain
-e 薬を飲まなければなりません。|Il faut que je prenne mon médicament.
-e 明日は早く起きなければなりません。|Demain, je dois me lever tôt.
-e 今日は来なくてもいいです。|Ce n'est pas la peine de venir aujourd'hui.
-c 明日、会社に＿なりません。|行かなければ|行きなければ|行くなければ|行ってなければ|行かない → 行かなければ
-c 「食べなくてもいいです。」|Tu n'es pas obligé de manger.|Tu dois manger.|Tu ne dois pas manger.|Tu peux manger.|なくてもいい : pas obligé
-c Interdire, c'est…|食べてはいけません|食べなくてもいいです|食べなければなりません|食べてもいいです|À ne pas confondre avec « pas obligé »
-t 勉強し＿なりません。(il faut)|なければ|しない → しなければ
-t 今日は薬を飲ま＿もいいです。|なくて|飲まなくてもいい
-o Il faut parler japonais.|日本語 で 話さなければ なりません
-# La forme en た|Avoir déjà fait
-x Même construction que la forme en て, avec **た / だ** : 食べた, 飲んだ, 行った, 書いた. C'est le passé familier. **〜たことがあります** : « avoir déjà fait » dans sa vie. **〜たり〜たりします** : « faire des choses comme… ».
-m 富士山|ふじさん|le mont Fuji;登ります|のぼります|gravir;一度も|いちども|pas une seule fois
-e 日本に行ったことがあります。|Je suis déjà allé au Japon.
-e 寿司を食べたことがありません。|Je n'ai jamais mangé de sushi.
-e 日曜日は本を読んだり、映画を見たりします。|Le dimanche, je lis, je regarde des films…
-c 富士山に＿ことがあります。|登った|登って|登る|登り|Forme en た + ことがあります
-c 飲む → ?|飲んだ|飲みた|飲った|飲いた|Comme 飲んで
-c 「聞いたことがありません。」|Je n'en ai jamais entendu parler.|Je n'écoute pas.|Je ne veux pas écouter.|J'ai entendu.|聞く → 聞いた
-t 漢字を書い＿ことがあります。|た|書いた
-t 日本の映画を＿ことがありますか。(voir)|見た|見る → 見た
-o Je ne suis jamais allé au Japon.|日本 に 行った こと が ありません
-# 前に・後で・とき|Avant, après, quand
-x **Avant** : forme du dictionnaire + **前に** (寝る前に). **Après** : forme en た + **後で** (食べた後で). Avec un nom : の (仕事の前に, 仕事の後で). **Quand** : verbe + **とき**, nom + **のとき**.
-m 前に|まえに|avant de;後で|あとで|après;仕事|しごと|travail;子ども|こども|enfant;手|て|main
-e 寝る前に本を読みます。|Je lis avant de dormir.
-e 仕事の後で、ビールを飲みます。|Je bois une bière après le travail.
-e 子どものとき、海の近くに住んでいました。|Enfant, j'habitais près de la mer.
-c ご飯を＿前に、手を洗います。|食べる|食べた|食べて|食べ|Avant : forme du dictionnaire, même au passé
-c 映画を＿後で、帰りました。|見た|見る|見て|見|Après : forme en た
-c 学生＿とき、日本へ行きました。|の|な|に|が|Nom + の + とき
-t 寝る＿に、薬を飲みます。(avant)|前|まえ
-t 仕事＿後で、買い物に行きます。|の|Nom + の
-o Je me lave les mains avant de manger.|食べる 前に 手 を 洗います
-# より・のほうが・いちばん|Comparer
-x **A は B より**… : « A est plus… **que** B ». L'adjectif ne change pas. **A のほうが** : « c'est A le plus… des deux ». Question : A と B と**どちらが**…ですか. Le plus de tous : **いちばん**.
-m 新幹線|しんかんせん|TGV japonais;速い|はやい|rapide;夏|なつ|été;冬|ふゆ|hiver;一番|いちばん|le plus
-e 日本はフランスより小さいです。|Le Japon est plus petit que la France.
-e 冬より夏のほうが好きです。|Je préfère l'été à l'hiver.
-e 何が一番好きですか。|Qu'est-ce que tu préfères ?
-c 新幹線はバス＿速いです。|より|から|まで|ほう|より : que
-c 夏と冬と、＿が好きですか。|どちら|どれ|だれ|どんな|Entre deux : どちら
-c 犬＿ほうが好きです。|の|が|は|より|のほうが
-t 電車は車＿便利です。(plus que)|より|より : que
-t 日本語が＿難しいです。(le plus)|一番|いちばん
-m 難しい|むずかしい|difficile
-o Le train est moins cher que l'avion.|電車 は 飛行機 より 安い です
-m 飛行機|ひこうき|avion
-# から・が・でも|Parce que, mais
-x **から** suit la **cause**, qui vient d'abord : 寒い**から**、行きません, « je n'y vais pas **parce qu'**il fait froid ». **が** relie deux phrases qui s'opposent : 高いです**が**、おいしいです. **でも** commence une nouvelle phrase. Pour répondre à どうして : …からです.
-m 雨|あめ|pluie;疲れます|つかれます|se fatiguer;寒い|さむい|froid
-e 疲れましたから、もう寝ます。|Je suis fatigué, alors je vais me coucher.
-e このレストランは高いですが、おいしいです。|Ce restaurant est cher, mais bon.
-e どうして行きませんか。— 忙しいからです。|Pourquoi n'y vas-tu pas ? Parce que je suis occupé.
-c 雨です＿、家にいます。|から|が|でも|まで|La cause : から
-c 日本語は難しいです＿、楽しいです。|が|から|も|と|Deux idées qui s'opposent
-c 「時間がありませんから、バスで行きます。」|J'y vais en bus parce que je n'ai pas le temps.|Je n'ai pas le temps d'aller en bus.|J'ai le temps, j'y vais en bus.|Le bus est en retard.|La cause vient d'abord
-t 寒い＿、窓を開けないでください。|から|La cause
-t 行きたいです＿、お金がありません。(mais)|が|が : mais
-o Je suis occupé, donc je n'y vais pas.|忙しい です から 行きません
-# La forme neutre・と思います|Parler avec ses amis, dire ce qu'on pense
-x Entre amis, on emploie les formes neutres : 行く, 行かない, 行った, 行かなかった ; 高い ; 学生**だ**. Ce sont aussi elles qu'on place devant **と思います** (« je pense que ») et **と言いました** (« a dit que »). Un nom ou un adjectif en な garde だ : 静か**だと**思います.
-m 思います|おもいます|penser;明日|あした|demain;学生|がくせい|étudiant
-e 明日は雨だと思います。|Je pense qu'il pleuvra demain.
-e 田中さんは来ないと思います。|Je pense que Tanaka ne viendra pas.
-e 友だちは「行きたい」と言いました。|Mon ami a dit qu'il voulait y aller.
-c この本は高い＿思います。|と|を|が|に|と cite la pensée
-c あの人は先生＿と思います。|だ|な|で|です|Nom + だ + と
-c 食べました, entre amis|食べた|食べる|食べて|食べない|La forme en た est le passé neutre
-t 先生は来る＿言いました。|と|と cite les paroles
-t 行きません, entre amis : ?|行かない|La forme en ない
-o Je pense que cette ville est jolie.|この 町 は きれい だ と 思います
-# 〜く/になります・つもりです|Devenir, avoir l'intention
-x **Devenir** : い → **く**なります (寒**く**なりました), な et noms → **に**なります (先生**に**なりました). **Avoir l'intention** : forme du dictionnaire + **つもりです** ; pour nier : 行か**ない**つもりです.
-m 医者|いしゃ|médecin;来年|らいねん|l'année prochaine;暖かい|あたたかい|doux (temps);春|はる|printemps
-e 日本語が上手になりました。|Tu es devenu bon en japonais.
-e 春です。暖かくなりました。|C'est le printemps. Il fait plus doux.
-e 来年、日本へ行くつもりです。|J'ai l'intention d'aller au Japon l'année prochaine.
-c 寒＿なりましたね。|く|に|で|い|い → く + なります
-c 友だちは医者＿なりました。|に|く|が|を|Nom + に + なります
-c 来年、車を＿つもりです。|買う|買い|買って|買った|Forme du dictionnaire + つもり
-t 部屋がきれい＿なりました。|に|きれい est en な : に
-t 毎日勉強する＿です。(intention)|つもり|つもり
-o L'année prochaine, je veux devenir professeur.|来年 先生 に なりたい です`;
-// Ce que les listes de mots ne couvrent pas : radicaux de verbes et d'adjectifs, noms propres.
-const JP_COURS_LIRE=`田中|たなか 山田|やまだ 何ですか|なんですか 何です|なんです 食べ|たべ 飲|の 行|い 見|み 起き|おき 寝|ね 読|よ 書|か 買|か 聞|き 話|はな 会い|あい 来ま|きま 来て|きて 来な|こな 来る|くる 帰|かえ 高|たか 安|やす 大き|おおき 小さ|ちいさ 新し|あたらし 忙し|いそがし 古|ふる 寒|さむ 暑|あつ 楽し|たのし 休|やす 遊|あそ 泳|およ 待|ま 言|い 開け|あけ 働|はたら 住|す 知|し 撮|と 入|はい 洗|あら 乗|の 終わ|おわ 忘れ|わすれ 使|つか 登|のぼ 思|おも 疲れ|つかれ 勉強|べんきょう 結婚|けっこん 心配|しんぱい 暖か|あたたか 難し|むずかし 速|はや 歩|ある 後|あと`;
-const JP_CHAPITRES=['La phrase simple','Le verbe et ses particules','Agir, exister, situer','Décrire','Goûts, questions, envies','La forme en て','Devoir, avoir fait, enchaîner','Comparer, expliquer, penser'];
-let jpCoursFait=null;
-function jpCours(){ if(jpCoursFait)return jpCoursFait; const L=[], lu=new Map();
-  JP_COURS_TXT.trim().split('\n').forEach(l=>{ const c=l[0], s=l.slice(2), o=L[L.length-1]; if(c==='#'){ const [t,f]=s.split('|'); L.push({n:L.length+1,id:'n5-'+(L.length+1),t,f,x:'',m:[],e:[],q:[]}); }
-    else if(c==='x')o.x=s; else if(c==='m')s.split(';').forEach(y=>o.m.push(y.split('|'))); else if(c==='e'){ const [ja,fr]=s.split('|'); o.e.push({ja,fr}); }
-    else { const p=s.split('|'); o.q.push(c==='c'?{type:'qcm',q:p[0],bon:p[1],choix:p.slice(1,5),pourquoi:p[5]}:c==='t'?{type:'trou',q:p[0],bon:p[1],pourquoi:p[2]}:{type:'ordre',q:p[0],mots:p[1].split(' '),bon:p[1].replace(/ /g,''),pourquoi:p[2]||''}); } });
-  L.forEach(o=>o.m.forEach(([a,b])=>{ if(/[\u4e00-\u9fff]/.test(a))lu.set(a,b); })); JP_COURS_LIRE.split(' ').forEach(x=>{ const [a,b]=x.split('|'); if(!lu.has(a))lu.set(a,b); });
-  // Un bilan ferme chaque chapitre : il compte comme une étape.
-  const E=[]; L.forEach(o=>{ E.push(o); if(o.n%5===0)E.push({bilan:o.n/5,id:'n5-b'+o.n/5,t:'Bilan '+o.n/5,f:JP_CHAPITRES[o.n/5-1]}); });
-  return jpCoursFait={L,E,lu,cles:[...lu.keys()].sort((a,b)=>b.length-a.length)}; }
-// Le texte découpé en morceaux [écrit, lecture] ; la lecture manque quand il n'y en a pas besoin.
-function jpDecoupe(t){ const {lu,cles}=jpCours(), o=[]; let i=0; while(i<t.length){ const c=cles.find(x=>t.startsWith(x,i)); if(c){ o.push([c,lu.get(c)]); i+=c.length; } else o.push([t[i++]]); } return o; }
-const jpLireCours=t=>jpDecoupe(t).map(([a,b])=>b||a).join('');
-// La lecture au-dessus des kanji seulement : お茶 → お + 茶(ちゃ).
-const jpRuby=t=>jpDecoupe(String(t||'')).map(([a,b])=>{ if(!b)return tdEsc(a); const h=jpHira(a); let d=0, f=0; while(d<a.length&&h[d]===b[d]&&!/[\u4e00-\u9fff]/.test(a[d]))d++; while(f<a.length-d&&h[a.length-1-f]===b[b.length-1-f]&&!/[\u4e00-\u9fff]/.test(a[a.length-1-f]))f++;
-  return tdEsc(a.slice(0,d))+`<ruby>${tdEsc(a.slice(d,a.length-f))}<rt>${tdEsc(b.slice(d,b.length-f))}</rt></ruby>`+tdEsc(a.slice(a.length-f)); }).join('');
-// Dans une phrase en français, chaque morceau de japonais est balisé (avec ses chiffres : 7時) : c'est ce qui l'affiche en grand.
-const jpT=(t,ruby)=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${ruby?jpRuby(x):tdEsc(x)}</span>`:tdEsc(x)).join('');
-// La même chose dans une page déjà mise en forme.
-function jpMarquer(el,ruby){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), l=[]; while(w.nextNode()){ const n=w.currentNode; if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(n.data)&&!n.parentElement.closest('[lang="ja"],textarea,option'))l.push(n); } l.forEach(n=>{ const s=document.createElement('span'); s.innerHTML=jpT(n.data,ruby); n.replaceWith(...s.childNodes); }); }
+// ── Le cours : N5, puis N4, puis N3, dans l'ordre ──
+// Les leçons vivent dans japonais/ et ne se chargent qu'à l'ouverture (japonais/prof.js).
+// Ici, le sommaire suffit au plan, au programme et à la séance : ## chapitre, puis
+// id|titre|en français. Un bilan ferme chaque chapitre et compte comme une étape.
+const JP_SOMMAIRE={N5:`## Se présenter
+n5-1|は … です|Dire ce qu'est quelque chose
+n5-2|じゃないです・か|Dire non, poser une question
+n5-3|の|Relier deux noms
+n5-4|これ・それ・あれ|Montrer
+n5-5|ここ・そこ・どこ|Dire où
+## Les chiffres, l'heure et les verbes
+n5-6|も・と|Aussi, et
+n5-41|数・円|Compter, payer
+n5-7|〜時・から・まで|L'heure
+n5-42|曜日・日付|Les jours, la date
+n5-8|〜ます・〜ません|Dire ce qu'on fait
+## Les particules
+n5-9|を|Ce qu'on fait, ce qu'on mange
+n5-10|へ・に|Où l'on va
+n5-11|に : le moment|Quand
+n5-12|で : le lieu|Où l'on fait quelque chose
+n5-13|で・と|Avec quoi, avec qui
+## Le passé, et ce qu'il y a
+n5-14|〜ました・〜ませんでした|Le passé
+n5-15|あります・います|Il y a
+n5-16|上・下・中・前|Dire la position
+n5-43|もう・まだ|Déjà, pas encore
+n5-44|ね・よ|Le ton de la phrase
+## Décrire
+n5-17|Les adjectifs en い|Grand, cher, bon
+n5-18|Les adjectifs en な|Calme, pratique, célèbre
+n5-19|Adjectif + nom, et relier|Une ville calme et jolie
+n5-20|Le passé des adjectifs|C'était bon, c'était calme
+n5-45|とても・あまり・いつも|Combien, à quelle fréquence
+## Goûts, questions, envies
+n5-21|が 好き・上手・わかります|Aimer, savoir faire, comprendre
+n5-22|だれ・いつ・いくら・どう|Les mots de question
+n5-46|何か・だれも|Quelque chose, personne
+n5-23|〜ましょう・〜ませんか|Proposer
+n5-24|〜たい|Avoir envie
+## Compter, préciser, et le verbe nu
+n5-25|つ・人・枚・本|Un, deux, trois… quoi ?
+n5-26|〜に行きます|Aller faire quelque chose
+n5-47|だけ・しか・や・など|Seulement, entre autres
+n5-27|La forme du dictionnaire|Les trois groupes de verbes
+n5-48|〜のが好き・〜方|Aimer faire, la manière de faire
+## La forme en て
+n5-28|La forme en て|La clé de tout le reste
+n5-29|〜てください|Demander
+n5-30|〜ています|En train de, et les états
+n5-31|〜てもいいです・〜てはいけません|Permis, interdit
+n5-32|〜て、〜て・〜てから|Enchaîner
+## Les formes simples
+n5-33|La forme en ない|Ne pas
+n5-34|〜なければなりません・〜なくてもいいです|Devoir, ne pas être obligé
+n5-35|La forme en た|Avoir déjà fait
+n5-36|前に・後で・とき|Avant, après, quand
+n5-49|〜んです|Expliquer, demander une explication
+## Comparer, penser, prévoir
+n5-37|より・のほうが・いちばん|Comparer
+n5-38|から・が・でも|Parce que, mais
+n5-39|La forme neutre・と思います|Parler avec ses amis, dire ce qu'on pense
+n5-40|〜く/になります・つもりです|Devenir, avoir l'intention
+n5-50|でしょう・だろう|Probablement, n'est-ce pas ?`};
+let jpProgFait=null;
+function jpProg(){ if(jpProgFait)return jpProgFait; const E=[]; Object.entries(JP_SOMMAIRE).forEach(([niv,txt])=>{ let ch='', k=0, n=0; const fin=()=>{ if(ch)E.push({id:`${niv.toLowerCase()}-b${k}`,bilan:k,niv,t:'Bilan '+k,f:ch}); };
+  txt.split('\n').forEach(l=>{ if(l[0]==='#'){ fin(); ch=l.slice(3); k++; return; } const [id,t,f]=l.split('|'); E.push({id,t,f,niv,ch,k,n:++n}); }); fin(); });
+  return jpProgFait={E,L:E.filter(e=>!e.bilan),par:new Map(E.map(e=>[e.id,e]))}; }
+// Le professeur se charge à la première leçon ; un échec se dit, et se retente.
+let jpProfPret=null;
+const jpProf=()=>jpProfPret||(jpProfPret=(typeof JPC==='undefined'?chargerScript('japonais/prof.js'):Promise.resolve()).catch(e=>{ jpProfPret=null; throw e; }));
+async function jpVers(f,...a){ try{ await jpProf(); return await window[f](...a); }catch(e){ console.warn(e); toast('La leçon n\'a pas pu être chargée. Vérifie la connexion, puis réessaie.','err'); } }
+const jpCoursOuvrir=id=>jpVers('jpcOuvrir',id), jpProgramme=niv=>jpVers('jpcProgramme',niv);
 const leMontrer=()=>{ jpMarquer(document.getElementById('leModal')); modalOuvre('leModal'); };
 const jpCoursNote=e=>JP_LEC.trouver(e.id), jpCoursSu=e=>{ const n=jpCoursNote(e); return !!n&&+n.total>0&&+n.bons/+n.total>=0.6; };
-const jpCoursSuivante=()=>jpCours().E.find(e=>!jpCoursSu(e))||null, jpCoursReste=()=>jpCours().L.filter(e=>!jpCoursSu(e)).length;
-const jpCoursDuJour=()=>JP_LEC.lignes.filter(x=>x.type==='cours'&&x.date===td());
-const jpItems=(o,qs)=>(qs||o.q).map(q=>({...q,ruby:true,niv:'N5',comp:'grammaire',point:o.t}));
-function jpCoursOuvrir(id){ const e=jpCours().E.find(x=>x.id===id)||jpCoursSuivante(); if(!e)return; if(e.bilan){ modalFerme('leModal'); return jpCoursBilan(e); }
-  document.getElementById('leTitre').textContent=`${e.n} · ${e.t}`;
-  document.getElementById('leCorps').innerHTML=`<div class="jp-co-f">${tdEsc(e.f)}</div><div class="jv-xr md">${mdRender(e.x)}</div>${jpPhrases(e.e.map(p=>({...p,kana:jpLireCours(p.ja)})),'cours',true)}
-    ${e.m.length?`<details class="jp-co-m"><summary>Les mots de la leçon · ${e.m.length}</summary>${e.m.map(([a,b,f],i)=>`<label class="jv-c clo-c"><input type="checkbox" data-mot="${i}"> <b lang="ja">${tdEsc(a)}</b> ${a===b?'':`<em lang="ja">${tdEsc(b)}</em>`} ${tdEsc(f)}</label>`).join('')}<div class="clo-p">Coche ceux que tu ne savais pas : ils partiront dans Anki.</div></details>`:''}
-    <div class="modal-footer"><button class="btn-secondary" onclick="jpProgramme()">Le programme</button><button class="btn-primary" onclick="jpCoursExos('${e.id}')">Les exercices</button></div>`; jpMarquer(document.querySelector('#leCorps .jv-xr'),true); leMontrer(); }
-// Trois exemples déjà lus, réentendus sans le texte : l'écoute commence à la première leçon.
-async function jpCoursExos(id){ const e=jpCours().L.find(x=>x.id===id); if(!e)return; const mots=[...document.querySelectorAll('[data-mot]:checked')].map(b=>e.m[+b.dataset.mot]); modalFerme('leModal');
-  if(mots.length)await jpCartesAjouter(mots.map(m=>({recto:m[0],verso:(m[0]===m[1]?'':m[1]+' — ')+m[2],note:e.t})));
-  const s=exMelange(e.e)[0], items=[...jpItems(e),{type:'ecoute',ja:s.ja,q:'Que dit la phrase ?',bon:s.fr,choix:e.e.map(x=>x.fr),ruby:true,point:e.t}];
-  exLancer({titre:`${e.n} · ${e.t}`,items,async fin(r){ const er=await exErreurs(r.rates,'cours N5'); await jpNoter('cours',`N5 ${e.n} · ${e.t} (${e.f})`,r,{id:e.id,niveau:'N5',section:'grammaire'}); await jpFait('lecon',r.minutes); const su=jpCoursSu(e), sv=jpCoursSuivante();
-    return exBilan(r,er.length)+`<div class="clo-p">${su?sv?`La suite : ${tdEsc(sv.t)}.`:'Le cours N5 est terminé.':'Encore un peu juste : la leçon reviendra la prochaine fois.'}</div>`+(jvBranche()?`<div class="mh-sec">À toi d'écrire</div><div class="clo-p">Une phrase à toi avec « ${tdEsc(e.t)} ».</div>${jpSaisie('lePhrase',{lignes:2})}<div class="clo-h"><button class="clo-b" onclick="jpCorriger('lePhrase',this)">Faire corriger</button></div>`:''); }}); }
-// Douze questions : deux par leçon du chapitre, le reste pris dans tout ce qui précède.
-function jpCoursBilan(b){ const L=jpCours().L, ch=L.slice((b.bilan-1)*5,b.bilan*5), av=L.slice(0,(b.bilan-1)*5), pris=ch.flatMap(o=>jpItems(o,exMelange(o.q).slice(0,2)));
-  pris.push(...(av.length?exMelange(av).slice(0,2).flatMap(o=>jpItems(o,exMelange(o.q).slice(0,1))):exMelange(ch.flatMap(o=>jpItems(o)).filter(q=>!pris.some(p=>p.q===q.q))).slice(0,2)));
-  exLancer({titre:`${b.t} · ${b.f}`,items:exMelange(pris),async fin(r){ const er=await exErreurs(r.rates,'bilan N5'); await jpNoter('cours',`N5 bilan ${b.bilan} · ${b.f}`,r,{id:b.id,niveau:'N5',section:'grammaire'}); await jpFait('lecon',r.minutes); return exBilan(r,er.length)+`<div class="clo-p">${jpCoursSu(b)?'Chapitre tenu.':'Relis les leçons ratées, puis refais ce bilan.'}</div>`; }}); }
-function jpProgramme(){ const {E}=jpCours(), sv=jpCoursSuivante(); document.getElementById('leTitre').textContent='Grammaire N5';
-  document.getElementById('leCorps').innerHTML=JP_CHAPITRES.map((c,k)=>`<div class="mh-sec">${k+1} · ${tdEsc(c)}</div>${E.slice(k*6,k*6+6).map(e=>{ const n=jpCoursNote(e); return `<button class="jp-co-l${jpCoursSu(e)?' su':''}${e===sv?' ici':''}" onclick="jpCoursOuvrir('${e.id}')"><span>${jpCoursSu(e)?'✓':e.bilan?'◆':e.n}</span><b>${jpT(e.t)}</b><em>${e.bilan?'douze questions':tdEsc(e.f)}</em>${n&&+n.total?`<i>${n.bons}/${n.total}</i>`:''}</button>`; }).join('')}`).join(''); leMontrer(); const i=document.querySelector('#leCorps .ici'); if(i)i.scrollIntoView({block:'center'}); }
+const jpCoursSuivante=()=>jpProg().E.find(e=>!jpCoursSu(e))||null, jpCoursReste=()=>jpProg().L.filter(e=>!jpCoursSu(e)).length;
+const jpCoursDuJour=j=>JP_LEC.lignes.filter(x=>x.type==='cours'&&x.section!=='acquis'&&x.date===(j||td()));
 
 // ── Ce que l'assistant prépare ──
 const jpRecues=type=>JV_DEM.lignes.filter(x=>x.type===type&&x.reponse&&x.etat!=='echec').sort((a,b)=>Number(b.id)-Number(a.id));
 const jvEnAttente=type=>JV_DEM.lignes.some(x=>x.type===type&&(x.etat==='nouvelle'||x.etat==='partie')&&x.date>=plusDays(-1));
 const jpFaite=x=>JP_LEC.lignes.some(l=>l.id===x.id);
 const jpContenu=x=>jvJson(x.reponse,null);
-const jpSuivante=type=>jpRecues(type).find(x=>!jpFaite(x)&&x.date>=plusDays(-7)&&jpContenu(x))||null;
+// L'atelier porte sur ce qui est déjà vu. Une leçon d'avant la version 18 du serveur, qui doublait le cours, ne se montre plus.
+const jpSuivante=type=>jpRecues(type).find(x=>{ if(jpFaite(x)||x.date<plusDays(-7))return false; const c=jpContenu(x); return !!c&&(type!=='jp_lecon'||c.atelier===true); })||null;
 function jpLecon(){ const x=jpSuivante('jp_lecon'); if(!x)return; const c=jpContenu(x), E=tdEsc;
-  document.getElementById('leTitre').textContent=c.titre||'Leçon'; const l=Array.isArray(c.exemples)?c.exemples:[];
+  document.getElementById('leTitre').innerHTML=jpT(c.titre||'Atelier'); const l=Array.isArray(c.exemples)?c.exemples:[];
   document.getElementById('leCorps').innerHTML=`<div class="jv-xr md">${mdRender(String(c.explication||'').replace(/!\[/g,'['))}</div>${jpPhrases(l,'lecon')}
-    <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('leModal')">Plus tard</button><button class="btn-primary" onclick="jpLeconExos('${E(x.id)}')">Les exercices</button></div>`; leMontrer(); }
+    <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('leModal')">Plus tard</button><button class="btn-primary" onclick="jpLeconExos('${E(x.id)}')">Les exercices</button></div>`; jpMarquer(document.querySelector('#leCorps .jv-xr')); leMontrer(); }
 // Des phrases qu'on peut écouter ; la lecture et la traduction se montrent d'un toucher.
 let jpPhrasesL={};
-const jpPhrases=(l,k,ruby)=>{ jpPhrasesL[k]=l; return `<div class="le-ps">${l.map((p,i)=>`<div class="le-p" onclick="this.classList.toggle('on')"><button class="clo-b" title="Écouter" aria-label="Écouter" onclick="event.stopPropagation();jpDire(jpPhrasesL['${k}'][${i}].ja)">🔊</button><div><b lang="ja">${ruby?jpRuby(p.ja):tdEsc(p.ja)}</b><span lang="ja">${tdEsc(p.kana||'')}</span><em>${tdEsc(p.fr||'')}</em></div></div>`).join('')}</div>`; };
+const jpPhrases=(l,k)=>{ jpPhrasesL[k]=l; return `<div class="le-ps" data-ph="${k}">${l.map((p,i)=>`<div class="le-p" onclick="this.classList.toggle('on')"><button class="clo-b" title="Écouter" aria-label="Écouter" onclick="event.stopPropagation();jpDire(jpNu(jpPhrasesL['${k}'][${i}].ja))">🔊</button><div>${p.qui?`<i class="le-q">${tdEsc(p.qui)}</i>`:''}<b lang="ja">${p.html||jpRuby(p.ja)}</b>${p.kana?`<span lang="ja">${tdEsc(p.kana)}</span>`:''}<em>${tdEsc(p.fr||'')}</em>${p.gloses&&p.gloses.length?`<em class="le-g">${p.gloses.map(x=>`<span lang="ja">${jpRuby(jpAnnote(x.mot,x.lu))}</span> ${tdEsc(x.sens)}`).join(' · ')}</em>`:''}</div></div>`).join('')}</div>`; };
 function jpLeconExos(id){ const x=JV_DEM.trouver(id), c=x&&jpContenu(x); if(!c)return; modalFerme('leModal');
-  exLancer({titre:c.titre||'Leçon',items:c.exercices,async fin(r){ const e=await exErreurs(r.rates,'leçon'), n=await jpCartesAjouter(c.cartes||[]); await jpNoter('lecon',c.titre||'Leçon',r,{id,niveau:c.niveau}); await jpFait('lecon',r.minutes);
+  exLancer({titre:c.titre||'Atelier',items:c.exercices,reprend:true,seance:true,async fin(r){ const e=await exErreurs(r.rates,'atelier'), n=await jpCartesAjouter(c.cartes||[]); await jpNoter('lecon',c.titre||'Atelier',r,{id,niveau:c.niveau}); await jpFait('pratique',r.minutes);
     return exBilan(r,e.length)+(n?`<div class="clo-p">${n} carte${n>1?'s':''} prête${n>1?'s':''} pour Anki.</div>`:'')+(c.phrase?`<div class="mh-sec">À toi d'écrire</div><div class="clo-p">${tdEsc(c.phrase)}</div>${jpSaisie('lePhrase',{lignes:2})}<div class="clo-h"><button class="clo-b" onclick="jpCorriger('lePhrase',this)">Faire corriger</button></div>`:''); }}); }
 async function jpCorriger(champ,bouton){ const e=document.getElementById(champ), v=jpLireChamp(champ); if(!v)return; if(bouton)bouton.disabled=true;
   if(await jvDemander('jp_correction',v)){ e.value=''; jpVoir(champ); if(bouton)bouton.textContent='Envoyée : la correction arrive dans « Professeur »'; }else if(bouton)bouton.disabled=false; if(curPage==='jp'&&!ex)renderJp(); }
@@ -16207,14 +15802,14 @@ async function jpBilanGarder(){ const e=document.getElementById('jpBilan'), b=jp
 // ── L'écoute en voiture ──
 // Japonais, un silence pour comprendre, le français, puis le japonais encore.
 let jpVoit=null;
-function jpVoitListe(){ const l=[]; jpCours().L.filter(jpCoursSu).slice(-12).forEach(o=>o.e.forEach(p=>l.push({...p,kana:jpLireCours(p.ja)}))); jpRecues('jp_lecon').slice(0,10).forEach(x=>((jpContenu(x)||{}).exemples||[]).forEach(p=>l.push(p))); jpRecues('jp_lecture').slice(0,5).forEach(x=>((jpContenu(x)||{}).phrases||[]).forEach(p=>l.push(p)));
+async function jpVoitListe(){ const l=[]; try{ await jpProf(); l.push(...await jpcPhrases()); }catch(e){} jpRecues('jp_lecon').slice(0,10).forEach(x=>((jpContenu(x)||{}).exemples||[]).forEach(p=>l.push(p))); jpRecues('jp_lecture').slice(0,5).forEach(x=>((jpContenu(x)||{}).phrases||[]).forEach(p=>l.push(p)));
   jpDe(JP_CAR).slice(-40).forEach(c=>l.push({ja:c.recto,fr:c.verso.replace(/^[\u3040-\u30ff\s]+—\s*/,'')})); const vu=new Set(); return l.filter(p=>p&&p.ja&&p.fr&&!vu.has(p.ja)&&vu.add(p.ja)); }
-async function jpVoiture(){ const l=exMelange(jpVoitListe()); if(!l.length){ toast('Rien à écouter pour l\'instant : la liste se remplit avec tes leçons, tes lectures et tes cartes','info'); return; } if(!jpVoix()){ toast('Cet appareil n\'a pas de voix japonaise','err'); return; }
+async function jpVoiture(){ const l=exMelange(await jpVoitListe()); if(!l.length){ toast('Rien à écouter pour l\'instant : la liste se remplit avec tes leçons, tes lectures et tes cartes','info'); return; } if(!jpVoix()){ toast('Cet appareil n\'a pas de voix japonaise','err'); return; }
   const v=jpVoit={l,i:0,marche:true,debut:Date.now()}; modalOuvre('voModal'); try{ v.ecran=await navigator.wakeLock.request('screen'); }catch(e){}
   const pause=ms=>new Promise(r=>setTimeout(r,ms));
   while(jpVoit===v){ if(!v.marche){ await pause(300); continue; } const p=l[v.i%l.length], tour=v.i, suit=()=>jpVoit===v&&v.marche&&v.i===tour; jpVoitDessiner(p,false);
-    await jpDire(p.ja,null,0.85); if(!suit())continue; await pause(2200); if(!suit())continue; jpVoitDessiner(p,true); await jpDire(p.fr,'fr-FR',1); if(!suit())continue; await pause(500); if(!suit())continue; await jpDire(p.ja,null,0.85); if(!suit())continue; await pause(1500); if(suit())v.i++; } }
-function jpVoitDessiner(p,fr){ document.getElementById('voCorps').innerHTML=`<div class="vo-ja" lang="ja">${tdEsc(p.ja)}</div><div class="vo-fr">${fr?tdEsc(p.fr):'…'}</div>`; document.getElementById('voPause').textContent=jpVoit&&jpVoit.marche?'Pause':'Reprendre'; }
+    await jpDire(jpNu(p.ja),null,0.85); if(!suit())continue; await pause(2200); if(!suit())continue; jpVoitDessiner(p,true); await jpDire(p.fr,'fr-FR',1); if(!suit())continue; await pause(500); if(!suit())continue; await jpDire(jpNu(p.ja),null,0.85); if(!suit())continue; await pause(1500); if(suit())v.i++; } }
+function jpVoitDessiner(p,fr){ document.getElementById('voCorps').innerHTML=`<div class="vo-ja" lang="ja">${jpRuby(p.ja)}</div><div class="vo-fr">${fr?tdEsc(p.fr):'…'}</div>`; document.getElementById('voPause').textContent=jpVoit&&jpVoit.marche?'Pause':'Reprendre'; }
 function jpVoitPause(){ if(!jpVoit)return; jpVoit.marche=!jpVoit.marche; speechSynthesis.cancel(); document.getElementById('voPause').textContent=jpVoit.marche?'Pause':'Reprendre'; }
 function jpVoitSaut(){ if(jpVoit){ jpVoit.i++; jpVoit.marche=true; speechSynthesis.cancel(); } }
 async function jpVoitFin(){ const v=jpVoit; jpVoit=null; if('speechSynthesis' in window)speechSynthesis.cancel(); modalFerme('voModal'); if(!v)return; try{ if(v.ecran)await v.ecran.release(); }catch(e){}
@@ -16245,7 +15840,7 @@ async function ankiLire(dit){
     let rev=0,juste=0,auj=0; const parBloc={}; for(const n of p){ const h=await ankiAppel('cardReviews',{deck:n,startID:il30}); h.forEach(r=>{ if(r[8]===1){ rev++; if(r[3]>1)juste++; } if(r[0]>=minuit){ auj++; parBloc[ankiGroupe(n)]=(parBloc[ankiGroupe(n)]||0)+1; } }); }
     await JP_ANK.mettre({date:td(),mures:String(mures),jeunes:String(jeunes),neuves:String(neuves),retard:String(retard),revues:String(auj),reussite:rev?String(Math.round(1000*juste/rev)/10):'',mots:String(mots)});
     await jpSauverMesure({id:'anki-'+td().slice(0,7),date:td(),cle:'vocab_connus',valeur:mots,note:'Anki'});
-    for(const [b,n] of Object.entries(parBloc))if(n>=5)await jpFait(b);          // les révisions du jour cochent leur bloc
+    for(const [b,n] of Object.entries(parBloc))if(n>=5&&!jpFaits(td()).includes(b))await jpFait(b);          // les révisions du jour cochent leur bloc
     if(dit)toast(`Anki relu : ${mots} mots sus, ${auj} révisions aujourd'hui`,'ok'); renderCurrentPage(); return true;
   }catch(e){ if(dit)toast('Anki ne répond pas : '+e.message,'err'); return false; } }
 async function ankiEnvoyer(){
@@ -16260,21 +15855,14 @@ async function jpCartesAjouter(l){ const vus=new Set(jpDe(JP_CAR).map(c=>c.recto
 function ankiCocher(n,on){ const c=new Set(ankiChoix(ankiPaquetsVus)); if(on)c.add(n); else c.delete(n); ankiPoser({paquets:[...c]}); }
 
 // ── La page, en quatre vues ──
-const JP_VUES=[['jour','今日','Aujourd\'hui'],['prof','先生','Professeur'],['erreurs','誤り','Erreurs'],['progres','進歩','Progrès']];
+const JP_VUES=[['jour','今日','Aujourd\'hui'],['prof','先生','Professeur'],['erreurs','復習','Révisions'],['progres','進歩','Progrès']];
 let jpVue='jour';
 function jpAller(v){ jpVue=v; renderJp(); }
 function renderJpProf(){
   const E=tdEsc, garde={}; ['jpEcrit','jpSujet','jpBilan','jpScene','jpSec'].forEach(i=>{ const e=document.getElementById(i); if(e)garde[i]=e.value; }); const foc=document.activeElement&&document.activeElement.id;
-  document.getElementById('jpTabs').innerHTML=JP_VUES.map(([v,j,l])=>`<button class="gl-pill${jpVue===v?' active':''}" onclick="jpAller('${v}')" aria-pressed="${jpVue===v}"><span lang="ja">${j}</span> ${l}${v==='erreurs'&&jpErrDues().length?` · ${jpErrDues().length}`:''}</button>`).join('');
+  const pts=jpVus(), dus=jpDus().length, erd=jpErrDues().length, dues=dus+erd, n=jpNiv();
+  document.getElementById('jpTabs').innerHTML=JP_VUES.map(([v,j,l])=>`<button class="gl-pill${jpVue===v?' active':''}" onclick="jpAller('${v}')" aria-pressed="${jpVue===v}"><span lang="ja">${j}</span> ${l}${v==='erreurs'&&dues?` · ${dues}`:''}</button>`).join('');
   document.querySelectorAll('#pagejp [data-jv]').forEach(e=>{ e.style.display=e.dataset.jv===jpVue?'':'none'; });
-  // Le jour : la leçon
-  const le=jpSuivante('jp_lecon'), c=le&&jpContenu(le), faite=JP_LEC.lignes.some(x=>x.date===td()&&(x.type==='lecon'||x.type==='entrainement')), n=jpNiv();
-  const sv=jpCoursSuivante(), hui=jpCoursDuJour(), nl=jpCours().L.length;
-  document.getElementById('jpLecon').innerHTML=`${jpPlanPerime()?`<div class="jp-reprise"><b>Ton plan s'arrête avant l'examen.</b> La cible est maintenant le ${dateLongue(JP_EXAMEN)}. <div class="clo-h"><button class="btn-nav" onclick="jpRecalculer()">Refaire le plan</button></div></div>`:''}
-    ${sv?`<div class="jp-lec cours"><div><span>Grammaire N5 · ${sv.bilan?`chapitre ${sv.bilan}`:`leçon ${sv.n} sur ${nl}`}${hui.length?` · ${hui.length} faite${hui.length>1?'s':''} aujourd'hui`:''}</span><b lang="ja">${E(sv.t)}</b><span>${E(sv.f)}</span></div><button class="clo-b" onclick="jpProgramme()">Programme</button><button class="btn-nav" onclick="jpCoursOuvrir('${sv.id}')">${hui.length?'Continuer':'Commencer'}</button></div>`:''}
-    ${sv&&!c?'':`<div class="jp-lec">${c?`<div><b>${E(c.titre||'Leçon du jour')}</b><span>${sv?'Préparée par ton professeur':E(c.niveau||'')} · dix minutes${le.date===td()?'':' · '+jvDateFr(le.date,td())}</span></div><button class="btn-nav" onclick="jpLecon()">Commencer</button>`
-      :faite?`<div><b>Leçon faite</b><span>La prochaine arrive demain matin.</span></div><button class="clo-b" onclick="jpEntrainer()">Encore dix questions</button>`
-      :`<div><b>Dix questions de niveau ${jpNivCible()}</b><span>${jvEnAttente('jp_lecon')?'La leçon du jour se prépare…':jvBranche()?'Pas de leçon prête : demande-la, ou entraîne-toi.':'La leçon sur mesure arrivera avec l\'assistant (étape 2 du guide).'}</span></div>${jvBranche()&&!jvEnAttente('jp_lecon')?`<button class="clo-b" onclick="jvDemander('jp_lecon','Prépare la leçon du jour.')">Demander la leçon</button>`:''}<button class="btn-nav" onclick="jpEntrainer()">M'entraîner</button>`}</div>`}`;
   // Le professeur
   const cor=jpRecues('jp_correction').slice(0,6), li=jpSuivante('jp_lecture'), exa=jpSuivante('jp_examen'), br=jvBranche(), dem=(t,l)=>jvEnAttente(t)?'<span class="clo-p">Il prépare…</span>':`<button class="clo-b"${br?'':' disabled'} onclick="${l}">Demander</button>`;
   document.getElementById('jpProf').innerHTML=`${br?'':`<div class="fi-t">La correction, les lectures et les examens blancs passent par l'assistant, sur ton abonnement Claude. C'est l'étape 2 du <a href="${JV_GUIDE}" target="_blank" rel="noopener">guide</a>. Le reste fonctionne déjà.</div>`}
@@ -16285,12 +15873,14 @@ function renderJpProf(){
       <div class="clo-h"><select id="jpScene" class="fi-q">${JP_SCENES.map(s=>`<option>${E(s)}</option>`).join('')}</select><button class="btn-nav" onclick="jpConverser()">Copier la consigne et ouvrir Claude</button></div><textarea id="jpConsigne" class="clo-in" rows="4" readonly style="display:none"></textarea>
       <textarea id="jpBilan" class="clo-in" rows="3" placeholder="Colle ici le bilan : lignes ERREUR | … et CARTE | …"></textarea><div class="clo-h"><button class="clo-b" onclick="jpBilanGarder()">Garder le bilan</button></div></section>
     <section><div class="jp-sec">模試 · Examen blanc, une section</div>${exa?`<div class="jp-lec"><div><b>${E(jpContenu(exa).titre||'Examen blanc')}</b><span>${+jpContenu(exa).minutes||15} minutes, sans correction avant la fin</span></div><button class="btn-nav" onclick="jpExamen()">Commencer</button></div>`:`<div class="clo-l"><select id="jpSec" class="fi-q">${JP_COMP.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>${dem('jp_examen',"jvDemander('jp_examen','Section : '+document.getElementById('jpSec').value)")}</div>`}</section>
-    <section><div class="jp-sec">車 · Écoute en voiture</div><div class="clo-p">${jpVoitListe().length} phrases tirées de tes leçons, lectures et cartes : japonais, silence, français, japonais. Lance-la avant de partir, écran allumé.</div><div class="clo-h"><button class="btn-nav" onclick="jpVoiture()">Lancer</button></div></section>`;
+    <section><div class="jp-sec">車 · Écoute en voiture</div><div class="clo-p">Les phrases de tes leçons, lectures et cartes : japonais, silence, français, japonais. Lance-la avant de partir, écran allumé.</div><div class="clo-h"><button class="btn-nav" onclick="jpVoiture()">Lancer</button></div></section>`;
   Object.entries(garde).forEach(([i,v])=>{ const e=document.getElementById(i); if(e&&v)e.value=v; }); jpVoir('jpEcrit'); if(foc&&foc in garde){ const e=document.getElementById(foc); if(e)e.focus(); }
-  // Le carnet
-  const er=jpDe(JP_ERR), ouv=er.filter(x=>x.statut==='ouverte').sort((a,b)=>a.prochaine.localeCompare(b.prochaine)), dues=jpErrDues().length;
-  document.getElementById('jpErr').innerHTML=`<div class="jp-lec"><div><b>${dues?`${dues} à revoir aujourd'hui`:'Rien à revoir aujourd\'hui'}</b><span>${ouv.length} ouverte${ouv.length>1?'s':''} · ${er.length-ouv.length} acquise${er.length-ouv.length>1?'s':''}</span></div>${dues?'<button class="btn-nav" onclick="jpReviser()">Réviser</button>':ouv.length?'<button class="clo-b" onclick="jpReviser(true)">Réviser quand même</button>':''}</div>
-    ${ouv.length?ouv.slice(0,60).map(x=>`<div class="fi-r"><div class="fi-m"><b lang="ja">${E(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.juste:x.question)}</b><span>${x.point?E(x.point)+' · ':''}<span lang="ja">${E(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.question:x.juste)}</span>${x.faux&&x.faux!==x.question?` · <s lang="ja">${E(x.faux)}</s>`:''}</span></div><span class="fi-b">${x.prochaine<=td()?'aujourd\'hui':jvDateFr(x.prochaine,td())}</span><button class="clo-b" title="En faire une carte Anki" onclick="jpErrCarte('${E(x.id)}')">Anki</button><button class="clo-b" title="Retirer du carnet" aria-label="Retirer du carnet" onclick="jpErrRetirer('${E(x.id)}')">✕</button></div>`).join(''):'<div class="fi-t">Chaque réponse fausse arrive ici, puis revient après 1, 3, 7, 21 et 60 jours.</div>'}`;
+  // Les révisions : les points du cours, du plus fragile au plus solide, puis le carnet d'erreurs
+  const er=jpDe(JP_ERR), ouv=er.filter(x=>x.statut==='ouverte').sort((a,b)=>a.prochaine.localeCompare(b.prochaine)), force=m=>+m.stabilite<7?0:+m.stabilite<30?1:2, FO=[['fragile','r'],['en cours','w'],['solide','g']], pf=pts.slice().sort((a,b)=>a.stabilite-b.stabilite), pl=(k,m)=>`${k} ${m}${k>1?'s':''}`, demn=pts.filter(m=>m.prochaine===plusDays(1)).length;
+  document.getElementById('jpErr').innerHTML=`<div class="jp-lec"><div><b>${dues?[dus&&pl(dus,'point'),erd&&pl(erd,'erreur')].filter(Boolean).join(' et ')+' à revoir aujourd\'hui':'Rien à revoir aujourd\'hui'}</b><span>${pts.length?[0,1,2].map(k=>[pf.filter(m=>force(m)===k).length,FO[k][0]]).filter(x=>x[0]).map(([k,t])=>t==='en cours'?`${k} ${t}`:pl(k,t)).join(' · ')+(demn?` · demain : ${demn}`:''):'Chaque leçon tenue revient ici, au moment où tu allais l\'oublier.'}</span></div>${dues?`<button class="btn-nav" onclick="jpVers('jpcReviser')">Réviser</button>`:pts.length?`<button class="clo-b" onclick="jpVers('jpcReviser',${E(JSON.stringify(pf.slice(0,6).map(m=>m.id)))})">Revoir les plus fragiles</button>`:''}</div>
+    ${pf.length?`<div class="jp-sec">文法 · Tes points</div>${pf.slice(0,80).map(m=>`<button class="jp-pt-l" onclick="jpCoursOuvrir('${E(m.id)}')"><i class="${FO[force(m)][1]}" title="Souvenir ${FO[force(m)][0]}"><u style="width:${Math.round(100*jpChance(m))}%"></u></i><b>${jpT(m.titre)}</b><span>${jpQuand(m)}</span></button>`).join('')}`:''}
+    ${er.length?`<div class="jp-sec">誤り · Carnet d'erreurs <span class="jp-sec-r">${ouv.length} ouverte${ouv.length>1?'s':''} · ${er.length-ouv.length} acquise${er.length-ouv.length>1?'s':''}</span></div>`:''}
+    ${ouv.length?ouv.slice(0,60).map(x=>`<div class="fi-r"><div class="fi-m"><b>${jpT(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.juste:x.question)}</b><span>${x.point?jpT(x.point)+' · ':''}${jpT(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.question:x.juste)}${x.faux&&x.faux!==x.question?` · <s lang="ja">${E(x.faux)}</s>`:''}</span></div><span class="fi-b">${x.prochaine<=td()?'aujourd\'hui':jvDateFr(x.prochaine,td())}</span><button class="clo-b" title="En faire une carte Anki" onclick="jpErrCarte('${E(x.id)}')">Anki</button><button class="clo-b" title="Retirer du carnet" aria-label="Retirer du carnet" onclick="jpErrRetirer('${E(x.id)}')">✕</button></div>`).join(''):'<div class="fi-t">Les fautes du test, des examens et de tes phrases arrivent ici, puis reviennent après 1, 3, 7, 21 et 60 jours. Celles des leçons font revenir la leçon.</div>'}`;
   // Les progrès
   const h=jpDe(JP_NIV).slice().sort((a,b)=>a.date.localeCompare(b.date)), an=jpDe(JP_ANK).slice().sort((a,b)=>a.date.localeCompare(b.date)), der=an[an.length-1], att=jpDe(JP_CAR).filter(x=>x.statut==='attente').length, bil=jpRecues('jp_bilan')[0], ak=ankiCfg(), mobile=matchMedia('(pointer:coarse)').matches;
   const sec=JP_COMP.map(([k,l])=>{ const s=jpDe(JP_LEC).filter(x=>x.type==='examen'&&x.section===k&&+x.total).slice(-1)[0]; return s?`${l} ${Math.round(100*s.bons/s.total)} %`:''; }).filter(Boolean);
@@ -16314,7 +15904,7 @@ function jpOuvrir(){ if(ankiCfg().relie&&!JP_ANK.lignes.some(x=>x.date===td()&&+
 function jpSignaux(push){
   if(!JP_NIV.lignes.length&&!jpJournal.length)return; const n=jpNiv(), d=jpErrDues().length;
   if(!jpCoursReste()&&(!n||jvEcart(n.date,td())>95))push('jp.test','bleu',n?'Test de niveau de japonais : plus de trois mois':'Test de niveau de japonais à faire','Une vingtaine de minutes, et le plan repart de là',()=>{ switchPage('jp'); });
-  if(d>=5)push('jp.err','bleu',`${d} erreurs de japonais à revoir`,'Trois minutes suffisent',()=>{ switchPage('jp'); jpAller('erreurs'); });
+  const q=jpDus().length; if(q+d>=8)push('jp.err','bleu',`${q+d} points de japonais à revoir`,'Quelques minutes suffisent',()=>{ switchPage('jp'); jpAller('jour'); });
   const r=jvEcart(td(),'2027-09-01'); if(r<=7&&r>-30&&!jpCoursReste())push('jp.repet','bleu','JLPT N4 de décembre : inscription en septembre','Facultatif : une répétition en conditions réelles, sept mois avant N3',()=>switchPage('jp'));
   const i=jvEcart(td(),JP_INSCRIPTION); if(i<=14&&i>-45)push('jp.insc','orange','Inscription au JLPT',i>0?`Ouverture vers le ${jvDateFr(JP_INSCRIPTION)}`:'Les inscriptions devraient être ouvertes',()=>switchPage('jp'));
 }
@@ -16341,7 +15931,7 @@ function renderJp(){
       ${jpKpi('Mots sus',`${jpMotsSus()} / ${JP_MOTS[JP_CIBLE]}`,'','Repère courant pour N3, non officiel')}
       ${jpKpi('Rythme',jpRythme()+' mots/j','','Pour arriver un mois avant l\'examen')}
       ${jpKpi('Examen','J-'+jExam,jExam<120?'var(--warn)':'',dateLongue(JP_EXAMEN)+', à confirmer. Inscription vers mars 2028.')}
-      ${jpKpi('Cours N5',`${jpCours().L.length-jpCoursReste()} / ${jpCours().L.length}`,'','Leçons de grammaire tenues')}
+      ${(()=>{ const c=jpNivCible(), l=jpProg().L.filter(e=>e.niv===c); return jpKpi('Cours '+c,`${l.filter(jpCoursSu).length} / ${l.length}`,'','Leçons tenues'); })()}
       ${prochain?jpKpi('Prochain point','J-'+jpJ(prochain),jpJ(prochain)<=7?'var(--accent)':'',prochain):''}
       ${jpKpi('Ce mois',jpMinutes(td().slice(0,8)+'01')+' min','', 'Temps actif cumulé')}
     </div>`;
@@ -16352,63 +15942,44 @@ const jpKpi=(l,v,c,t)=>`<div class="jp-kpi"${t?` title="${tdEsc(t)}"`:''}>
   <div class="jp-kpi-l">${tdEsc(l)}</div>
   <div class="jp-kpi-v"${c?` style="color:${c}"`:''}>${tdEsc(v)}</div></div>`;
 
+// Une carte, les étapes dans l'ordre, un seul bouton. Chaque étape dit pourquoi elle est là.
 function renderJpSeance(){
   const el=document.getElementById('jpSeance'); if(!el)return;
-  const E=tdEsc, s=jpSeance(), faits=new Set(jpFaits(td()));
+  const E=tdEsc, s=jpSeance();
   if(!s.phase){ el.innerHTML='<div class="gl-empty">Aucune phase pour aujourd\'hui. Ouvre le plan, en haut de la page.</div>'; return; }
-  const rep=jpRepartition(s);
-  const ligne=b=>{
-    const fait=faits.has(b.code);
-    const n=(rep.find(r=>r.code===b.code)||{}).n;
-    return `<button class="jp-bloc${fait?' fait':''}" onclick="jpBasculer('${b.code}')"
-      title="${E(b.detail)}">
-      <span class="jp-check">${fait?'✓':''}</span>
-      <span class="jp-b-txt">
-        <span class="jp-b-t">${E(b.titre)}${n!=null?` <b class="jp-n">${n} nouvelles</b>`:''}</span>
-        <span class="jp-b-d">${E(b.detail)}</span></span>
+  const soir=s.blocs.filter(b=>b.ou==='soir'), trajet=s.blocs.filter(b=>b.ou==='trajet'), pas=jpPas(), reste=soir.filter(b=>!b.fait), faits=soir.length-reste.length, neuves=(jpRepartition(s).find(x=>x.code==='anki_v')||{}).n;
+  const ligne=b=>`<button class="jp-bloc${b.fait?' fait':''}${b===pas||pas&&b.code===pas.code?' ici':''}" onclick="${b.lance&&(!b.fait||b.code==='lecon')?E(b.lance):b.lance&&b.fait?'':`jpBasculer('${b.code}')`}">
+      <span class="jp-check">${b.fait?'✓':''}</span>
+      <span class="jp-b-txt"><span class="jp-b-t">${jpT(b.titre)}${b.encore?' <b class="jp-n">à refaire</b>':''}</span><span class="jp-b-d">${jpT(b.code==='anki_v'&&neuves!=null?`${neuves?neuves+' nouvelles cartes au plus, et tes révisions':'Révisions seulement'}. Coche quand c'est fait.`:b.detail)}</span></span>
       <span class="jp-b-min">${b.min} min</span></button>`;
-  };
-  const soir=s.blocs.filter(b=>b.ou==='soir'), trajet=s.blocs.filter(b=>b.ou==='trajet');
-  const restant=soir.filter(b=>!faits.has(b.code)).reduce((t,b)=>t+b.min,0);
-  el.innerHTML=`
-    <div class="jp-sec">今日 · La séance du jour
-      <span class="jp-sec-r">${s.minutes} min · ${s.blocs.filter(b=>faits.has(b.code)).length}/${s.blocs.length}</span></div>
-    ${jpAvantDebut()?`<div class="jp-avant">La phase démarre le <b>${E(s.phase.debut)}</b>
-      — dans ${jpJ(s.phase.debut)} jours. Rien n'empêche de commencer avant : ce qui est fait
-      compte pour la série.</div>`:''}
-    ${s.reprise?`<div class="jp-reprise"><b>${s.doux?'Mise en route.':'Reprise en douceur.'}</b>
-      ${s.doux?`Jusqu'au plein régime, ${jvDateFr(dpDe().plein,td())}`:s.absent+' jours sans rien'} : l'essentiel seulement, et moitié moins de cartes. Rien à rattraper.</div>`:''}
-    <div class="jp-blocs">${soir.map(ligne).join('')}</div>
-    ${s.ecartes&&s.ecartes.length?`<div class="jp-ecarte" title="Le soir tient en ${s.budget} min : les blocs tournent d'un jour à l'autre.">Un autre soir : ${s.ecartes.map(b=>E(b.titre)).join(', ')}</div>`:''}
-    ${trajet.length?`<div class="jp-sec petit">車 · En trajet</div>
-      <div class="jp-blocs">${trajet.map(ligne).join('')}</div>`:''}
-    <div class="jp-pied">
-      <span>${restant?`Il reste ${restant} min ce soir`:'Séance terminée お疲れさま'}</span>
-      <span class="jp-ressenti">Ressenti
-        ${[1,2,3,4,5].map(v=>`<button class="jp-r${(jpJour(td())||{}).ressenti>=v?' on':''}"
-          onclick="jpRessenti(${v})" title="${v}/5">●</button>`).join('')}</span>
-    </div>`;
+  el.innerHTML=`${jpPlanPerime()||jpPlanDecale()?`<div class="jp-reprise"><b>${jpPlanPerime()?'Ton plan s\'arrête avant l\'examen.':'Ton avance a changé.'}</b> <button class="clo-b" onclick="jpRecalculer()">Refaire le plan</button></div>`:''}
+    <div class="jp-ses">
+      <div class="jp-ses-h"><b>${reste.length?'Ta séance':'Séance terminée <span lang="ja">お疲れさま</span>'}</b><span>${reste.length?`${reste.reduce((t,b)=>t+b.min,0)} min${faits?` · ${faits} sur ${soir.length}`:''}`:''}</span><button class="clo-b" onclick="jpProgramme()">Programme</button></div>
+      ${jpAvantDebut()?`<div class="jp-ses-p">La phase démarre ${jvDateFr(s.phase.debut,td())}. Ce qui est fait avant compte déjà.</div>`:''}
+      ${s.reprise?`<div class="jp-ses-p">${s.doux?`Mise en route jusqu'à ${jvDateFr(dpDe().plein,td())}`:s.absent+' jours sans rien'} : l'essentiel seulement, rien à rattraper.</div>`:''}
+      <div class="jp-blocs">${soir.map(ligne).join('')}</div>
+      ${s.pause?`<div class="jp-ses-p">${E(s.pause)}</div>`:''}
+      ${pas?`<button class="btn-nav jp-go" onclick="${E(pas.lance)}">${faits?'Continuer':'Commencer'}</button>`
+        :`<div class="clo-h">${jpCoursSuivante()&&jpCoursDuJour().length?'<button class="clo-b" onclick="jpCoursOuvrir()">Encore une leçon</button>':jpCoursSuivante()&&s.pause?'<button class="clo-b" onclick="jpCoursOuvrir()">La leçon suivante quand même</button>':''}<button class="clo-b" onclick="jpEntrainer()">Dix questions ${jpNivCible()}</button></div>`}
+    </div>
+    ${trajet.length?`<div class="jp-sec petit">車 · En trajet</div><div class="jp-blocs">${trajet.map(ligne).join('')}</div>`:''}
+    ${faits?`<div class="jp-pied"><span class="jp-ressenti">Ressenti ${[1,2,3,4,5].map(v=>`<button class="jp-r${(jpJour(td())||{}).ressenti>=v?' on':''}" onclick="jpRessenti(${v})" title="${v}/5">●</button>`).join('')}</span></div>`:''}`;
 }
 
 function renderJpCote(){
   const el=document.getElementById('jpCote'); if(!el)return;
-  const E=tdEsc, s=jpSeance(), p=s.phase;
-  const rep=jpRepartition(s);
+  const E=tdEsc, s=jpSeance(), p=s.phase, c=jpNivCible(), l=jpProg().L.filter(e=>e.niv===c), su=l.filter(jpCoursSu).length;
   el.innerHTML=`
     <div class="jp-sec">Le cap</div>
     ${p?`<div class="jp-phase">
       <div class="jp-ph-t">${E(p.titre)}</div>
       <div class="jp-ph-d">jusqu'au ${dateLongue(p.fin)}</div>
+      <div class="jp-av" title="${su} leçons tenues sur ${l.length}"><i><b style="width:${Math.round(100*su/Math.max(1,l.length))}%"></b></i><span>${su} / ${l.length}</span></div>
       <div class="jp-ph-r">${E(p.resume)}</div>
       ${p.note?`<div class="jp-ph-n">${E(p.note)}</div>`:''}
     </div>`:''}
-    <div class="jp-sec petit" title="Tous paquets confondus : c'est l'empilement des révisions qui fait abandonner.">Nouvelles cartes · ${s.cartes} par jour au plus</div>
-    <div class="jp-rep">${rep.map(r=>`<div class="jp-rep-l"><span>${E(r.label)}</span><b>${r.n}</b></div>`).join('')
-      ||'<div class="sb-none">Aucun deck dans cette phase.</div>'}</div>
-    <div class="jp-sec petit">Les outils</div>
     <div class="jp-liens">
-      ${[['Anki','https://apps.ankiweb.net/'],['Todaii','https://easyjapanese.net/'],
-         ['Tae Kim','https://guidetojapanese.org/learn/grammar'],['JLPT officiel','https://www.jlpt.jp/']]
+      ${[['Todaii','https://easyjapanese.net/'],['JLPT officiel','https://www.jlpt.jp/']]
         .map(([l,u])=>`<a class="jp-lien" href="${MD_ATT(u)}" target="_blank" rel="noopener">${E(l)} ↗</a>`).join('')}
     </div>`;
 }
@@ -16738,7 +16309,7 @@ function jpMdProjet(){
 - **N3 visé, N4 plancher.** Le niveau réellement inscrit se décide au checkpoint
   de février (${JP_DECISION}). Inscription vers ${JP_INSCRIPTION}.
 - Répétition facultative : le JLPT N4 du 2027-12-05, inscription en septembre 2027.
-- Grammaire reprise **depuis zéro** : cours N5 de l'application, ${jpCours().L.length-jpCoursReste()} leçons tenues sur ${jpCours().L.length}.
+- Grammaire reprise **depuis zéro** : cours de l'application (N5, N4, N3), ${jpProg().L.length-jpCoursReste()} leçons tenues sur ${JP_ETAPES.N5+JP_ETAPES.N4+JP_ETAPES.N3-31}.
 
 ## Où en est-on
 - Phase courante : **${p?p.titre:'—'}** (${p?p.debut+' → '+p.fin:'—'})
@@ -16767,16 +16338,15 @@ ${JP_PILIERS.map(([k,l,jp,q])=>`- \`${k}\` **${l}** (${jp}) — ${q}`).join('\n'
 ${jpPlan.map(p2=>`### ${p2.titre}\n- ${p2.debut} → ${p2.fin}\n- Blocs : ${p2.blocs}\n- Cartes/jour : ${p2.cartes}\n- ${p2.resume}${p2.note?`\n- _${p2.note}_`:''}`).join('\n\n')}
 
 ## Comment les blocs d'une phase deviennent une séance
-Les blocs listés par une phase forment son **catalogue**, pas sa journée type.
-Chaque soir, l'outil sert les blocs **essentiels**, puis remplit le reste d'un
-budget de **${JP_SOIR} min** (**${JP_SOIR_LONG} min le dimanche**, ${JP_SOIR_REPRISE} min en reprise) avec les
-blocs optionnels, **par rotation**. Sur un cycle tout passe ; un soir donné,
-rien ne déborde. Le trajet est un budget séparé et ne s'y additionne jamais.
+Les blocs listés par une phase disent ce qui est **permis**, pas la journée type.
+Chaque jour, le professeur compose une seule séance d'environ **${JP_SOIR} min**
+(**${JP_SOIR_LONG} min le dimanche**, ${JP_SOIR_REPRISE} min en reprise) : les points sur le point
+d'être oubliés (mémoire FSRS par point), puis **une** leçon neuve — sauf si les
+révisions débordent, si elles tournent mal ou si le rythme de la semaine est tenu —,
+de la pratique s'il reste du temps, et Anki. Le trajet est un budget séparé.
 
-> Conséquence pour la revue : **ajouter un bloc à une phase n'allonge pas la
-> soirée**, il entre dans la rotation. Pour rendre un bloc quotidien, il faut le
-> vouloir essentiel. Et allonger la liste dilue la fréquence de chacun — c'est le
-> seul arbitrage réel. Aujourd'hui : ${s.minutes} min servies sur ${s.budget} de budget.
+> Conséquence pour la revue : retirer \`lecon\` d'une phase arrête le neuf ;
+> ajouter un bloc n'allonge pas la soirée. Aujourd'hui : ${s.minutes} min pour ${s.budget}.
 
 ## Comment ce projet est piloté
 - **Quotidien** : la page 日本語 seule, une trentaine de secondes.
@@ -16826,9 +16396,9 @@ ${der?`- Date : ${der.date} — phase : ${der.phase}
 ${der.note?`\n> ${der.note}\n`:''}`:'Aucun point posé pour l\'instant.'}
 
 ## Séance générée aujourd'hui
-${s.blocs.length?s.blocs.map(b=>`- [${jpFaits(td()).includes(b.code)?'x':' '}] **${b.titre}** — ${b.min} min · ${b.ou==='trajet'?'en trajet':'le soir'}`).join('\n')
+${s.blocs.length?s.blocs.map(b=>`- [${b.fait?'x':' '}] **${b.titre}** — ${b.min} min · ${b.ou==='trajet'?'en trajet':'le soir'}`).join('\n')
   :'Aucune phase active.'}
-${s.reprise?`\n> Reprise en douceur : ${s.doux?'mise en route':s.absent+' jours d\'absence'}. Blocs essentiels seulement, plafond de cartes divisé par deux.\n`:''}`;
+${s.reprise?`\n> Reprise en douceur : ${s.doux?'mise en route':s.absent+' jours d\'absence'}. Révisions d'abord, plafond de cartes divisé par deux.\n`:''}`;
 }
 
 function jpMdJournal(){
@@ -16880,7 +16450,7 @@ function jpMdRessources(){
 |---|---|---|
 | Vocabulaire | **Kaishi 1.5k** puis **Tango N4/N3** | audio natif, phrase, furigana |
 | Kanji | **RTK** | conservé, débit modéré |
-| Kana | decks **Tofugu** | prérequis bloquant |
+| Kana | contrôle dans l'application | trois contrôles tenus, puis l'étape disparaît |
 | Grammaire | **JLPT Grammar from Jtest4you** | 3 cartes/jour |
 
 Réglage : **FSRS activé** — moins de révisions à rétention égale.
@@ -16903,7 +16473,7 @@ const jpJsonPlan=()=>({
   // Le budget est exposé pour que la revue sache que les blocs d'une phase sont
   // un catalogue en rotation, et non une soirée à additionner.
   budget_soir:{semaine:JP_SOIR,dimanche:JP_SOIR_LONG,reprise:JP_SOIR_REPRISE,
-    regle:'Essentiels tous les soirs, optionnels en rotation dans la limite du budget. Le trajet est un budget distinct.'},
+    regle:'Révisions dues, une leçon neuve au plus, pratique s\'il reste du temps, puis Anki. Le trajet est un budget distinct.'},
   blocs_disponibles:JP_BLOCS.map(b=>({code:b.code,pilier:b.pilier,ou:b.ou,minutes:b.min,
     essentiel:!!b.essentiel,titre:b.titre})),
   phases:jpPlan.map(p=>({ordre:p.ordre,titre:p.titre,debut:p.debut,fin:p.fin,
@@ -28060,7 +27630,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.38.0';
+const APP_VERSION='v2.39.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

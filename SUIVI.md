@@ -94,7 +94,7 @@ Règles du lot : tout écart est noté sans reproche ; un signe de trouble alime
 Demande : le cours le plus complet possible, une seule séance par jour (deux leçons semblables se croisaient), des révisions décidées par le professeur, et les cartes Anki gérées par lui.
 
 - [x] Cours N5 réécrit : 50 leçons, 10 bilans, dans `japonais/n5.txt` (chargé à la demande) et `japonais/mots.txt`
-- [ ] Moteur : mémoire par point (`jp_memoire`, FSRS-6), séance unique, consolidation, onglet « Révisions », plan recalculé (v2.39)
+- [x] Moteur : mémoire par point (`jp_memoire`, FSRS-6), séance unique, consolidation, onglet « Révisions », plan recalculé (v2.39)
 - [ ] Cours N4 : 50 leçons, 10 bilans
 - [ ] Cours N3 : 55 leçons, 11 bilans
 - [ ] Anki piloté : cartes des leçons et des erreurs, rôles des paquets, retard absorbé
@@ -461,3 +461,11 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Phrases, exemples, questions et mots à ranger : 26 px (au lieu de 15 à 18). Mots, réponses au choix, corrections, carnet : 22 px (au lieu de 13 à 15). Lecture au-dessus des kanji : 12 à 13 px (au lieu de 8 à 10).
 - Dans une phrase en français, seuls les morceaux de japonais grossissent (`jpT`, `jpMarquer`). Tout se règle à un endroit : `--ja`, `--ja-g`, `--ja-p` dans `index.html`.
 - Une épreuve mesure chaque texte japonais, sur téléphone et sur ordinateur : rien sous 16 px, rien qui déborde.
+
+**v2.39.0 : une seule séance de japonais par jour, composée par le professeur** (30/12/2026), serveur inchangé (version 17).
+- La cause du doublon : deux fils séparés, le cours et la leçon préparée par l'assistant, qui la repréparait tant qu'elle n'était pas faite. Il n'y a plus qu'un fil, `jpSeance` : révisions dues, UNE leçon neuve, pratique s'il reste du temps, Anki. Une leçon de l'assistant sans `atelier:true` (serveur 17 ou avant) ne s'affiche plus.
+- Pas de leçon neuve quand : plus de 12 points sont à revoir, les trois dernières révisions sont sous 70 %, six étapes ont été faites en six jours, ou au retour d'une absence avec des points dus. La raison est écrite sous la séance.
+- Mémoire par point dans l'onglet `jp_memoire` (FSRS-6, réglages d'origine, 120 jours au plus). Une leçon faite avant en reçoit une d'après sa note.
+- Cours N5 : 50 leçons (explication, piège, six exemples avec leurs mots, dialogue, accent de hauteur) et 10 bilans avec un texte. Une question ratée revient en fin de série. Dictée, phrases à dire, dialogues à compléter.
+- « Je connais déjà » : un chapitre su d'avance se valide par son bilan, à 85 %.
+- Le code du professeur est dans `japonais/prof.js`, chargé à la première leçon ; l'ancien cours de 40 leçons est retiré de `app.js`. Le plan se recalcule seul, une fois, avec annulation.
