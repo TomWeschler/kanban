@@ -2130,14 +2130,14 @@ function habitIcon(title) {
   if (/invest|bourse|épargn|économi/.test(t)) return '📈';
   if (/argent|finance|revenu/.test(t)) return '💰';
   if (/code|program|develop|projet/.test(t)) return '💻';
-  if (/apprend|cours|étude|study|formation/.test(t)) return '🎓';
+  if (/apprend|cours|étude|study|formation|leçon|culture/.test(t)) return '🎓';
   if (/anglais|espagnol|allemand|langue|vocabul/.test(t)) return '🌍';
   if (/réseau|network|linkedin|contact/.test(t)) return '🤝';
   if (/planif|agenda|to.do|tâche|revue/.test(t)) return '📋';
   if (/email|mail|inbox/.test(t)) return '📧';
   if (/objectif|goal|cible/.test(t)) return '🎯';
   if (/nettoy|ménage|rangement/.test(t)) return '🧹';
-  if (/cuisine|repas|manger|cuisson/.test(t)) return '🍳';
+  if (/cuisine|repas|manger|cuisson|fast.?food|livraison/.test(t)) return '🍳';
   if (/légume|fruit|salade|healthy/.test(t)) return '🥗';
   if (/protéine|protein/.test(t)) return '🥩';
   if (/café|thé|infusion/.test(t)) return '☕';
@@ -2360,7 +2360,8 @@ function renderHabGrid() {
     el.innerHTML = `<div class="hg-empty">Aucune habitude pour ce filtre.</div>`;
     return;
   }
-  el.innerHTML = `<table class="hg-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  const pauses = habDayFilter === 'all' ? habits.filter(h => !h.active).length : 0;
+  el.innerHTML = `<table class="hg-table"><thead>${head}</thead><tbody>${body}</tbody></table>${pauses ? `<div class="hg-vider"><button class="clo-b" onclick="habPausesOter()">Supprimer ${pauses > 1 ? `les ${pauses}` : 'celle'} en pause</button></div>` : ''}`;
 }
 
 // ════════════════════════════════════════════════════
@@ -4307,25 +4308,31 @@ async function deleteHabit() {
   const h = habits.find(x => x.id === id);
   if (!h) { closeHabitModal(); return; }
   const coches = habitsLog.filter(l => String(l.habit_id) === String(id));
-  const snapH = {...h}, snapL = coches.map(l => ({...l}));
-  const suite = async () => {
-    habits = habits.filter(x => x.id !== id);
-    habitsLog = habitsLog.filter(l => String(l.habit_id) !== String(id));
-    closeHabitModal();
-    await Promise.all([saveHabits(), rewriteHabitsLog()]);
-    renderHabitsPage(); updateHStats();
-    offerJete('habitude',h.title,{h:snapH,l:snapL},`Habitude supprimée · ${h.title}${coches.length?` (${coches.length} coches)`:''}`, async () => {
-      habits.push(snapH); habitsLog.push(...snapL);
-      await Promise.all([saveHabits(), rewriteHabitsLog()]);
-      renderHabitsPage(); updateHStats();
-    });
-  };
   if (coches.length) {
     offerChoice(`Supprimer « ${h.title} » et ses ${coches.length} coche${coches.length>1?'s':''} ?`,
-      [['Supprimer', suite]], 0, 'err');
+      [['Supprimer', () => habOter([h])]], 0, 'err');
     return;
   }
-  await suite();
+  await habOter([h]);
+}
+// Une ou plusieurs habitudes, coches comprises. Tout reste trente jours dans la corbeille.
+async function habOter(l) {
+  const ids = new Set(l.map(h => String(h.id))), n = habitsLog.filter(c => ids.has(String(c.habit_id))).length;
+  const lots = l.map(h => ({h:{...h}, l:habitsLog.filter(c => String(c.habit_id) === String(h.id)).map(c => ({...c}))}));
+  const ecrire = async () => { await Promise.all([saveHabits(), n ? rewriteHabitsLog() : 0]); renderHabitsPage(); updateHStats(); };
+  habits = habits.filter(h => !ids.has(String(h.id)));
+  habitsLog = habitsLog.filter(c => !ids.has(String(c.habit_id)));
+  closeHabitModal();
+  await ecrire();
+  const jetees = jeterTous(lots.map(x => ['habitude', x.h.title, x]));
+  offerUndo(`${l.length > 1 ? `${l.length} habitudes supprimées` : `Habitude supprimée · ${l[0].title}`}${n ? ` (${n} coche${n > 1 ? 's' : ''})` : ''}`, async () => {
+    lots.forEach(x => { habits.push(x.h); habitsLog.push(...x.l); });
+    await ecrire(); await cbOter(jetees);
+  });
+}
+function habPausesOter() {
+  const l = habits.filter(h => !h.active), n = habitsLog.filter(c => l.some(h => String(h.id) === String(c.habit_id))).length; if (!l.length) return;
+  offerChoice(`Supprimer ${l.length > 1 ? `les ${l.length} habitudes` : 'l\'habitude'} en pause${n ? ` et ${n} coche${n > 1 ? 's' : ''}` : ''} ?`, [['Supprimer', () => habOter(l)]], 0, 'err');
 }
 
 function setHabDayFilter(filter) {
@@ -9369,7 +9376,7 @@ const TN={moments:MOMENTS,livres:LIVRES,lectures:LECTURES,revisions:REVISIONS}, 
 let tnLot=null, tnRelu=false;                            // tnLot : pendant qu'on applique ce que le bot a noté, une seule écriture par onglet
 function tnFusion(l){ const g={}, av=[]; l.forEach(([t,x])=>{ const T=TN[t]; if(!T||!x||!x.id)return; const m=g[t]=g[t]||new Map(), id=String(x.id), la=m.get(id)||T.trouver(id); if(!m.has(id))av.push([t,id,la?{...la}:null]);
     m.set(id,Object.fromEntries(T.entete.map(k=>[k,x[k]!=null?String(x[k]):la&&la[k]||'']))); }); return {g,av}; }
-function tnPoser(l){ const {g,av}=tnFusion(l), envoi=Promise.all(Object.entries(g).map(([t,m])=>TN[t].mettre(...m.values()))); tnSuite(l.some(([t])=>t==='livres'||t==='lectures'));
+function tnPoser(l){ const {g,av}=tnFusion(l), envoi=Promise.all(Object.entries(g).map(([t,m])=>TN[t].mettre(...m.values()))); tnSuite(l.some(([t])=>t==='livres'||t==='lectures')); if(l.some(([t])=>t==='revisions'))autoHabitudes();
   return {envoi,defaire:async()=>{ const p=av.map(([t,id,a])=>a?TN[t].mettre(a):TN[t].retirer(id)); tnSuite(true); await Promise.all(p); }}; }
 function tnSuite(lu){ renderCurrentPage(); if(lu&&goals.some(g=>(goalSource(g)||{}).t==='livres'))goalSourcesMaj(); }
 // Les onglets sont relus : l'avancement et les habitudes peuvent se fier à eux.
@@ -9496,7 +9503,7 @@ function cuPasser(id){ const l=cuTrouver(id); if(!l)return; cuVue=''; const p=tn
 function cuReviser(max){ const l=srDues(REVISIONS.lignes,td()).slice(0,max||12).map(x=>x.id); if(!l.length)return; cuQ={l,i:0,ok:0}; cuMontrer(); }
 function cuMontrer(){ renderCulture(); const e=document.querySelector('#cuLecon .cap input,#cuLecon .cu-suite'); if(e)e.focus({preventScroll:true}); }
 function cuRepondre(e){ e.preventDefault(); const i=document.getElementById('cuRep'+cuQ.i), x=REVISIONS.trouver(cuQ.l[cuQ.i]), v=i.value.trim(); if(!x)return cuSuite(); cuQ.vu=!v?'vu':srJuste(v,x.reponse)?'juste':'faux'; cuMontrer(); }
-function cuJuger(ok){ const x=REVISIONS.trouver(cuQ.l[cuQ.i]); cuQ.i++; cuQ.vu=''; if(ok)cuQ.ok++; if(x)tnPoser([['revisions',{id:x.id,...srSuite(x,ok,td())}]]); cuMontrer(); }
+function cuJuger(ok){ const x=REVISIONS.trouver(cuQ.l[cuQ.i]); cuQ.i++; cuQ.vu=''; if(ok)cuQ.ok++; if(x)tnPoser([['revisions',{id:x.id,...srSuite(x,ok,td()),updated_at:td()}]]); cuMontrer(); }
 function cuSuite(){ cuQ.i++; cuQ.vu=''; cuMontrer(); }
 function cuQuizHtml(){ const q=cuQ; while(q.i<q.l.length&&!REVISIONS.trouver(q.l[q.i]))q.i++;
   if(q.i>=q.l.length)return `<div class="cu-c"><b class="cu-t">${q.ok} sur ${q.l.length}</b><p class="clo-p">${q.ok<q.l.length?'Celles que tu as manquées reviennent demain.':'Tout juste. Elles reviendront, de plus en plus rarement.'}</p><div class="clo-h"><button class="btn-nav cu-suite" onclick="cuQ=null;renderCulture()">Fini</button></div></div>`;
@@ -9609,10 +9616,10 @@ const CB_GENRES={
   seance:['Séance',async x=>{ if(!sportLoaded)await loadSportData(); if(sportPlanFor(x.date))throw 'Une autre séance est déjà prévue ce jour-là'; await sportUpsertPlan(x); }]};
 const CB_AUTRES={revisions:['Idée gardée',async x=>{ await REVISIONS.mettre(x); }],bourse_ordres:['Ordre de bourse',async x=>{ await BO_ORDRES.mettre(x); }]};
 const cbGenre=g=>CB_GENRES[g]||CB_AUTRES[g]||[FICHES[g]?FICHES[g].un.replace(/^./,c=>c.toUpperCase()):'Ligne',async x=>{ await tableaux[g].mettre(x); }];
-function jeter(genre,titre,objet){
-  const l=cbCouper(JSON.stringify(objet)); if(l.length>CB_COLS.length)return '';
-  const x={id:'c'+uid(),date:td(),genre,titre:String(titre||'').slice(0,200),statut:'jete'}; CB_COLS.forEach((c,i)=>{ x[c]=l[i]||''; }); CORBEILLE.mettre(x); return x.id;
-}
+function jeterTous(choses){ const l=choses.map(([genre,titre,objet])=>{ const m=cbCouper(JSON.stringify(objet)); if(m.length>CB_COLS.length)return null;
+    const x={id:'c'+uid(),date:td(),genre,titre:String(titre||'').slice(0,200),statut:'jete'}; CB_COLS.forEach((c,i)=>{ x[c]=m[i]||''; }); return x; }).filter(Boolean);
+  if(l.length)CORBEILLE.mettre(...l); return l.map(x=>x.id); }
+const jeter=(genre,titre,objet)=>jeterTous([[genre,titre,objet]])[0]||'';
 // Effacer pour de bon : la ligne reste, vide ; son contenu, non.
 async function cbOter(ids){ const s=new Set(ids); if(!s.size)return true; CORBEILLE.lignes=CORBEILLE.lignes.filter(x=>!s.has(x.id)); cacheSet('corbeille',CORBEILLE.lignes); return sheetBatchUpsert('corbeille',ids.map(id=>CORBEILLE.rang({id,date:td(),statut:'supprime'}))); }
 // Le même « Annuler » qu'avant, et la chose attend dans la corbeille une fois le message parti.
@@ -9852,11 +9859,12 @@ function habPreuve(h,j){
   if(m=/(\d[\d ]{2,})\s*pas\b/.exec(t)){ const v=mesValOn('pas',j); return !!v&&v.value>=+m[1].replace(/ /g,''); }
   if(liProuve(h.title||'',LECTURES.lignes,j))return true;
   if(/\banki\b/.test(t))return JP_ANK.lignes.some(x=>x.date===j&&+x.revues>0);
+  if(/\bculture\b/.test(t))return REVISIONS.lignes.some(x=>x.genre==='culture'&&x.statut!=='passe'&&(x.date===j||x.updated_at===j));   // une leçon ouverte, ou des questions revues
   if(/japonais/.test(t)){ const x=jpJour(j); m=/(\d+)\s*min/.exec(t); return !!x&&+x.minutes>=(m?+m[1]:1); }
   return false;
 }
 const habPas=h=>/\d[\d\s\u00a0\u202f]{2,}pas\b/i.test(h.title||'');
-const habAuto=h=>habPas(h)||/\b(?:lire|lecture)\b|\banki\b|japonais/i.test(h.title||'');
+const habAuto=h=>habPas(h)||/\b(?:lire|lecture)\b|\banki\b|japonais|\bculture\b/i.test(h.title||'');
 async function autoHabitudes(){
   if(!habits.length||!accessToken)return 0; let vues; try{ vues=JSON.parse(localStorage.getItem(LS_HAB_AUTO)||'[]'); }catch(e){ vues=[]; }
   const min=plusDays(-4), dep=(typeof sysReset!=='undefined'&&sysReset.depuis)||'', faites=[]; vues=vues.filter(x=>x.split('|')[1]>=min);
@@ -27744,7 +27752,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.45.2';
+const APP_VERSION='v2.46.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

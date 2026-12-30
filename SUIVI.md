@@ -525,3 +525,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Après chaque réponse, la phrase entière en kana, espacée par groupes, sous la version avec kanji. Pareil en touchant une phrase d'une leçon ou d'un texte.
 - Anki (modèle 2) : la phrase en kana au dos des cartes, par le style seul, donc sans synchronisation complète. Une lecture avec des espaces s'affichait brute (« 学生[ がくせい] ») : corrigé, et les cartes déjà parties sont reprises à la prochaine lecture d'Anki.
 - Anki muet sur PC : ses voix sont celles de Windows. Sans voix japonaise, Progrès dit quoi installer.
+
+**v2.46.0** (30/12/2026), serveur inchangé (version 20).
+- Habitudes : sur « Toute », un bouton supprime d'un coup celles en pause, coches comprises, après confirmation. Annulable, puis trente jours dans la corbeille (une seule écriture pour le lot).
+- « Leçon de culture » dans le titre : cochée seule quand une leçon est ouverte ou que des questions sont revues ce jour-là.
+- Vu et laissé tel quel (choix de l'utilisateur) : pendant les congés, Jarvis ne propose pas les tâches du travail, même datées exprès, et complète avec ce qui vient, quelle que soit la priorité. À revoir s'il se trompe les week-ends.
