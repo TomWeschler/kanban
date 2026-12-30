@@ -526,6 +526,11 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Anki (modèle 2) : la phrase en kana au dos des cartes, par le style seul, donc sans synchronisation complète. Une lecture avec des espaces s'affichait brute (« 学生[ がくせい] ») : corrigé, et les cartes déjà parties sont reprises à la prochaine lecture d'Anki.
 - Anki muet sur PC : ses voix sont celles de Windows. Sans voix japonaise, Progrès dit quoi installer.
 
+**v2.47.0** (30/12/2026), serveur inchangé (version 20).
+- Culture reliée aux objectifs : nouvelle source « tes leçons de culture (retenues) ». Chaque question compte pour ses paliers franchis (six : sue pour de bon) ; une leçon ouverte puis oubliée ne vaut rien. Proposée pour un titre avec « culture », « cultivé » ou « érudit » ; un parent sans étapes suit ses sous-objectifs.
+- Page Culture : l'objectif en tête, avec sa barre (clair : vues, plein : retenues) et la date où tout sera vu à ce rythme ; sinon un bouton « Relier », annulable.
+- L'habitude « Leçon de culture » demande trois questions répondues, plus seulement une leçon ouverte. Le jour se déduit de la date où la question revient (rien de plus au classeur). Refaire une leçon avant l'heure ne fait plus monter ses questions.
+
 **v2.46.0** (30/12/2026), serveur inchangé (version 20).
 - Habitudes : sur « Toute », un bouton supprime d'un coup celles en pause, coches comprises, après confirmation. Annulable, puis trente jours dans la corbeille (une seule écriture pour le lot).
 - « Leçon de culture » dans le titre : cochée seule quand une leçon est ouverte ou que des questions sont revues ce jour-là.

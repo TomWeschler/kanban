@@ -9376,9 +9376,9 @@ const TN={moments:MOMENTS,livres:LIVRES,lectures:LECTURES,revisions:REVISIONS}, 
 let tnLot=null, tnRelu=false;                            // tnLot : pendant qu'on applique ce que le bot a noté, une seule écriture par onglet
 function tnFusion(l){ const g={}, av=[]; l.forEach(([t,x])=>{ const T=TN[t]; if(!T||!x||!x.id)return; const m=g[t]=g[t]||new Map(), id=String(x.id), la=m.get(id)||T.trouver(id); if(!m.has(id))av.push([t,id,la?{...la}:null]);
     m.set(id,Object.fromEntries(T.entete.map(k=>[k,x[k]!=null?String(x[k]):la&&la[k]||'']))); }); return {g,av}; }
-function tnPoser(l){ const {g,av}=tnFusion(l), envoi=Promise.all(Object.entries(g).map(([t,m])=>TN[t].mettre(...m.values()))); tnSuite(l.some(([t])=>t==='livres'||t==='lectures')); if(l.some(([t])=>t==='revisions'))autoHabitudes();
+function tnPoser(l){ const {g,av}=tnFusion(l), envoi=Promise.all(Object.entries(g).map(([t,m])=>TN[t].mettre(...m.values()))); tnSuite(l.some(([t])=>t!=='moments')); if(l.some(([t])=>t==='revisions'))autoHabitudes();
   return {envoi,defaire:async()=>{ const p=av.map(([t,id,a])=>a?TN[t].mettre(a):TN[t].retirer(id)); tnSuite(true); await Promise.all(p); }}; }
-function tnSuite(lu){ renderCurrentPage(); if(lu&&goals.some(g=>(goalSource(g)||{}).t==='livres'))goalSourcesMaj(); }
+function tnSuite(lu){ renderCurrentPage(); if(lu&&goals.some(g=>['livres','culture'].includes((goalSource(g)||{}).t)))goalSourcesMaj(); }
 // Les onglets sont relus : l'avancement et les habitudes peuvent se fier à eux.
 async function tnReluMaj(){ tnRelu=true; if(goalsLoaded)await goalSourcesMaj(); await autoHabitudes(); }
 Object.assign(JV_OPS,{
@@ -9496,6 +9496,21 @@ const cuEcrites=()=>JV_DEM.lignes.filter(x=>x.type==='culture'&&x.reponse).map(x
 const cuTrouver=id=>/^d/.test(id)?cuEcrites().find(l=>l.id===id):(cuD||[]).find(l=>l.id===id);
 const cuOuverte=id=>REVISIONS.lignes.some(x=>x.genre==='culture'&&x.source===id&&x.statut!=='passe');
 const cuDuJour=()=>REVISIONS.lignes.some(x=>x.genre==='culture'&&x.date===td()&&x.statut!=='passe');
+// Le jour de la dernière réponse, déduit de la date où la question revient. Une question jamais répondue n'en a pas.
+const cuLe=x=>{ if(!x.prochaine||x.statut==='passe')return ''; const j=jvPlus(x.prochaine,-SR_PALIERS[Math.min(+x.palier||0,SR_PALIERS.length-1)]); return j>=x.date?j:''; };
+// Ce qui est retenu, sur n leçons. Chaque question compte pour ses paliers franchis (six : sue pour de bon) : une leçon ouverte puis oubliée ne vaut rien.
+function cuBilan(rev,n,auj){ const m=new Map(); rev.forEach(x=>{ if(x.genre!=='culture'||!x.source||x.statut==='passe')return; const l=m.get(x.source)||{date:x.date,p:[]}; if(x.date<l.date)l.date=x.date; l.p.push(Math.min(SR_PALIERS.length,+x.palier||0)/SR_PALIERS.length); m.set(x.source,l); });
+  const L=[...m.values()], vues=L.length, sues=L.filter(l=>l.p.every(v=>v===1)).length, pts=L.reduce((t,l)=>t+l.p.reduce((a,v)=>a+v,0)/l.p.length,0), un=L.map(l=>l.date).sort()[0], j=un?Math.min(14,jvEcart(un,auj)+1):0, ry=j?L.filter(l=>l.date>jvPlus(auj,-j)).length/j:0;
+  return {vues,sues,pct:pctEntre(pts,0,n),fin:vues<n&&ry>0?jvPlus(auj,Math.ceil((n-vues)/ry)):''}; }
+const cuTexte=(b,n)=>`${b.vues} leçon${b.vues>1?'s':''} vue${b.vues>1?'s':''} sur ${n}, ${b.sues?`${b.sues} sue${b.sues>1?'s':''} pour de bon`:'aucune encore sue pour de bon'}${b.fin&&b.fin<=plusDays(900)?`. À ce rythme, toutes vues ${jvDateFr(b.fin,td())}`:''}`;
+// L'objectif que ces leçons font avancer ; à défaut, celui qu'elles pourraient faire avancer.
+function cuObjectifHtml(){ if(cuQ)return ''; const g=goals.find(x=>x.status==='active'&&(goalSource(x)||{}).t==='culture'), v=g&&goalSourceLue(g), n=g&&+goalSource(g).n||100, b=v&&cuBilan(REVISIONS.lignes,n,td()), a=!g&&goalABrancher().find(x=>x.s.src.t==='culture'), E=tdEsc;
+  if(v)return `<button class="cu-o" onclick="switchPage('objectifs')" title="Voir mes objectifs"><span><b>🎯 ${E(g.title)}</b><em>${v.pct} %</em></span><span class="co-barre" title="Clair : vues. Plein : retenues."><i class="vu" style="width:${Math.min(100,b.vues/n*100)}%"></i><i style="width:${v.pct}%"></i></span><span>${E(v.txt)}</span></button>`;
+  return a?`<div class="cu-d"><span>🎯 Tes leçons peuvent faire avancer « ${E(a.g.title)} ».</span><button class="clo-b" onclick="cuRelier('${E(a.g.id)}')">Relier</button></div>`:''; }
+async function cuRelier(id){ if(!goalsLoaded&&accessToken)await loadGoals(); const x=goalABrancher().find(y=>y.g.id===id); if(!x)return; const p=goalABrancher().find(y=>y.g.id===x.g.parent_id&&y.s.src.t==='enfants'), l=[x,p].filter(Boolean), av=l.map(y=>({...y.g}));
+  l.forEach(y=>{ y.g.source=JSON.stringify(y.s.src); }); l.forEach(y=>{ const v=goalSourceLue(y.g); if(v)y.g.progress=v.pct; });
+  const ecrire=()=>{ cacheSet('goals',goals); renderCulture(); return sheetBatchUpsert('goals',l.map(y=>goalToRow(y.g))); }; if(!await ecrire())return toast('Pas encore enregistré, ça repartira seul','err');
+  offerUndo(`« ${x.g.title} » avance avec tes leçons${p?`, et « ${p.g.title} » avec ses sous-objectifs`:''}`,async()=>{ l.forEach((y,i)=>Object.assign(y.g,av[i])); await ecrire(); }); }
 function cuLire(id){ cuVue=id; cuQ=null; if(curPage!=='culture')switchPage('culture'); else renderCulture(); document.getElementById('pageculture').scrollTop=0; }
 function cuCommencer(id){ const l=cuTrouver(id); if(!l||!l.questions)return; cuVue=''; if(cuOuverte(id)){ cuQ={l:REVISIONS.lignes.filter(x=>x.source===id&&x.statut!=='passe').map(x=>x.id),i:0,ok:0}; return cuMontrer(); }
   const lg=cuLignes(l,td(),tnId,false); cuQ={l:lg.map(x=>x.id),i:0,ok:0}; tnPoser(lg.map(x=>['revisions',x])); cuMontrer(); }
@@ -9503,7 +9518,7 @@ function cuPasser(id){ const l=cuTrouver(id); if(!l)return; cuVue=''; const p=tn
 function cuReviser(max){ const l=srDues(REVISIONS.lignes,td()).slice(0,max||12).map(x=>x.id); if(!l.length)return; cuQ={l,i:0,ok:0}; cuMontrer(); }
 function cuMontrer(){ renderCulture(); const e=document.querySelector('#cuLecon .cap input,#cuLecon .cu-suite'); if(e)e.focus({preventScroll:true}); }
 function cuRepondre(e){ e.preventDefault(); const i=document.getElementById('cuRep'+cuQ.i), x=REVISIONS.trouver(cuQ.l[cuQ.i]), v=i.value.trim(); if(!x)return cuSuite(); cuQ.vu=!v?'vu':srJuste(v,x.reponse)?'juste':'faux'; cuMontrer(); }
-function cuJuger(ok){ const x=REVISIONS.trouver(cuQ.l[cuQ.i]); cuQ.i++; cuQ.vu=''; if(ok)cuQ.ok++; if(x)tnPoser([['revisions',{id:x.id,...srSuite(x,ok,td()),updated_at:td()}]]); cuMontrer(); }
+function cuJuger(ok){ const x=REVISIONS.trouver(cuQ.l[cuQ.i]); cuQ.i++; cuQ.vu=''; if(ok)cuQ.ok++; if(x&&!(ok&&x.prochaine>td()))tnPoser([['revisions',{id:x.id,...srSuite(x,ok,td())}]]); cuMontrer(); }
 function cuSuite(){ cuQ.i++; cuQ.vu=''; cuMontrer(); }
 function cuQuizHtml(){ const q=cuQ; while(q.i<q.l.length&&!REVISIONS.trouver(q.l[q.i]))q.i++;
   if(q.i>=q.l.length)return `<div class="cu-c"><b class="cu-t">${q.ok} sur ${q.l.length}</b><p class="clo-p">${q.ok<q.l.length?'Celles que tu as manquées reviennent demain.':'Tout juste. Elles reviendront, de plus en plus rarement.'}</p><div class="clo-h"><button class="btn-nav cu-suite" onclick="cuQ=null;renderCulture()">Fini</button></div></div>`;
@@ -9534,9 +9549,9 @@ function cuLivresHtml(){ const V=LIVRES.lignes, c=liEnCours(V), an=td().slice(0,
     ${[['À lire',envie],['Finis',f]].filter(x=>x[1].length).map(([t,l])=>`<details class="co-det"><summary>${t} (${t==='Finis'&&l.some(x=>String(x.fin).slice(0,4)===an)?`${l.filter(x=>String(x.fin).slice(0,4)===an).length} cette année`:l.length})</summary>${l.map(x=>`<div class="fi-r">${ligne(x)}</div>`).join('')}</details>`).join('')}
     ${idees.length?`<details class="co-det"${ideeOuv?' open':''} ontoggle="ideeOuv=this.open"><summary>Ce que j'ai retenu (${idees.length})</summary>${idees.map(x=>`<div class="fi-r cr-r"><span class="fi-m"><b>${E(x.reponse)}</b><span>${E([x.titre,x.statut==='su'?'su pour de bon':'reviendra '+jvDateFr(x.prochaine,td())].filter(Boolean).join(' · '))}</span></span><button class="clo-b" onclick="ideeOter('${E(x.id)}')" title="Effacer" aria-label="Effacer">✕</button></div>`).join('')}</details>`:''}`; }
 // La page se redessine à chaque synchronisation : ce qui s'écrit reste, le curseur aussi.
-function renderCulture(){ const el=document.getElementById('cuPage'); if(!el)return; cuCharger(); if(!el.firstChild)el.innerHTML='<div class="fi-h"><h2>Culture</h2></div><section id="cuLecon"></section><section id="cuLivres"></section><section id="cuProg"></section>';
+function renderCulture(){ const el=document.getElementById('cuPage'); if(!el)return; cuCharger(); if(!el.firstChild)el.innerHTML='<div class="fi-h"><h2>Culture</h2></div><section id="cuBut"></section><section id="cuLecon"></section><section id="cuLivres"></section><section id="cuProg"></section>';
   const v=[...el.querySelectorAll('input[id],textarea[id]')].filter(i=>i.value).map(i=>[i.id,i.value]), a=document.activeElement, f=a&&el.contains(a)&&isTyping(a)?a.id:'', k=f?a.selectionStart:0;
-  document.getElementById('cuLecon').innerHTML=cuLeconHtml(); document.getElementById('cuLivres').innerHTML=cuLivresHtml(); document.getElementById('cuProg').innerHTML=cuProgrammeHtml();
+  document.getElementById('cuBut').innerHTML=cuObjectifHtml(); document.getElementById('cuLecon').innerHTML=cuLeconHtml(); document.getElementById('cuLivres').innerHTML=cuLivresHtml(); document.getElementById('cuProg').innerHTML=cuProgrammeHtml();
   v.forEach(([id,x])=>{ const i=document.getElementById(id); if(i)i.value=x; }); const e=f&&document.getElementById(f); if(e){ e.focus({preventScroll:true}); try{ e.setSelectionRange(k,k); }catch(x){} } }
 
 // Un seul signal, et seulement quand il y a quelque chose à décider.
@@ -9766,6 +9781,7 @@ function goalSourceLue(g){
     const v=parseComptes(+s.an).filter(c=>!FIN_EXCLUS.test(c.name)).reduce((t,c)=>t+c.current-c.initial,0); return {pct:pctEntre(v,0,+s.a),txt:`Mis de côté en ${s.an} : ${eur(v)} sur ${eur(+s.a)}`}; }
   if(s.t==='jlpt'){ const v=jpNivVal(), i=GOAL_JLPT.indexOf(s.k)+1; return v==null||!i?null:{pct:pctEntre(v,0,i),txt:`Test de japonais : ${jpNivTxt(v)}, pour ${s.k}`}; }
   if(s.t==='livres'){ if(!tnRelu&&!LIVRES.lignes.length)return null; const w=liBilan(LIVRES.lignes,LECTURES.lignes,{n:+s.n,an:+s.an},td()); return {pct:pctEntre(w.fait,0,+s.n||1),txt:liTexte(w)}; }
+  if(s.t==='culture'){ if(!tnRelu&&!REVISIONS.lignes.length)return null; const n=+s.n||100, b=cuBilan(REVISIONS.lignes,n,td()); return {pct:b.pct,txt:cuTexte(b,n)}; }
   if(s.t==='enfants'){ if(goalPile.has(g.id))return null; const l=goals.filter(x=>x.parent_id===g.id&&x.id!==g.id); if(!l.length)return null; goalPile.add(g.id);
     try{ return {pct:Math.round(l.reduce((t,x)=>t+(x.status==='done'?100:goalProgress(x)),0)/l.length),txt:`Moyenne de ${l.length>1?`ses ${l.length} sous-objectifs`:'son sous-objectif'}`}; }finally{ goalPile.delete(g.id); } }
   return null;
@@ -9785,6 +9801,7 @@ function gfSource(s){
   if(t==='enfants'){ el.innerHTML='<div class="gl-src">Son avancement est la moyenne de ses sous-objectifs.</div>'; return; }
   if(t==='seances'){ el.innerHTML=num('gfSrcN','Séances par semaine',s.n||3); return; }
   if(t==='livres'){ el.innerHTML=`<div class="tk-qo">${num('gfSrcAn','Année',s.an||td().slice(0,4))}${num('gfSrcN','Livres à finir',s.n||12)}</div>`; return; }
+  if(t==='culture'){ el.innerHTML=num('gfSrcN','Leçons à savoir pour de bon',s.n||100); return; }
   if(t==='epargne'){ el.innerHTML=`<div class="tk-qo">${num('gfSrcAn','Année',s.an||finAnneeCourante())}${num('gfSrcA','Montant à mettre de côté (€)',s.a)}</div>`; return; }
   if(t==='jlpt'){ el.innerHTML=`<div class="field"><label for="gfSrcK">Niveau visé</label><select id="gfSrcK">${GOAL_JLPT.map(n=>`<option${n===s.k?' selected':''}>${n}</option>`).join('')}</select></div>`; return; }
   const l=t==='mesure'?mesActive().map(d=>[d.key,d.label]):t==='habitude'?habits.filter(h=>h.active||String(h.id)===String(s.k)).map(h=>[h.id,h.title]):[['*','Tous les comptes'],...parseComptes().filter(c=>!FIN_EXCLUS.test(c.name)).map(c=>[c.name,c.name])];
@@ -9798,7 +9815,7 @@ function gfSourceDefaut(){ const t=document.getElementById('gfSrc').value, k=(do
 function gfSourceLire(av){ const t=document.getElementById('gfSrc').value; if(!t)return null; const v=id=>nbFr((document.getElementById(id)||{}).value,NaN), k=(document.getElementById('gfSrcK')||{}).value;
   if(t==='habitude'){ const n=v('gfSrcN'); return n>0?{t,k,n,le:av&&av.t==='habitude'&&String(av.k)===String(k)?av.le:td()}:undefined; }
   if(t==='enfants')return {t}; if(t==='jlpt')return {t,k};
-  if(t==='seances'){ const n=v('gfSrcN'); return n>0?{t,n}:undefined; }
+  if(t==='seances'||t==='culture'){ const n=v('gfSrcN'); return n>0?{t,n}:undefined; }
   if(t==='livres'){ const an=v('gfSrcAn'), n=v('gfSrcN'); return an>=2000&&an<2100&&n>0?{t,an,n}:undefined; }
   if(t==='epargne'){ const an=v('gfSrcAn'), m=v('gfSrcA'); return an>=2000&&an<2100&&m>0?{t,an,a:m}:undefined; }
   const de=v('gfSrcDe'), a=v('gfSrcA'); return isNaN(de)||isNaN(a)||de===a?undefined:{t,k,de,a}; }
@@ -9814,6 +9831,7 @@ function goalSuggerer(g){
   if((m=/\b(\d{1,3})\s*livres?\b/.exec(sans))&&+m[1]>0){ const an=+((/\b(20\d\d)\b/.exec(sans)||[])[1]||String(g.target_date||td()).slice(0,4)); return {src:{t:'livres',an,n:+m[1]},txt:`tes livres finis en ${an}`}; }
   if(m=/\bj[lt]+p?t?\s*(n[1-5])\b/.exec(sans))return {src:{t:'jlpt',k:m[1].toUpperCase()},txt:'ton test de japonais'};
   if(!goalCheckpoints(g).length&&goals.some(x=>x.parent_id===g.id))return {src:{t:'enfants'},txt:'ses sous-objectifs'};
+  if(/\b(?:culture|cultivee?|erudite?|erudition)\b/.test(sans))return {src:{t:'culture',n:100},txt:'tes leçons de culture retenues'};
   return null;
 }
 // Des paliers de poids se franchissent dans l'ordre, au rythme choisi : une date
@@ -9859,7 +9877,7 @@ function habPreuve(h,j){
   if(m=/(\d[\d ]{2,})\s*pas\b/.exec(t)){ const v=mesValOn('pas',j); return !!v&&v.value>=+m[1].replace(/ /g,''); }
   if(liProuve(h.title||'',LECTURES.lignes,j))return true;
   if(/\banki\b/.test(t))return JP_ANK.lignes.some(x=>x.date===j&&+x.revues>0);
-  if(/\bculture\b/.test(t))return REVISIONS.lignes.some(x=>x.genre==='culture'&&x.statut!=='passe'&&(x.date===j||x.updated_at===j));   // une leçon ouverte, ou des questions revues
+  if(/\bculture\b/.test(t))return REVISIONS.lignes.filter(x=>x.genre==='culture'&&cuLe(x)===j).length>=3;   // les trois questions d'une leçon, ou trois à revoir
   if(/japonais/.test(t)){ const x=jpJour(j); m=/(\d+)\s*min/.exec(t); return !!x&&+x.minutes>=(m?+m[1]:1); }
   return false;
 }
@@ -27752,7 +27770,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.46.0';
+const APP_VERSION='v2.47.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

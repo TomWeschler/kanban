@@ -91,7 +91,7 @@ il te demande ce qui a pris la place, au plus une fois tous les trois jours :
 dit ce que tu as tenu et ce qui a bougé pendant ce temps : sommeil, pas, humeur, tâches.
 
 **Les habitudes cochées seules.** Si le titre le dit, l'appli coche d'après tes données : « 5 000 pas », « Japonais 20 min », « Anki »,
-« Lecture 10 pages », « Leçon de culture » (une leçon ouverte ou des questions revues, dans Savoir → Culture). Décochée à la main, elle ne revient pas.
+« Lecture 10 pages », « Leçon de culture » (trois questions répondues dans la journée, celles d'une leçon ou celles à revoir, dans Savoir → Culture ou au bot). Décochée à la main, elle ne revient pas.
 Pour enlever d'un coup celles en pause : **Habitudes → Toute → Supprimer les … en pause**, en bas. Elles restent trente jours dans la corbeille.
 
 **Les objectifs.** Quand un délai arrive au bout, il demande une fois quoi en faire : atteint, trois mois de plus, ou en pause.
