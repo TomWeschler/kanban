@@ -15457,7 +15457,7 @@ const jpRuby=t=>tdEsc(t).replace(JP_FURI,'<ruby>$1<rt>$2</rt></ruby>');
 // 食べ物 + たべもの → 食[た]べ物[もの]
 function jpAnnote(mot,lu){ const P=mot.match(/[\u3400-\u9fff々〆ヶ]+|[^\u3400-\u9fff々〆ヶ]+/g)||[], k=x=>/[\u3400-\u9fff]/.test(x), m=new RegExp('^'+P.map(x=>k(x)?'(.+?)':jpHira(x).replace(/[^ぁ-ゖー]/g,'.')).join('')+'$').exec(jpHira(lu)); let i=0; return m?P.map(x=>k(x)?`${x}[${m[++i]}]`:x).join(''):mot; }
 // Dans une phrase en français, chaque morceau de japonais est balisé (avec ses chiffres : 7時) : c'est ce qui l'affiche en grand.
-const jpT=t=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:\[[ぁ-ヿ]+\]|(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${jpRuby(x).replace(/〜(?=[\u3040-\u9fff])/g,'〜\u2060')}</span>`:tdEsc(x)).join('');
+const jpT=t=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:\[[ぁ-ヿ]+\]|(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${jpRuby(x).replace(/〜[\u3040-\u9fff]/g,'<nobr>$&</nobr>')}</span>`:tdEsc(x)).join('');
 // La même chose dans une page déjà mise en forme.
 function jpMarquer(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), l=[]; while(w.nextNode()){ const n=w.currentNode; if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(n.data)&&!n.parentElement.closest('[lang="ja"],textarea,option'))l.push(n); } l.forEach(n=>{ const s=document.createElement('span'); s.innerHTML=jpT(n.data); n.replaceWith(...s.childNodes); }); }
 // Avec ou sans les lectures : un bouton, retenu sur l'appareil.
@@ -27690,7 +27690,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.40.0';
+const APP_VERSION='v2.40.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
