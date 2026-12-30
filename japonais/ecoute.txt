@@ -1,0 +1,360 @@
+#st01|Saluer, remercier, s'excuser|01kiku 02kiku1 03kiku2 04kiku3 05kiku4 10kiku1 11kiku2 12kiku3 13kiku4 18kiku1 19kiku2 20kiku3 21kiku4 22kiku5 23kiku6 24kiku7 25kiku8
+20|Pourquoi la deuxième personne remercie-t-elle ?|On lui laisse la place ou le passage|On lui a rendu son parapluie|On lui a offert un café|On lui a indiqué la gare|どうぞ
+21|Que lui propose-t-on ?|Un bonbon|Un parapluie|Du thé|Un mouchoir|あめ
+23|Que s'est-il passé ?|Quelqu'un a eu mal, l'autre s'excuse|Quelqu'un est en retard|Quelqu'un remercie pour un cadeau|Quelqu'un part travailler|痛い
+18|Que dit cette personne ?|Merci beaucoup|Excusez-moi|Au revoir|Bonne nuit|ありがとうございます
+#st02|Demander un mot, une langue|01kiku1 02kiku2 03kiku3 04kiku_number 07kiku1 08kiku2 09kiku3 10kiku4 15kiku0-1 16kiku0-2 17kiku1 18kiku2 19kiku3 20kiku4
+09|Quelle langue cherche-t-on ?|Le chinois|L'indonésien|L'anglais|Le coréen|中国語
+10|La personne comprend-elle l'indonésien ?|Un peu|Pas du tout|Très bien|C'est sa langue maternelle|少し
+17|De quel objet demande-t-on le nom ?|Un parapluie|Une chaussure|Une clé|Un chapeau|傘
+19|Que demande la personne à la fin ?|De parler plus lentement|D'écrire le mot|De répéter plus fort|De traduire en anglais|ゆっくり言ってください
+#st03|Se présenter|01kiku1 02kiku2 03kiku3 04kiku4 07kaiwa
+01|D'où vient cette personne ?|De Thaïlande|De Birmanie|Du Brésil|De Corée|タイ
+02|D'où vient cette personne ?|De Birmanie|De Thaïlande|Du Brésil|De Chine|ミャンマー
+03|D'où vient cette personne ?|Du Brésil|De Corée|De Birmanie|Du Pérou|ブラジル
+04|D'où vient cette personne ?|De Corée|De Chine|De Thaïlande|Du Vietnam|韓国
+#st04|Présenter sa famille|03kiku1 04kiku2 05kiku3 06kiku4 08kaiwa 18kiku1 19kiku2 20kiku3 21kiku4
+03|Qui le professeur présente-t-il ?|Sa femme|Sa fille|Sa mère|Sa sœur|妻
+04|Avec qui cette femme se promène-t-elle ?|Son mari et son enfant|Ses parents|Son mari et sa mère|Ses deux filles|夫と子ども
+05|Combien de personnes de la famille sont présentées ?|Trois : le père, la mère, le grand frère|Deux : le père et la mère|Trois : le père, la mère, la petite sœur|Quatre|父、母、兄
+06|Qui est présenté ?|Une petite sœur et un petit frère|Un grand frère et une grande sœur|Deux amis|Ses deux enfants|妹と弟
+#st05|Ce qu'on aime manger|01kiku1 02kiku2 03kiku3 04kiku4 11kiku1 12kiku2 13kiku3 14kiku4 20kiku1 21kiku2 22kiku3 23kiku4 32kaiwa
+04|Qu'est-ce que Sasaki n'aime pas ?|La viande|Le poisson|Les légumes|Le riz|肉は好きじゃない
+13|Qu'est-ce qui passe moins bien ?|La prune salée|Le nattô|Le riz|Le thé|梅干しは、ちょっと
+14|Que pense cette personne des sushis ?|Elle les aime, mais pas le wasabi|Elle ne les aime pas|Elle les aime avec du wasabi|Elle n'en a jamais mangé|わさびは、ちょっと
+23|Que choisit-elle de boire ?|Une bière|Du thé|Du vin|De l'eau|ビール
+#st06|Commander au comptoir|01kiku1 02kiku2 03kiku3 08kaiwa 15kaiwa
+01|Que commande le client ?|Un café chaud|Un café glacé|Un thé chaud|Un hamburger|ホットコーヒー
+02|Combien de hamburgers différents sont commandés ?|Trois|Deux|Un|Quatre|と、と
+02|Le client mange-t-il sur place ?|Non, il emporte|Oui|Il ne sait pas encore|Il se fait livrer|テイクアウト
+03|Quelle boisson accompagne le menu ?|Du thé oolong|Un cola|Un café|De l'eau|ウーロン茶
+#st07|Visiter un logement|03kiku 07kiku1 08kiku2 15kiku1 16kiku2 17kiku3 18kiku4 22kiku1 23kiku2 24kiku3
+03|Que faut-il faire dans l'entrée ?|Enlever ses chaussures|Fermer la porte|Signer un papier|Laisser ses clés|くつを脱いで
+24|Où habite Maeda ?|Dans une maison|Dans un appartement|Dans un foyer|À l'hôtel|一戸建て
+24|Comment est son logement ?|Petit et très ancien|Grand et neuf|Grand mais ancien|Petit mais neuf|古い
+24|Qu'y a-t-il près de chez lui ?|Un temple|Une gare|Une école|Un parc|お寺
+#st08|Où est-ce ?|03kiku1 04kiku2 05kiku3 06kiku4 08kiku1 09kiku2 10kiku3 11kiku4 17kiku1 18kiku2 19kiku3 20kiku4 21kiku5
+09|Où est Nagai ?|En salle de réunion|À l'entrepôt|Au bureau|Sorti déjeuner|会議室
+10|Où se trouve sans doute Tsuji ?|À l'entrepôt|En salle de réunion|Dans la cour|Aux toilettes|倉庫
+19|Où est l'objet cherché ?|À côté de la photocopieuse|Sur la table|Dans l'armoire|Derrière la porte|コピー機の横
+20|Où sont les ciseaux ?|Sur le bureau|Dans le tiroir|Sous la chaise|Près de la fenêtre|机の上
+#st09|Sa journée, ses horaires|03kiku1 04kiku2 05kiku3 09kiku 13kiku1 14kiku2 15kiku3
+03|À quelle heure Paulo se lève-t-il ?|5 heures|6 heures|7 heures|10 heures et demie|5時に起きます
+03|Que fait-il tous les matins ?|Il court|Il cuisine|Il lit|Il étudie|ジョギング
+09|Combien de temps dure la pause de midi ?|Une heure|Une demi-heure|Deux heures|Trois quarts d'heure|12時から1時まで
+15|Quel jour ne convient pas à Nia ?|Dimanche|Samedi|Vendredi|Lundi|日曜日はだめ
+#st10|Demander, emprunter|01kiku1 02kiku2 03kiku3 04kiku4 05kiku5 06kiku6 07kiku7 08kiku8 09kiku9 11kiku1 12kiku2 13kiku3 14kiku4 23kiku1 24kiku2 25kiku3 26kiku4
+09|Que faut-il apporter ?|Le projecteur et la télécommande|Les chaises|L'ordinateur et le micro|Le café|プロジェクタとリモコン
+13|Combien de chaises faut-il installer ?|Huit|Sept|Six|Quatre|8つ
+14|À quelle heure est attendu Lin ?|14 h 30|14 h|16 h 30|12 h 30|午後2時半
+26|Qu'emprunte cette personne ?|Un chargeur|Un téléphone|Un stylo|Une agrafeuse|充電器
+#st11|Ses jours de repos|01kiku1 02kiku2 03kiku3 04kiku4 05kiku5 06kiku6_ 10kaiwa 17kiku1 18kiku2 19kiku3 20kiku4
+17|Que fait toujours Miguel ses jours de repos ?|Le ménage et la lessive|La cuisine|Du sport|Il dort|掃除と洗濯
+18|Que fait le plus souvent Nomin chez elle ?|Elle regarde des films|Elle regarde la télé|Elle cuisine|Elle joue|たいてい、映画
+19|Avec qui Morita joue-t-elle au tennis ?|Son mari|Ses amis|Ses collègues|Son fils|夫と公園で
+20|Nishikawa fait-il du sport ?|Jamais|Parfois|Chaque semaine|Tous les jours|ぜんぜんしない
+#st12|Inviter quelqu'un|05kiku1 06kiku2 07kiku3 08kiku4 09kiku5 14kiku1 15kiku2 16kiku3 17kiku4
+07|Où a lieu la fête du 8 ?|Dans la salle de l'entreprise|Au parc|Au restaurant|Chez Maya|会社のホール
+14|Quand part-on en randonnée ?|Samedi|Dimanche|Demain|Vendredi|今度の土曜日
+15|Soriya vient-elle au barbecue ?|Non, le mardi ne lui convient pas|Oui, avec plaisir|Oui, mais en retard|Elle n'aime pas la viande|火曜日はちょっと
+16|À quelle heure commence le film ?|19 h 30|19 h|18 h 30|20 h|7時半から
+#st13|Prendre le train, le bus|03kiku1 04kiku2 05kiku3 06kiku4 07kiku5 11kiku1 12kiku2 13kiku3 14kiku4 15kiku5 22kiku1 23kiku2 24kiku3 25kiku4 30kiku1 31kiku2 32kiku3
+07|Pourquoi faut-il attendre le train suivant ?|Celui-ci est un rapide, il ne s'arrête pas là|Il est complet|Il est en panne|Il va dans l'autre sens|快速ですから
+15|Où est Urata ?|À la station d'après Minami-Urata|C'est la prochaine station|On vient de la dépasser|Sur une autre ligne|南浦田の次
+30|Après le bus, que faut-il faire ?|Marcher cinq minutes|Prendre un taxi|Prendre un autre train|Marcher un quart d'heure|歩いて5分ぐらい
+32|Que fait-on à la gare de Sakura ?|On change de ligne|On prend le bus|On sort|On achète un billet|乗り換えます
+#st14|Se retrouver|01kiku1 02kiku2 03kiku3 04kiku4 05kiku5 06kiku6_ 13kiku1 14kiku2 15kiku3 16kiku4 22kiku1 23kiku2 24kiku3 25kiku4 26kiku5 27kiku6
+14|Où attend Piset ?|Dans la supérette|Devant la gare|Au café|Dans la voiture|コンビニの中
+15|Où est Lillian ?|À côté du bureau d'information|Près des toilettes|À l'entrée|Au deuxième étage|インフォメーションの横
+16|Où est Choi ?|En bas de l'escalator|En haut de l'escalator|Dans l'ascenseur|Devant l'escalier|エスカレーターの下
+27|De quoi parlent-ils ?|De grands immeubles|De vieux temples|De montagnes|De magasins|高いビル
+#st15|Trouver un article|03kiku1 04kiku2 05kiku3 06kiku4 07kiku5 08kiku6 12kiku1 13kiku2 14kiku3 15kiku4 24kiku1 25kiku2 26kiku3 27kiku4 28kiku5
+06|Que veut acheter cette personne ?|Une lampe de poche|Des piles|Une ampoule|Une radio|懐中電灯
+07|Où trouve-t-on des boîtes à bento ?|Dans un magasin à 100 yens|Au grand magasin|À la supérette|Sur internet|100円ショップ
+08|Où trouver du lait de coco ?|Dans un grand supermarché|Dans une pharmacie|À la supérette|Au marché|大きいスーパー
+15|Que cherche ce client ?|Une rallonge électrique|Un chargeur|Une lampe|Un câble de télé|延長コード
+#st16|Prix et quantités|07kiku1 08kiku2 09kiku3 10kiku4 11kiku1 12kiku2 13kiku3 14kiku4 18kiku1 19kiku2 20kiku3 21kiku4 22kiku5 29kaiwa
+13|Que décide le client en entendant le prix ?|Il renonce|Il en prend deux|Il demande un rabais|Il paie par carte|じゃあ、いいです
+13|Combien coûte le chat porte-bonheur ?|8 800 yens|8 000 yens|880 yens|18 800 yens|8,800円
+19|Combien de croquettes sont commandées ?|Quatre|Dix|Huit|Deux|コロッケ4つ
+21|Que commande la cliente ?|Deux gâteaux de chaque sorte|Un gâteau de chaque sorte|Deux gâteaux au chocolat|Trois gâteaux au fromage|2個ずつ
+#st17|Raconter son week-end|01kiku1 02kiku2 03kiku3 04kiku4 05kiku5 06kiku6 10kaiwa
+03|Qu'a fait Cao ce week-end ?|Un concert|Un musée|Un film|Un voyage|コンサートに行きました
+04|Qu'a acheté Mai ?|Des vêtements|Des livres|À manger|Des chaussures|服を買いました
+05|Qu'a fait Rudi dimanche ?|Il a dormi jusqu'à midi|Il a bu avec des amis|Il a travaillé|Il a fait du sport|昼まで寝ました
+06|Avec qui Andrea a-t-elle parlé en ligne ?|Sa famille|Un ami|Un collègue|Un professeur|家族と話しました
+#st18|Projets de vacances|01kiku1 02kiku2 03kiku3 04kiku4 10kaiwa 14kaiwa
+01|Pourquoi veut-il aller à Hiroshima ?|Pour voir un ami|Pour travailler|Pour manger|Pour un concert|会いに行きたい
+02|Que veut acheter Tandar ?|Un cuiseur à riz|Un téléphone|Un vélo|Des vêtements|炊飯器
+03|Que fera Chris pendant ses congés ?|Il restera chez lui|Il partira en voyage|Il ira voir ses parents|Il travaillera|どこにも行きません
+04|Qu'aimerait faire Nimali ?|Voyager quelque part|Rester chez elle|Travailler|Visiter sa famille|どこか旅行したい
+#e101|Parler de son travail|01kaiwa1 02kaiwa2 03kaiwa3 06kiku1 07kiku2 08kiku3 09kiku4 18kiku1 19kiku2 20kiku3 21kiku4 22kiku5 23kiku6
+19|Quel est son travail ?|Il cultive des légumes|Il est cuisinier|Il vend des légumes|Il est chauffeur|野菜を作っています
+19|Que dit-il de son travail ?|C'est fatigant, mais les gens sont gentils|C'est facile et bien payé|C'est ennuyeux|C'est dangereux|疲れます。でも、親切
+20|Dans quel domaine travaille-t-elle ?|L'aide aux personnes âgées|La restauration|L'informatique|L'enseignement|介護
+23|Qu'étudie cette personne ?|La programmation|Le japonais|La cuisine|Le commerce|プログラミング
+#e102|Ses goûts, ses loisirs|03kiku1 04kiku2 05kiku3 06kiku4 07kiku5 08kiku6 09kiku7 13kaiwa
+04|Quels sont ses deux loisirs ?|La musique et les jeux|La lecture et les jeux|La musique et le sport|Le cinéma et la cuisine|音楽、ゲーム
+08|Que préfère-t-il au tennis ?|Jouer et regarder, les deux|Seulement regarder|Seulement jouer|Ni l'un ni l'autre|するのも見るのも
+09|Qu'aime faire cette personne ?|Dormir et ne rien faire chez elle|Sortir le soir|Marcher en montagne|Cuisiner|寝ること
+09|Répond-elle avec beaucoup d'idées ?|Non, rien de particulier|Oui, trois loisirs|Oui, elle hésite|Non, elle n'a pas le temps|特にない
+#e103|Les saisons|03kiku 05kiku1 06kiku2 07kiku3 08kiku4 12kaiwa
+03|Qu'est-ce qui caractérise la saison des pluies ?|C'est humide|C'est sec|Il fait froid|Il y a du vent|じめじめ
+03|Qu'admire-t-on en automne ?|Les érables|Les cerisiers|La neige|Les cigales|もみじ
+07|Quel froid fait-il dans son pays en hiver ?|Moins quarante|Moins quatre|Moins quatorze|Moins vingt|マイナス40度
+08|Comment est l'hiver dans son pays ?|Très long|Très court|Doux|Pluvieux|冬がとても長い
+#e104|Parler du temps|03kiku1 04kiku2 05kiku3 06kiku4 11kiku
+03|De quoi se réjouissent-ils ?|Il fait plus chaud|Il a neigé|Il fait plus frais|La pluie s'est arrêtée|暖かくなりました
+06|Quel temps faisait-il hier ?|Forte pluie et vent|Grand soleil|De la neige|Du brouillard|すごい雨、風も
+11|Quand la pluie s'arrêtera-t-elle ?|Dans la nuit|Demain soir|Demain midi|Dans une heure|夜中にはやんで
+11|Quel conseil donne la météo pour demain ?|S'habiller chaudement|Prendre un parapluie|Rester chez soi|Boire beaucoup|暖かい服装で
+#e105|Conseiller un lieu|03kiku1 04kiku2 05kiku3 06kiku4 10kiku1 11kiku2 12kiku3 13kiku4
+11|Quel est le défaut du centre commercial ?|Beaucoup de monde le dimanche|Il est loin|Il est cher|Il ferme tôt|日曜日は人が多い
+12|Comment va-t-on au parc Tachibana ?|À vélo, en une vingtaine de minutes|À pied, en cinq minutes|En train|En bus, en une heure|自転車で20分
+12|Que dit-on de cet endroit ?|Mal situé, mais beau|Pratique et animé|Petit mais calme|Beau mais cher|不便だけど、きれい
+13|Qu'est-ce que Yûyûkan ?|Un établissement de bains|Un musée|Un cinéma|Un hôtel|お風呂
+#e106|Demander son chemin|05kiku1 06kiku2 07kiku3 08kiku4 12kiku 13kaiwa
+06|À quel feu faut-il tourner à gauche ?|Au deuxième|Au premier|Au troisième|Juste avant le premier|2つ目の信号
+08|Quel musée cherche cette personne ?|Le musée des sciences|Le musée municipal|Le musée d'art|Le musée du train|科学博物館
+08|Où tourner à droite ?|Juste après le pont|Avant le pont|Au premier feu|Devant la banque|橋を渡って、すぐ右
+12|D'où part la personne qui téléphone ?|De la sortie nord de la gare|De la sortie sud|De la banque|De la supérette|北口
+#e107|Rendez-vous et retards|01kiku1 02kiku2 03kiku3 04kiku4 05kaiwa
+01|Où se retrouve-t-on demain ?|Devant la porte de l'entreprise|Devant la gare|À l'accueil|Dans la salle de réunion|会社の門の前
+02|Où faut-il se présenter vendredi ?|À l'accueil|Au bureau du directeur|À la cafétéria|À l'entrepôt|受付
+04|À quelle heure commence l'événement ?|17 h|16 h 30|7 h|17 h 30|17時に始まります
+04|À quelle heure le personnel doit-il venir ?|16 h 30|17 h|17 h 30|16 h|30分前
+#e108|Proposer une sortie|01kiku1 02kiku2 03kiku3 04kiku4 05kiku5 06kiku6 12kaiwa 16kiku1 17kiku2 18kiku3 19kiku4
+02|Qu'est-ce que « Palm Kitchen » ?|Un restaurant asiatique|Un cours de cuisine|Un magasin|Un café japonais|アジアレストラン
+03|Qu'est-ce qui a lieu dimanche au gymnase ?|Un combat de catch|Un match de volley|Un concert|Un tournoi de judo|プロレス
+06|Pourquoi l'invite-t-on à jouer ?|Il manque des joueurs|Il joue très bien|Le terrain est gratuit|C'est son anniversaire|メンバーが足りなくて
+06|Pourquoi refuse-t-il d'abord ?|Il ne connaît rien au base-ball|Il est blessé|Il travaille dimanche|Il préfère le foot|ぜんぜんわかりません
+#e109|Apprendre le japonais|01kiku1 02kiku2 03kiku3 04kiku4 09kiku1 10kiku2 11kiku3 12kiku4 19kiku1 20kiku2 21kiku3 22kiku4
+11|Pourquoi trouve-t-elle la grammaire facile ?|Elle ressemble au mongol|Elle a un bon professeur|Elle l'étudie depuis longtemps|Elle est très logique|モンゴル語と似ています
+11|Qu'est-ce qui est difficile pour elle ?|Parler|Lire|Écrire|La grammaire|話すのが大変
+12|Qu'est-ce qui lui pose problème ?|La prononciation|Les kanji|La grammaire|L'écoute|発音が苦手
+19|Que demande cette personne ?|La lecture d'un kanji|Le sens d'un mot|Un stylo|Son chemin|読み方
+#e110|S'inscrire à un cours|01kiku1 02kiku2 03kiku3 04kiku4 06kaiwa 09kaiwa
+01|Quel cours de japonais choisit-il ?|Celui du mercredi soir|Celui du samedi matin|Les deux|Aucun|夜のクラス
+03|Pourquoi prendre le cours du jeudi ?|Celui du vendredi est complet|C'est moins cher|C'est plus tôt|Le professeur est meilleur|もういっぱい
+03|Combien coûte une séance ?|800 yens|8 000 yens|500 yens|1 800 yens|1回800円
+04|Faut-il apporter son matériel de calligraphie ?|Non, tout est fourni|Oui, un pinceau|Oui, du papier|Il faut le louer|全部こちらで用意
+#e111|Préparer un barbecue|03kiku1 04kiku2 05kiku3 06kiku4 10kaiwa 17kiku1 18kiku2 19kiku3 20kiku4
+04|Pourquoi ajoute-t-on du thé ?|Quelqu'un ne boit pas d'alcool|Il fera chaud|Il est moins cher|Il y a des enfants|お酒がだめ
+05|Que préparera Hasegawa ?|Des boulettes de riz|Une salade|Un gâteau|Les boissons|おにぎり
+05|Pourquoi ne pas apporter de verres ?|Il y en a sur place|C'est trop lourd|Quelqu'un en achète|On boira à la bouteille|バーベキュー場にあります
+06|Que propose de faire Noi avec les bananes ?|Les griller|Les mettre en salade|Un gâteau|Les boire en jus|焼いて食べましょう
+#e112|Goûter, partager|03kiku1 04kiku2 05kiku3 06kiku4 10kiku1 11kiku2 12kiku3 13kiku4 18kaiwa
+06|D'où viennent les mandarines ?|Du jardin de la dame|Du supermarché|D'un collègue|D'un voyage|うちの庭
+06|Comment sont-elles finalement ?|Sucrées|Acides|Trop mûres|Sans goût|甘い
+10|Que fait-on goûter ?|Une omelette|Une soupe|Un gâteau|Du poisson|卵焼き
+13|Qu'est-ce que cette personne ne mange pas ?|L'œuf cru|La viande|Les champignons|Le tofu|生の卵
+#e113|Consignes de rangement|01kiku1 02kiku2 03kiku3 04kiku4 07kiku1 08kiku2 09kiku3 10kiku4 17kaiwa 20kiku1 21kiku2 22kiku3
+20|Où faut-il ranger le document ?|Tout en bas, porte de droite|Tout en haut, porte de gauche|Sur le bureau|Dans le tiroir|棚のいちばん下
+21|Combien de tables rondes installer ?|Neuf|Trois|Six|Dix|9個
+21|Quelle table met-on près de l'entrée ?|Une longue table rectangulaire|Une table ronde|Une petite table basse|Aucune|四角い長いテーブル
+22|Que doit préparer Nishimura ?|Les documents|Les tables|Le projecteur|Les chaises|資料の準備
+#e114|Prévenir, remplir un formulaire|01kiku1 02kiku2 03kiku3 04kiku4 08kiku1 09kiku2 10kiku3 11kiku4 14kaiwa1 15kaiwa2 19kiku
+01|Pourquoi Anisa sera-t-elle en retard ?|Elle a oublié son portefeuille|Elle a raté son train|Elle est malade|Elle s'est perdue|財布を忘れました
+01|Que va-t-elle faire ?|Retourner le chercher|Aller à la police|Rentrer se reposer|Appeler sa famille|取りに帰ります
+19|À quoi sert le formulaire ?|À demander un congé|À louer un appartement|À s'inscrire à un cours|À déclarer un vol|休暇届
+19|Qu'écrit-on tout en haut ?|Le nom de son service|Son nom|La date|La raison|所属
+#e115|À la pharmacie|03kiku1 04kiku2 05kiku3 06kiku4 10kaiwa1 11kaiwa2 12kaiwa3 14kiku1 15kiku2 16kiku3 17kiku4
+14|À quoi sert ce médicament ?|À calmer la toux|À faire baisser la fièvre|À calmer la douleur|À dormir|せきを抑える
+14|Que ne faut-il pas faire après l'avoir pris ?|Conduire|Manger|Boire de l'alcool|Travailler|運転しないで
+16|Combien de temps attendre entre deux prises ?|Six heures|Deux heures|Une heure|Douze heures|6時間ぐらい
+17|Avec quoi faut-il prendre l'antidouleur ?|Un médicament qui protège l'estomac|Un grand verre de lait|Un sirop|Rien|胃を守る薬
+#e116|Rester en forme|03kiku1 04kiku2 05kiku3 06kiku4 12kiku1 13kiku2 14kiku3 15kiku4 20kiku
+04|Pourquoi José va-t-il mal ?|Il a trop bu la veille|Il a mal dormi|Il a de la fièvre|Il a trop mangé|飲みすぎました
+04|Selon Sakai, quel est le meilleur remède ?|Dormir|Un médicament|Marcher|Boire du café|寝るのがいちばん
+15|Que fait cette personne pour sa santé ?|Elle va à la salle et marche|Elle nage tous les jours|Elle ne mange plus de viande|Elle se couche tôt|ジム、ウォーキング
+20|D'où vient souvent l'infection dont on parle ?|De coquillages mal cuits|D'eau polluée|De légumes|De viande crue|カキなどの貝
+#e117|Offrir, expliquer un cadeau|01kaiwa 07kiku1 08kiku2 09kiku3 10kiku4 13kiku1 14kiku2 15kiku3 16kiku4
+08|Qu'est-ce que le nam pla ?|Un condiment à base de poisson|Un alcool de riz|Un gâteau|Un thé|魚から作ります
+10|À qui offre-t-on l'alcool ?|À un professeur|À un collègue|À un voisin|À un frère|先生にプレゼント
+10|Pourquoi faut-il y aller doucement ?|C'est fort|C'est cher|C'est vieux|C'est très sucré|ちょっと強い
+16|Qui lui a donné cet objet ?|Son grand frère|Sa mère|Un ami|Sa grand-mère|兄がくれた
+#e118|Féliciter|01kiku1 02kiku2 03kiku3 04kiku4 10kaiwa 13kaiwa
+02|Quelle est l'occasion ?|Un mariage|Une naissance|Un anniversaire|Un départ|ご結婚おめでとう
+02|Comment décrit-elle son compagnon ?|Pas beau, mais très drôle|Beau et riche|Sérieux et timide|Grand et sportif|すごくおもしろい人
+03|Dans ce pays, qui offre le gâteau d'anniversaire ?|Celui dont c'est l'anniversaire|Les amis|La famille|Les collègues|誕生日の人が
+04|Que propose-t-on à la personne qui étudie ?|Un livre de révision|Un cours particulier|Un gâteau|De l'argent|勉強の本
+#e201|Parler de sa ville|01kiku1 02kiku2 03kiku3 04kiku4 05kaiwa 10kiku1 11kiku2 12kiku3 13kiku4
+10|Par quoi l'île de Cebu est-elle connue ?|Le tourisme et la mer|Ses montagnes|Ses usines|Ses temples|海がきれい
+10|Combien de temps dure le vol depuis le Japon ?|Environ cinq heures|Environ trois heures|Environ huit heures|Environ une heure|5時間ぐらい
+12|Que dit-on de Hô-Chi-Minh-Ville ?|Grande, animée, mais pas la capitale|C'est la capitale|C'est petit et calme|C'est au nord du pays|首都ではない
+13|Comment est la ville de Santi ?|Paisible, en altitude, avec des champs de thé|Au bord de la mer|Grande et bruyante|Très chaude|高原、お茶の畑
+#e202|Décrire quelqu'un|03kiku1 04kiku2 05kiku3 06kiku4 11kiku1 12kiku2 13kiku3 14kiku4 18kaiwa
+03|Comment reconnaît-on Katô ?|Il fait des photocopies|Il téléphone|Il porte des lunettes|Il boit un café|コピーをしてる人
+12|Pourquoi Yamamoto est-il si content ?|Il est grand-père|Il a eu une promotion|Il part en vacances|Il se marie|孫が生まれた
+13|Comment est Murata en dehors du travail ?|Gentil, malgré son air sévère|Froid|Timide|Aussi strict qu'au bureau|こわそうだけど、やさしい
+13|Et au travail ?|Exigeant|Distrait|Très drôle|Silencieux|きびしい
+#e203|Dire ce qu'on ne mange pas|03kiku1 04kiku2 05kiku3 06kiku4 07kiku5 14kaiwa 19kaiwa
+04|Pourquoi ne boit-il pas de bière ?|Il est venu à vélo|Il est malade|Il n'aime pas ça|Il travaille ensuite|自転車で来たので
+05|Pourquoi laisse-t-elle les crevettes ?|Elle est allergique|Elle n'a plus faim|Elles sont trop épicées|Sa religion l'interdit|アレルギー
+07|Que faut-il retirer du plat ?|Le porc|Le poulpe|Les œufs|Les oignons|豚肉
+07|Pour quelle raison ?|Religieuse|Une allergie|Un régime|Le goût|宗教上の理由
+#e204|Recommander un restaurant|01kiku1 02kiku2 03kiku3 04kiku4 08kiku1 09kiku2 10kiku3 11kiku4 12kiku5 13kiku6 14kiku7 16kaiwa 26kiku1 27kiku2 28kiku3 29kiku4
+02|Pourquoi recommande-t-on ce café ?|Joli, avec de bons desserts|Pas cher|Ouvert tard|Près de la gare|デザートがすごくおいしい
+03|Où est le restaurant vietnamien ?|Dans la ville voisine|Au coin de la rue|À la gare|Il a fermé|もみじ町
+03|Qui le tient ?|Un couple vietnamien|Un cuisinier japonais|Une famille thaïe|Des étudiants|ベトナム人の夫婦
+04|Quel plat fait la réputation de « Heibei » ?|Le poulet en tempura|Les sushis|Les nouilles|Le poisson grillé|とりの天ぷら
+#e205|Préparer un voyage|03kiku1 04kiku2 05kiku3 06kiku4 08kaiwa 15kiku1 16kiku2 17kiku3 18kiku4
+16|Où Nadia aimerait-elle dormir ?|Dans une auberge japonaise|À l'hôtel|Chez des amis|Sous la tente|旅館に泊まってみたい
+16|Quel conseil lui donne-t-on à la fin ?|Réserver tôt|Partir en hiver|Y aller en voiture|Prendre l'avion|早く計画を立てて
+18|Que peut-on louer sur place ?|Les skis et la tenue|Les gants|Le bonnet|Rien du tout|スキー場で借りられる
+18|Pourquoi acheter les gants avant de partir ?|Ils sont chers à la station|Il n'y en a pas là-bas|On ne peut pas en louer d'assez grands|C'est obligatoire|高いから
+#e206|Trains en retard|01kaiwa 05kiku1 06kiku2 07kiku1 08kiku2 10kiku1 11kiku2 12kiku3 13kiku4
+07|Pourquoi le train a-t-il du retard ?|Une panne de signal|La neige|Un accident|Des travaux|信号故障
+07|De combien est le retard ?|Trente minutes|Treize minutes|Trois heures|Neuf minutes|約30分
+08|Quelle ligne prendre à la place ?|La ligne Saikyô|La ligne Keihin-Tôhoku|La ligne Takasaki|La ligne d'Ueno|埼京線
+08|Que faut-il faire depuis la gare de Kita-Yono ?|Marcher|Prendre un bus|Prendre un taxi|Changer de train|北与野駅から歩けます
+#e207|Avis et vie de quartier|01kiku1 02kiku2 03kiku3 04kiku4 06kiku1 07kiku2 08kiku3 09kiku4 11kaiwa
+01|Que vient faire la compagnie du gaz ?|Une vérification|Une coupure|Une vente|Une réparation urgente|ガス点検
+01|Que doit faire l'habitant ?|Être chez lui lundi entre 14 h et 15 h|Téléphoner à la compagnie|Laisser sa clé au gardien|Payer d'avance|家にいてください
+02|À quoi servent les 500 yens demandés ?|À la fête d'été|Aux ordures|À l'école|Au loyer|お祭りの寄付
+04|Que se passe-t-il s'il pleut ?|Le marché se tient à l'intérieur|Il est annulé|Il est reporté|Il commence plus tard|中のホールで
+#e208|Annonces au public|03kiku1 04kiku2 05kiku3 06kiku4 14kaiwa 20kiku1 21kiku2 22kiku3 23kiku4
+06|Pourquoi n'y a-t-il plus de marché ?|C'est fini pour aujourd'hui|Il pleut|Il est ailleurs|C'est demain seulement|今日は、もう終わりました
+21|Qu'est-ce qui est interdit pendant le concours ?|Filmer|Photographier|Applaudir|Sortir|動画の撮影はご遠慮ください
+21|Que faut-il faire de son téléphone ?|L'éteindre ou le mettre en silencieux|Le déposer à l'entrée|Le garder allumé|Le laisser chez soi|マナーモード
+23|Quand reprend la vente des gâteaux ?|À 13 h|À 11 h|Demain|À 15 h|午後1時
+#e209|Fêtes et coutumes|03kiku1 04kiku2 05kiku3 06kiku4 08kaiwa 15kiku1 16kiku2 17kiku3 18kiku4
+04|Pourquoi mange-t-on ce plat aujourd'hui ?|C'est la fête des filles|C'est un anniversaire|C'est le nouvel an|C'est un mariage|ひな祭り
+04|Que dit-on de cet amazake ?|Il est au riz, sans alcool|Il est très fort|Il est au lait|Il est réservé aux enfants|アルコールは入ってない
+18|Quand commence-t-on à préparer Noël aux Philippines ?|En septembre|En novembre|En décembre|En octobre|9月ごろから
+18|Quel plat est célèbre pour cette fête ?|Le cochon rôti entier|La dinde|Le poisson grillé|Un gâteau de riz|豚の丸焼き
+#e210|Ce qui se fait, ce qui ne se fait pas|01kiku1 02kiku2 03kiku3 04kiku4 08kiku1 09kiku2 10kiku3 11kiku4 15kaiwa
+03|Pourquoi ne pas offrir une plante en pot à un malade ?|Cela évoque un long séjour|C'est trop lourd|Cela sent fort|C'est trop cher|ずっと入院するイメージ
+03|Quel est le meilleur conseil donné ?|Demander à la personne ce qu'elle veut|Offrir un bouquet|Offrir des fruits|Ne rien apporter|本人に聞く
+04|Que fête-t-on chez Shimoji ?|Sa maison neuve|Son mariage|Son anniversaire|Son départ|新築祝い
+04|Comment arrêter de boire pendant l'« otôri » ?|Dire qu'on n'en peut plus|Quitter la pièce|Retourner son verre|C'est impossible|もう飲めません
+#e211|Perdu ou volé|03kaiwa 10kiku1 11kiku2 12kiku3 13kiku4 20kaiwa 22kiku1 23kiku2 24kiku3 25kiku4
+10|Que croit d'abord cette personne ?|On lui a volé son vélo|On lui a volé son sac|Elle a perdu ses clés|Son vélo est cassé|自転車を盗まれました
+10|Que s'est-il sans doute passé ?|Le vélo a été déplacé au parking|Un ami l'a emprunté|Elle l'a laissé chez elle|Il a été vendu|駐輪場に移動された
+12|Où décide-t-on d'aller ?|Au bureau d'information|Au poste de police|À la gare|À la maison|インフォメーション
+25|Que peut-on goûter au rez-de-chaussée ?|Des spécialités de Hokkaidô|Des plats d'Okinawa|Des gâteaux français|Du thé de Kyôto|北海道フェア
+#e212|Bien acheter|03kiku1 04kiku2 05kiku3 06kiku4 10kaiwa
+04|Qu'est-ce qui inquiétait Kimura en achetant en ligne ?|Ne pas pouvoir demander conseil|Le prix|Les frais de port|La taille|お店の人に相談できない
+04|En combien de temps l'achat est-il arrivé ?|Deux jours|Une semaine|Le jour même|Deux semaines|2日しか
+05|Quel service Imai propose-t-il ?|L'emmener en voiture|Lui prêter de l'argent|Lui vendre le sien|Commander pour elle|車、出してもいい
+06|Que conseille-t-on de faire du vieux ventilateur ?|Le vendre en ligne|Le jeter|Le réparer|Le garder|ネットで売ったら
+#e213|Les lieux publics|03kiku 07kiku1 08kiku2 09kiku3 10kiku4 11kaiwa
+03|Quand ce bâtiment a-t-il été construit ?|Il y a deux ans|Il y a vingt ans|L'an dernier|Il y a dix ans|2年前に建てられた
+03|Que peut-on emprunter gratuitement ?|Des livres, des CD, des DVD|Des ordinateurs|Des vélos|Des jeux|DVDもただ
+03|Que montre le musée ?|Des objets d'autrefois|Des tableaux|Des photos de la ville|Des poupées|昔、使われた道具
+08|Combien coûte la salle de repos ?|Rien|Cent yens|Le prix d'une serviette|Elle est réservée aux membres|無料
+#e214|Banque, colis, coiffeur|02kiku1 03kiku2 04kiku3 05kiku4 06kaiwa1 07kaiwa2 13kiku
+03|Quand le colis sera-t-il livré ?|Demain entre 19 h et 21 h|Demain matin|Ce soir|Après-demain|19時から21時
+03|Combien coûte l'envoi ?|1 260 yens|2 160 yens|1 620 yens|260 yens|1,260円
+05|Que fait ce client ?|Il retire de l'argent|Il en dépose|Il paie une facture|Il ouvre un compte|お金をおろす
+05|Veut-il un reçu ?|Non|Oui|Il n'y en a plus|Il le demande après|いらないです
+#e215|Éviter le gaspillage|03kiku1 04kiku2 05kiku3 06kiku4 10kaiwa
+03|Que leur reproche-t-on ?|D'avoir laissé la lumière allumée|D'être en retard|D'avoir laissé la fenêtre ouverte|D'avoir fait du bruit|電気がついたまま
+03|Comment imprimer désormais ?|Recto verso|En couleur|En petit|Jamais|両面コピー
+04|Quand faut-il ouvrir l'eau ?|Seulement pour rincer|Pendant tout le lavage|Avant de laver|Pour vider les canettes|すすぐときだけ
+05|Pourquoi Sue apporte-t-elle sa paille ?|Pour l'environnement|Pour l'hygiène|Pour économiser|C'est un cadeau|環境のため
+#e216|En cas de catastrophe|02kiku1 03kiku2 04kiku3 07kiku1 08kiku2 09kiku3 10kiku4 12kiku1 13kiku2 14kiku12 20kiku1 21kiku2 22kiku3 23kiku4
+13|Quelle bonne nouvelle apprend-on ?|Un supermarché a rouvert|L'eau est revenue|Les trains roulent|L'école reprend|今日からやってる
+22|Où est l'abri ?|À l'école primaire|À la mairie|Au parc|À la gare|小学校
+22|Que faut-il emporter ?|À manger, à boire, une couverture|Seulement ses papiers|De l'argent|Une lampe et une radio|食べ物、飲み物、毛布
+13|Pourquoi y aller tôt ?|Il y a encore peu de produits|Il ferme à midi|Il y a une promotion|La route est longue|売ってるものは少ない
+#e217|Ce qui a changé|01kiku1 02kiku2 03kiku3 04kiku4 09kaiwa
+03|Où Carlos a-t-il rencontré son ami d'Aomori ?|Dans une auberge, en voyage|Au travail|À l'école|En ligne|ゲストハウス
+03|Qu'est-ce qui a changé pour lui ?|Il a maintenant beaucoup d'amis|Il a changé de travail|Il a déménagé|Il s'est marié|友だちができて
+04|Comment Asep a-t-il progressé ?|En regardant des séries|En allant en cours|En lisant des romans|En parlant avec ses voisins|ドラマ
+04|Pourquoi rit-on parfois de lui ?|Il parle comme dans les séries|Il a un accent|Il se trompe de mots|Il parle trop vite|同じ話し方
+#e218|Ses projets|03kiku1 04kiku2 05kiku3 06kiku4 12kiku 13kiku1 14kiku2 15kaiwa
+06|Que fera-t-elle à la fin de son contrat ?|Rentrer un temps aux Philippines|Rester au Japon|Reprendre des études|Prendre sa retraite|一度フィリピンに戻る
+06|Pourquoi veut-elle vivre dans d'autres pays ?|Pour élargir son horizon|Pour gagner plus|Pour sa famille|Pour les langues|世界を広げる
+12|Quel conseil Ravi donne-t-il d'abord ?|Travailler son japonais|Changer d'emploi|Économiser|Voyager|日本語の勉強をがんばる
+12|Que souhaite Ravi pour plus tard ?|Acheter une maison au Japon|Ouvrir un restaurant dans son pays|Rentrer chez lui|Changer de métier|日本で家を買いたい
+#pi01|Le sport et les loisirs|01kiku1 02kiku2 03kiku3 04kiku4 06kiku1 07kiku2 08kiku3 09kiku4
+01|En quoi le futsal diffère-t-il du football ?|Moins de joueurs, terrain plus petit|Plus de joueurs|On joue pieds nus|Il n'y a pas de gardien|少ない人数、コートも小さい
+01|Qui trouve-t-on dans l'équipe de Ton ?|Un tiers d'étrangers|Seulement des collègues|Uniquement des étudiants|Une moitié d'étrangers|3分の1ぐらい
+04|Qu'est-ce que Kaneko aime dans la randonnée ?|On avance à son rythme, sans compétition|C'est bon marché|C'est près de chez soi|On y rencontre du monde|自分のペース
+04|Que propose Kaneko ?|Une montagne proche, le mois prochain|Un voyage à l'étranger|Un cours de sport|Un pique-nique dimanche|近くの山に登る
+#pi02|Séries, musique, jeux|02kaiwa 07kiku1 08kiku2 09kiku3
+09|Que raconte la série préférée d'Amanda ?|Un homme mange seul dans des restaurants|Un cuisinier ouvre son restaurant|Une famille tient une auberge|Deux amis voyagent|1人でレストランに
+09|Qu'est-ce qui rend le héros plaisant ?|Il mange avec un vrai plaisir|Il est très drôle|Il résout des énigmes|Il cuisine bien|おいしそうに
+09|Qu'y a-t-il de varié à chaque épisode ?|Le type de restaurant et la région|Les acteurs|L'époque|La musique|日本のあちこち
+09|De quoi Amanda prévient-elle ses amies ?|Cela donne faim|C'est très long|C'est triste|C'est difficile à comprendre|お腹がすく
+#pi03|Choisir son quartier|01kiku1 02kiku2 03kiku3 04kiku4 07kaiwa
+01|Pourquoi Tsukimidai plaît-il ?|Ses cafés et ses boutiques élégantes|Ses loyers bas|Son calme|Ses grands parcs|おしゃれなカフェ
+01|Quels sont ses défauts ?|Loyers élevés, peu de magasins bon marché|Loin de tout|Bruyant la nuit|Peu de transports|家賃も高そう
+04|Qu'est-ce qui rend Sawaguchi intéressant ?|On y vient du monde entier|Il est au bord de la mer|Il est très neuf|Il est près de l'entreprise|国際的
+04|Pourquoi y trouve-t-on facilement un logement ?|Des agences parlent des langues étrangères|Il y a peu de demandes|L'entreprise s'en charge|Les prix baissent|外国語が話せる不動産屋
+#pi04|Soucis de logement|03kiku1 04kiku2 05kiku3 06kiku4 14kaiwa 17kaiwa 20kiku1 21kiku2 22kiku3
+05|Quel est le problème de Sonumi ?|Un nid de guêpes ou d'abeilles sur le balcon|Une fuite d'eau|Un voisin bruyant|Une fenêtre cassée|ハチの巣
+05|Qui doit s'en occuper ?|Le locataire lui-même|L'agence|Le propriétaire|La mairie|入居者さんにお願い
+21|Quel est l'avantage du foyer ?|Peu cher et près du travail|Une chambre individuelle|De bons repas|Une belle vue|お金がかからない
+21|Qu'est-ce qui gêne Siti ?|Le rythme de sa colocataire|Le bruit de la rue|La saleté|Le trajet|生活リズムが合わない
+#pi05|Plats de région|01kaiwa 06kiku1 07kiku2 08kiku3 09kiku4
+08|Avec quoi donne-t-on du goût au shimotsukare ?|De la lie de saké|De la sauce soja|Du miso|Du curry|酒粕
+08|À l'origine, qu'était ce plat ?|Une façon d'utiliser des restes|Un plat de mariage|Un plat d'été|Un plat de luxe|残り物を混ぜて
+09|Quel goût a le miso-peanut ?|Sucré|Très salé|Piquant|Acide|甘く味つけ
+09|Où en mangeait-il enfant ?|À la cantine aussi|Au restaurant seulement|Chez ses grands-parents|En voyage|給食にも
+#pi06|Ce qu'on mange chaque jour|01kiku1 02kiku2 03kiku3 04kiku4 08kiku1 09kiku2 10kiku3
+08|Pourquoi Edgar ne cuisine-t-il pas ?|Il est trop fatigué après le travail|Il n'a pas de cuisine|Il ne sait pas|C'est plus cher|仕事で疲れちゃって
+08|Que fait-il pour l'équilibre ?|Du jus de légumes le matin|Une salade le soir|Il évite la viande|Il prend des vitamines|野菜ジュース
+09|Pourquoi Lisa prend-elle toujours la viande ?|Elle n'aime pas trop le poisson|C'est moins cher|Il n'y a pas de choix|Elle fait du sport|魚がちょっと苦手
+09|À quoi doit-elle faire attention ?|À ne pas trop manger|À manger assez|À l'heure des repas|Au sel|食べすぎ
+#pi07|Rencontrer des gens|01kiku1 02kiku2 03kiku3 04kiku4 07kaiwa
+03|Que cherche cette personne ?|D'autres parents à qui parler|Une école maternelle|Une nourrice|Un travail|子育て中の知り合い
+03|Pourquoi se rendre sur place ?|Le programme change selon le mois|L'inscription est obligatoire|On ne répond pas au téléphone|C'est gratuit ce mois-ci|月によっても違う
+04|Où se retrouvent les supporters ?|Dans un restaurant d'okonomiyaki|Dans un bar à saké|Au stade|Au parc|お好み焼き屋さん
+04|Comment se faire vite des amis là-bas ?|Venir en maillot rouge|Offrir un verre|Arriver tôt|Connaître tous les joueurs|赤いユニフォーム
+#pi08|Faire connaissance|01kiku1 02kiku2 03kiku3 04kiku4 09kaiwa
+02|Où se passe la scène ?|À un mariage|À une réunion|À un concert|Dans un lycée|新郎と新婦
+02|Comment était Tanaka au lycée ?|Bavard et apprécié|Timide|Studieux|Souvent absent|よくしゃべって
+04|Qu'est-ce qui lance la conversation ?|Un étui de téléphone|Un livre|Un accent|Un badge|スマホケース
+04|D'où vient Lien ?|Du Vietnam|D'Ouzbékistan|De Thaïlande|Des Philippines|ベトナム出身
+#pi09|Son histoire avec le japonais|01kiku1 02kiku2 03kiku3 04kiku4 09kiku1 10kiku2 11kiku3 12kiku4 19kiku1 20kiku2 21kiku3
+19|Pourquoi Claude a-t-il commencé le japonais ?|Pour comprendre les anime sans doublage|Pour son travail|Pour voyager|Pour une amie|日本語でセリフが
+19|Quel métier vise-t-il ?|Créer des personnages|Traducteur|Doubleur|Professeur|キャラクターをデザイン
+21|Pourquoi Ellen n'avait-elle rien appris avant de venir ?|On lui avait dit que l'anglais suffisait|Elle manquait de temps|Les cours étaient chers|Elle est partie trop vite|英語ができればだいじょうぶ
+21|Comment se débrouillait-elle au supermarché ?|En montrant des photos|En parlant anglais|Avec son mari|Avec un dictionnaire|写真を見せたり
+#pi10|Apprendre à sa façon|03kiku1 04kiku2 05kiku3
+03|Dans quel ordre Nicole regarde-t-elle un épisode ?|Sans sous-titres, puis japonais, puis anglais|Anglais, puis japonais, puis sans|Japonais seulement|Anglais, puis sans|最初は字幕をつけないで
+03|Quel progrès a-t-elle constaté ?|Elle comprend mieux ce qu'on lui dit|Elle écrit mieux|Elle lit plus vite|Elle connaît plus de kanji|相手の言っていること
+05|À quoi Shiva utilise-t-il l'IA ?|À corriger ce qu'il écrit|À traduire des films|À parler|À apprendre des kanji|文法や表現を直して
+05|Qu'est-ce que cela a changé ?|Il n'a plus peur d'écrire|Il n'étudie plus|Il parle mieux|Il dort mieux|書くのがこわくなく
+#pi11|Se protéger, aider|01kiku1 02kiku2 03kiku3 04kiku4 06kaiwa
+01|Que prétend le courriel reçu ?|Qu'il faut payer l'électricité|Qu'un colis attend|Qu'il a gagné un prix|Que son compte est fermé|電気料金
+01|Comment vérifier un message douteux ?|En cherchant son objet sur internet|En y répondant|En cliquant sur le lien|En appelant un ami|件名をそのまま検索
+03|Que faire d'un enfant perdu dans un centre commercial ?|Le signaler à un magasin|Chercher ses parents avec lui|Attendre avec lui|Appeler les pompiers|お店の人に言えば
+03|Pourquoi ne pas l'accompagner soi-même ?|On peut être pris pour quelqu'un de louche|C'est interdit par la loi|Il aurait peur|On risque de le perdre|不審な人
+#pi12|Mésaventures|01kiku1 02kiku2 03kiku3 04kiku4 13kaiwa1 20kiku1 21kiku2 22kiku3
+21|Où les habitants du rez-de-chaussée se sont-ils abrités ?|Dans des chambres vides à l'étage|À l'école|Chez des voisins|À la mairie|2階の空き部屋
+21|Qu'a-t-elle décidé d'acheter ?|Un sac d'urgence|Un parapluie|Une radio|Une assurance|防災リュック
+22|Que lui a-t-on volé dans le train ?|Le sac de cadeaux|Son portefeuille|Son ordinateur|Sa valise|お土産の紙袋
+22|Que faisait-il à ce moment-là ?|Il était aux toilettes|Il dormait|Il téléphonait|Il achetait à manger|トイレに行って
+#pi13|Un discours de départ|01kiku1 02kiku2 03kiku3 04kiku4 07kiku1 08kiku2 09kiku3 13kiku1 14kiku2 15kiku3
+15|Depuis combien de temps Hirano travaille-t-il là ?|Quarante-trois ans|Vingt-deux ans|Trente-quatre ans|Quarante ans|43年間
+15|Quelle crise évoque-t-il ?|L'entreprise a failli faire faillite|Un incendie|Un grand séisme|Une grève|倒産するかもしれない
+15|Qui prend sa suite ?|Des collègues venus de l'étranger|Son fils|Des étudiants|Personne|外国から来て
+15|Que fera-t-il à la retraite ?|Du bénévolat dans un cours de japonais|Un tour du monde|Du jardinage|Il ouvrira un commerce|日本語サポート教室
+#pi14|Ses proches|01kiku1 02kiku2 03kiku3 04kiku4 07kiku1 08kiku2 09kiku3 14kiku1 15kiku2-1 16kiku2-2
+07|Quel est le caractère de son amie ?|Sociable et curieuse|Réservée|Autoritaire|Rêveuse|社交的、好奇心が強い
+07|Quel est son petit défaut ?|Elle se lasse vite|Elle est en retard|Elle parle trop|Elle est têtue|飽きっぽい
+08|Qu'est-ce qu'Ellen apprécie chez la personne qui partage sa vie ?|Se sentir en confiance avec elle|Son humour|Sa cuisine|Son argent|安心できる人
+08|Comment se sont-elles rencontrées ?|Par une application|Au travail|À l'université|Dans un café|マッチングアプリ
+#pi15|Récit de voyage|01kiku1 02kiku2 03kiku3 04kaiwa
+02|Avec quoi avance ce train ?|Du charbon|De l'électricité|De l'essence|Du bois|石炭
+02|Qu'achète la voyageuse dans le train ?|Un réveil|Une casquette|Des gâteaux|Un jouet|目覚まし時計
+02|Que mange-t-elle à la gare ?|Des soba|Un curry|Un bento|Des ramen|月見そば
+02|Où se trouve la gare d'arrivée ?|Au milieu d'un lac|Au sommet d'une montagne|Au bord de la mer|Dans une grotte|湖の真ん中
+#pi16|À l'hôtel|03kiku1 04kiku2 05kiku3 10kiku1 11kiku2 12kiku3
+03|Pourquoi veut-elle changer de chambre ?|Sa famille n'a pas l'habitude des futons|La chambre est bruyante|Elle est trop petite|Elle est trop chère|ふとんに慣れていない
+03|Pourquoi pas une chambre à l'occidentale ?|Elles sont toutes prises|Elles sont en travaux|Il n'y en a pas|Elles sont trop petites|満室
+03|Que lui propose-t-on ?|Une chambre avec tatamis et lits|Un autre hôtel|Un remboursement|Des matelas en plus|和洋室
+03|Combien paiera-t-elle en plus au total ?|6 000 yens|2 000 yens|3 000 yens|8 000 yens|3名様で6,000円
+#pi17|Règles au travail|01kiku1 02kiku2 03kiku3 04kiku4 09kaiwa
+03|Que ne faut-il pas dire en décrochant au travail ?|« Moshi moshi »|Le nom de l'entreprise|« Hai »|Son nom|「もしもし」は使わない
+03|Quand reposer le combiné ?|Après que l'autre a raccroché|Tout de suite|Avant l'autre|Après avoir compté jusqu'à dix|相手が電話を切ってから
+04|Pourquoi annoncer le nom du plat ?|Pour ne pas se tromper de plat|Par politesse seulement|Pour l'addition|Pour le cuisinier|違う料理を出さない
+04|Dans quel sens poser un poisson grillé ?|La tête à gauche|La tête à droite|La tête vers le client|Peu importe|頭を左に
+#pi18|Réunions et consignes|01kiku1 02kiku2 03kiku3 04kiku4 06kiku1 07kiku2 08kiku3 10kaiwa
+06|Pourquoi l'accueil risque-t-il d'être chargé ?|Un groupe de 35 personnes arrive|C'est un jour férié|Il manque du personnel|Le système est en panne|35名の団体
+06|Que faut-il vérifier pour le client du soir ?|L'ascenseur et les accès|Le menu|Le parking|Le chauffage|移動経路
+08|Quand l'application doit-elle être livrée ?|Le vendredi 15|Le lundi 5|À la fin du mois|Demain|15日金曜日
+08|Que dit-on de l'application déjà sortie ?|Beaucoup de téléchargements à l'étranger|Elle a des défauts|Elle est retirée|Elle est trop chère|海外でのダウンロード数

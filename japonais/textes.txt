@@ -1,0 +1,641 @@
+w 姉|あね|ma grande sœur|0|姉
+w 大学生|だいがくせい|étudiant (université)||大学生
+w パン屋|パンや|boulangerie||はパン屋 パン屋みどり
+w 台所|だいどころ|cuisine (pièce)|0|台所
+w 旅館|りょかん|auberge japonaise|0|旅館
+w 泊まります|とまります|passer la nuit||泊まりました 泊まろう
+w 熱い|あつい|brûlant, chaud (au toucher)|2|熱かったです 熱く
+w 新しい|あたらしい|nouveau, neuf|4|新しくて
+w テニス||tennis|1|テニス
+w 物|もの|chose, objet|2|物
+w 飲みます|のみます|boire||飲みましょう
+w トマト||tomate|1|トマト
+w 皿|さら|assiette|0|皿
+w カレー||curry|0|カレー
+w 入り口|いりぐち|entrée|0|入り口
+w 大家|おおや|propriétaire (location)|1|大家さん
+w 出します|だします|sortir, rendre, remettre||出さないで 出さなければ 出したら 出す
+w 分ける|わける|partager, diviser|2|分けた 分けなければ 分ける
+w 燃える|もえる|brûler|0|燃える
+w 書く|かく|écrire|1|書かなくて
+w かける||(電話を) passer un appel, accrocher|0|かけました
+w さびしい||seul, triste|3|さびしい
+w 止まる|とまる|s'arrêter|0|止まったら 止まりました
+w 直る|なおる|être réparé|2|でした直る
+w 道具|どうぐ|outil, ustensile|3|道具
+w 動く|うごく|bouger, fonctionner|2|動かなく 動き 動きました
+w 電池|でんち|pile|1|電池
+w なくなる||s'épuiser, disparaître|0|なくなった
+w 笑う|わらう|rire|0|笑いながら五百円 笑った
+w 喜ぶ|よろこぶ|se réjouir|3|喜んで
+w こわい||qui fait peur|2|こわく こわくて
+w 泳げる|およげる|savoir nager|3|泳げませんでした 泳げる
+w 砂|すな|sable|0|砂
+w 船|ふね|bateau|1|船
+w 青い|あおい|bleu|2|青い
+w 見える|みえる|être visible, se voir|2|見えた 見えました
+w 残る|のこる|rester|2|残りました
+w 水泳|すいえい|natation|0|水泳
+w 急ぐ|いそぐ|se dépêcher|2|が急がなくて
+w 続ける|つづける|continuer|0|続けよう 続けられた 続けられました
+w 困る|こまる|être embarrassé|2|困りました
+w 男|おとこ|homme|3|男
+w かさ||parapluie||かさ
+w お礼|おれい|remerciement||お礼
+w 代わり|かわり|à la place|0|代わり古い
+w 一度|いちど|une fois||一度店
+w あわてる||s'affoler, se dépêcher|0|あわてた あわてて あわてないで
+w 揺れる|ゆれる|trembler, se balancer|0|揺れたら
+w 揺れ|ゆれ|secousse|0|揺れ
+w ガス||gaz|1|ガス
+w 開く|あく|s'ouvrir||開いた 開かなく
+w 用意|ようい|préparation|1|用意される 用意して
+w 安心する|あんしんする|être rassuré||安心 安心しやすい
+w ボトル||bouteille|0|ボトル
+w 場所|ばしょ|endroit|0|場所
+w 乗る|のる|monter (dans un transport)|0|乗らざる 乗らない
+w 不思議|ふしぎ|étrange, mystérieux|0|不思議
+w 立つ|たつ|se lever, se tenir debout|1|立ち 立った
+w どう||comment|1|でどう
+w 閉じる|とじる|fermer|2|閉じないで
+w 答える|こたえる|répondre|2|答えました家
+w 読める|よめる|savoir lire|2|読めない 読めなかった
+w 奥さん|おくさん|votre épouse, sa femme||奥さん
+w 閉める|しめる|fermer|2|閉めました
+w 閉まる|しまる|se fermer|2|閉まらなく 閉まりました 閉まりませんでした
+w 厚い|あつい|épais|0|厚い
+w 上着|うわぎ|veste|0|上着
+w 電気|でんき|lumière, électricité|1|と電気
+w 切る|きる|couper|1|切って
+w つける||mettre, attacher|2|つけて
+w 長い|ながい|long|2|長かった
+w 消える|きえる|s'éteindre, disparaître|0|消えないで
+w 置く|おく|poser|0|置いた
+w 使う|つかう|utiliser|0|使うべきだ 使った
+w すぎる||dépasser, trop|2|すぎたらしい
+w かかる||prendre (du temps), coûter|2|かかった かかって かかる
+w 終える|おえる|terminer|0|終えた
+w 工事|こうじ|travaux|1|工事
+w オーブン||four|1|オーブン
+w ピザ||pizza|1|ピザ ピザ屋
+w 思う|おもう|penser|2|思いたがる
+w 女|おんな|femme|3|女
+w におい||odeur|2|におい
+w 開店|かいてん|ouverture d'un magasin|0|開店
+w 会います|あいます|rencontrer, voir (quelqu'un)||会った
+w かむ||mordre|1|かまれました
+w 気|き|esprit, humeur|0|に気
+w 入る|はいる|entrer|1|入られました
+w 忙しい|いそがしい|occupé|4|お忙しい
+w いらっしゃる||être, aller, venir (respect)|4|いらっしゃいました
+w 別|べつ|autre, à part|0|別
+w 待つ|まつ|attendre|1|待たせる
+w びっくりする||être surpris||びっくりさせられました
+w しかる||gronder|2|しかられる
+w 飼う|かう|élever (un animal)|1|飼って
+w おっしゃる||dire (respect)||おっしゃって
+w 図書室|としょしつ|salle de lecture||図書室
+w 午前|ごぜん|le matin (avant midi)|1|午前中
+w お盆|おぼん|Obon, fête des ancêtres en août||お盆
+w 借りる|かりる|emprunter|0|借り 借りられません
+w 守る|まもる|protéger, tenir (parole)|2|守って
+w 話す|はなす|parler|2|話さない 話した 話したら 話せば
+w 忘れる|わすれる|oublier|0|忘れないで
+w ふた||couvercle, bouchon|0|ふた
+w かまう||se soucier de, gêner|2|かまいません かまわない
+w 持ち物|もちもの|affaires, possessions|2|持ち物
+w 減らす|へらす|réduire|0|減らす
+w あきれる||être consterné|0|あきれた
+w 読む|よむ|lire|1|読まない
+w 古本屋|ふるほんや|bouquiniste||古本屋
+w 売れる|うれる|se vendre|0|売れた
+w 夕方|ゆうがた|la fin d'après-midi|0|夕方
+w 捨てる|すてる|jeter|0|捨てられなかった
+w 残す|のこす|laisser|2|残す
+w 片づけ|かたづけ|rangement|0|片づけ
+w 広い|ひろい|vaste|2|広く
+w 探し物|さがしもの|objet que l'on cherche|0|探し物
+w 半年|はんとし|six mois, une demi-année|4|半年 半年間
+w たつ||s'écouler (temps)|1|たった
+w おばさん||dame, tante||おばさん
+w 毎日|まいにち|chaque jour|1|に毎日
+w 指|ゆび|doigt|2|指
+w 指す|さす|indiquer, désigner|1|指す
+w 恥ずかしい|はずかしい|gêné, gênant|4|恥ずかしくて
+w 行く|いく|aller|0|行ったこの
+w 分かります|わかります|comprendre||分からなかった 分からなくて 分かるらしい
+w 祭り|まつり|fête traditionnelle|0|は祭り 祭り
+w 多い|おおい|nombreux|1|多かった 多さ
+w 覚ます|さます|réveiller, ouvrir (les yeux)|2|覚まして
+w 体|からだ|corps, santé|0|と体
+w 働く|はたらく|travailler|0|働いた
+w 終点|しゅうてん|terminus|0|終点
+w 大笑い|おおわらい|éclat de rire|3|大笑いした
+w 昼過ぎ|ひるすぎ|début d'après-midi|0|昼過ぎ
+w 着く|つく|arriver|1|着いた 着いて
+w 寝過ごす|ねすごす|se réveiller trop tard|3|寝過ごした
+w 思い出す|おもいだす|se rappeler|4|思い出した
+w エスカレーター||escalator|4|エスカレーター
+w 左側|ひだりがわ|côté gauche|0|左側
+w 空ける|あける|laisser libre|0|空ける
+w 旅行|りょこう|voyage|0|旅行者
+w 最近|さいきん|récemment|0|最近歩かないで
+w 案内する|あんないする|guider||案内
+w 運べる|はこべる|pouvoir transporter|0|運べる
+w 右手|みぎて|main droite|0|右手
+w 使える|つかえる|pouvoir servir|0|使えない
+w にらむ||lancer un regard noir|2|にらまれた
+w じゃま||gêne, obstacle|0|じゃま
+w 出る|でる|sortir|1|出れば
+w 毎年|まいとし|chaque année|0|毎年
+w 届く|とどく|être livré, arriver|2|届いた
+w 手伝い|てつだい|aide|3|手伝い
+w 来る|くる|venir|1|来
+w 手間|てま|peine, temps passé|2|手間
+w ふく||essuyer|2|ふいて
+w 入れ物|いれもの|récipient|0|入れ物
+w 干す|ほす|faire sécher|1|干す
+w 入れる|いれる|mettre dedans|0|入れなければ
+w 店|みせ|magasin|2|は店
+w 怒る|おこる|se mettre en colère|2|怒らないでそう
+w 売る|うる|vendre|0|売って
+w 合う|あう|aller, convenir|1|合わないらしく
+w 食べる|たべる|manger|2|食べて今年
+w しょっぱい||salé|3|しょっぱい
+w 梅|うめ|prunier|0|梅
+w 健康診断|けんこうしんだん|visite médicale||健康診断
+w 目|め|œil, yeux|1|で目
+w 直前|ちょくぜん|juste avant|0|直前
+w 当然|とうぜん|naturel, évident|0|当然
+w 以降|いこう|à partir de, après|1|以降
+w 画面|がめん|écran|0|画面
+w 片づける|かたづける|ranger|4|片づけた
+w 友人|ゆうじん|ami (soutenu)|0|友人
+w 返事|へんじ|réponse|3|から返事
+w 文字|もじ|lettre, caractère|1|文字
+w やりとり||échange|2|やりとり
+w ずいぶん||beaucoup, pas mal|1|ずいぶん
+w 悩む|なやむ|se tourmenter|2|悩んで
+w 以上|いじょう|au moins, plus de|1|以上
+w 驚く|おどろく|être surpris|3|驚いた
+w 続く|つづく|continuer (tout seul)|0|続いて 続かない
+w 神輿|みこし|sanctuaire que l'on porte lors des fêtes|0|神輿
+w かつぐ||porter sur l'épaule|2|かついで かつぐ
+w 一日中|いちにちじゅう|toute la journée||一日中
+w 足りる|たりる|suffire|0|足りなかった 足りなく
+w 回数|かいすう|nombre de fois|3|回数
+w 雰囲気|ふんいき|ambiance|3|雰囲気
+w 工場|こうじょう|usine|3|工場
+w 上げる|あげる|lever, monter|0|上げた私たち
+w 参加する|さんかする|participer||参加した 参加費
+w 思える|おもえる|sembler|3|思えない
+w 力強い|ちからづよい|puissant|5|力強い
+w かけ声|かけごえ|cri d'encouragement|3|かけ声
+w 長老|ちょうろう|ancien, doyen|0|長老
+w 片道|かたみち|aller simple|0|片道
+w 耐える|たえる|supporter|2|耐えられなく
+w つらい||pénible|0|つらかった
+w 坂道|さかみち|route en pente|2|坂道
+w 楽|らく|facile, confortable|2|楽
+w 上れる|のぼれる|pouvoir monter|0|上れる
+w 得る|える|obtenir||得ない
+w 着替える|きがえる|se changer|3|着替えなければ
+w 遠回り|とおまわり|détour|3|遠回り
+w 川沿い|かわぞい|bord de rivière||川沿い
+w 面|めん|face, aspect|0|面
+w 初め|はじめ|le début|0|初め
+w ヘルメット||casque|1|ヘルメット
+w 駐輪場|ちゅうりんじょう|parking à vélos||駐輪場
+w 払う|はらう|payer|2|払って
+w 助かる|たすかる|être tiré d'affaire|3|の助かりました 助かって
+w 試す|ためす|essayer, tester|2|試して
+w 市立|しりつ|municipal||市立
+w 図書館|としょかん|bibliothèque||に図書館
+w 行事|ぎょうじ|événement, manifestation|0|行事
+w 対象|たいしょう|cible, objet|0|対象
+w 市|し|ville, municipalité|1|市内
+w 小学生|しょうがくせい|écolier||小学生
+w 集まり|あつまり|réunion, rassemblement|3|集まり
+w 選ぶ|えらぶ|choisir|2|選んで
+w 本棚|ほんだな|étagère à livres|1|本棚
+w 寝袋|ねぶくろ|sac de couchage|0|寝袋
+w 敷く|しく|étendre au sol|0|敷いて
+w 過ごす|すごす|passer (du temps)|2|過ごす
+w 職員|しょくいん|membre du personnel|2|職員
+w 朗読|ろうどく|lecture à voix haute|0|朗読
+w 備える|そなえる|se préparer à|3|備えて
+w 始まります|はじまります|commencer||始まった
+w 利用|りよう|utilisation|0|利用する
+w 館長|かんちょう|directeur d'une bibliothèque, d'un musée|1|館長
+w 月|つき|la lune ; mois|2|月
+w 定員|ていいん|nombre de places|0|定員
+w 抽選|ちゅうせん|tirage au sort|0|抽選
+w 今月|こんげつ|ce mois-ci|0|今月
+w 受け付ける|うけつける|accepter, recevoir (une demande)|0|受け付けて
+w 夕食|ゆうしょく|dîner|0|夕食
+w 各自|かくじ|chacun|1|各自
+w 済む|すむ|se terminer, être réglé|1|済ませて
+w ロボット||robot|1|ロボット
+w 低い|ひくい|bas, petit|2|低い
+w 導入する|どうにゅうする|adopter, mettre en place||導入した
+w 人手|ひとで|main-d'œuvre|0|人手
+w 求人|きゅうじん|offre d'emploi|0|求人
+w 冷たい|つめたい|froid (au toucher)|0|から冷たい
+w 感じ|かんじ|impression, sensation|0|感じ
+w 苦情|くじょう|réclamation|0|苦情
+w 人|ひと|personne|0|人たち
+w 取る|とる|prendre|1|取られる
+w 心配する|しんぱいする|s'inquiéter||心配して
+w 始める|はじめる|commencer|0|始めて
+w 予想|よそう|prévision, attente|0|予想
+w 精いっぱい|せいいっぱい|de toutes ses forces, le maximum||精いっぱい
+w 床|ゆか|plancher, sol|0|床
+w 落ちる|おちる|tomber|2|落ちた
+w フォーク||fourchette|1|フォーク
+w 拾う|ひろう|ramasser|0|拾う
+w 任せる|まかせる|confier|3|任せる
+w 実際|じっさい|en réalité|0|実際
+w 増やす|ふやす|augmenter (quelque chose)|2|増やす
+w 店員|てんいん|vendeur|0|店員たち
+w 十年|じゅうねん|dix ans||十年後
+w 控える|ひかえる|avoir devant soi, être à la veille de|2|控えて
+w ひらがな||hiragana|3|ひらがな
+w 才能|さいのう|talent|0|才能
+w 決めます|きめます|décider||決めた
+w 点数|てんすう|note, score|3|点数
+w 受かる|うかる|être reçu|2|受かって
+w 学ぶ|まなぶ|apprendre|0|学び
+w 心|こころ|cœur, esprit|2|心
+w 願う|ねがう|souhaiter|2|願って
+# l-n5-b1
+t 家族[かぞく]の写真[しゃしん]|La photo de famille
+r これ は 私[わたし] の 家族[かぞく] の 写真[しゃしん] です。 ここ は 京都[きょうと] です。|Voici une photo de ma famille. Ici, c'est Kyôto.
+r この 人[ひと] は 父[ちち] です。 父[ちち] は 医者[いしゃ] です。|Cette personne est mon père. Il est médecin.
+r 母[はは] は 医者[いしゃ] じゃないです。 英語[えいご] の 先生[せんせい] です。|Ma mère n'est pas médecin. Elle est professeure d'anglais.
+r これ は 姉[あね] です。 姉[あね] は 大学生[だいがくせい] です。|Voici ma grande sœur. Elle est étudiante.
+r そして、 これ は 私[わたし] の 家[いえ] の 犬[いぬ] です。 名前[なまえ] は「ココ」 です。|Et voici le chien de la maison. Il s'appelle Coco.
+r 私[わたし] は どこ です か。 私[わたし] は ここ です。|Où suis-je ? Je suis ici.
+c お母[かあ]さんは何[なん]の先生[せんせい]ですか。|英語[えいご]の先生[せんせい]|日本語[にほんご]の先生[せんせい]|医者[いしゃ]|大学[だいがく]の先生[せんせい]|母[はは]は英語[えいご]の先生[せんせい]です。
+c お姉[ねえ]さんは学生[がくせい]ですか。|はい、大学生[だいがくせい]です。|いいえ、会社員[かいしゃいん]です。|いいえ、医者[いしゃ]です。|いいえ、先生[せんせい]です。|姉[あね]は大学生[だいがくせい]です。
+c ココは何[なん]ですか。|犬[いぬ]|姉[あね]|友[とも]だち|京都[きょうと]の人[ひと]|これは私[わたし]の家[いえ]の犬[いぬ]です。
+# l-n5-b2
+t パン屋[や]の時間[じかん]|Les horaires de la boulangerie
+r パン屋[や]「みどり」 です。 月曜日[げつようび] から 金曜日[きんようび] まで、 朝[あさ] 七時[しちじ] から 夜[よる] 七時[しちじ] まで です。|Boulangerie « Midori ». Du lundi au vendredi, de sept heures du matin à sept heures du soir.
+r 土曜日[どようび] は 朝[あさ] 八時[はちじ] から 午後[ごご] 三[さん]時[じ] まで です。|Le samedi, de huit heures à quinze heures.
+r 日曜日[にちようび] は 休[やす]み です。 水曜日[すいようび] は 休[やす]み じゃないです。|Fermé le dimanche. Le mercredi n'est pas un jour de fermeture.
+r パン は 百[ひゃく]五十[ごじゅう]円[えん] です。 コーヒー は 二百[にひゃく]円[えん] です。|Le pain est à cent cinquante yens. Le café est à deux cents yens.
+r パン と コーヒー は 三百[さんびゃく]円[えん] です。 お茶[ちゃ] も 二百[にひゃく]円[えん] です。|Pain et café, trois cents yens. Le thé aussi est à deux cents yens.
+r 電話[でんわ] は、 朝[あさ] 九時[くじ] から 五[ご]時[じ] まで です。|Au téléphone, de neuf heures à dix-sept heures.
+c 土曜日[どようび]は何時[なんじ]までですか。|三[さん]時[じ]まで|五[ご]時[じ]まで|七時[しちじ]まで|八時[はちじ]まで|土曜日[どようび]は午後[ごご]三[さん]時[じ]までです。
+c 店[みせ]の休[やす]みは何曜日[なんようび]ですか。|日曜日[にちようび]|水曜日[すいようび]|土曜日[どようび]|月曜日[げつようび]|日曜日[にちようび]は休[やす]みです。
+c お茶[ちゃ]はいくらですか。|二百[にひゃく]円[えん]|百[ひゃく]五十[ごじゅう]円[えん]|三百[さんびゃく]円[えん]|五百[ごひゃく]円[えん]|お茶[ちゃ]も二百[にひゃく]円[えん]です。
+# l-n5-b3
+t 山田[やまだ]さんへのメール|Un message à Yamada
+r 山田[やまだ]さん、 こんにちは。 土曜日[どようび] に 友[とも]だち と 海[うみ] へ 行[い]きます。|Bonjour Yamada. Samedi, je vais à la mer avec un ami.
+r 十時[じゅうじ] に 駅[えき] で 友[とも]だち に 会[あ]います。 電車[でんしゃ] で 行[い]きます。|Je le retrouve à dix heures à la gare. Nous y allons en train.
+r 海[うみ] で 昼[ひる]ご飯[はん] を 食[た]べます。 写真[しゃしん] も 撮[と]ります。|Nous déjeunons à la mer. Je prends aussi des photos.
+r 六[ろく]時[じ] に 帰[かえ]ります。 夜[よる] は 家[いえ] で 映画[えいが] を 見[み]ます。|Je rentre à six heures. Le soir, je regarde un film à la maison.
+r 日曜日[にちようび] は 図書館[としょかん] で 勉強[べんきょう]します。 どこ へ も 行[い]きません。|Dimanche, j'étudie à la bibliothèque. Je ne vais nulle part.
+r 山田[やまだ]さん は、 土曜日[どようび] に 何[なに] を します か。|Et vous, que faites-vous samedi ?
+c 友[とも]だちとどこで会[あ]いますか。|駅[えき]で|海[うみ]で|図書館[としょかん]で|家[いえ]で|十時[じゅうじ]に駅[えき]で会[あ]います。
+c 土曜日[どようび]の夜[よる]、何[なに]をしますか。|映画[えいが]を見[み]ます|海[うみ]へ行[い]きます|勉強[べんきょう]します|写真[しゃしん]を撮[と]ります|夜[よる]は家[いえ]で映画[えいが]を見[み]ます。
+c 日曜日[にちようび]はどこで勉強[べんきょう]しますか。|図書館[としょかん]で|家[いえ]で|学校[がっこう]で|海[うみ]で|日曜日[にちようび]は図書館[としょかん]で勉強[べんきょう]します。
+# l-n5-b4
+t 財布[さいふ]がありません|Mon portefeuille a disparu
+r 今日[きょう] の 朝[あさ]、 財布[さいふ] が ありませんでした。 机[つくえ] の 上[うえ] に も、 かばん の 中[なか] に も ありませんでした。|Ce matin, mon portefeuille n'était pas là. Ni sur le bureau, ni dans mon sac.
+r もう 八時[はちじ] でした。 バス は 八時[はちじ] 十分[じゅうぶん] に 来[き]ます。|Il était déjà huit heures. Le bus arrive à huit heures dix.
+r 台所[だいどころ] へ 行[い]きました。 テーブル の 下[した] に 猫[ねこ] が いました。|Je suis allé dans la cuisine. Le chat était sous la table.
+r 猫[ねこ] の 横[よこ] に、 私[わたし] の 財布[さいふ] が ありました！|Et à côté du chat, il y avait mon portefeuille !
+r すぐ 家[いえ] を 出[で]ました。 バス は まだ 来[き]ませんでした。|Je suis sorti tout de suite. Le bus n'était pas encore arrivé.
+r 会社[かいしゃ] に 九時[くじ] に 着[つ]きました。 よかったです。|Je suis arrivé au bureau à neuf heures. Ouf.
+c 財布[さいふ]はどこにありましたか。|猫[ねこ]の横[よこ]に|机[つくえ]の上[うえ]に|かばんの中[なか]に|バスの中[なか]に|猫[ねこ]の横[よこ]に、私[わたし]の財布[さいふ]がありました。
+c バスはもう来[き]ましたか。|いいえ、まだ来[き]ませんでした。|はい、もう来[き]ました。|はい、八時[はちじ]に来[き]ました。|いいえ、バスはありません。|バスはまだ来[き]ませんでした。
+c 猫[ねこ]はどこにいましたか。|テーブルの下[した]に|机[つくえ]の下[した]に|外[そと]に|かばんの横[よこ]に|テーブルの下[した]に猫[ねこ]がいました。
+# l-n5-b5
+t 旅館[りょかん]の感想[かんそう]|Un avis sur une auberge
+r 先週[せんしゅう]、 この 旅館[りょかん] に 泊[と]まりました。 古[ふる]い 旅館[りょかん] です が、 とても きれい でした。|La semaine dernière, j'ai dormi dans cette auberge. Elle est ancienne, mais très belle.
+r 部屋[へや] は 広[ひろ]くて、 静[しず]か でした。 窓[まど] の 外[そと] に 大[おお]きい 山[やま] が ありました。|La chambre était grande et calme. Par la fenêtre, il y avait une grande montagne.
+r お風呂[ふろ] は 熱[あつ]かったです が、 気持[きも]ち が よかったです。|Le bain était très chaud, mais agréable.
+r 晩[ばん]ご飯[はん] の 魚[さかな] は 新[あたら]しくて、 おいしかったです。 朝[あさ]ご飯[はん] は あまり 多[おお]く なかったです。|Le poisson du dîner était frais et bon. Le petit déjeuner n'était pas très copieux.
+r 旅館[りょかん] の 人[ひと] は いつ も 親切[しんせつ] でした。|Le personnel était toujours gentil.
+r 駅[えき] から 近[ちか]く ない です。 バス で 三十分[さんじゅっぷん] です。 で も、 いい 旅館[りょかん] です。|Ce n'est pas près de la gare : trente minutes de bus. Mais c'est une bonne auberge.
+c 旅館[りょかん]はどんな旅館[りょかん]ですか。|古[ふる]くて、きれいな旅館[りょかん]|新[あたら]しくて、広[ひろ]い旅館[りょかん]|安[やす]くて、小[ちい]さい旅館[りょかん]|新[あたら]しくて、にぎやかな旅館[りょかん]|古[ふる]い旅館[りょかん]ですが、とてもきれいでした。
+c 朝[あさ]ご飯[はん]はどうでしたか。|少[すく]なかったです|多[おお]かったです|おいしくなかったです|高[たか]かったです|朝[あさ]ご飯[はん]はあまり多[おお]くなかったです。
+c この旅館[りょかん]のよくないところは何[なん]ですか。|駅[えき]から遠[とお]いです|部屋[へや]がうるさいです|お風呂[ふろ]が小[ちい]さいです|人[ひと]が親切[しんせつ]じゃないです|駅[えき]から近[ちか]くないです。
+# l-n5-b6
+t テニスをしませんか|Une partie de tennis ?
+r アンナさん、 こんにちは。 何[なに]か スポーツ が 好[す]き です か。|Bonjour Anna. Aimez-vous un sport en particulier ?
+r 私[わたし] は テニス が 好[す]き です。 で も、 あまり 上手[じょうず] じゃないです。 もっと 上手[じょうず] に なりたいです。|Moi, j'aime le tennis. Mais je ne suis pas très bon. J'aimerais progresser.
+r 日曜日[にちようび]、 一緒[いっしょ]に テニス を しません か。 大[おお]きい 公園[こうえん] で します。 だれ も いません。 静[しず]か です。|Dimanche, on fait un tennis ensemble ? Ce sera dans le grand parc. Il n'y a personne. C'est calme.
+r それ から、 何[なに]か 冷[つめ]たい 物[もの] を 飲[の]みましょう。|Ensuite, buvons quelque chose de frais.
+r 私[わたし] は、 午前[ごぜん] が いい です。 午後[ごご] は、 母[はは] と 買[か]い物[もの] を します。|Le matin me va mieux. L'après-midi, je fais des courses avec ma mère.
+r アンナさん は、 いつ が いい です か。 何時[なんじ] が いい です か。|Et vous, quand cela vous va-t-il ? À quelle heure ?
+c この人[ひと]は、テニスが上手[じょうず]ですか。|あまり上手[じょうず]じゃないです|とても上手[じょうず]です|上手[じょうず]ですが、好[す]きじゃないです|分[わ]かりません|あまり上手[じょうず]じゃないです。
+c この人[ひと]は、いつテニスをしたいですか。|日曜日[にちようび]の午前[ごぜん]|日曜日[にちようび]の午後[ごご]|土曜日[どようび]の午前[ごぜん]|いつもしたいです|私[わたし]は、午前[ごぜん]がいいです。
+c 公園[こうえん]はどうですか。|静[しず]かです|にぎやかです|小[ちい]さいです|遠[とお]いです|だれもいません。静[しず]かです。
+# l-n5-b7
+t カレーの夜[よる]|Soirée curry
+r 今晩[こんばん]、 友[とも]だち が 三人[さんにん]、 家[いえ] に 来[き]ます。 私[わたし] は 今[いま]、 スーパー へ 買[か]い物[もの] に 行[い]きます。|Ce soir, trois amis viennent chez moi. Là, je vais faire des courses au supermarché.
+r トマト を 四[よっ]つ、 肉[にく] を 少[すこ]し、 ビール を 六本[ろっぽん] 買[か]います。|J'achète quatre tomates, un peu de viande et six bières.
+r 家[いえ] に 皿[さら] は 三[さん]枚[まい] しか ありません。 だ から、 皿[さら] も 一[いち]枚[まい] 買[か]います。|À la maison, je n'ai que trois assiettes. J'achète donc aussi une assiette.
+r 私[わたし] は 料理[りょうり] を する の が 好[す]き です。 で も、 作[つく]り方[かた] が 分[わ]かる 料理[りょうり] は カレー だけ です。|J'aime faire la cuisine. Mais le seul plat que je sais préparer est le curry.
+r 友[とも]だち は、 果物[くだもの] や ケーキ など を 持[も]って 来[き]ます。|Mes amis apportent des fruits, un gâteau, ce genre de choses.
+r みんな で 食[た]べる ご飯[はん] は、 とても おいしい です。|Un repas pris tous ensemble est vraiment bon.
+c 今晩[こんばん]、家[いえ]で何人[なんにん]ご飯[はん]を食[た]べますか。|四人[よにん]|三人[さんにん]|六人[ろくにん]|一人[ひとり]|友[とも]だちが三人[さんにん]と、私[わたし]です。
+c どうして皿[さら]を買[か]いますか。|三[さん]枚[まい]しかないから|好[す]きだから|安[やす]いから|友[とも]だちが欲[ほ]しいから|家[いえ]に皿[さら]は三[さん]枚[まい]しかありません。
+c 友[とも]だちは何[なに]を持[も]って来[き]ますか。|果物[くだもの]やケーキ|ビール|カレー|皿[さら]|果物[くだもの]やケーキなどを持[も]って来[き]ます。
+# l-n5-b8
+t 図書館[としょかん]で|À la bibliothèque
+r 今[いま]、 町[まち] の 図書館[としょかん] で 本[ほん] を 読[よ]んで います。 隣[となり] で、 学生[がくせい] が 勉強[べんきょう]して います。|En ce moment, je lis à la bibliothèque de la ville. À côté, des étudiants travaillent.
+r 入[い]り口[ぐち] に、 紙[かみ] が 貼[は]って ありました。「ここ で は 静[しず]か に して ください。 電話[でんわ] を かけて は いけません。」|À l'entrée, il y avait une affiche : « Ici, silence s'il vous plaît. Il est interdit de téléphoner. »
+r 「水[みず] や お茶[ちゃ] を 飲[の]んで も いい です。 で も、 食[た]べて は いけません。」|« Vous pouvez boire de l'eau ou du thé. Mais il est interdit de manger. »
+r 本[ほん] を 借[か]りる とき、 まず カード を 作[つく]って ください。 名前[なまえ] と 住所[じゅうしょ] を 書[か]いて、 受付[うけつけ] に 出[だ]して ください。|Pour emprunter un livre, faites d'abord une carte : écrivez nom et adresse, puis remettez-la à l'accueil.
+r 本[ほん] は 二[に]週間[しゅうかん] 借[か]りて も いい です。|On peut emprunter un livre deux semaines.
+r 私[わたし] は 本[ほん] を 三冊[さんさつ] 借[か]りて、 家[いえ] に 帰[かえ]りました。|J'ai emprunté trois livres et je suis rentré.
+c 図書館[としょかん]でしてもいいことは何[なん]ですか。|お茶[ちゃ]を飲[の]むこと|パンを食[た]べること|電話[でんわ]をかけること|大[おお]きい声[こえ]で話[はな]すこと|水[みず]やお茶[ちゃ]を飲[の]んでもいいです。
+c 本[ほん]を借[か]りるとき、まず何[なに]をしますか。|カードを作[つく]ります|お金[かね]を払[はら]います|電話[でんわ]をかけます|本[ほん]を返[かえ]します|まずカードを作[つく]ってください。
+c 本[ほん]はどのくらい借[か]りてもいいですか。|二[に]週間[しゅうかん]|三日[みっか]|三[さん]週間[しゅうかん]|一[いっ]か月[げつ]|本[ほん]は二[に]週間[しゅうかん]借[か]りてもいいです。
+# l-n5-b9
+t ごみの出[だ]し方[ほう]|Comment sortir ses poubelles
+r 新[あたら]しい アパート に 引[ひ]っ越[こ]した 日[ひ]、 大家[おおや]さん から 紙[かみ] を もらいました。|Le jour où j'ai emménagé, le propriétaire m'a remis un papier.
+r 「ごみ は、 出[だ]す 前[まえ] に 分[わ]けなければ なりません。 燃[も]える ごみ は、 月曜日[げつようび] と 木曜日[もくようび] です。」|« Les déchets doivent être triés avant d'être sortis. Les ordures ménagères, c'est lundi et jeudi. »
+r 「夜[よる] は、 ごみ を 出[だ]さないで ください。 朝[あさ]、 八時[はちじ] まで に 出[だ]して ください。」|« Ne sortez pas les poubelles la nuit. Sortez-les le matin, avant huit heures. »
+r 「袋[ふくろ] に 名前[なまえ] を 書[か]かなくて も いい です。 分[わ]からない とき は、 私[わたし] に 聞[き]いて ください。」|« Il n'est pas nécessaire d'écrire son nom sur le sac. En cas de doute, demandez-moi. »
+r 私[わたし] は、 国[くに] で ごみ を 分[わ]けた こと が ありませんでした。 だ から、 少[すこ]し 難[むずか]しい んです。|Dans mon pays, je n'avais jamais trié mes déchets. C'est donc un peu difficile pour moi.
+r 紙[かみ] を 読[よ]ん だ 後[あと] で、 大家[おおや]さん に 電話[でんわ] を かけました。 とても 親切[しんせつ] な 人[ひと] でした。|Après avoir lu le papier, j'ai téléphoné au propriétaire. C'était quelqu'un de très gentil.
+c 燃[も]えるごみは、いつ出[だ]しますか。|月曜日[げつようび]と木曜日[もくようび]の朝[あさ]|月曜日[げつようび]の夜[よる]|毎日[まいにち]|日曜日[にちようび]の朝[あさ]|朝[あさ]、八時[はちじ]までに出[だ]してください。
+c しなくてもいいことは何[なん]ですか。|袋[ふくろ]に名前[なまえ]を書[か]くこと|ごみを分[わ]けること|朝[あさ]出[だ]すこと|紙[かみ]を読[よ]むこと|名前[なまえ]を書[か]かなくてもいいです。
+c この人[ひと]は、どうして難[むずか]しいと言[い]っていますか。|ごみを分[わ]けたことがなかったから|日本語[にほんご]が読[よ]めないから|大家[おおや]さんがこわいから|朝[あさ]早[はや]く起[お]きられないから|ごみを分[わ]けたことがありませんでした。
+# l-n5-b10
+t 大阪[おおさか]へ引[ひ]っ越[こ]す友[とも]だち|Un ami part vivre à Ôsaka
+r 健太[けんた] は、 四月[しがつ] から 大阪[おおさか] の 会社[かいしゃ] で 働[はたら]く つもり だ。 だ から、 三月[さんがつ] に 引[ひ]っ越[こ]し を する。|Kenta compte travailler à partir d'avril dans une entreprise d'Ôsaka. Il déménage donc en mars.
+r 東京[とうきょう] より 大阪[おおさか] の ほう が 家賃[やちん] が 安[やす]い と 言[い]った。 食[た]べ物[もの] も、 大阪[おおさか] が いちばん おいしい と 思[おも]う。|Il dit que les loyers sont moins chers à Ôsaka qu'à Tôkyô. Et pour manger, je pense qu'Ôsaka est la meilleure.
+r で も、 大阪[おおさか] に 友[とも]だち が いない。 最初[さいしょ] は 少[すこ]し さびしい だろう。|Mais il n'a pas d'amis à Ôsaka. Au début, il se sentira sans doute un peu seul.
+r 健太[けんた] は 明[あか]るい から、 すぐ 友[とも]だち が できる と 思[おも]う。|Kenta est quelqu'un de gai, alors je pense qu'il se fera vite des amis.
+r 私[わたし] も、 五月[ごがつ] の 休[やす]み に 大阪[おおさか] へ 遊[あそ]び に 行[い]く つもり だ。|Moi aussi, je compte aller le voir à Ôsaka pendant les congés de mai.
+r 新幹線[しんかんせん] は 飛行機[ひこうき] より 高[たか]い が、 景色[けしき] が きれい だ から、 新幹線[しんかんせん] で 行[い]く。|Le Shinkansen coûte plus cher que l'avion, mais la vue est belle, alors j'irai en train.
+c 健太[けんた]さんは、いつ引[ひ]っ越[こ]しますか。|三月[さんがつ]|四月[しがつ]|五月[ごがつ]|来年[らいねん]|三月[さんがつ]に引[ひ]っ越[こ]しをする。
+c 大阪[おおさか]は東京[とうきょう]より何[なに]がいいと言[い]いましたか。|家賃[やちん]が安[やす]い|会社[かいしゃ]が大[おお]きい|人[ひと]が少[すく]ない|駅[えき]が近[ちか]い|大阪[おおさか]のほうが家賃[やちん]が安[やす]いと言[い]った。
+c この人[ひと]は、どうして新幹線[しんかんせん]で行[い]きますか。|景色[けしき]がきれいだから|安[やす]いから|飛行機[ひこうき]がこわいから|駅[えき]が近[ちか]いから|景色[けしき]がきれいだから、新幹線[しんかんせん]で行[い]く。
+# l-n4-b1
+t 母[はは]がくれた時計[とけい]|La montre de ma mère
+r 私[わたし] が いつ も して いる 時計[とけい] は、 母[はは] に もらった 物[もの] です。 母[はは] が 大学生[だいがくせい] の とき に 買[か]った 時計[とけい] だ と 言[い]って いました。|La montre que je porte toujours me vient de ma mère. Elle m'a dit l'avoir achetée quand elle était étudiante.
+r 先週[せんしゅう]、 その 時計[とけい] が 止[と]まりました。 駅[えき] の 近[ちか]く に ある「時[じ] の 家[いえ]」 と いう 店[みせ] に 持[も]って 行[い]きました。|La semaine dernière, cette montre s'est arrêtée. Je l'ai apportée dans un magasin près de la gare, « La maison du temps ».
+r 店[みせ] の 人[ひと] は、 七十[ななじゅう]歳[さい] ぐらい の おじいさん でした。「直[なお]る か どう か、 見[み]て みない と 分[わ]かりません」 と 言[い]いました。|Le vendeur était un vieux monsieur d'environ soixante-dix ans. Il a dit : « Je ne saurai si elle est réparable qu'en l'examinant. »
+r おじいさん が 小[ちい]さい 道具[どうぐ] で 時計[とけい] を 開[あ]ける の を、 私[わたし] は ずっと 見[み]て いました。|Je l'ai regardé tout du long ouvrir la montre avec de petits outils.
+r 五分[ごふん]後[ご]、 時計[とけい] は また 動[うご]きました。 電池[でんち] が なくなった だけ だった そう です。|Cinq minutes plus tard, la montre marchait de nouveau. C'était seulement la pile, paraît-il.
+r お金[かね] を 払[はら]う の を 忘[わす]れて 帰[かえ]ろう と した 私[わたし] に、 おじいさん は 笑[わら]いながら「五百[ごひゃく]円[えん] です」 と 言[い]いました。|J'allais partir en oubliant de payer, et le vieux monsieur m'a dit en riant : « Cinq cents yens. »
+r 母[はは] に 電話[でんわ] で この 話[はなし] を する と、「いい 店[みせ] を 見[み]つけた ね」 と 喜[よろこ]んで いました。|Quand j'ai raconté cela à ma mère au téléphone, elle s'est réjouie : « Tu as trouvé une bonne boutique. »
+c この時計[とけい]は、だれが買[か]いましたか。|お母[かあ]さん|この人[ひと]|おじいさん|お父[とう]さん|母[はは]が大学生[だいがくせい]のときに買[か]った時計[とけい]です。
+c 時計[とけい]はどうして止[と]まりましたか。|電池[でんち]がなくなったから|古[ふる]すぎたから|水[みず]に入[い]れたから|落[お]としたから|電池[でんち]がなくなっただけだったそうです。
+c この人[ひと]は、何[なに]をするのを忘[わす]れましたか。|お金[かね]を払[はら]うこと|時計[とけい]を持[も]って帰[かえ]ること|電話[でんわ]をかけること|名前[なまえ]を書[か]くこと|お金[かね]を払[はら]うのを忘[わす]れて帰[かえ]ろうとしました。
+# l-n4-b2
+t 泳[およ]げるようになりたい|Apprendre à nager
+r 私[わたし] は 子[こ]どものころ から 水[みず] が こわくて、 泳[およ]げませんでした。 海[うみ] へ 行[い]って も、 いつ も 砂[すな] の 上[うえ] で 本[ほん] を 読[よ]んで いました。|Depuis l'enfance, j'avais peur de l'eau et je ne savais pas nager. Même à la mer, je lisais toujours sur le sable.
+r 去年[きょねん] の 夏[なつ]、 友[とも]だち と 沖縄[おきなわ] に 行[い]きました。 船[ふね] の 上[うえ] から、 青[あお]い 海[うみ] の 中[なか] の 魚[さかな] が 見[み]えました。|L'été dernier, je suis allé à Okinawa avec des amis. Du bateau, on voyait les poissons dans la mer bleue.
+r 友[とも]だち は みんな 海[うみ] に 入[はい]って、 楽[たの]し そう な 声[こえ] が 聞[き]こえました。 私[わたし] だけ、 船[ふね] に 残[のこ]りました。|Mes amis sont tous entrés dans l'eau, et j'entendais leurs voix joyeuses. Moi seul suis resté sur le bateau.
+r それ で、 東京[とうきょう] に 帰[かえ]って から、 水泳[すいえい] を 習[なら]う こと に しました。 毎週[まいしゅう] 火曜日[かようび] の 夜[よる]、 近[ちか]く の プール に 通[かよ]って います。|Alors, de retour à Tôkyô, j'ai décidé d'apprendre à nager. Chaque mardi soir, je vais à la piscine du quartier.
+r 最初[さいしょ] は、 顔[かお] を 水[みず] に 入[い]れる こと も できませんでした。 で も、 先生[せんせい] が「急[いそ]がなくて も いい です よ」 と 言[い]った の で、 続[つづ]けられました。|Au début, je n'arrivais même pas à mettre le visage dans l'eau. Mais la professeure a dit : « Inutile de se presser », et j'ai pu continuer.
+r 今[いま] は、 二十[にじゅう]五[ご]メートル 泳[およ]げる よう に なりました。 もう 水[みず] が こわく なく なりました。|Maintenant, j'arrive à nager vingt-cinq mètres. Je n'ai plus peur de l'eau.
+r 今年[ことし] の 夏[なつ] は、 友[とも]だち と 一緒[いっしょ]に 魚[さかな] を 見[み]よう と 思[おも]って います。|Cet été, je pense aller voir les poissons avec mes amis.
+c この人[ひと]は、去年[きょねん]の夏[なつ]、どうして船[ふね]に残[のこ]りましたか。|泳[およ]げなかったから|本[ほん]を読[よ]みたかったから|魚[さかな]が嫌[きら]いだったから|気分[きぶん]が悪[わる]かったから|水[みず]がこわくて、泳[およ]げませんでした。
+c 水泳[すいえい]を習[なら]うことにしたのは、いつですか。|沖縄[おきなわ]から帰[かえ]ってから|沖縄[おきなわ]に行[い]く前[まえ]に|子[こ]どものころ|今年[ことし]の夏[なつ]|東京[とうきょう]に帰[かえ]ってから、水泳[すいえい]を習[なら]うことにしました。
+c 今年[ことし]の夏[なつ]、何[なに]をしようと思[おも]っていますか。|友[とも]だちと魚[さかな]を見[み]る|プールで働[はたら]く|一人[ひとり]で沖縄[おきなわ]へ行[い]く|水泳[すいえい]の先生[せんせい]になる|友[とも]だちと一緒[いっしょ]に魚[さかな]を見[み]ようと思[おも]っています。
+# l-n4-b3
+t 自転車[じてんしゃ]を直[なお]してくれた人[ひと]|Celui qui a réparé mon vélo
+r 会社[かいしゃ] に 行[い]く 途中[とちゅう] で、 自転車[じてんしゃ] が 急[きゅう]に 動[うご]かなく なりました。 雨[あめ] も 降[ふ]って いて、 とても 困[こま]りました。|En allant au bureau, mon vélo s'est bloqué d'un coup. Il pleuvait en plus, j'étais bien embêté.
+r する と、 知[し]らない 男[おとこ] の 人[ひと] が「見[み]て あげましょう か」 と 声[こえ] を かけて くれました。|C'est alors qu'un inconnu m'a abordé : « Voulez-vous que je regarde ? »
+r その 人[ひと] は、 かばん から 道具[どうぐ] を 出[だ]して、 十分[じゅっぷん] ぐらい で 直[なお]して くれました。 私[わたし] は かさ を 持[も]って あげました。|Il a sorti des outils de son sac et l'a réparé en une dizaine de minutes. Moi, je lui tenais un parapluie.
+r お礼[れい] を したい の で 名前[なまえ] を 教[おし]えて もらえません か と 聞[き]きました が、「いい です よ」 と 言[い]って、 教[おし]えて くれませんでした。|Je lui ai demandé son nom pour le remercier, mais il a répondu « ce n'est rien » et ne me l'a pas donné.
+r その 代[か]わり、「古[ふる]い 自転車[じてんしゃ] だ から、 一度[いちど] 店[みせ] で 見[み]て もらった ほう が いい です よ」 と 言[い]われました。|En revanche, il m'a dit : « C'est un vieux vélo, vous feriez mieux de le faire voir dans un magasin. »
+r 会社[かいしゃ] で この 話[はなし] を する と、 みんな が「いい 人[ひと] だ ね」 と 言[い]いました。|Quand j'ai raconté cela au bureau, tout le monde a dit : « Quelle bonne personne. »
+r 私[わたし] も 今度[こんど]、 困[こま]って いる 人[ひと] が いたら、 手伝[てつだ]って あげたい と 思[おも]います。|Moi aussi, la prochaine fois que quelqu'un sera embêté, j'aimerais l'aider.
+c だれが自転車[じてんしゃ]を直[なお]しましたか。|知[し]らない男[おとこ]の人[ひと]|この人[ひと]|店[みせ]の人[ひと]|会社[かいしゃ]の人[ひと]|知[し]らない男[おとこ]の人[ひと]が直[なお]してくれました。
+c この人[ひと]は、その間[あいだ]、何[なに]をしましたか。|かさを持[も]っていた|道具[どうぐ]を買[か]いに行[い]った|会社[かいしゃ]に電話[でんわ]した|雨[あめ]を見[み]ていた|私[わたし]はかさを持[も]ってあげました。
+c 男[おとこ]の人[ひと]は、何[なに]をすすめましたか。|店[みせ]で見[み]てもらうこと|新[あたら]しい自転車[じてんしゃ]を買[か]うこと|バスで行[い]くこと|名前[なまえ]を教[おし]えること|一度[いちど] 店[みせ]で見[み]てもらったほうがいいですよ。
+# l-n4-b4
+t 地震[じしん]が来[き]たら|En cas de séisme
+r この アパート に 住[す]む みなさん へ。 日本[にほん] は 地震[じしん] が 多[おお]い 国[くに] です。 地震[じしん] が 来[き]て も、 あわてないで ください。|À tous les habitants de cet immeuble. Le Japon est un pays où les séismes sont fréquents. S'il y en a un, ne vous affolez pas.
+r 部屋[へや] に いる とき に 揺[ゆ]れたら、 まず 机[つくえ] の 下[した] に 入[はい]って ください。 すぐ に 外[そと] に 出[で]る と、 危[あぶ]ない です。|Si cela tremble quand vous êtes chez vous, mettez-vous d'abord sous une table. Sortir aussitôt est dangereux.
+r 揺[ゆ]れ が 止[と]まったら、 ガス を 消[け]して、 ドア を 開[あ]けて ください。 ドア は、 地震[じしん] で 開[あ]かなく なる こと が あります。|Une fois les secousses finies, coupez le gaz et ouvrez la porte. Il arrive qu'un séisme empêche les portes de s'ouvrir.
+r 外[そと] に 出[で]る なら、 階段[かいだん] を 使[つか]って ください。 エレベーター に 乗[の]って は いけません。|Si vous sortez, prenez l'escalier. Ne prenez pas l'ascenseur.
+r 近[ちか]く の 小学校[しょうがっこう] に 行[い]けば、 水[みず] と 食[た]べ物[もの] が あります。 電話[でんわ] が できなくて も、 心配[しんぱい]しないで ください。|À l'école primaire du quartier, vous trouverez de l'eau et de la nourriture. Même si le téléphone ne marche pas, ne vous inquiétez pas.
+r 水[みず] を 三日[みっか] 分[ぶん] 用意[ようい]して おけば、 安心[あんしん] です。 スーパー で 買[か]う なら、 大[おお]きい ボトル が 安[やす]い です。|Prévoir trois jours d'eau d'avance permet d'être tranquille. Si vous l'achetez au supermarché, les grandes bouteilles sont moins chères.
+c 部屋[へや]にいるとき、地震[じしん]が来[き]たら、最初[さいしょ]にどうしますか。|机[つくえ]の下[した]に入[はい]る|外[そと]に出[で]る|ガスを消[け]す|ドアを開[あ]ける|まず机[つくえ]の下[した]に入[はい]ってください。
+c どうしてドアを開[あ]けますか。|開[あ]かなくなるかもしれないから|暑[あつ]くなるから|人[ひと]が来[く]るから|ガスのにおいがするから|地震[じしん]で開[あ]かなくなることがあります。
+c 小学校[しょうがっこう]に行[い]くと、何[なに]がありますか。|水[みず]と食[た]べ物[もの]|電話[でんわ]|ガス|大[おお]きい机[つくえ]|近[ちか]くの小学校[しょうがっこう]に行[い]けば、水[みず]と食[た]べ物[もの]があります。
+# l-n4-b5
+t 駅[えき]で本[ほん]を読[よ]む人[ひと]|Le lecteur du quai
+r 毎朝[まいあさ]、 駅[えき] の 同[おな]じ 場所[ばしょ] で 本[ほん] を 読[よ]んで いる 人[ひと] が います。 雨[あめ] の 日[ひ] も、 寒[さむ]い 日[ひ] も、 立[た]ったまま 静[しず]か に 読[よ]んで います。|Chaque matin, au même endroit de la gare, quelqu'un lit. Les jours de pluie, les jours de froid, il lit debout, en silence.
+r 電車[でんしゃ] が 来[き]て も 乗[の]らない の で、 不思議[ふしぎ] だ と 思[おも]って いました。|Comme il ne montait pas quand le train arrivait, je trouvais cela étrange.
+r ある 日[ひ]、 隣[となり] に 立[た]った の で、「どう して 電車[でんしゃ] に 乗[の]らない んです か」 と 聞[き]いて みました。|Un jour, comme j'étais à côté de lui, j'ai essayé de lui demander : « Pourquoi ne prenez-vous pas le train ? »
+r その 人[ひと] は、 本[ほん] を 閉[と]じないで 答[こた]えました。「家[いえ] に は 小[ちい]さい 子[こ]ども が いる し、 会社[かいしゃ] は 忙[いそが]しい し、 ここ で しか 読[よ]めない んです」。|Il a répondu sans fermer son livre : « À la maison il y a de jeunes enfants, au bureau c'est la course, je ne peux lire qu'ici. »
+r 毎日[まいにち]、 三十分[さんじゅっぷん] 読[よ]む ため に、 早[はや]く 家[いえ] を 出[で]る そう です。 もう 五十[ごじゅっ]冊[さつ] も 読[よ]ん だ の に、 奥[おく]さん は 知[し]らない と 笑[わら]いました。|Il part tôt chaque jour pour lire trente minutes. Il a déjà lu cinquante livres, et sa femme n'en sait rien, m'a-t-il dit en riant.
+r それ から、 私[わたし] も 忘[わす]れないように、 かばん に 本[ほん] を 一冊[いっさつ] 入[い]れる よう に して います。|Depuis, pour ne pas oublier, je veille à mettre un livre dans mon sac.
+r コーヒー を 飲[の]みながら 駅[えき] で 読[よ]む 十分[じゅっぷん] は、 とても 静[しず]か な 時間[じかん] です。|Ces dix minutes à lire à la gare en buvant un café sont un moment très calme.
+c この人[ひと]は、どうして電車[でんしゃ]に乗[の]りませんか。|本[ほん]を読[よ]むために早[はや]く来[き]ているから|会社[かいしゃ]が休[やす]みだから|電車[でんしゃ]がこわいから|友[とも]だちを待[ま]っているから|三十分[さんじゅっぷん]読[よ]むために、早[はや]く家[いえ]を出[で]るそうです。
+c 奥[おく]さんは何[なに]を知[し]りませんか。|夫[おっと]が駅[えき]で本[ほん]を読[よ]んでいること|夫[おっと]の会社[かいしゃ]の場所[ばしょ]|子[こ]どもの学校[がっこう]|電車[でんしゃ]の時間[じかん]|もう五十[ごじゅっ]冊[さつ]も読[よ]んだのに、奥[おく]さんは知[し]らないと笑[わら]いました。
+c 書[か]いた人[ひと]は、今[いま]、何[なに]をするようにしていますか。|かばんに本[ほん]を入[い]れる|早[はや]く寝[ね]る|子[こ]どもと遊[あそ]ぶ|電車[でんしゃ]で寝[ね]る|かばんに本[ほん]を一冊[いっさつ]入[い]れるようにしています。
+# l-n4-b6
+t 旅行[りょこう]の前[まえ]の日[ひ]|La veille du départ
+r 明日[あした] から 三日間[みっかかん]、 京都[きょうと] へ 旅行[りょこう] に 行[い]きます。 だ から 今日[きょう] は、 準備[じゅんび] を して おきました。|À partir de demain, je pars trois jours à Kyôto. Aujourd'hui, j'ai donc fait les préparatifs.
+r ホテル は もう 予約[よやく]して あります。 新幹線[しんかんせん] の 切符[きっぷ] も 買[か]って あります。|L'hôtel est déjà réservé. Les billets de Shinkansen sont achetés aussi.
+r 冷蔵庫[れいぞうこ] に 牛乳[ぎゅうにゅう] が 残[のこ]って いた の で、 全部[ぜんぶ] 飲[の]んで しまいました。 窓[まど] も 閉[し]めました。|Il restait du lait au réfrigérateur, alors je l'ai fini. J'ai aussi fermé les fenêtres.
+r かばん に 服[ふく] を 入[い]れて みました が、 多[おお] すぎて 閉[し]まりませんでした。 少[すこ]し 出[だ]したら、 やっと 閉[し]まりました。|J'ai essayé de mettre mes vêtements dans le sac, mais il y en avait trop, il ne fermait pas. En en retirant un peu, il a enfin fermé.
+r 夜[よる]、 テレビ を つける と、 天気予報[てんきよほう] を やって いました。 明日[あした] から、 だんだん 寒[さむ]く なって いく そう です。|Le soir, en allumant la télévision, il y avait la météo. À partir de demain, il va faire de plus en plus froid.
+r あわてて、 厚[あつ]い 上着[うわぎ] を 出[だ]しました。 また、 かばん が 閉[し]まらなく なって しまいました。|Je me suis dépêché de sortir une veste épaisse. Et voilà que le sac ne fermait plus.
+r 結局[けっきょく]、 上着[うわぎ] は 着[き]て 行[い]く こと に しました。 お土産[みやげ] を 買[か]って 来[く]る の で、 待[ま]って いて ください ね。|Finalement, j'ai décidé de la porter sur moi. Je rapporterai des souvenirs, alors attendez-moi !
+c ホテルの予約[よやく]はどうなっていますか。|もうしてある|明日[あした]する|まだしていない|忘[わす]れてしまった|ホテルはもう予約[よやく]してあります。
+c かばんは、どうして閉[し]まりませんでしたか。|服[ふく]が多[おお]すぎたから|壊[こわ]れていたから|お土産[みやげ]を入[い]れたから|牛乳[ぎゅうにゅう]を入[い]れたから|多[おお]すぎて閉[し]まりませんでした。
+c 厚[あつ]い上着[うわぎ]は、どうしますか。|着[き]て行[い]く|かばんに入[い]れる|家[いえ]に置[お]いて行[い]く|京都[きょうと]で買[か]う|上着[うわぎ]は着[き]て行[い]くことにしました。
+# l-n4-b7
+t 新[あたら]しいパソコン|Le nouvel ordinateur
+r 先月[せんげつ] 買[か]った ばかり の パソコン が、 動[うご]かなく なった。 レポート を 書[か]いて いる ところ だった の で、 とても あわてた。|L'ordinateur que je venais d'acheter le mois dernier s'est arrêté. J'étais en plein dans un rapport, alors j'ai paniqué.
+r レポート は、 明日[あした] の 朝[あさ] まで に 出[だ]さなければ ならない。 まだ 半分[はんぶん] しか 書[か]き 終[お]わって いなかった。|Le rapport est à rendre avant demain matin. Je n'en avais écrit que la moitié.
+r 店[みせ] に 電話[でんわ]する と、「電気[でんき] を 切[き]って、 十分[じゅっぷん] 待[ま]って から、 もう一度[いちど] つけて みて ください」 と 言[い]われた。|J'ai appelé le magasin, et on m'a dit : « Éteignez, attendez dix minutes, puis rallumez. »
+r 待[ま]って いる 間[あいだ] に、 お茶[ちゃ] を 飲[の]ん だ。 十分[じゅっぷん] は、 思[おも]った より 長[なが]かった。|J'ai bu un thé pendant l'attente. Dix minutes, c'est plus long qu'on ne croit.
+r つけて みる と、 パソコン は ゆっくり 動[うご]き はじめた。 レポート も、 消[き]えないで 残[のこ]って いた。|Quand j'ai rallumé, l'ordinateur s'est lentement remis en marche. Le rapport aussi était resté là, intact.
+r 店[みせ] の 人[ひと] に よる と、 窓[まど] の 近[ちか]く に 置[お]いた まま 使[つか]った の で、 熱[あつ]く なり すぎたらしい。|D'après le magasin, il aurait trop chauffé parce que je m'en servais posé près de la fenêtre.
+r その 夜[よる]、 二[に]時[じ] まで かかって、 レポート を 書[か]き 終[お]えた。 新[あたら]しい パソコン は 便利[べんり] だ が、 紙[かみ] の ノート の ほう が 安心[あんしん]しやすい。|Cette nuit-là, j'ai fini le rapport à deux heures. Un ordinateur neuf est pratique, mais un cahier en papier rassure davantage.
+c パソコンが止[と]まったとき、この人[ひと]は何[なに]をしていましたか。|レポートを書[か]いていた|お茶[ちゃ]を飲[の]んでいた|店[みせ]に電話[でんわ]していた|寝[ね]ていた|レポートを書[か]いているところだった。
+c どうして止[と]まりましたか。|熱[あつ]くなりすぎたから|古[ふる]かったから|水[みず]がかかったから|電気[でんき]がなかったから|熱[あつ]くなりすぎたらしい。
+c レポートはどうなりましたか。|消[き]えなかった|全部[ぜんぶ]消[き]えた|半分[はんぶん]消[き]えた|だれかが書[か]いた|レポートも、消[き]えないで残[のこ]っていた。
+# l-n4-b8
+t となりの店[みせ]はいつ開[あ]くのか|Quand ouvrira le magasin d'à côté ?
+r うち の 隣[となり] に、 新[あたら]しい 店[みせ] が できるらしい。 先週[せんしゅう] から、 中[なか] で 工事[こうじ] を して いる 音[おと] が 聞[き]こえる。|Un nouveau magasin va ouvrir à côté de chez nous, paraît-il. Depuis la semaine dernière, on entend des travaux à l'intérieur.
+r 母[はは] は「パン屋[や] みたい よ。 大[おお]きい オーブン が 見[み]えた から」 と 言[い]う。|Ma mère dit : « On dirait une boulangerie. J'ai aperçu un grand four. »
+r 弟[おとうと] は、 ピザ屋[や] の はず だ と 言[い]って いる。 弟[おとうと] は ピザ が 大好[だいす]き だ から、 そう 思[おも]いたがる の だ。|Mon frère affirme que c'est forcément une pizzeria. Il adore la pizza, alors il a envie de le croire.
+r 昨日[きのう]、 店[みせ] の 前[まえ] に、 忙[いそが]し そう な 女[おんな] の 人[ひと] が いた。 荷物[にもつ] が 重[おも] そう だった の で、 手伝[てつだ]って あげた。|Hier, devant le magasin, il y avait une femme qui avait l'air occupée. Ses paquets semblaient lourds, je l'ai donc aidée.
+r 「何[なん] の 店[みせ] です か」 と 聞[き]く と、「まだ 秘密[ひみつ] です。 で も、 いい におい が する 店[みせ] です よ」 と 笑[わら]った。|« C'est un magasin de quoi ? » lui ai-je demandé. « C'est encore un secret. Mais un magasin qui sent bon », a-t-elle répondu en riant.
+r パン も ピザ も、 いい におい が する。 これ で は、 まだ 分[わ]からない。|Le pain comme la pizza sentent bon. Ça ne nous dit toujours rien.
+r 開店[かいてん] は 来週[らいしゅう] の 土曜日[どようび] の はず だ。 母[はは] も 弟[おとうと] も、 もう 待[ま]てない よう だ。|L'ouverture devrait être samedi prochain. Ma mère et mon frère ont l'air de ne plus pouvoir attendre.
+c お母[かあ]さんは、どうしてパン屋[や]だと思[おも]いましたか。|大[おお]きいオーブンが見[み]えたから|いいにおいがしたから|女[おんな]の人[ひと]に聞[き]いたから|パンが好[す]きだから|大[おお]きいオーブンが見[み]えたから。
+c 弟[おとうと]は、どうしてピザ屋[や]だと言[い]いますか。|ピザが好[す]きだから|店[みせ]の人[ひと]に聞[き]いたから|オーブンを見[み]たから|紙[かみ]に書[か]いてあったから|弟[おとうと]はピザが大好[だいす]きだから、そう思[おも]いたがるのだ。
+c 何[なん]の店[みせ]か、分[わ]かりましたか。|まだ分[わ]からない|パン屋[や]だと分[わ]かった|ピザ屋[や]だと分[わ]かった|花屋[はなや]だと分[わ]かった|これでは、まだ分[わ]からない。
+# l-n4-b9
+t 社長[しゃちょう]と犬[いぬ]|Le patron et le chien
+r 私[わたし] の 会社[かいしゃ] の 社長[しゃちょう] は、 いつ も 犬[いぬ] を 連[つ]れて 会社[かいしゃ] に いらっしゃいます。 犬[いぬ] の 名前[なまえ] は マル です。|Le patron de mon entreprise vient toujours au bureau avec son chien. Le chien s'appelle Maru.
+r 初[はじ]めて 会[あ]った 日[ひ]、 私[わたし] は マル に 靴[くつ] を かまれました。 で も、 社長[しゃちょう] に「気[き] に 入[はい]られました ね」 と 言[い]われました。|Le jour de notre rencontre, Maru a mordillé ma chaussure. Mais le patron m'a dit : « Il vous a adopté. »
+r 社長[しゃちょう] が お忙[いそが]しい とき は、 私[わたし] が マル の 散歩[さんぽ] に 行[い]かせて いただきます。|Quand le patron est occupé, c'est moi qui ai le plaisir d'aller promener Maru.
+r 先週[せんしゅう]、 大切[たいせつ] な お客様[きゃくさま] が いらっしゃいました。 会議[かいぎ] の 間[あいだ]、 私[わたし] は 社長[しゃちょう] に、 マル を 別[べつ] の 部屋[へや] で 待[ま]たせる よう に 言[い]われました。|La semaine dernière, un client important est venu. Pendant la réunion, le patron m'a demandé de faire patienter Maru dans une autre pièce.
+r ところ が、 マル は ドア を 開[あ]けて、 会議室[かいぎしつ] に 入[はい]って しまいました。 みんな、 とても びっくりさせられました。|Mais Maru a ouvert la porte et il est entré dans la salle de réunion. Tout le monde a été très surpris.
+r 私[わたし] は、 しかられる と 思[おも]いました。 しかし、 お客様[きゃくさま] は「私[わたし] も 犬[いぬ] を 飼[か]って おります」 と おっしゃって、 マル と 遊[あそ]ばれました。|J'ai cru que j'allais me faire gronder. Mais le client a dit : « J'ai moi-même un chien », et il a joué avec Maru.
+r その 日[ひ] の 会議[かいぎ] は、 とても うまく いった そう です。|La réunion de ce jour-là s'est très bien passée, paraît-il.
+c 会議[かいぎ]の間[あいだ]、マルはどこにいるはずでしたか。|別[べつ]の部屋[へや]|会議室[かいぎしつ]|社長[しゃちょう]の家[いえ]|外[そと]|マルを別[べつ]の部屋[へや]で待[ま]たせるように言[い]われました。
+c お客様[きゃくさま]は、マルが入[はい]って来[き]て、どうしましたか。|マルと遊[あそ]んだ|怒[おこ]って帰[かえ]った|びっくりして泣[な]いた|社長[しゃちょう]をしかった|「私[わたし]も犬[いぬ]を飼[か]っております」とおっしゃって、マルと遊[あそ]ばれました。
+c 社長[しゃちょう]が忙[いそが]しいとき、この人[ひと]は何[なに]をしますか。|マルの散歩[さんぽ]|会議[かいぎ]|社長[しゃちょう]の買[か]い物[もの]|お客様[きゃくさま]の案内[あんない]|私[わたし]がマルの散歩[さんぽ]に行[い]かせていただきます。
+# l-n4-b10
+t 図書室[としょしつ]からのお知[し]らせ|Avis de la salle de lecture
+r 夏休[なつやす]み の 間[あいだ]、 図書室[としょしつ] は 午前[ごぜん]中[なか] だけ 開[あ]いて います。 お盆[ぼん] の 三日間[みっかかん] は 休[やす]み です。|Pendant les vacances d'été, la salle de lecture n'ouvre que le matin. Elle est fermée les trois jours d'Obon.
+r 本[ほん] は、 一人[ひとり] 五[ご]冊[さつ] まで 借[か]りられます。 いつ も は 三冊[さんさつ] な の で、 夏[なつ] は 二冊[にさつ] も 多[おお]く 借[か]りられます。|Chacun peut emprunter jusqu'à cinq livres. D'habitude, c'est trois : en été, on peut donc en prendre deux de plus.
+r 返[かえ]す 日[ひ] に 遅[おく]れた 場合[ばあい] は、 次[つぎ] の 一週間[いっしゅうかん]、 本[ほん] を 借[か]りられません。|En cas de retard, il est impossible d'emprunter pendant la semaine qui suit.
+r 図書室[としょしつ] で は、 次[つぎ] の こと を 守[まも]って ください。 食[た]べ物[もの] を 持[も]って 入[はい]らない こと。 大[おお]きな 声[こえ] で 話[はな]さない こと。|Merci de respecter ces consignes : ne pas entrer avec de la nourriture ; ne pas parler fort.
+r 今年[ことし] は、 去年[きょねん] ほど 暑[あつ]く ない そう です が、 水[みず] と か お茶[ちゃ] と か、 飲[の]み物[もの] は 忘[わす]れないで ください。 ふた の ある もの なら、 飲[の]んで も かまいません。|Il ferait moins chaud que l'an dernier, mais n'oubliez pas de boire, de l'eau ou du thé par exemple. Une boisson avec un bouchon est acceptée.
+r ゲーム ばかり して いる 夏休[なつやす]み は、 もったい ない です よ。 本[ほん] を 一冊[いっさつ] 読[よ]む だけ で、 夏[なつ] は 変[か]わります。|Des vacances à ne faire que jouer, quel dommage. Lire un seul livre suffit à changer un été.
+r 分[わ]からない こと が ある 場合[ばあい] は、 受付[うけつけ] に 聞[き]いて ください。|Pour toute question, adressez-vous à l'accueil.
+c 夏休[なつやす]みは、何冊[なんさつ]まで借[か]りられますか。|五[ご]冊[さつ]|三冊[さんさつ]|二冊[にさつ]|一冊[いっさつ]|本[ほん]は、一人[ひとり]五[ご]冊[さつ]まで借[か]りられます。
+c 本[ほん]を返[かえ]すのが遅[おく]れたら、どうなりますか。|一週間[いっしゅうかん]、借[か]りられない|お金[かね]を払[はら]う|図書室[としょしつ]に入[い]れない|電話[でんわ]が来[く]る|次[つぎ]の一週間[いっしゅうかん]、本[ほん]を借[か]りられません。
+c 図書室[としょしつ]でしてもいいことは何[なん]ですか。|ふたのある飲[の]み物[もの]を飲[の]む|パンを食[た]べる|大[おお]きな声[こえ]で話[はな]す|午後[ごご]に勉強[べんきょう]する|ふたのあるものなら、飲[の]んでもかまいません。
+# l-n3-b1
+t 片[かた]づけの日[ひ]|Le jour du grand rangement
+r 引[ひ]っ越[こ]し を きっかけ に、 持[も]ち物[もの] を 減[へ]らす こと に した。 十[じゅう]年間[ねんかん] で、 部屋[へや] は 物[もの] で いっぱい に なって いた。|Un déménagement m'a donné l'occasion de réduire mes affaires. En dix ans, ma chambre s'était remplie d'objets.
+r まず、 服[ふく] を 全部[ぜんぶ] 出[だ]して みた。 同[おな]じ よう な シャツ が 十[じゅう]二枚[にまい] も あって、 自分[じぶん]で も あきれた。|J'ai d'abord sorti tous mes vêtements. J'avais douze chemises presque identiques, j'en étais moi-même consterné.
+r 「いつ か 着[き]る だろう」 と 思[おも]って 取[と]って おいた 服[ふく] は、 結局[けっきょく] 一度[いちど]も 着[き]て いなかった。|Les vêtements gardés en me disant « je les mettrai un jour », je ne les avais finalement jamais portés.
+r 次[つぎ] に、 本[ほん] を 分[わ]けた。 もう 読[よ]まない 本[ほん] は、 古本屋[ふるほんや] に 持[も]って 行[い]った。 思[おも]った より 高[たか]く 売[う]れた。|Ensuite, j'ai trié mes livres. J'ai apporté ceux que je ne relirai pas chez un bouquiniste. Ils se sont vendus plus cher que prévu.
+r いちばん 時間[じかん] が かかった の は、 写真[しゃしん] だ。 一[いち]枚[まい] 一[いち]枚[まい] 見[み]て いる うち に、 夕方[ゆうがた] に なって しまった。|Ce qui a pris le plus de temps, ce sont les photos. À les regarder une par une, le soir est arrivé.
+r 写真[しゃしん] は 捨[す]てられなかった。 その 代[か]わりに、 小[ちい]さい 箱[はこ] を 一[ひと]つ 決[き]めて、 入[はい]る 分[ぶん] だけ 残[のこ]す こと に した。|Je n'ai pas pu jeter les photos. À la place, j'ai choisi une petite boîte et décidé de ne garder que ce qui y rentre.
+r 片[かた]づけ が 終[お]わった 部屋[へや] は、 前[まえ] より 広[ひろ]く 見[み]えた。 探[さが]し物[もの] を する 時間[じかん] も 減[へ]った。|La pièce rangée paraissait plus grande qu'avant. Je passe aussi moins de temps à chercher mes affaires.
+r 物[もの] を 減[へ]らす と いう の は、 捨[す]てる こと で は なく、 大切[たいせつ] な 物[もの] を 選[えら]ぶ こと だ と 分[わ]かった。|J'ai compris que réduire ses affaires, ce n'est pas jeter, c'est choisir ce qui compte.
+c この人[ひと]は、どうして片[かた]づけを始[はじ]めましたか。|引[ひ]っ越[こ]すことになったから|本[ほん]を売[う]りたかったから|友[とも]だちが来[く]るから|写真[しゃしん]を探[さが]していたから|引[ひ]っ越[こ]しをきっかけに
+c 写真[しゃしん]はどうしましたか。|箱[はこ]に入[はい]る分[ぶん]だけ残[のこ]した|全部[ぜんぶ]捨[す]てた|全部[ぜんぶ]残[のこ]した|友[とも]だちにあげた|入[はい]る分[ぶん]だけ残[のこ]すことにした。
+c この人[ひと]が言[い]いたいことは何[なん]ですか。|大切[たいせつ]な物[もの]を選[えら]ぶことが大事[だいじ]だ|物[もの]は全部[ぜんぶ]捨[す]てたほうがいい|服[ふく]は高[たか]い物[もの]を買[か]うべきだ|古本屋[ふるほんや]は便利[べんり]だ|捨[す]てることではなく、大切[たいせつ]な物[もの]を選[えら]ぶことだ
+# l-n3-b2
+t 言葉[ことば]の壁[かべ]|La barrière de la langue
+r 日本[にほん] に 来[き]て 半年[はんとし] たった ころ、 私[わたし] は 日本語[にほんご] で 話[はな]す の が こわく なって いた。 間違[まちが]える たび に、 相手[あいて] が 困[こま]った 顔[かお] を する から だ。|Au bout de six mois au Japon, j'avais fini par avoir peur de parler japonais : à chaque erreur, mon interlocuteur prenait un air embarrassé.
+r ある 日[ひ]、 近所[きんじょ] の パン屋[や] の おばさん に「毎日[まいにち] 来[き]て くれる の に、 声[こえ] を 聞[き]いた こと が ない わ ね」 と 言[い]われた。|Un jour, la dame de la boulangerie du quartier m'a dit : « Vous venez tous les jours, et pourtant je n'ai jamais entendu votre voix. »
+r 確[たし]か に、 私[わたし] は いつ も 指[ゆび] で パン を 指[さ]す だけ だった。 恥[は]ずかしくて、 顔[かお] が 赤[あか]く なった。|C'était vrai : je me contentais toujours de montrer le pain du doigt. J'ai rougi de honte.
+r 次[つぎ]の日[ひ]、 私[わたし] は 紙[かみ] に 書[か]いて 練習[れんしゅう]して から、 店[みせ] に 行[い]った。「この パン は、 何[なに] が 入[はい]って います か」。|Le lendemain, je me suis entraîné par écrit avant d'aller au magasin : « Qu'y a-t-il dans ce pain ? »
+r おばさん は、 ゆっくり、 うれし そう に 説明[せつめい]して くれた。 半分[はんぶん] しか 分[わ]からなかった が、 十分[じゅうぶん] だった。|Elle me l'a expliqué lentement, l'air ravi. Je n'en ai compris que la moitié, mais cela suffisait.
+r それ 以来[いらい]、 毎朝[まいあさ] 一[ひと]つ だけ 質問[しつもん] を する よう に して いる。 天気[てんき] の こと、 祭[まつ]り の こと、 おばさん の 犬[いぬ] の こと。|Depuis, je m'efforce de poser chaque matin une seule question : sur le temps, sur la fête du quartier, sur son chien.
+r 話[はな]せば 話[はな]す ほど、 間違[まちが]い が 気[き] に ならなく なった。 相手[あいて] も、 完璧[かんぺき] な 日本語[にほんご] を 待[ま]って いる わけ で は ない の だ。|Plus je parle, moins mes erreurs me gênent. Les autres n'attendent pas non plus un japonais parfait.
+r 言葉[ことば] の 壁[かべ] は、 相手[あいて] で は なく、 自分[じぶん] の 中[なか] に あった の か も しれない。|La barrière de la langue n'était peut-être pas chez les autres, mais en moi.
+c この人[ひと]は、どうして話[はな]すのがこわくなりましたか。|間違[まちが]えると相手[あいて]が困[こま]った顔[かお]をするから|おばさんがきびしいから|日本語[にほんご]が嫌[きら]いになったから|友[とも]だちに笑[わら]われたから|間違[まちが]えるたびに、相手[あいて]が困[こま]った顔[かお]をするからだ。
+c 今[いま]、毎朝[まいあさ]何[なに]をしていますか。|パン屋[や]で質問[しつもん]を一[ひと]つする|紙[かみ]に日記[にっき]を書[か]く|おばさんの犬[いぬ]と散歩[さんぽ]する|日本語[にほんご]の学校[がっこう]に行[い]く|毎朝[まいあさ]一[ひと]つだけ質問[しつもん]をするようにしている。
+c この人[ひと]の考[かんが]えに合[あ]うものはどれですか。|壁[かべ]は自分[じぶん]の中[なか]にあった|完璧[かんぺき]に話[はな]せないなら、黙[だま]るべきだ|日本人[にほんじん]は外国人[がいこくじん]と話[はな]したがらない|半分[はんぶん]しか分[わ]からないなら、意味[いみ]がない|言葉[ことば]の壁[かべ]は、自分[じぶん]の中[なか]にあったのかもしれない。
+# l-n3-b3
+t 朝[あさ]の電車[でんしゃ]で寝[ね]る人[ひと]|Dormir dans le train du matin
+r 日本[にほん] の 電車[でんしゃ] で 驚[おどろ]く こと の 一[ひと]つ は、 寝[ね]て いる 人[ひと] の 多[おお]さ だ。 立[た]ったまま 寝[ね]て いる 人[ひと] さえ いる。|L'une des choses qui surprennent dans les trains japonais, c'est le nombre de dormeurs. Il y a même des gens qui dorment debout.
+r もっと 不思議[ふしぎ] な の は、 自分[じぶん] の 駅[えき] に 着[つ]く と、 ぱっ と 目[め] を 覚[さ]まして 降[お]りて いく こと だ。|Plus étrange encore : arrivés à leur station, ils se réveillent d'un coup et descendent.
+r 同[おな]じ 会社[かいしゃ] の 森[もり]さん に 聞[き]く と、「体[からだ] が 覚[おぼ]えて いる んです よ」 と 言[い]う。 毎日[まいにち] 同[おな]じ 電車[でんしゃ] に 乗[の]って いる せい で、 時間[じかん] が 分[わ]かるらしい。|Mori, de mon entreprise, me dit : « C'est le corps qui s'en souvient. » À force de prendre chaque jour le même train, on sentirait l'heure.
+r ただ、 森[もり]さん も 一度[いちど] だけ 失敗[しっぱい]した こと が ある。 前[まえ]の日[ひ] に 遅[おそ]くまで 働[はたら]いた ため に、 終点[しゅうてん] まで 寝[ね]て しまった の だ。|Pourtant, même Mori a échoué une fois : ayant travaillé tard la veille, il a dormi jusqu'au terminus.
+r 気[き]がつく と、 目[め] の 前[まえ] に 海[うみ] が あった そう だ。 会社[かいしゃ] に 電話[でんわ] を して、 正直[しょうじき]に 話[はな]したら、 部長[ぶちょう] は 大笑[おおわら]いした。|Quand il a repris ses esprits, il y avait la mer devant lui. Il a appelé le bureau et tout avoué ; le chef a éclaté de rire.
+r その 日[ひ]、 森[もり]さん は 海[うみ] を 見[み]ながら おにぎり を 食[た]べて、 昼過[ひるす]ぎ に 会社[かいしゃ] に 着[つ]いた。|Ce jour-là, Mori a mangé une boulette de riz face à la mer et est arrivé au bureau en début d'après-midi.
+r 「あれ は、 いい 朝[あさ] でした」 と 森[もり]さん は 言[い]う。 寝過[ねす]ごした おかげ で、 海[うみ] を 思[おも]い出[だ]した と いう わけ だ。|« C'était un beau matin », dit-il. C'est grâce à ce réveil manqué qu'il s'est souvenu de la mer.
+r 私[わたし] も 最近[さいきん]、 電車[でんしゃ] で 寝[ね]られる よう に なった。 海[うみ] まで 行[い]く 日[ひ] も、 近[ちか]い か も しれない。|Moi aussi, depuis peu, j'arrive à dormir dans le train. Le jour où j'irai jusqu'à la mer n'est peut-être pas loin.
+c 森[もり]さんは、どうして終点[しゅうてん]まで行[い]きましたか。|前[まえ]の日[ひ]に遅[おそ]くまで働[はたら]いて、寝過[ねす]ごしたから|海[うみ]が見[み]たかったから|電車[でんしゃ]を間違[まちが]えたから|会社[かいしゃ]が休[やす]みだったから|前[まえ]の日[ひ]に遅[おそ]くまで働[はたら]いたために、終点[しゅうてん]まで寝[ね]てしまった。
+c 部長[ぶちょう]は、森[もり]さんの電話[でんわ]を聞[き]いて、どうしましたか。|笑[わら]った|怒[おこ]った|心配[しんぱい]した|迎[むか]えに行[い]った|部長[ぶちょう]は大笑[おおわら]いした。
+c 森[もり]さんは、その朝[あさ]をどう思[おも]っていますか。|いい朝[あさ]だった|恥[は]ずかしい朝[あさ]だった|悲[かな]しい朝[あさ]だった|忘[わす]れたい朝[あさ]だ|「あれは、いい朝[あさ]でした」と森[もり]さんは言[い]う。
+# l-n3-b4
+t エスカレーターは歩[ある]くべきか|Faut-il marcher sur les escalators ?
+r 東京[とうきょう] で は、 エスカレーター の 左側[ひだりがわ] に 立[た]ち、 右側[みぎがわ] を 空[あ]ける 人[ひと]が多[おお]い。 急[いそ]いで いる 人[ひと] が 歩[ある]ける よう に する ため だ。|À Tôkyô, beaucoup se tiennent à gauche sur les escalators et laissent la droite libre, pour que les gens pressés puissent marcher.
+r 大阪[おおさか] で は 反対[はんたい] に、 右側[みぎがわ] に 立[た]つ こと が 多[おお]い と 言[い]われて いる。 旅行[りょこう]者[しゃ] は、 一度[いちど] は 間違[まちが]える もの だ。|À Ôsaka, dit-on, c'est l'inverse : on se tient souvent à droite. Tout voyageur se trompe au moins une fois.
+r しかし 最近[さいきん]、「歩[ある]かないで、 二[に]列[れつ] に 並[なら]んで ください」 と いう 案内[あんない] が 増[ふ]えて きた。|Mais ces derniers temps, les annonces du type « ne marchez pas, mettez-vous sur deux files » se multiplient.
+r 理由[りゆう] は 二[ふた]つ ある。 一[ひと]つ は、 歩[ある]く と 危[あぶ]ない から だ。 もう 一[ひと]つ は、 二[に]列[れつ] で 立[た]つ ほう が、 たくさん の 人[ひと] を 運[はこ]べる から だ。|Il y a deux raisons. D'abord, marcher est dangereux. Ensuite, deux files immobiles transportent davantage de monde.
+r 右手[みぎて] しか 使[つか]えない 人[ひと] も いる。 その 人[ひと] に とって、 左側[ひだりがわ] に 立[た]つ こと は、 簡単[かんたん] な こと で は ない。|Certaines personnes ne peuvent se servir que de leur main droite. Pour elles, se tenir à gauche n'a rien de simple.
+r 長[なが]い 間[あいだ] の 習慣[しゅうかん] な の で、 すぐ に 変[か]わる はず が ない と 言[い]う 人[ひと] も いる。 確[たし]か に、 二[に]列[れつ] に 並[なら]ん だら、 後[うし]ろ の 人[ひと] に にらまれた こと が ある。|Certains disent qu'une si vieille habitude ne peut pas changer vite. De fait, un jour où je faisais la deuxième file, la personne derrière m'a lancé un regard noir.
+r それ で も、 私[わたし] は 急[いそ]ぐ なら 階段[かいだん] を 使[つか]うべきだ と 思[おも]う。 階段[かいだん] なら、 だれ の じゃま に も ならない し、 体[からだ] に も いい。|Malgré tout, je pense que si l'on est pressé, on devrait prendre l'escalier : on n'y gêne personne, et c'est bon pour la santé.
+r 五分[ごふん] 早[はや]く 家[いえ] を 出[で]れば、 どちら も 必要[ひつよう] ない の だ が、 それ が いちばん 難[むずか]しい。|Il suffirait de partir cinq minutes plus tôt pour n'avoir besoin ni de l'un ni de l'autre, mais c'est bien le plus difficile.
+c 「二[に]列[れつ]に並[なら]んでください」という案内[あんない]が増[ふ]えた理由[りゆう]は何[なん]ですか。|安全[あんぜん]で、多[おお]くの人[ひと]を運[はこ]べるから|電気[でんき]が少[すく]なくてすむから|旅行[りょこう]者[しゃ]が増[ふ]えたから|大阪[おおさか]に合[あ]わせるため|歩[ある]くと危[あぶ]ない。二[に]列[れつ]のほうが、たくさんの人[ひと]を運[はこ]べる。
+c 左側[ひだりがわ]に立[た]つのが難[むずか]しいのは、どんな人[ひと]ですか。|右手[みぎて]しか使[つか]えない人[ひと]|急[いそ]いでいる人[ひと]|大阪[おおさか]の人[ひと]|荷物[にもつ]が多[おお]い人[ひと]|右手[みぎて]しか使[つか]えない人[ひと]もいる。
+c この人[ひと]の意見[いけん]はどれですか。|急[いそ]ぐなら階段[かいだん]を使[つか]うべきだ|右側[みぎがわ]はいつも空[あ]けるべきだ|エスカレーターをやめるべきだ|習慣[しゅうかん]は変[か]えないほうがいい|急[いそ]ぐなら階段[かいだん]を使[つか]うべきだと思[おも]う。
+# l-n3-b5
+t 祖母[そぼ]の梅干[うめぼ]し|Les prunes salées de ma grand-mère
+r 毎年[まいとし] 六月[ろくがつ] に なる と、 祖母[そぼ] から 電話[でんわ] が かかって くる。「梅[うめ] が 届[とど]いた から、 手伝[てつだ]い に 来[き] なさい」。|Chaque année, en juin, ma grand-mère m'appelle : « Les prunes sont arrivées, viens m'aider. »
+r 梅干[うめぼ]し 作[つく]り は、 手間[てま] が かかる。 洗[あら]って、 一[ひと]つ ずつ ふいて、 塩[しお] と 一緒[いっしょ]に 大[おお]きい 入[い]れ物[もの] に 入[い]れる。|Faire des prunes salées demande du travail : on les lave, on les essuie une à une, puis on les met avec du sel dans un grand récipient.
+r 夏[なつ] の いちばん 暑[あつ]い 日[ひ] に、 三日間[みっかかん] 外[そと] に 干[ほ]す。 雨[あめ] が 降[ふ]り そう に なったら、 急[いそ]いで 家[いえ] の 中[なか] に 入[い]れなければ ならない。|Aux jours les plus chauds de l'été, on les fait sécher trois jours dehors. Si la pluie menace, il faut vite les rentrer.
+r 若[わか]い ころ の 私[わたし] は、「店[みせ] で 買[か]えば 簡単[かんたん] な の に」 と 文句[もんく] ばかり 言[い]って いた。|Plus jeune, je ne faisais que me plaindre : « Ce serait plus simple d'en acheter au magasin. »
+r 祖母[そぼ] は 怒[おこ]らないで、「そう だ ね。 で も、 この 味[あじ] は 売[う]って いない よ」 と 笑[わら]って いた。|Ma grand-mère ne se fâchait pas ; elle riait : « C'est vrai. Mais ce goût-là, on ne le vend nulle part. »
+r 去年[きょねん]、 祖母[そぼ] が 入院[にゅういん]した。 病院[びょういん] の 食事[しょくじ] が 口[くち] に 合[あ]わないらしく、 あまり 食[た]べよう と しなかった。|L'an dernier, elle a été hospitalisée. La cuisine de l'hôpital ne lui convenait pas, semble-t-il, et elle ne mangeait presque rien.
+r 私[わたし] は、 家[いえ] に あった 梅干[うめぼ]し を 一[ひと]つ、 お医者[いしゃ]さん に 聞[き]いて から 持[も]って 行[い]った。 祖母[そぼ] は 一口[ひとくち] 食[た]べて、「今年[ことし] の は、 ちょっと しょっぱい ね」 と 言[い]った。|Après avoir demandé au médecin, je lui ai apporté une des prunes de la maison. Elle en a goûté un peu et a dit : « Celles de cette année sont un peu trop salées. »
+r それ は、 私[わたし] が 一人[ひとり]で 塩[しお] を 入[い]れた 年[とし] の 梅[うめ] だった。 来年[らいねん] は、 もっと うまく 作[つく]れる よう に なりたい。|C'étaient les prunes de l'année où j'avais mis le sel tout seul. L'an prochain, j'aimerais mieux les réussir.
+c 若[わか]いころ、この人[ひと]は梅干[うめぼ]し作[つく]りをどう思[おも]っていましたか。|面倒[めんどう]だと思[おも]っていた|楽[たの]しいと思[おも]っていた|大切[たいせつ]だと思[おも]っていた|難[むずか]しすぎると思[おも]っていた|「店[みせ]で買[か]えば簡単[かんたん]なのに」と文句[もんく]ばかり言[い]っていた。
+c 祖母[そぼ]は、どうしてあまり食[た]べませんでしたか。|病院[びょういん]の食事[しょくじ]が口[くち]に合[あ]わなかったから|お医者[いしゃ]さんに止[と]められたから|梅干[うめぼ]しがしょっぱかったから|暑[あつ]かったから|病院[びょういん]の食事[しょくじ]が口[くち]に合[あ]わないらしく
+c 祖母[そぼ]が食[た]べた梅干[うめぼ]しは、どんな梅干[うめぼ]しですか。|この人[ひと]が塩[しお]を入[い]れたもの|祖母[そぼ]が作[つく]ったもの|店[みせ]で買[か]ったもの|病院[びょういん]で出[で]たもの|私[わたし]が一人[ひとり]で塩[しお]を入[い]れた年[とし]の梅[うめ]だった。
+# l-n3-b6
+t テレビのない一週間[いっしゅうかん]|Une semaine sans écran
+r 会社[かいしゃ] の 健康診断[けんこうしんだん] で、「目[め] が 疲[つか]れて います ね」 と 言[い]われた。 毎日[まいにち]、 寝[ね]る 直前[ちょくぜん] まで スマート フォン を 見[み]て いる の だ から、 当然[とうぜん] だ。|À la visite médicale de l'entreprise, on m'a dit : « Vos yeux sont fatigués. » Normal : je regarde mon téléphone chaque jour jusqu'au moment de dormir.
+r そこ で、 一週間[いっしゅうかん]、 夜[よる] 九時[くじ] 以降[いこう] は 画面[がめん] を 見[み]ない こと に した。 テレビ も、 パソコン も だ。|J'ai donc décidé, pendant une semaine, de ne plus regarder d'écran après vingt et une heures. Ni télévision, ni ordinateur.
+r 一日[いちにち]目[め] は、 何[なに] を したら いい か 分[わ]からなくて、 九時[くじ] 半[はん] に 寝[ね]て しまった。|Le premier jour, ne sachant que faire, je me suis couché à neuf heures et demie.
+r 二日[ふつか]目[め] は、 部屋[へや] を 片[かた]づけた。 三日[みっか]目[め] は、 昔[むかし] 買[か]った まま 読[よ]んで いなかった 小説[しょうせつ] を 開[ひら]いた。|Le deuxième, j'ai rangé ma chambre. Le troisième, j'ai ouvert un roman acheté autrefois et jamais lu.
+r 四日[よっか]目[め] の 夜[よる]、 友人[ゆうじん] から「返事[へんじ] が 遅[おそ]い」 と 文句[もんく] を 言[い]われた。 事情[じじょう] を 説明[せつめい]する と、「じゃあ、 電話[でんわ] しよう」 と いう こと に なった。|Le quatrième soir, un ami s'est plaint : « Tu réponds lentement. » Je lui ai expliqué, et il a dit : « Alors, appelons-nous. »
+r 久[ひさ]しぶり に、 一時間[いちじかん] も 話[はな]した。 文字[もじ] だけ の やりとり で は 分[わ]からなかった が、 友人[ゆうじん] は 仕事[しごと] の こと で ずいぶん 悩[なや]んで いた。|Nous avons parlé une heure entière, ce qui n'était pas arrivé depuis longtemps. Par écrit je ne l'avais pas vu, mais il avait de gros soucis au travail.
+r 七日[なのか]目[め]、 目[め] の 疲[つか]れ は 少[すこ]し よく なった 気[き]がする。 それ 以上[いじょう] に、 夜[よる] が 長[なが]く なった こと に 驚[おどろ]いた。|Au septième jour, j'ai l'impression que mes yeux allaient un peu mieux. Mais surtout, j'ai été étonné de voir combien les soirées s'étaient allongées.
+r 全部[ぜんぶ] やめる つもり は ない。 ただ、 週[しゅう] に 二日[ふつか] は「九時[くじ] の 約束[やくそく]」 を 続[つづ]けよう と 思[おも]って いる。|Je n'ai pas l'intention de tout arrêter. Mais je pense garder « la règle de neuf heures » deux jours par semaine.
+c この人[ひと]は、どうしてこの一週間[いっしゅうかん]を始[はじ]めましたか。|目[め]が疲[つか]れていると言[い]われたから|テレビが壊[こわ]れたから|友人[ゆうじん]にすすめられたから|小説[しょうせつ]を読[よ]みたかったから|「目[め]が疲[つか]れていますね」と言[い]われた。
+c 四日[よっか]目[め]に、何[なに]が分[わ]かりましたか。|友人[ゆうじん]が仕事[しごと]で悩[なや]んでいたこと|小説[しょうせつ]がおもしろいこと|電話[でんわ]が高[たか]いこと|部屋[へや]がきたないこと|友人[ゆうじん]は仕事[しごと]のことでずいぶん悩[なや]んでいた。
+c これからどうするつもりですか。|週[しゅう]に二日[ふつか]だけ続[つづ]ける|毎日[まいにち]続[つづ]ける|もうやらない|スマートフォンを売[う]る|週[しゅう]に二日[ふつか]は「九時[くじ]の約束[やくそく]」を続[つづ]けようと思[おも]っている。
+# l-n3-b7
+t 祭[まつ]りを続[つづ]けるために|Pour que la fête continue
+r 私[わたし] の 町[まち] に は、 三百[さんびゃく]年[ねん] 以上[いじょう] 続[つづ]いて いる 秋[あき] の 祭[まつ]り が ある。 重[おも]い 神輿[みこし] を かついで、 町[まち] の 中[なか] を 一日中[いちにちじゅう] 歩[ある]く。|Dans ma ville, il y a une fête d'automne qui dure depuis plus de trois cents ans. On porte un lourd sanctuaire à travers la ville toute la journée.
+r ところ が、 若[わか]い 人[ひと] が 減[へ]る に つれて、 かつぐ 人[ひと] が 足[た]りなく なって きた。 去年[きょねん] は、 途中[とちゅう] で 休[やす]む 回数[かいすう] が 増[ふ]え、 終[お]わった の は 夜[よる] の 八時[はちじ] だった。|Mais à mesure que les jeunes sont moins nombreux, les porteurs viennent à manquer. L'an dernier, les pauses se sont multipliées et tout s'est fini à vingt heures.
+r 「もう、 今年[ことし] で 終[お]わり に しよう」 と いう 声[こえ] も あった。 祭[まつ]り の 会議[かいぎ] は、 暗[くら]い 雰囲気[ふんいき] だった。|« Arrêtons-nous là cette année », disaient certains. L'ambiance de la réunion était sombre.
+r その とき、 町[まち] の 工場[こうじょう] で 働[はたら]く ベトナム人[じん] の グエンさん が、 手[て] を 上[あ]げた。「私[わたし]たち も、 かついで いい です か」。|C'est alors que Nguyen, employé vietnamien à l'usine de la ville, a levé la main : « Est-ce que nous aussi, nous pouvons porter ? »
+r 会議室[かいぎしつ] は 静[しず]か に なった。 今[いま] まで、 だれ も 外国[がいこく] の 人[ひと] に 声[こえ] を かけて いなかった の だ。|La salle s'est tue. Jusque-là, personne n'avait pensé à s'adresser aux étrangers.
+r 今年[ことし] の 祭[まつ]り に は、 グエンさん の 仲間[なかま] が 十[じゅう]五人[ごにん] も 参加[さんか]した。 初[はじ]めて と は 思[おも]えない ほど、 力強[ちからづよ]い かけ声[ごえ] だった。|Cette année, quinze camarades de Nguyen ont participé. Leurs cris étaient si puissants qu'on n'aurait pas cru à une première fois.
+r 終[お]わった 後[あと]、 長老[ちょうろう] は「祭[まつ]り は、 形[かたち] を 守[まも]る だけ で は 続[つづ]かない。 人[ひと] が いて こそ、 祭[まつ]り だ」 と 言[い]った。|À la fin, l'ancien a dit : « Une fête ne survit pas en gardant seulement sa forme. Ce sont les gens qui font la fête. »
+r 来年[らいねん] は、 ベトナム の 料理[りょうり] の 店[みせ] も 出[で]る そう だ。 三百[さんびゃく]一年[いちねん]目[め] の 祭[まつ]り は、 今[いま] まで と は 少[すこ]し 違[ちが]う におい が する だろう。|L'an prochain, il y aura aussi un stand de cuisine vietnamienne. La fête aura sans doute une odeur un peu différente.
+c 去年[きょねん]の祭[まつ]りは、どうして遅[おそ]く終[お]わりましたか。|かつぐ人[ひと]が足[た]りなかったから|雨[あめ]が降[ふ]ったから|会議[かいぎ]が長[なが]かったから|店[みせ]が多[おお]かったから|かつぐ人[ひと]が足[た]りなくなって、休[やす]む回数[かいすう]が増[ふ]えた。
+c グエンさんは、会議[かいぎ]で何[なん]と言[い]いましたか。|自分[じぶん]たちもかつぎたい|祭[まつ]りをやめたほうがいい|料理[りょうり]の店[みせ]を出[だ]したい|神輿[みこし]が重[おも]すぎる|「私[わたし]たちも、かついでいいですか」。
+c 長老[ちょうろう]の言葉[ことば]の意味[いみ]に近[ちか]いものはどれですか。|人[ひと]がいなければ祭[まつ]りは続[つづ]かない|形[かたち]を変[か]えてはいけない|外国[がいこく]の祭[まつ]りのほうがいい|若[わか]い人[ひと]だけでやるべきだ|人[ひと]がいてこそ、祭[まつ]りだ
+# l-n3-b8
+t 自転車[じてんしゃ]通勤[つうきん]のすすめ|Éloge du trajet à vélo
+r 半年[はんとし] 前[まえ] から、 電車[でんしゃ] を やめて、 自転車[じてんしゃ] で 会社[かいしゃ] に 通[かよ]って いる。 片道[かたみち] 八[はち]キロ、 約[やく]三十分[さんじゅっぷん] だ。|Depuis six mois, j'ai abandonné le train et je vais au bureau à vélo. Huit kilomètres l'aller, environ trente minutes.
+r 始[はじ]めた 理由[りゆう] は、 健康[けんこう] の ため と いう より、 満員電車[まんいんでんしゃ] に 耐[た]えられなく なった ため だ。|J'ai commencé moins pour ma santé que parce que je ne supportais plus les trains bondés.
+r 最初[さいしょ] の 一週間[いっしゅうかん] は、 足[あし] が 痛[いた]くて、 階段[かいだん] を 上[のぼ]る の も つらかった。 しかし、 一[いっ]か月[げつ] も する と、 坂道[さかみち] も 楽[らく] に 上[のぼ]れる よう に なった。|La première semaine, j'avais si mal aux jambes que même monter un escalier était pénible. Mais au bout d'un mois, je montais les côtes sans peine.
+r いい こと は、 思[おも]った より 多[おお]かった。 季節[きせつ] の 変化[へんか] に 気[き]づく よう に なった し、 夜[よる] は よく 眠[ねむ]れる よう に なった。|Les avantages étaient plus nombreux que je ne pensais : je remarque les saisons, et je dors mieux la nuit.
+r もちろん、 問題[もんだい] も ある。 雨[あめ] の 日[ひ] は 電車[でんしゃ] に 乗[の]らざる を 得[え]ない し、 夏[なつ] は 会社[かいしゃ] に 着[つ]いて から 着替[きが]えなければ ならない。|Bien sûr, il y a des inconvénients : les jours de pluie, je suis bien obligé de prendre le train, et l'été, je dois me changer en arrivant.
+r また、 車[くるま] の 多[おお]い 道[みち] は 危[あぶ]ない。 私[わたし] は、 少[すこ]し 遠回[とおまわ]り で も、 川沿[かわぞ]い の 静[しず]か な 道[みち] を 選[えら]ぶ よう に して いる。|De plus, les routes chargées sont dangereuses. Je préfère le chemin calme au bord de la rivière, même s'il fait un petit détour.
+r お金[かね] の 面[めん] で は、 初[はじ]め に 自転車[じてんしゃ] と ヘルメット で 六万円[ろくまんえん] かかった。 会社[かいしゃ] が 駅前[えきまえ] の 駐輪場[ちゅうりんじょう] の 料金[りょうきん] を 払[はら]って くれる の で、 助[たす]かって いる。|Côté argent, le vélo et le casque m'ont coûté soixante mille yens au départ. L'entreprise paie le parking à vélos, ce qui m'aide bien.
+r 毎日[まいにち] でなくて も かまわない。 週[しゅう] に 一度[いちど]、 天気[てんき] の いい 日[ひ] に 試[ため]して みて は どう だろう か。|Inutile de le faire tous les jours. Pourquoi ne pas essayer une fois par semaine, un jour de beau temps ?
+c この人[ひと]が自転車[じてんしゃ]通勤[つうきん]を始[はじ]めた、いちばんの理由[りゆう]は何[なん]ですか。|満員電車[まんいんでんしゃ]が嫌[いや]だったから|お金[かね]を節約[せつやく]するため|健康[けんこう]のため|会社[かいしゃ]にすすめられたから|健康[けんこう]のためというより、満員電車[まんいんでんしゃ]に耐[た]えられなくなったためだ。
+c 雨[あめ]の日[ひ]はどうしますか。|電車[でんしゃ]で行[い]く|自転車[じてんしゃ]で行[い]く|会社[かいしゃ]を休[やす]む|川沿[かわぞ]いを歩[ある]く|雨[あめ]の日[ひ]は電車[でんしゃ]に乗[の]らざるを得[え]ない。
+c この人[ひと]は、読[よ]む人[ひと]に何[なに]をすすめていますか。|週[しゅう]に一度[いちど]試[ため]すこと|毎日[まいにち]自転車[じてんしゃ]に乗[の]ること|高[たか]い自転車[じてんしゃ]を買[か]うこと|会社[かいしゃ]を変[か]えること|週[しゅう]に一度[いちど]、天気[てんき]のいい日[ひ]に試[ため]してみてはどうだろうか。
+# l-n3-b9
+t 図書館[としょかん]に泊[と]まろう|Une nuit à la bibliothèque
+r 市立[しりつ] 図書館[としょかん] で は、 来月[らいげつ] の 第[だい]二[に]土曜日[どようび] に「図書館[としょかん] に 泊[と]まろう」 と いう 行事[ぎょうじ] を 行[おこな]う。 対象[たいしょう] は、 市[し]内[ない] に 住[す]む 小学生[しょうがくせい] と その 家族[かぞく] だ。|Le deuxième samedi du mois prochain, la bibliothèque municipale organise « Une nuit à la bibliothèque », pour les écoliers de la ville et leur famille.
+r 参加者[さんかしゃ] は、 夕方[ゆうがた] 六[ろく]時[じ] に 集[あつ]まり、 好[す]き な 本[ほん] を 選[えら]んで、 本棚[ほんだな] の 間[あいだ] に 寝袋[ねぶくろ] を 敷[し]いて 一晩[ひとばん] 過[す]ごす。|Les participants arrivent à dix-huit heures, choisissent un livre et passent la nuit dans un sac de couchage entre les rayons.
+r 夜[よる] 八時[はちじ] から は、 職員[しょくいん] に よる 怖[こわ]い 話[はなし] の 朗読[ろうどく] も ある。 小[ちい]さい 子[こ]ども が 泣[な]いて しまう 場合[ばあい] に 備[そな]えて、 明[あか]るい 部屋[へや] も 用意[ようい]される と いう。|À vingt heures, le personnel lit des histoires effrayantes. Une pièce éclairée est prévue, au cas où les plus petits pleureraient.
+r この 行事[ぎょうじ] が 始[はじ]まった の は、 三年前[さんねんまえ] だ。 図書館[としょかん] を 利用[りよう]する 子[こ]どもの数[かず] が、 十年[じゅうねん] で 半分[はんぶん] 近[ちか]く に 減[へ]った こと が きっかけ だった。|L'événement a commencé il y a trois ans, après que le nombre d'enfants fréquentant la bibliothèque eut presque diminué de moitié en dix ans.
+r 館長[かんちょう] の 話[はなし] に よれば、 参加[さんか]した 子[こ]ども の 七[なな]割[わり] が、 その 後[あと] も 月[つき] に 一度[いちど] 以上[いじょう]、 本[ほん] を 借[か]り に 来[き]て いる そう だ。|D'après la directrice, sept enfants participants sur dix reviennent ensuite emprunter au moins une fois par mois.
+r 定員[ていいん] は 二十[にじゅう]組[くみ] で、 申[もう]し込[こ]み が 多[おお]い 場合[ばあい] は 抽選[ちゅうせん] に なる。 去年[きょねん] は、 六十[ろくじゅう]組[くみ] 以上[いじょう] の 申[もう]し込[こ]み が あった。|Vingt familles sont admises ; s'il y a trop de demandes, on tire au sort. L'an dernier, il y en avait eu plus de soixante.
+r 申[もう]し込[こ]み は、 今月[こんげつ] の 二十日[はつか] まで に、 図書館[としょかん] の 受付[うけつけ] か 電話[でんわ] で 受[う]け付[つ]けて いる。 インターネット で は 申[もう]し込[こ]めない。|Les inscriptions sont ouvertes jusqu'au vingt de ce mois, à l'accueil ou par téléphone. On ne peut pas s'inscrire par Internet.
+r 参加[さんか]費[ひ] は 無料[むりょう] だ が、 夕食[ゆうしょく] は 各自[かくじ] で 済[す]ませて から 来[き]て ほしい と の こと だ。|La participation est gratuite, mais chacun est prié d'avoir dîné avant de venir.
+c この行事[ぎょうじ]が始[はじ]まったきっかけは何[なん]ですか。|本[ほん]を借[か]りる子[こ]どもが減[へ]ったこと|図書館[としょかん]が新[あたら]しくなったこと|職員[しょくいん]が増[ふ]えたこと|子[こ]どもたちが頼[たの]んだこと|利用[りよう]する子[こ]どもの数[かず]が、十年[じゅうねん]で半分[はんぶん]近[ちか]くに減[へ]った。
+c 申[もう]し込[こ]みの方法[ほうほう]はどれですか。|受付[うけつけ]か電話[でんわ]|インターネット|手紙[てがみ]|当日[とうじつ]の夕方[ゆうがた]に行[い]く|図書館[としょかん]の受付[うけつけ]か電話[でんわ]で受[う]け付[つ]けている。
+c 参加[さんか]する人[ひと]は、来[く]る前[まえ]に何[なに]をしなければなりませんか。|夕食[ゆうしょく]を食[た]べる|本[ほん]を買[か]う|お金[かね]を払[はら]う|怖[こわ]い話[はなし]を読[よ]む|夕食[ゆうしょく]は各自[かくじ]で済[す]ませてから来[き]てほしい。
+# l-n3-b10
+t ロボットのいるレストラン|Le restaurant aux robots
+r 駅前[えきまえ] の ファミリー レストラン で、 去年[きょねん] から ロボット が 料理[りょうり] を 運[はこ]んで いる。 猫[ねこ] の 顔[かお] を した、 背[せ] の 低[ひく]い ロボット だ。|Dans le restaurant familial devant la gare, depuis l'an dernier, un robot apporte les plats. Un petit robot à tête de chat.
+r 店長[てんちょう] の 木村[きむら]さん に よる と、 導入[どうにゅう]した の は、 人手[ひとで] が 足[た]りなかった から に ほか ならない。 求人[きゅうじん] を 出[だ]して も、 半年間[はんとしかん]、 だれ も 来[こ]なかった。|Selon le gérant, Kimura, ils l'ont adopté uniquement faute de personnel. Pendant six mois, personne n'avait répondu à leurs annonces.
+r 初[はじ]め の うち は、 客[きゃく] から「冷[つめ]たい 感[かん]じ が する」 と いう 苦情[くじょう] も あった。 働[はたら]いて いる 人[ひと]たち も、 仕事[しごと] を 取[と]られる の で は ない か と 心配[しんぱい]して いた。|Au début, des clients se plaignaient : « Ça fait froid. » Le personnel aussi craignait de perdre son travail.
+r ところ が、 始[はじ]めて みる と、 予想[よそう] と は 違[ちが]う 結果[けっか] に なった。 重[おも]い 皿[さら] を 運[はこ]ばなくて も よく なった おかげ で、 店員[てんいん] が 客[きゃく] と 話[はな]す 時間[じかん] が 増[ふ]えた の だ。|Mais le résultat a surpris : n'ayant plus à porter les plats lourds, les employés avaient plus de temps pour parler aux clients.
+r 「前[まえ] は、 注文[ちゅうもん] を 取[と]る だけ で 精[せい]いっぱい でした。 今[いま] は、 お子[こ]さん の 誕生日[たんじょうび] を 聞[き]いて、 歌[うた] を 歌[うた]う こと も あります」 と、 店員[てんいん] の 一人[ひとり] は 話[はな]す。|« Avant, je n'avais que le temps de prendre les commandes. Maintenant, il m'arrive de demander l'anniversaire d'un enfant et de chanter », raconte une employée.
+r もちろん、 ロボット に も 苦手[にがて] な こと が ある。 床[ゆか] に 落[お]ちた フォーク を 拾[ひろ]う こと も、 泣[な]いて いる 子[こ]ども に 気[き]づく こと も できない。|Bien sûr, le robot a ses limites. Il ne sait ni ramasser une fourchette tombée, ni remarquer un enfant qui pleure.
+r 機械[きかい] に 任[まか]せる こと と、 人[ひと] が するべき こと を 分[わ]ける。 言[い]う の は 簡単[かんたん] だ が、 実際[じっさい] に やって みなければ 分[わ]からない こと が 多[おお]い。|Séparer ce que l'on confie à la machine et ce que l'humain doit faire : facile à dire, mais on ne le découvre souvent qu'en essayant.
+r 木村[きむら]さん は 今[いま]、 もう 一[いち]台[だい] ロボット を 増[ふ]やす か どう か、 店員[てんいん]たち と 相談[そうだん]して いる ところ だ。|Kimura discute en ce moment avec son équipe de l'achat d'un second robot.
+c ロボットを入[い]れた理由[りゆう]は何[なん]ですか。|働[はたら]く人[ひと]が見[み]つからなかったから|客[きゃく]が頼[たの]んだから|店[みせ]が広[ひろ]くなったから|料理[りょうり]が冷[つめ]たかったから|人手[ひとで]が足[た]りなかったからにほかならない。
+c ロボットが来[き]て、店員[てんいん]はどうなりましたか。|客[きゃく]と話[はな]す時間[じかん]が増[ふ]えた|仕事[しごと]がなくなった|重[おも]い皿[さら]を運[はこ]ぶようになった|給料[きゅうりょう]が下[さ]がった|店員[てんいん]が客[きゃく]と話[はな]す時間[じかん]が増[ふ]えたのだ。
+c この文章[ぶんしょう]でいちばん言[い]いたいことはどれですか。|機械[きかい]と人[ひと]の役割[やくわり]を分[わ]けることが大切[たいせつ]だ|ロボットは何[なん]でもできる|ロボットは店[みせ]に合[あ]わない|歌[うた]を歌[うた]う店[みせ]が増[ふ]えている|機械[きかい]に任[まか]せることと、人[ひと]がするべきことを分[わ]ける。
+# l-n3-b11
+t 十年[じゅうねん]後[ご]の自分[じぶん]への手紙[てがみ]|Lettre à moi-même dans dix ans
+r 十年[じゅうねん]後[ご] の 私[わたし] へ。 お元気[げんき] で いらっしゃいます か。 今[いま]、 私[わたし] は 三十[さんじゅう]三[さん]歳[さい] で、 日本語[にほんご] の 試験[しけん] を 来月[らいげつ] に 控[ひか]えて います。|À moi, dans dix ans. J'espère que vous allez bien. J'ai trente-trois ans aujourd'hui, et mon examen de japonais est dans un mois.
+r 一年[いちねん] 半[はん] 前[まえ]、 ひらがな も 読[よ]めなかった こと を、 覚[おぼ]えて います か。 最初[さいしょ] の 本[ほん] を 開[ひら]いた とき は、 絶対[ぜったい] に 無理[むり] だ と 思[おも]いました。|Vous souvenez-vous qu'il y a un an et demi, nous ne savions même pas lire les hiragana ? En ouvrant le premier livre, j'ai cru que c'était impossible.
+r それ で も 続[つづ]けられた の は、 才能[さいのう] が あった から で は ありません。 毎日[まいにち]、 少[すこ]し ずつ で も 机[つくえ] に 向[む]かう と 決[き]めた から です。|Si j'ai tenu, ce n'est pas par talent. C'est parce que j'avais décidé de m'y mettre chaque jour, même un peu.
+r 仕事[しごと] で 疲[つか]れて、 五分[ごふん]しか できない 日[ひ] も ありました。 何[なん] の ため に 勉強[べんきょう]して いる の か、 分[わ]からなく なった こと さえ あります。|Il y a eu des jours où, épuisé par le travail, je n'ai tenu que cinq minutes. Il m'est même arrivé de ne plus savoir pourquoi j'étudiais.
+r そんな とき、 駅[えき] で 困[こま]って いる おばあさん に、 道[みち] を 説明[せつめい] できた こと が ありました。 おばあさん の「助[たす]かりました」 と いう 一言[ひとこと] は、 どんな 点数[てんすう] より うれしかったです。|Et puis un jour, à la gare, j'ai pu expliquer son chemin à une vieille dame perdue. Son « vous m'avez sauvée » m'a rendu plus heureux que n'importe quelle note.
+r 試験[しけん] に 受[う]かる か どう か は、 まだ 分[わ]かりません。 しかし、 受[う]かって も 落[お]ちて も、 勉強[べんきょう] を やめる つもり は ありません。|Je ne sais pas encore si je réussirai l'examen. Mais que je réussisse ou que j'échoue, je n'ai pas l'intention d'arrêter.
+r 十年[じゅうねん]後[ご] の あなた は、 日本語[にほんご] で 夢[ゆめ] を 見[み]て います か。 それ と も、 別[べつ] の 国[くに] の 言葉[ことば] を 学[まな]び 始[はじ]めて います か。|Dans dix ans, rêvez-vous en japonais ? Ou avez-vous commencé à apprendre la langue d'un autre pays ?
+r どちら に して も、 この 手紙[てがみ] を 辞書[じしょ] なし で 読[よ]める こと を、 心[こころ] から 願[ねが]って います。|Dans un cas comme dans l'autre, j'espère de tout cœur que vous lisez cette lettre sans dictionnaire.
+c この人[ひと]は、どうして続[つづ]けられたと言[い]っていますか。|毎日[まいにち]少[すこ]しでもすると決[き]めたから|才能[さいのう]があったから|先生[せんせい]がよかったから|時間[じかん]がたくさんあったから|毎日[まいにち]、少[すこ]しずつでも机[つくえ]に向[む]かうと決[き]めたからです。
+c いちばんうれしかったことは何[なん]ですか。|おばあさんに道[みち]を説明[せつめい]できたこと|試験[しけん]の点数[てんすう]がよかったこと|手紙[てがみ]をもらったこと|ひらがなが読[よ]めたこと|「助[たす]かりました」という一言[ひとこと]は、どんな点数[てんすう]よりうれしかった。
+c 試験[しけん]の後[あと]、この人[ひと]はどうするつもりですか。|結果[けっか]に関係[かんけい]なく続[つづ]ける|受[う]かったらやめる|落[お]ちたらやめる|日本[にほん]に引[ひ]っ越[こ]す|受[う]かっても落[お]ちても、勉強[べんきょう]をやめるつもりはありません。
