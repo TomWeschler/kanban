@@ -97,7 +97,7 @@ Demande : le cours le plus complet possible, une seule séance par jour (deux le
 - [x] Moteur : mémoire par point (`jp_memoire`, FSRS-6), séance unique, consolidation, onglet « Révisions », plan recalculé (v2.39)
 - [x] Cours N4 : 50 leçons, 10 bilans (v2.40)
 - [x] Cours N3 : 55 leçons, 11 bilans (v2.41)
-- [ ] Anki piloté : cartes des leçons et des erreurs, rôles des paquets, retard absorbé
+- [x] Anki piloté : cartes des leçons et des erreurs, rôles des paquets, retard absorbé (v2.42)
 - [ ] Assistant : un « atelier » sur les points déjà vus, jamais une leçon neuve (serveur 18, un seul collage à la fin)
 - [ ] Épreuves, écrans, guide, passe complète, publication
 
@@ -478,3 +478,10 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **v2.41.0 : le cours N3** (30/12/2026), serveur inchangé (version 17).
 - 55 leçons et 11 bilans dans `japonais/n3.txt` : temps, sources et sujets, causes, obligations et certitudes, degrés, contrastes, évolutions, intentions, dire et nuancer, expressions de l'écrit, comparer et conclure. Le cours est complet : 155 leçons, 32 bilans, environ 1 850 mots expliqués.
 - En exercice, le bouton des lectures ne couvre plus le compte des questions sur téléphone.
+
+**v2.42.0 : Anki tenu par le professeur** (30/12/2026), serveur inchangé (version 17).
+- Un seul paquet à lui, « 日本語 · Professeur », et deux formats : un mot dans sa phrase (lecture, accent, voix), une phrase à trou.
+- Après une leçon tenue : cinq mots au plus (les cochés et les ratés d'abord) et une phrase. Une faute refaite, ou un point oublié deux fois, a aussi sa carte.
+- Un mot déjà dans le grand paquet de vocabulaire n'est pas recréé ; s'il y dormait, sa carte change de paquet.
+- Il trie les paquets : un seul de mots, un seul de kanji, le reste en pause. Gros retard : 60 révisions par jour, les mieux sues d'abord, rien de neuf hors des leçons. Rien ne change sans un oui, et un bouton rend les réglages d'avant.
+- Les cartes partent toutes seules dès qu'Anki est ouvert sur l'ordinateur relié. Le code d'Anki se charge à la demande (`japonais/anki.js`).

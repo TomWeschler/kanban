@@ -61,6 +61,15 @@ function jpcExos(o){ const F=jpcFaire(o), n=jpcDe(o.id).n||1, tard=jpcDe(o.id).n
 // Une révision : deux questions par point, de plus en plus actives à mesure qu'il tient.
 function jpcRevue(o,m){ const F=jpcFaire(o), vus=new Set(), un=l=>jpcPrendre(l,1,vus)[0], a=un([...F.qcm,...F.trou]); return [a,un(m&&+m.stabilite>=7?[...F.ordre,...F.dictee,...F.dire]:[...F.sens,...F.ordre])||un(F.trou)].filter(Boolean); }
 
+// ── Ce qui mérite une carte Anki ──
+// Après une leçon tenue : les mots cochés ou ratés, complétés jusqu'à cinq, chacun
+// dans une phrase de la leçon, et une phrase à trou sur le point. Rien de plus :
+// chaque carte se paie en révisions pendant des mois.
+const JPC_MOTS=5;
+const jpcCarteMot=(o,x)=>{ const p=[...o.e,...o.d].filter(p=>jpcGloses(p.src).includes(x)).sort((a,b)=>jpNu(a.src).length-jpNu(b.src).length)[0]; return {recto:x.mot,verso:(x.mot===x.lu?'':x.lu+' — ')+x.sens,note:jpcDe(o.id).t,d:{t:'mot',l:o.id,...(p?{ph:p.src.replace(/[{}]/g,''),tr:p.fr}:{})}}; };
+const jpcCartePhrase=o=>{ const vus=new Set(jpDe(JP_CAR).map(c=>c.recto)), n=p=>jpNu(jpcNet(p.src)), p=o.e.filter(p=>/\{/.test(p.src)&&!vus.has(n(p))).sort((a,b)=>Math.abs(n(a).length-16)-Math.abs(n(b).length-16))[0]; return p?[{recto:n(p),verso:p.fr,note:jpcDe(o.id).t,d:{t:'trou',l:o.id,src:p.src}}]:[]; };
+function jpcCartes(o,rates){ const deja=new Set(jpDe(JP_CAR).map(c=>c.recto)), mots=l=>l.map(m=>JPC.mots.get(m)).filter(x=>x&&!deja.has(x.mot)), r=mots([...new Set(rates)]), pris=o.m.filter(m=>deja.has(m)).length+r.length, reste=mots(o.m).filter(x=>!r.includes(x)).slice(0,Math.max(0,JPC_MOTS-pris)); return [...[...r,...reste].map(x=>jpcCarteMot(o,x)),...jpcCartePhrase(o)]; }
+
 // ── La leçon, à lire ──
 async function jpcOuvrir(id){ const e=jpProg().par.get(id)||jpCoursSuivante(); if(!e)return; await jpcNiveaux([e.id]); if(e.bilan){ modalFerme('leModal'); return jpcBilan(e.id); }
   const o=JPC.L.get(e.id), n=jpCoursNote(e); if(!o)throw new Error(e.id);
@@ -69,15 +78,15 @@ async function jpcOuvrir(id){ const e=jpProg().par.get(id)||jpCoursSuivante(); i
   document.getElementById('leCorps').innerHTML=`<div class="jp-co-f">${tdEsc(e.f)}</div><div class="jv-xr md">${mdRender(expl)}</div>${o.p?`<div class="jp-piege jv-xr md"><b>Le piège</b>${mdRender(o.p)}</div>`:''}
     <div class="mh-sec">Exemples</div><div class="clo-p">Essaie de comprendre, puis touche la phrase : son sens et ses mots apparaissent.</div>${ph(o.e,'cours')}
     ${o.d.length?`<div class="mh-sec">Le dialogue <button class="clo-b" onclick="jpcEcouter('dial')">🔊 Tout écouter</button></div>${ph(o.d,'dial')}`:''}
-    ${o.m.length?`<details class="jp-co-m"><summary>Les mots de la leçon · ${o.m.length}</summary>${o.m.map(m=>JPC.mots.get(m)).filter(Boolean).map(x=>`<label class="jv-c clo-c"><input type="checkbox" data-mot="${tdEsc(x.mot)}"> <b lang="ja">${tdEsc(x.mot)}</b> <em lang="ja">${jpcAccent(x)}</em> ${tdEsc(x.sens)}</label>`).join('')}<div class="clo-p">Coche ceux que tu ne savais pas : ils partiront dans Anki. Le trait montre où la voix est haute.</div></details>`:''}
+    ${o.m.length?`<details class="jp-co-m"><summary>Les mots de la leçon · ${o.m.length}</summary>${o.m.map(m=>JPC.mots.get(m)).filter(Boolean).map(x=>`<label class="jv-c clo-c"><input type="checkbox" data-mot="${tdEsc(x.mot)}"> <b lang="ja">${tdEsc(x.mot)}</b> <em lang="ja">${jpcAccent(x)}</em> ${tdEsc(x.sens)}</label>`).join('')}<div class="clo-p">Coche ceux que tu ne savais pas : ils auront leur carte Anki. Le trait montre où la voix est haute.</div></details>`:''}
     <div class="modal-footer"><button class="btn-secondary" onclick="jpProgramme()">Le programme</button><button class="btn-primary" onclick="jpVers('jpcLecon','${e.id}')">${n&&jpCoursSu(e)?'Refaire les exercices':'Les exercices'}</button></div>`;
   document.querySelectorAll('#leCorps .jv-xr').forEach(z=>jpMarquer(z)); leMontrer(); document.querySelector('#leModal .modal').scrollTop=0; }
 let jpcLu=0;
 async function jpcEcouter(k){ const moi=++jpcLu, l=jpPhrasesL[k]||[]; for(let i=0;i<l.length;i++){ if(moi!==jpcLu||!document.getElementById('leModal').classList.contains('open'))return; const z=document.querySelectorAll(`[data-ph="${k}"] .le-p`); z.forEach((p,j)=>p.classList.toggle('dit',i===j)); await jpDire(jpNu(l[i].ja)); await new Promise(f=>setTimeout(f,350)); } document.querySelectorAll('.le-p.dit').forEach(p=>p.classList.remove('dit')); }
 async function jpcLecon(id){ const e=jpProg().par.get(id); await jpcNiveaux([id]); const o=JPC.L.get(id), mots=[...document.querySelectorAll('#leCorps [data-mot]:checked')].map(b=>JPC.mots.get(b.dataset.mot)).filter(Boolean); modalFerme('leModal');
-  if(mots.length)await jpCartesAjouter(mots.map(x=>({recto:x.mot,verso:(x.mot===x.lu?'':x.lu+' — ')+x.sens,note:e.t})));
+  if(mots.length)await jpCartesAjouter(mots.map(x=>jpcCarteMot(o,x)));
   exLancer({titre:`${e.niv} · ${e.n} · ${e.t}`,items:jpcExos(o),reprend:true,seance:true,async fin(r){ await jpMemNoter([[id,jpNoteDe(r.bons/r.total),jpCoursSu(e)]]); await jpNoter('cours',`${e.niv} ${e.n} · ${e.t} (${e.f})`,r,{id,niveau:e.niv,section:'grammaire'}); await jpFait('lecon',r.minutes);
-    const su=jpCoursSu(e), m=jpMem(id); return exBilan(r)+`<div class="clo-p">${su?`Leçon tenue. Elle revient ${jpQuand(m)}, pour ne pas s'effacer.`:'Encore un peu juste : relis-la, elle reviendra à la prochaine séance.'}</div>${jvBranche()?`<div class="mh-sec">À toi d'écrire</div><div class="clo-p">Une phrase à toi avec « ${jpT(e.t)} ».</div>${jpSaisie('lePhrase',{lignes:2})}<div class="clo-h"><button class="clo-b" onclick="jpCorriger('lePhrase',this)">Faire corriger</button></div>`:''}`; }}); }
+    const su=jpCoursSu(e), m=jpMem(id), nc=su?await jpCartesAjouter(jpcCartes(o,r.rates.map(y=>y.x.mot).filter(Boolean)))+mots.length:0; if(su)ankiAuto(); return exBilan(r)+`<div class="clo-p">${su?`Leçon tenue. Elle revient ${jpQuand(m)}, pour ne pas s'effacer.${nc?` ${nc} carte${nc>1?'s':''} pour Anki.`:''}`:'Encore un peu juste : relis-la, elle reviendra à la prochaine séance.'}</div>${jvBranche()?`<div class="mh-sec">À toi d'écrire</div><div class="clo-p">Une phrase à toi avec « ${jpT(e.t)} ».</div>${jpSaisie('lePhrase',{lignes:2})}<div class="clo-h"><button class="clo-b" onclick="jpCorriger('lePhrase',this)">Faire corriger</button></div>`:''}`; }}); }
 
 // ── Les révisions, décidées par le professeur ──
 // ids : des points choisis à la main ; sinon, ceux que la mémoire est sur le point de lâcher.
@@ -88,8 +97,8 @@ async function jpcReviser(ids){ const pts=(ids?ids.map(jpMem).filter(Boolean):jp
   exLancer({titre:'Révisions',reprend:true,partiel:true,seance:!ids,items:[...l1,...mots,...l2,...exMelange(rap)],async fin(r){ const g=new Map(), dits=[];
       r.res.forEach(y=>{ const k=y.x.ref; if(y.x.mot||y.x.type==='rappel'||!k.startsWith('c:'))return; const id=k.slice(2), l=g.get(id)||[]; l.push(y.ok); g.set(id,l); });
       (await jpMemNoter([...g].map(([id,l])=>[id,jpNoteDe(l.filter(Boolean).length/l.length),true]))).forEach(m=>dits.push([m.id,g.get(m.id).every(Boolean),m]));
-      const ac=await jpErrNoter(r.res); await jpNoter('revision','Révisions',r,{id:'rev-'+td()+(ids?'-'+uid():'')}); await jpFait('erreurs',r.minutes);
-      return `${exBilan(r)}${dits.length?`<div class="mh-sec">Tes points</div>${dits.sort((a,b)=>a[1]-b[1]).map(([id,ok,m])=>`<div class="jp-rv${ok?' ok':''}"><b>${jpT(jpcDe(id).t)}</b><span>revient ${jpQuand(m)}</span>${ok?'':`<button class="clo-b" onclick="exFermer();jpCoursOuvrir('${id}')">Relire</button>`}</div>`).join('')}`:''}${ac?`<div class="clo-p">${ac} erreur${ac>1?'s':''} acquise${ac>1?'s':''} pour de bon.</div>`:''}`; }}); }
+      const av=jpAttente().length, ac=await jpErrNoter(r.res), rechutes=dits.filter(([,ok,m])=>!ok&&+m.oublis>1); if(rechutes.length)await jpCartesAjouter(rechutes.flatMap(([id])=>jpcCartePhrase(JPC.L.get(id)))); const nc=jpAttente().length-av; ankiAuto(); await jpNoter('revision','Révisions',r,{id:'rev-'+td()+(ids?'-'+uid():'')}); await jpFait('erreurs',r.minutes);
+      return `${exBilan(r)}${dits.length?`<div class="mh-sec">Tes points</div>${dits.sort((a,b)=>a[1]-b[1]).map(([id,ok,m])=>`<div class="jp-rv${ok?' ok':''}"><b>${jpT(jpcDe(id).t)}</b><span>revient ${jpQuand(m)}</span>${ok?'':`<button class="clo-b" onclick="exFermer();jpCoursOuvrir('${id}')">Relire</button>`}</div>`).join('')}`:''}${ac?`<div class="clo-p">${ac} erreur${ac>1?'s':''} acquise${ac>1?'s':''} pour de bon.</div>`:''}${nc>0?`<div class="clo-p">${nc} carte${nc>1?'s':''} pour Anki, sur ce qui t'échappe encore.</div>`:''}`; }}); }
 
 // ── Le bilan d'un chapitre : deux questions par leçon, un peu de ce qui précède, et un texte ──
 // avance : passé avant d'avoir lu les leçons. Tenu à 85 %, il les valide toutes.

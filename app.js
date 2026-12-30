@@ -15038,7 +15038,7 @@ const JP_BLOCS=[
  {code:'parler', pilier:'ecoute',   ou:'soir',   min:10, essentiel:false, lance:"jpAller('prof')",
   titre:'Conversation',         detail:'Une scène dans Claude, à l\'écrit ou à la voix.'},
  {code:'anki_v', pilier:'vocab',    ou:'soir',   min:10, essentiel:true,
-  titre:'Anki',                 detail:'Kaishi d\'abord : audio natif, phrase, lecture. Les mots viennent d\'ici.'},
+  titre:'Anki',                 detail:'Le paquet du professeur d\'abord, puis Kaishi : audio natif, phrase, lecture.'},
  {code:'anki_k', pilier:'vocab',    ou:'soir',   min:5,  essentiel:false,
   titre:'Anki kanji (RTK)',     detail:'Conservé : le sens des kanji. Les lectures, elles, viennent avec les mots.'},
  {code:'anki_g', pilier:'grammaire',ou:'soir',   min:5,  essentiel:false,
@@ -15148,25 +15148,6 @@ function jpSeance(jour){
 }
 // L'étape à faire maintenant : celle que le bouton ouvre, et vers laquelle un exercice fini enchaîne.
 const jpPas=()=>jpSeance().blocs.find(b=>b.ou==='soir'&&b.lance&&!b.fait)||null;
-// Le plafond se répartit entre les decks présents dans la séance. Une seule
-// valeur à régler, jamais trois : trois réglages, c'est trois occasions de se
-// retrouver avec quarante nouvelles cartes un mardi soir.
-function jpRepartition(s){
-  // On lit la PHASE, pas la séance du jour : une limite de nouvelles cartes est
-  // un réglage de deck Anki, posé une fois pour la phase. Le faire varier au
-  // gré de la rotation quotidienne, ce serait de la friction pure.
-  const cat=s.phase?jpBlocsDe(s.phase):(s.blocs||[]);
-  const decks=[['anki_v','Vocabulaire',0.6],['anki_g','Grammaire',0.25],['anki_k','Kanji (RTK)',0.15]]
-    .filter(([c])=>cat.some(b=>b.code===c));
-  const poids=decks.reduce((t,d)=>t+d[2],0)||1;
-  let reste=s.cartes, out=[];
-  decks.forEach(([c,l,w],i)=>{
-    const n=i===decks.length-1?reste:Math.round(s.cartes*w/poids);
-    reste-=n; out.push({code:c,label:l,n:Math.max(0,n)});
-  });
-  return out;
-}
-
 // ── La série ──────────────────────────────────────────────────────────────
 // Elle compte les jours consécutifs où QUELQUE CHOSE a été fait, si peu que ce
 // soit. C'est le seul chiffre qui compte au quotidien : pas les minutes.
@@ -15432,7 +15413,7 @@ const jpLg='ja', jpL=()=>JP_LANGUES[jpLg];
 const JP_NIV=tableau('jp_niveau','Japonais, tests de niveau',['id','date','langue','global','vocab','grammaire','lecture','ecoute','detail','updated_at']);
 const JP_ERR=tableau('jp_erreurs','Japonais, carnet d\'erreurs',['id','date','langue','point','question','faux','juste','pourquoi','source','palier','prochaine','statut','updated_at']);
 const JP_LEC=tableau('jp_lecons','Japonais, exercices faits',['id','date','langue','type','titre','section','niveau','bons','total','minutes','statut','updated_at']);
-const JP_CAR=tableau('jp_cartes','Japonais, cartes pour Anki',['id','date','langue','recto','verso','note','statut','updated_at']);
+const JP_CAR=tableau('jp_cartes','Japonais, cartes pour Anki',['id','date','langue','recto','verso','note','statut','updated_at','donnees']);
 const JP_ANK=tableau('jp_anki','Japonais, relevés d\'Anki',['date','mures','jeunes','neuves','retard','revues','reussite','mots','updated_at']);
 const JP_MEM=tableau('jp_memoire','Japonais, mémoire des points',['id','date','langue','titre','niveau','stabilite','difficulte','prochaine','derniere','vues','oublis','statut','updated_at']);
 const JP_ONGLETS=['jp_niveau','jp_erreurs','jp_lecons','jp_cartes','jp_anki','jp_memoire'];
@@ -15564,7 +15545,7 @@ const jpErrDues=()=>jpDe(JP_ERR).filter(x=>x.statut==='ouverte'&&x.prochaine<=td
 const jpErrItem=x=>({type:'rappel',q:x.question||x.point,bon:x.juste,faux:x.faux,pourquoi:x.pourquoi,ref:x.id});
 // Range les réponses du carnet, et rend le nombre d'erreurs acquises.
 async function jpErrNoter(res){ const xs=[]; res.forEach(y=>{ const x=y.x.type==='rappel'&&JP_ERR.trouver(y.x.ref); if(!x)return; const p=y.ok?(+x.palier||0)+1:0; xs.push(Object.assign(x,{palier:String(p),prochaine:plusDays(JP_PALIERS[Math.min(p,JP_PALIERS.length-1)]),statut:p>=JP_PALIERS.length?'acquise':'ouverte'})); });
-  if(xs.length)await JP_ERR.mettre(...xs); return xs.filter(x=>x.statut==='acquise').length; }
+  if(xs.length)await JP_ERR.mettre(...xs); await jpCartesAjouter(xs.filter(x=>x.palier==='0').map(jpCarteFaute)); return xs.filter(x=>x.statut==='acquise').length; }
 function jpReviser(toutes){
   const l=(toutes?jpDe(JP_ERR).filter(x=>x.statut==='ouverte'):jpErrDues()).slice(0,15); if(!l.length){ toast('Rien à revoir aujourd\'hui','ok'); return; }
   exLancer({titre:'Carnet d\'erreurs',muet:true,partiel:true,items:l.map(jpErrItem),async fin(r){ const a=await jpErrNoter(r.res); await jpFait('erreurs',r.minutes); return `<div class="ex-score">${r.bons} / ${r.total}</div><div class="clo-p">${a?`${a} point${a>1?'s':''} acquis pour de bon. `:''}Les autres reviendront d'eux-mêmes.</div>`; }}); }
@@ -15929,7 +15910,7 @@ async function jpBilanGarder(){ const e=document.getElementById('jpBilan'), b=jp
 // Japonais, un silence pour comprendre, le français, puis le japonais encore.
 let jpVoit=null;
 async function jpVoitListe(){ const l=[]; try{ await jpProf(); l.push(...await jpcPhrases()); }catch(e){} jpRecues('jp_lecon').slice(0,10).forEach(x=>((jpContenu(x)||{}).exemples||[]).forEach(p=>l.push(p))); jpRecues('jp_lecture').slice(0,5).forEach(x=>((jpContenu(x)||{}).phrases||[]).forEach(p=>l.push(p)));
-  jpDe(JP_CAR).slice(-40).forEach(c=>l.push({ja:c.recto,fr:c.verso.replace(/^[\u3040-\u30ff\s]+—\s*/,'')})); const vu=new Set(); return l.filter(p=>p&&p.ja&&p.fr&&!vu.has(p.ja)&&vu.add(p.ja)); }
+  jpDe(JP_CAR).filter(c=>!/"t":"faute"/.test(c.donnees||'')).slice(-40).forEach(c=>l.push({ja:c.recto,fr:c.verso.replace(/^[\u3040-\u30ff\s]+—\s*/,'')})); const vu=new Set(); return l.filter(p=>p&&p.ja&&p.fr&&!vu.has(p.ja)&&vu.add(p.ja)); }
 async function jpVoiture(){ const l=exMelange(await jpVoitListe()); if(!l.length){ toast('Rien à écouter pour l\'instant : la liste se remplit avec tes leçons, tes lectures et tes cartes','info'); return; } if(!jpVoix()){ toast('Cet appareil n\'a pas de voix japonaise','err'); return; }
   const v=jpVoit={l,i:0,marche:true,debut:Date.now()}; modalOuvre('voModal'); try{ v.ecran=await navigator.wakeLock.request('screen'); }catch(e){}
   const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -15941,44 +15922,21 @@ function jpVoitSaut(){ if(jpVoit){ jpVoit.i++; jpVoit.marche=true; speechSynthes
 async function jpVoitFin(){ const v=jpVoit; jpVoit=null; if('speechSynthesis' in window)speechSynthesis.cancel(); modalFerme('voModal'); if(!v)return; try{ if(v.ecran)await v.ecran.release(); }catch(e){}
   const m=Math.round((Date.now()-v.debut)/60000); if(m>=3){ const x=jpMesure('ecoute_min'); await jpSauverMesure({id:'ec-'+td().slice(0,7),date:td(),cle:'ecoute_min',valeur:(x?+x.valeur||0:0)+m,note:''}); await jpFait('ecoute',m); toast(`${m} minutes d'écoute notées`,'ok'); } renderCurrentPage(); }
 
-// ── Anki, sur l'ordinateur ──
-// Par l'extension AnkiConnect, qui n'écoute que sur ta machine. La première
-// fois, Anki demande s'il accepte cette page ; ensuite, c'est mémorisé chez lui.
+// ── Anki ──
+// Les cartes se préparent ici, sur n'importe quel appareil ; elles partent de
+// l'ordinateur où Anki est ouvert (japonais/anki.js, chargé à la demande).
 const LS_ANKI='kanban_anki', ankiCfg=()=>{ try{ return JSON.parse(localStorage.getItem(LS_ANKI))||{}; }catch(e){ return {}; } };
 const ankiPoser=o=>{ try{ localStorage.setItem(LS_ANKI,JSON.stringify({...ankiCfg(),...o})); }catch(e){} };
-const ANKI_MODELE='Kanban 日本語', ANKI_PAQUET='日本語::Kanban';
-let ankiPaquetsVus=[];
-async function ankiAppel(action,params={},ms=15000){ const c=new AbortController(), t=setTimeout(()=>c.abort(),ms); try{ const r=await fetch('http://127.0.0.1:8765',{method:'POST',body:JSON.stringify({action,version:6,params}),signal:c.signal}), j=await r.json(); if(j.error)throw new Error(j.error); return j.result; }finally{ clearTimeout(t); } }
-async function ankiRelier(){
-  let p; try{ p=await ankiAppel('requestPermission',{},120000); }catch(e){ toast('Anki ne répond pas. Ouvre-le sur cet ordinateur, avec l\'extension AnkiConnect (code 2055492159)','err'); return false; }
-  if(!p||p.permission!=='granted'){ toast('Anki a refusé l\'accès à cette page','err'); return false; } if(p.requireApikey){ toast('AnkiConnect demande une clé : retire « apiKey » de sa configuration','err'); return false; }
-  ankiPoser({relie:true}); return ankiLire(true); }
-const ankiGroupe=n=>/kana|hiragana/i.test(n)?'kana':/rtk|kanji|漢字/i.test(n)?'anki_k':/gram|jtest|文法/i.test(n)?'anki_g':'anki_v';
-const ankiJaponais=n=>/日本|japon|japan|jlpt|kaishi|tango|rtk|kanji|kana|jtest|漢字|文法|語彙|\bn[1-5]\b/i.test(n);
-const ankiChoix=l=>{ const c=ankiCfg().paquets; return l.filter(n=>c?c.includes(n):ankiJaponais(n)); };
-async function ankiLire(dit){
-  try{
-    const noms=await ankiAppel('deckNames'); ankiPaquetsVus=noms.sort(); const p=ankiChoix(noms); if(!p.length){ if(dit)toast('Relié. Choisis tes paquets de japonais','info'); renderCurrentPage(); return true; }
-    // « deck:X » compte aussi les sous-paquets : on ne garde que les racines.
-    const rac=l=>l.filter(n=>!l.some(m=>n!==m&&n.startsWith(m+'::'))), q=(l,s)=>l.length?ankiAppel('findCards',{query:`(${rac(l).map(n=>`deck:"${n.replace(/(["*_\\])/g,'\\$1')}"`).join(' OR ')}) ${s}`}).then(x=>x.length):0;
-    const voc=p.filter(n=>ankiGroupe(n)==='anki_v'), minuit=new Date(td()+'T04:00').getTime(), il30=Date.now()-30*864e5;
-    const [mures,jeunes,neuves,retard,mots]=[await q(p,'prop:ivl>=21'),await q(p,'-is:new prop:ivl<21'),await q(p,'is:new'),await q(p,'is:due'),await q(voc,'prop:ivl>=21')];
-    let rev=0,juste=0,auj=0; const parBloc={}; for(const n of p){ const h=await ankiAppel('cardReviews',{deck:n,startID:il30}); h.forEach(r=>{ if(r[8]===1){ rev++; if(r[3]>1)juste++; } if(r[0]>=minuit){ auj++; parBloc[ankiGroupe(n)]=(parBloc[ankiGroupe(n)]||0)+1; } }); }
-    await JP_ANK.mettre({date:td(),mures:String(mures),jeunes:String(jeunes),neuves:String(neuves),retard:String(retard),revues:String(auj),reussite:rev?String(Math.round(1000*juste/rev)/10):'',mots:String(mots)});
-    await jpSauverMesure({id:'anki-'+td().slice(0,7),date:td(),cle:'vocab_connus',valeur:mots,note:'Anki'});
-    for(const [b,n] of Object.entries(parBloc))if(n>=5&&!jpFaits(td()).includes(b))await jpFait(b);          // les révisions du jour cochent leur bloc
-    if(dit)toast(`Anki relu : ${mots} mots sus, ${auj} révisions aujourd'hui`,'ok'); renderCurrentPage(); return true;
-  }catch(e){ if(dit)toast('Anki ne répond pas : '+e.message,'err'); return false; } }
-async function ankiEnvoyer(){
-  const l=jpDe(JP_CAR).filter(c=>c.statut==='attente'); if(!l.length)return; if(!ankiCfg().relie&&!await ankiRelier())return;
-  try{
-    await ankiAppel('createDeck',{deck:ANKI_PAQUET});
-    if(!(await ankiAppel('modelNames')).includes(ANKI_MODELE))await ankiAppel('createModel',{modelName:ANKI_MODELE,inOrderFields:['Recto','Verso','Note'],css:'.card{font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;font-size:28px;text-align:center}.note{font-size:16px;opacity:.7;margin-top:1em}',cardTemplates:[{Name:'Carte',Front:'{{Recto}}',Back:'{{FrontSide}}<hr id=answer>{{Verso}}<div class="note">{{Note}}</div>'}]});
-    const h=s=>tdEsc(s), ok=[]; for(const c of l){ try{ await ankiAppel('addNote',{note:{deckName:ANKI_PAQUET,modelName:ANKI_MODELE,fields:{Recto:h(c.recto),Verso:h(c.verso),Note:h(c.note)},tags:['kanban']}}); ok.push(c); }catch(e){ if(/duplicate/i.test(e.message))ok.push(c); else throw e; } }
-    if(ok.length)await JP_CAR.mettre(...ok.map(c=>Object.assign(c,{statut:'envoyee'}))); toast(`${ok.length} carte${ok.length>1?'s':''} dans Anki`,'ok'); ankiAppel('sync',{},60000).catch(()=>{}); renderCurrentPage();
-  }catch(e){ toast('Envoi interrompu : '+e.message,'err'); renderCurrentPage(); } }
-async function jpCartesAjouter(l){ const vus=new Set(jpDe(JP_CAR).map(c=>c.recto)), xs=(Array.isArray(l)?l:[]).filter(c=>c&&c.recto&&c.verso&&!vus.has(String(c.recto))&&vus.add(String(c.recto))).map(c=>({id:String(uid()),date:td(),langue:jpLg,recto:String(c.recto),verso:String(c.verso),note:String(c.note||''),statut:'attente'})); if(xs.length)await JP_CAR.mettre(...xs); return xs.length; }
-function ankiCocher(n,on){ const c=new Set(ankiChoix(ankiPaquetsVus)); if(on)c.add(n); else c.delete(n); ankiPoser({paquets:[...c]}); }
+const jpAttente=()=>jpDe(JP_CAR).filter(c=>c.statut==='attente');
+let jpAnkiPret=null; const jpAnki=()=>jpAnkiPret||(jpAnkiPret=(typeof ankiPanneau==='undefined'?jpProf().then(()=>chargerScript('japonais/anki.js')):Promise.resolve()).catch(e=>{ jpAnkiPret=null; throw e; }));
+async function ankiVers(f,...a){ try{ await jpAnki(); }catch(e){ toast('Anki n\'a pas pu être chargé. Vérifie la connexion, puis réessaie.','err'); return false; } return window[f](...a); }
+// Sans rien demander, quand Anki est déjà relié sur cet ordinateur.
+const ankiIci=()=>!!ankiCfg().relie&&!matchMedia('(pointer:coarse)').matches;
+const ankiAuto=()=>{ if(ankiIci()&&jpAttente().length)ankiVers('ankiEnvoyer',true); };
+// d : ce que la carte porte en plus (japonais/anki.js, ankiNote). Une même face avant ne se crée qu'une fois.
+async function jpCartesAjouter(l){ const vus=new Set(jpDe(JP_CAR).map(c=>c.recto)), xs=(Array.isArray(l)?l:[]).filter(c=>c&&c.recto&&c.verso&&!vus.has(String(c.recto))&&vus.add(String(c.recto))).map(c=>({id:String(uid()),date:td(),langue:jpLg,recto:String(c.recto),verso:String(c.verso),note:String(c.note||''),statut:'attente',donnees:c.d?JSON.stringify(c.d):''})); if(xs.length)await JP_CAR.mettre(...xs); return xs.length; }
+// Une faute du carnet, en phrase à trou.
+const jpCarteFaute=x=>{ const q=x.question||x.point||''; return {recto:jpNu(q.includes('＿')?q.replace('＿',x.juste):`${q} → ${x.juste}`),verso:x.juste,note:x.pourquoi,d:{t:'faute',q,bon:x.juste}}; };
 
 // ── La page, en quatre vues ──
 const JP_VUES=[['jour','今日','Aujourd\'hui'],['prof','先生','Professeur'],['erreurs','復習','Révisions'],['progres','進歩','Progrès']];
@@ -16008,25 +15966,22 @@ function renderJpProf(){
     ${er.length?`<div class="jp-sec">誤り · Carnet d'erreurs <span class="jp-sec-r">${ouv.length} ouverte${ouv.length>1?'s':''} · ${er.length-ouv.length} acquise${er.length-ouv.length>1?'s':''}</span></div>`:''}
     ${ouv.length?ouv.slice(0,60).map(x=>`<div class="fi-r"><div class="fi-m"><b>${jpT(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.juste:x.question)}</b><span>${x.point?jpT(x.point)+' · ':''}${jpT(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.juste)?x.question:x.juste)}${x.faux&&x.faux!==x.question?` · <s lang="ja">${E(x.faux)}</s>`:''}</span></div><span class="fi-b">${x.prochaine<=td()?'aujourd\'hui':jvDateFr(x.prochaine,td())}</span><button class="clo-b" title="En faire une carte Anki" onclick="jpErrCarte('${E(x.id)}')">Anki</button><button class="clo-b" title="Retirer du carnet" aria-label="Retirer du carnet" onclick="jpErrRetirer('${E(x.id)}')">✕</button></div>`).join(''):'<div class="fi-t">Les fautes du test, des examens et de tes phrases arrivent ici, puis reviennent après 1, 3, 7, 21 et 60 jours. Celles des leçons font revenir la leçon.</div>'}`;
   // Les progrès
-  const h=jpDe(JP_NIV).slice().sort((a,b)=>a.date.localeCompare(b.date)), an=jpDe(JP_ANK).slice().sort((a,b)=>a.date.localeCompare(b.date)), der=an[an.length-1], att=jpDe(JP_CAR).filter(x=>x.statut==='attente').length, bil=jpRecues('jp_bilan')[0], ak=ankiCfg(), mobile=matchMedia('(pointer:coarse)').matches;
+  const h=jpDe(JP_NIV).slice().sort((a,b)=>a.date.localeCompare(b.date)), an=jpDe(JP_ANK).slice().sort((a,b)=>a.date.localeCompare(b.date)), der=an[an.length-1], bil=jpRecues('jp_bilan')[0], ak=ankiCfg(); if(jpVue==='progres'&&typeof ankiPanneau!=='function')jpAnki().then(()=>{ if(jpVue==='progres')renderJp(); }).catch(()=>{});
   const sec=JP_COMP.map(([k,l])=>{ const s=jpDe(JP_LEC).filter(x=>x.type==='examen'&&x.section===k&&+x.total).slice(-1)[0]; return s?`${l} ${Math.round(100*s.bons/s.total)} %`:''; }).filter(Boolean);
   document.getElementById('jpProgres').innerHTML=`<section><div class="jp-sec">力 · Ton niveau <button class="clo-b" onclick="jpTest()">${n?'Refaire le test':'Faire le test'}</button></div>
       ${n?jpNivBarres(n)+`<div class="clo-p">Test du ${jvDateFr(n.date)}${h.length>1?` · au premier test : ${jpNivTxt(+h[0].global)}`:''}${jvEcart(n.date,td())>90?' · plus de trois mois, refais-le':''}</div>`:'<div class="clo-p">Pas encore de test.</div>'}
       ${h.length>1?mesChart({label:'Niveau global',color:'',target:jpL().niveaux.length,unit:''},h.map(x=>({date:x.date,value:+x.global})),520,130)+'<div class="clo-p">1 = N5 acquis, 2 = N4, 3 = N3 : le but.</div>':''}
       ${sec.length?`<div class="clo-p">Derniers examens blancs : ${sec.join(' · ')}</div>`:''}</section>
-    <section><div class="jp-sec">暗記 · Anki ${ak.relie?'<button class="clo-b" onclick="ankiLire(true)">Relire</button>':''}</div>
+    <section><div class="jp-sec">暗記 · Anki ${ak.relie?'<button class="clo-b" onclick="ankiVers(\'ankiLire\',true)">Relire</button>':''}</div>
       ${der?`<div class="clo-p"><b>${der.mots}</b> mots sus · ${der.jeunes} cartes en apprentissage · ${der.retard} en attente · ${der.reussite?der.reussite+' % de réussite sur 30 jours · ':''}relevé ${jvDateFr(der.date,td())}</div>`:''}
       ${an.length>1?mesChart({label:'Mots sus',color:'',target:null,unit:''},an.map(x=>({date:x.date,value:+x.mots})),520,130):''}
-      <div class="clo-h">${ak.relie||mobile?'':'<button class="btn-nav" onclick="ankiRelier()">Relier Anki</button>'}${att?`<button class="btn-nav"${mobile?' disabled title="À faire sur l\'ordinateur"':''} onclick="ankiEnvoyer()">Envoyer ${att} carte${att>1?'s':''} à Anki</button>`:''}</div>
-      ${mobile&&att?'<div class="clo-p">Les cartes attendent : elles partiront depuis l\'ordinateur, Anki ouvert.</div>':''}
-      ${ak.relie||mobile?'':'<div class="clo-p">Sur l\'ordinateur, Anki ouvert avec l\'extension AnkiConnect (Outils → Extensions → code 2055492159). Anki te demandera d\'accepter cette page.</div>'}
-      ${ankiPaquetsVus.length?`<details><summary>Paquets comptés</summary>${ankiPaquetsVus.map((p,i)=>`<label class="jv-c clo-c"><input type="checkbox"${ankiChoix(ankiPaquetsVus).includes(p)?' checked':''} onchange="ankiCocher(ankiPaquetsVus[${i}],this.checked)"> ${E(p)}</label>`).join('')}</details>`:''}</section>
+      ${typeof ankiPanneau==='function'?ankiPanneau():''}</section>
     ${bil?`<section><div class="jp-sec">先生より · Le bilan du professeur</div><div class="jv-xr md">${mdRender(bil.reponse.replace(/!\[/g,'['))}</div><div class="clo-p">${jvDateFr(bil.date,td())}</div></section>`:''}`;
 }
-async function jpErrCarte(id){ const x=JP_ERR.trouver(id); if(!x)return; const n=await jpCartesAjouter([{recto:x.question||x.point,verso:x.juste,note:x.pourquoi}]); toast(n?'Carte prête : elle partira avec les autres':'Déjà dans les cartes','ok'); }
+async function jpErrCarte(id){ const x=JP_ERR.trouver(id); if(!x)return; const n=await jpCartesAjouter([jpCarteFaute(x)]); ankiAuto(); toast(n?'Carte prête : elle partira avec les autres':'Déjà dans les cartes','ok'); }
 async function jpErrRetirer(id){ const x=JP_ERR.trouver(id); if(!x)return; await JP_ERR.retirer(id); renderJp(); offerUndo('Retirée du carnet',async()=>{ await JP_ERR.mettre(x); renderJp(); }); }
 // Une fois par jour, sans rien demander, quand Anki est déjà relié et ouvert.
-function jpOuvrir(){ if(ankiCfg().relie&&!JP_ANK.lignes.some(x=>x.date===td()&&+x.revues)&&!matchMedia('(pointer:coarse)').matches)ankiLire(); }
+function jpOuvrir(){ if(ankiIci()&&(jpAttente().length||!JP_ANK.lignes.some(x=>x.date===td()&&+x.revues)))ankiVers('ankiLire'); }
 function jpSignaux(push){
   if(!JP_NIV.lignes.length&&!jpJournal.length)return; const n=jpNiv(), d=jpErrDues().length;
   if(!jpCoursReste()&&(!n||jvEcart(n.date,td())>95))push('jp.test','bleu',n?'Test de niveau de japonais : plus de trois mois':'Test de niveau de japonais à faire','Une vingtaine de minutes, et le plan repart de là',()=>{ switchPage('jp'); });
@@ -16069,14 +16024,15 @@ const jpKpi=(l,v,c,t)=>`<div class="jp-kpi"${t?` title="${tdEsc(t)}"`:''}>
   <div class="jp-kpi-v"${c?` style="color:${c}"`:''}>${tdEsc(v)}</div></div>`;
 
 // Une carte, les étapes dans l'ordre, un seul bouton. Chaque étape dit pourquoi elle est là.
+const jpAnkiDit=()=>{ const P=ankiCfg().plan, l=P?P.lignes.filter(x=>x.role==='garde'):[]; return `Le paquet du professeur d'abord${l.length?', puis '+l.map(x=>x.nom.split('::').pop()+(P.ratt?` (${x.revues})`:'')).join(' et '):', puis tes révisions'}. Coche quand c'est fait.`; };
 function renderJpSeance(){
   const el=document.getElementById('jpSeance'); if(!el)return;
   const E=tdEsc, s=jpSeance();
   if(!s.phase){ el.innerHTML='<div class="gl-empty">Aucune phase pour aujourd\'hui. Ouvre le plan, en haut de la page.</div>'; return; }
-  const soir=s.blocs.filter(b=>b.ou==='soir'), trajet=s.blocs.filter(b=>b.ou==='trajet'), pas=jpPas(), reste=soir.filter(b=>!b.fait), faits=soir.length-reste.length, neuves=(jpRepartition(s).find(x=>x.code==='anki_v')||{}).n;
+  const soir=s.blocs.filter(b=>b.ou==='soir'), trajet=s.blocs.filter(b=>b.ou==='trajet'), pas=jpPas(), reste=soir.filter(b=>!b.fait), faits=soir.length-reste.length;
   const ligne=b=>`<button class="jp-bloc${b.fait?' fait':''}${b===pas||pas&&b.code===pas.code?' ici':''}" onclick="${b.lance&&(!b.fait||b.code==='lecon')?E(b.lance):b.lance&&b.fait?'':`jpBasculer('${b.code}')`}">
       <span class="jp-check">${b.fait?'✓':''}</span>
-      <span class="jp-b-txt"><span class="jp-b-t">${jpT(b.titre)}${b.encore?' <b class="jp-n">à refaire</b>':''}</span><span class="jp-b-d">${jpT(b.code==='anki_v'&&neuves!=null?`${neuves?neuves+' nouvelles cartes au plus, et tes révisions':'Révisions seulement'}. Coche quand c'est fait.`:b.detail)}</span></span>
+      <span class="jp-b-txt"><span class="jp-b-t">${jpT(b.titre)}${b.encore?' <b class="jp-n">à refaire</b>':''}</span><span class="jp-b-d">${jpT(b.code==='anki_v'?jpAnkiDit():b.detail)}</span></span>
       <span class="jp-b-min">${b.min} min</span></button>`;
   el.innerHTML=`${jpPlanPerime()||jpPlanDecale()?`<div class="jp-reprise"><b>${jpPlanPerime()?'Ton plan s\'arrête avant l\'examen.':'Ton avance a changé.'}</b> <button class="clo-b" onclick="jpRecalculer()">Refaire le plan</button></div>`:''}
     <div class="jp-ses">
@@ -27756,7 +27712,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.41.0';
+const APP_VERSION='v2.42.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
