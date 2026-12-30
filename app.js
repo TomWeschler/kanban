@@ -15123,7 +15123,7 @@ const jpRetard=(d,pas,j)=>d?jvEcart(d,j)/pas:2;               // 1 : c'est le jo
 function jpEcDu(j){ if(jpFaits(j).includes('oreille'))return {fait:true,detail:(jpDe(JP_LEC).filter(x=>x.type==='ecoute'&&x.date===j).pop()||{}).titre||''};
   const e=jpEcSuivante(), pas=e&&(jpCoursNote(e)||jpFaible()==='ecoute')?2:JP_EC_PAS; return e&&jpVenu('ecoute',pas,j)?{retard:jpRetard(jpDerniere('ecoute'),pas,j),detail:`Leçon d'écoute ${e.n} sur ${JP_EC.length}, par de vraies voix : quatre questions`}:null; }
 // Un texte par chapitre tenu ; ensuite, ceux que l'assistant écrit, commandés d'avance (jpLireAvance).
-function jpTexteSuivant(){ const b=jpProg().E.find(e=>e.bilan&&jpCoursSu(e)&&!JP_LEC.trouver('l-'+e.id)); if(b)return {detail:`Un texte sur « ${b.f} », et ses questions`,lance:`jpVers('jpcTexte','l-${b.id}')`};
+function jpTexteSuivant(){ const b=jpProg().E.find(e=>e.bilan&&jpCoursSu(e)&&!JP_LEC.trouver('l-'+e.id)); if(b)return {detail:`Un texte sur « ${b.f} », et ses questions`,id:'l-'+b.id,lance:`jpVers('jpcTexte','l-${b.id}')`};
   const x=jpSuivante('jp_lecture'); return x?{detail:jpContenu(x).titre||'Un texte à ton niveau',lance:'jpLecture()'}:null; }
 function jpLireDu(j){ if(jpFaits(j).includes('lecture'))return {fait:true,detail:(jpDe(JP_LEC).filter(x=>x.type==='lecture'&&x.date===j).pop()||{}).titre||'Lu'};
   const n=jpNivCible(), pas=jpFaible()==='lecture'?2:JP_LIRE_PAS[n]||3; if(!jpVenu('lecture',pas,j))return null; const t=jpTexteSuivant()||(n==='N5'?null:{detail:'Un article facile sur Todaii, à ton choix. Coche quand il est lu.'}); return t&&{retard:jpRetard(jpDerniere('lecture'),pas,j),...t}; }
@@ -15133,7 +15133,7 @@ const JP_SCENES={N5:['Se présenter à un voisin','Commander au café','Parler d
   N4:['Chez le médecin','À l\'hôtel, un problème dans la chambre','Raconter son week-end','Demander un service à un collègue','Expliquer un retard','Comparer deux restaurants','Préparer un voyage à deux','Rendre un article au magasin'],
   N3:['Donner son avis sur un film','Refuser poliment une invitation','Un entretien d\'embauche','Se plaindre d\'une livraison','Raconter un souvenir d\'enfance','Débattre : la ville ou la campagne','Conseiller un ami qui hésite','Expliquer une actualité']};
 const jpScenes=()=>JP_SCENES[jpNivCible()]||JP_SCENES.N3, jpParles=()=>jpJournal.filter(x=>String(x.blocs||'').split(',').includes('parler')).map(x=>x.date).sort();
-const jpSceneDue=()=>{ const S=jpScenes(); return S[jpParles().filter(d=>d<td()).length%S.length]; };
+const jpSceneDue=()=>{ const S=jpScenes(); return S[jpParles().length%S.length]; };
 function jpParlerDu(j){ if(jpFaits(j).includes('parler'))return {fait:true,detail:'Fait'}; const L=jpProg().L.filter(e=>e.niv==='N5'), su=L.filter(jpCoursSu).length, mi=su>=L.length/2, pas=mi?JP_PARLER_PAS:7, d=jpParles().filter(x=>x<j).pop()||'';
   return su<3||!mi&&!jpJourLong(j)||d&&jvEcart(d,j)<pas||mi&&jpParles().filter(x=>x<j&&x>=jvPlus(j,-6)).length>1?null:{detail:`${jpSceneDue()} : huit échanges dans Claude`,retard:jpRetard(d,pas,j)}; }
 const JP_SUJETS=['une annonce affichée dans un immeuble','un message à un ami','une page de journal intime','un petit article sur une habitude au Japon','un mode d\'emploi','un courriel au travail','le récit d\'un voyage','un avis de client sur un magasin','une lettre à une famille d\'accueil','un texte d\'opinion sur la vie en ville'];
@@ -15151,8 +15151,9 @@ const jpRangJour=d=>Math.floor(Date.parse((d||td())+'T00:00:00Z')/864e5);
 const jpJourLong=d=>new Date((d||td())+'T00:00:00Z').getUTCDay()===JP_JOUR_LONG;
 const jpRevueMax=()=>{ const d=dpEtat(dpDe(),td()); return d||jpJoursSansRien()>=JP_REPRISE_SEUIL?8:JP_REVUE_MAX; };
 // La pratique du jour : l'atelier du professeur s'il est prêt, sinon les trois genres à tour de rôle.
+const jpGenres=()=>Object.keys(JP_PRATIQUES).filter(k=>k==='dictee'?jpVoix():k!=='mots'||jpProg().L.filter(jpCoursSu).length>20);
 function jpPratiqueDu(j){ if(jpProg().L.filter(jpCoursSu).length<3)return null; const a=jpSuivante('jp_lecon'); if(a)return {titre:'Atelier',detail:jpContenu(a).titre||'Préparé par ton professeur',min:8,lance:'jpLecon()'};
-  const g=Object.keys(JP_PRATIQUES).filter(k=>k==='dictee'?jpVoix():k!=='mots'||jpProg().L.filter(jpCoursSu).length>20), k=jpFaible()==='vocab'&&jpRangJour(j)%2?'mots':g[jpRangJour(j)%g.length]; return {titre:JP_PRATIQUES[k][0],detail:JP_PRATIQUES[k][1],min:6,lance:`jpVers('jpcPratique','${k}')`}; }
+  const g=jpGenres(), k=jpFaible()==='vocab'&&jpRangJour(j)%2?'mots':g[jpRangJour(j)%g.length]; return {titre:JP_PRATIQUES[k][0],detail:JP_PRATIQUES[k][1],min:6,lance:`jpVers('jpcPratique','${k}')`}; }
 function jpSeance(jour){
   const j=jour||td(), p=jpPhaseAu(j), long=jpJourLong(j);
   if(!p)return {phase:null,blocs:[],minutes:0,trajet:0,cartes:0,reprise:false,absent:0,budget:JP_SOIR,ecartes:[],pause:''};
@@ -16055,17 +16056,19 @@ function renderJpSeance(){
       <span class="jp-check">${b.fait?'✓':''}</span>
       <span class="jp-b-txt"><span class="jp-b-t">${jpT(b.titre)}${b.encore?' <b class="jp-n">à refaire</b>':''}</span><span class="jp-b-d">${jpT(b.code==='anki_v'?jpAnkiDit():b.detail)}</span></span>
       <span class="jp-b-min">${b.min} min</span></button>`;
+  // Une étape faite garde un « + » : encore une du même genre, tout de suite.
+  const rang=b=>b.fait?`<div class="jp-rg">${ligne(b)}<button class="jp-plus" onclick="jpVers('jpcEncore','${b.code}')" title="Encore" aria-label="Encore : ${E(b.titre)}">＋</button></div>`:ligne(b);
   el.innerHTML=`${jpPlanPerime()||jpPlanDecale()?`<div class="jp-reprise"><b>${jpPlanPerime()?'Ton plan s\'arrête avant l\'examen.':'Ton avance a changé.'}</b> <button class="clo-b" onclick="jpRecalculer()">Refaire le plan</button></div>`:''}
     <div class="jp-ses">
       <div class="jp-ses-h"><b>${reste.length?'Ta séance':'Séance terminée <span lang="ja">お疲れさま</span>'}</b><span>${reste.length?`${reste.reduce((t,b)=>t+b.min,0)} min${faits?` · ${faits} sur ${soir.length}`:''}`:''}</span><button class="clo-b" onclick="jpProgramme()">Programme</button></div>
       ${jpAvantDebut()?`<div class="jp-ses-p">La phase démarre ${jvDateFr(s.phase.debut,td())}. Ce qui est fait avant compte déjà.</div>`:''}
       ${s.reprise?`<div class="jp-ses-p">${s.doux?`Mise en route jusqu'à ${jvDateFr(dpDe().plein,td())}`:s.absent+' jours sans rien'} : l'essentiel seulement, rien à rattraper.</div>`:''}
-      <div class="jp-blocs">${soir.map(ligne).join('')}</div>
+      <div class="jp-blocs">${soir.map(rang).join('')}</div>
       ${s.pause?`<div class="jp-ses-p">${E(s.pause)}</div>`:''}
       ${pas?`<button class="btn-nav jp-go" onclick="${E(pas.lance)}">${faits?'Continuer':'Commencer'}</button>`
-        :''}${!pas||faits||s.pause?`<div class="clo-h"><button class="clo-b" onclick="jpVers('jpcPlus')">En faire plus</button></div>`:''}
+        :''}<div class="clo-h"><button class="clo-b" onclick="jpVers('jpcPlus')">En faire plus</button></div>
     </div>
-    ${trajet.length?`<div class="jp-sec petit">車 · En trajet</div><div class="jp-blocs">${trajet.map(ligne).join('')}</div>${trajet.some(b=>!b.fait)?`<div class="jp-ses-p"><button class="clo-b" onclick="jpBasculer('ecoute')">J'ai écouté autre chose</button></div>`:''}`:''}
+    ${trajet.length?`<div class="jp-sec petit">車 · En trajet</div><div class="jp-blocs">${trajet.map(rang).join('')}</div>${trajet.some(b=>!b.fait)?`<div class="jp-ses-p"><button class="clo-b" onclick="jpBasculer('ecoute')">J'ai écouté autre chose</button></div>`:''}`:''}
     ${faits?`<div class="jp-pied"><span class="jp-ressenti">Ressenti ${[1,2,3,4,5].map(v=>`<button class="jp-r${(jpJour(td())||{}).ressenti>=v?' on':''}" onclick="jpRessenti(${v})" title="${v}/5">●</button>`).join('')}</span></div>`:''}`;
 }
 
@@ -27736,7 +27739,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.45.0';
+const APP_VERSION='v2.45.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

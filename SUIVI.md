@@ -513,3 +513,9 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Parler.** Une conversation deux fois par semaine dès la moitié du N5 (le dimanche avant), dans les 30 minutes. 24 scènes par niveau, consigne bornée à la grammaire vue, huit échanges. Elle a sa fenêtre ; l'onglet Professeur n'a plus qu'un bouton.
 - **En faire plus.** Un bouton ouvre tout : révisions qui attendent, leçon suivante, conversation, texte, écoute, révisions d'avance. Le rythme se compte en jours de leçon, plus en leçons : une journée généreuse ne ferme pas les suivantes.
 - Les révisions du jour s'arrêtent à douze points ; le reste passe au lendemain, ou dans « En faire plus ».
+
+**v2.45.1** (30/12/2026), serveur inchangé (version 20).
+- Japonais : un « ＋ » sur chaque étape faite, qui en lance une autre du même genre, Anki, kana et écoute compris. Sans rien de neuf en réserve, il propose la plus utile à revoir. Le reste de l'appli ne change pas (choix de l'utilisateur).
+- Pour Anki : dix mots à écrire dans l'appli, ou quinze minutes de plus à noter.
+- « En faire plus » est toujours visible, avec en plus la voiture, le vocabulaire, les kana et une autre pratique. Les examens blancs n'y sont pas : leurs textes ne servent qu'une fois.
+- Refaire les kana le même jour ne compte plus comme deux contrôles tenus.

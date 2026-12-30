@@ -48,6 +48,8 @@ function jpcAccent(x){ if(x.ac==null)return tdEsc(x.lu); const m=x.lu.match(/.[�
 // ── Les exercices, tirés d'une leçon ──
 const jpcAutres=(l,x,n)=>exMelange([...new Set(l)].filter(y=>y&&y!==x)).slice(0,n);
 const jpcDe=id=>jpProg().par.get(id)||{t:'',niv:'N5',n:0};
+const jpcEcrivable=x=>!!x&&x.lu.length>1&&/^[ぁ-ゖァ-ヺー\u3400-\u9fff々]+$/.test(x.mot);
+const jpcMotItem=x=>({type:'trou',mot:x.mot,dire:'un mot',q:x.sens,indice:`Commence par ${(x.lu.match(/^.[ゃゅょャュョ]?/)||[''])[0]}`,bon:x.mot===x.lu?x.mot:jpAnnote(x.mot,x.lu)});
 function jpcFaire(o){ const e=jpcDe(o.id), base={ref:'c:'+o.id,niv:e.niv,comp:'grammaire',point:e.t}, voix=!!jpVoix(), P=[...o.e,...o.d], fr=P.map(p=>p.fr), F={
   qcm:o.c.map(c=>({...c,type:'qcm',...base})),
   trou:o.e.flatMap(p=>{ const n=(p.src.match(/\{/g)||[]).length; return Array.from({length:n},(_,k)=>{ let i=-1, bon=''; const q=p.src.replace(/\{([^}]*)\}/g,(m,a)=>{ if(++i!==k)return a; bon=a; return '＿'; }); return {type:'trou',q:jpcNet(q),bon:jpcNet(bon),accepte:n===1?p.alt:[],indice:p.fr,...base}; }); }),
@@ -55,7 +57,7 @@ function jpcFaire(o){ const e=jpcDe(o.id), base={ref:'c:'+o.id,niv:e.niv,comp:'g
   sens:P.map(p=>({type:voix?'ecoute':'qcm',ja:voix?jpcNet(p.src):'',q:voix?'Que dit la phrase ?':jpcNet(p.src),bon:p.fr,choix:[p.fr,...jpcAutres(fr,p.fr,3)],...base})),
   dictee:voix?P.filter(p=>jpNu(jpcNet(p.src)).length<22).map(p=>({type:'dictee',ja:jpcNet(p.src),q:'Écris ce que tu entends.',bon:jpcNet(p.src),pourquoi:p.fr,...base})):[],
   dire:o.e.filter(p=>jpNu(jpcNet(p.src)).length<24).map(p=>({type:'trou',dire:jpcPoli(p.src)?'forme polie':'forme neutre',src:p.src,q:p.fr,bon:jpcNet(p.src),aide:jpcGloses(p.src).map(jpcAide),accepte:p.alt.map(a=>jpcNet(p.src.replace(/\{[^}]*\}/,a))),...base})),
-  motEcrit:o.m.map(m=>JPC.mots.get(m)).filter(x=>x&&x.lu.length>1&&/^[ぁ-ゖァ-ヺー\u3400-\u9fff々]+$/.test(x.mot)).map(x=>({type:'trou',mot:x.mot,dire:'un mot',q:x.sens,indice:`Commence par ${(x.lu.match(/^.[ゃゅょャュョ]?/)||[''])[0]}`,bon:x.mot===x.lu?x.mot:jpAnnote(x.mot,x.lu),...base})),
+  motEcrit:o.m.map(m=>JPC.mots.get(m)).filter(jpcEcrivable).map(x=>({...jpcMotItem(x),...base})),
   mot:o.m.map(m=>JPC.mots.get(m)).filter(Boolean).map((x,i,l)=>({type:'qcm',mot:x.mot,q:x.mot===x.lu?x.mot:jpAnnote(x.mot,x.lu),bon:x.sens,choix:[x.sens,...jpcAutres((l.length>3?l:[...l,...[...JPC.mots.values()].filter(y=>y.niv===x.niv)]).map(y=>y.sens),x.sens,3)],pourquoi:'',...base}))};
   return F; }
 const jpcTire=(l,n)=>exMelange(l||[]).slice(0,n);
@@ -163,7 +165,7 @@ const JPC_KANA=(()=>{ const L=[], lit=(h,r)=>h.split(' ').forEach((x,i)=>{ const
 const JPC_SOSIES=['さきち','ぬめね','われね','るろ','はほけ','いり','シツンソノ','クケタ','ウワフヲ','コユヨロ','スヌ','マムア','ナメ','チテ'];
 async function jpcKana(){ const m=JP_MEM.trouver('kana'), rates=[...String(m&&m.titre||'').split(' ')].filter(Boolean), par=new Map(JPC_KANA), ordre=[...JPC_KANA.filter(k=>rates.includes(k[0])),...exMelange(JPC_KANA.filter(k=>!rates.includes(k[0])))].slice(0,20), rom=[...new Set(JPC_KANA.map(k=>k[1]))];
   const items=exMelange(ordre).map(([k,r])=>{ const s=[...(JPC_SOSIES.find(g=>g.includes(k))||'')].map(c=>par.get(c)).filter(x=>x&&x!==r); return {type:'qcm',q:k,bon:r,choix:[r,...[...new Set([...s,...exMelange(rom)])].filter(x=>x!==r).slice(0,3)],ref:'k:'+k,point:'Kana'}; });
-  exLancer({titre:'Contrôle des kana',items,reprend:true,seance:true,async fin(r){ const p=r.bons/r.total, vues=(+(m&&m.vues)||0)+(p>=0.95?1:0), acquis=vues>=3, reste=[...rates.filter(k=>!r.res.some(y=>y.x.q===k&&y.ok)),...r.rates.map(y=>y.x.q)];
+  exLancer({titre:'Contrôle des kana',items,reprend:true,seance:true,async fin(r){ const p=r.bons/r.total, vues=(+(m&&m.vues)||0)+(p>=0.95&&!(m&&m.derniere===td()&&+m.vues)?1:0), acquis=vues>=3, reste=[...rates.filter(k=>!r.res.some(y=>y.x.q===k&&y.ok)),...r.rates.map(y=>y.x.q)];
       await JP_MEM.mettre({id:'kana',date:m?m.date:td(),langue:jpLg,titre:[...new Set(reste)].join(' '),niveau:'N5',stabilite:'',difficulte:'',prochaine:plusDays(1),derniere:td(),vues:String(vues),oublis:'',statut:acquis?'acquis':'actif'}); await jpFait('kana',r.minutes);
       return exBilan(r)+`<div class="clo-p">${acquis?'Trois contrôles tenus : les kana sont acquis, cette étape disparaît.':p>=0.95?`Contrôle tenu : encore ${3-vues} et l'étape disparaît.`:'Les kana ratés reviennent demain, en premier.'}</div>`; }}); }
 
@@ -215,10 +217,38 @@ function jpcPlusListe(){ const l=[], pl=(n,s)=>`${n} ${s}${n>1?'s':''}`, dus=jpD
   if(sv)l.push([sv.bilan?sv.t:`Leçon ${sv.n} : ${sv.t}`,hui>1?`Ce sera la ${hui+1}e aujourd'hui : ses révisions et ses cartes s'ajouteront dans la semaine`:sv.f,12,'jpCoursOuvrir()']);
   if(su>2)l.push(['Une conversation',jpSceneDue(),8,"jpVers('jpcParler')"]);
   if(at)l.push(['Atelier',jpContenu(at).titre||'Préparé par ton professeur',8,'jpLecon()']);
-  if(su>2)l.push(['Dis-le en japonais','Six phrases à écrire, du français vers le japonais',6,"jpVers('jpcPratique','dire')"]);
+  if(su>2)[...new Set(['dire',jpcGenre()])].forEach(g=>l.push([JP_PRATIQUES[g][0],JP_PRATIQUES[g][1],6,`jpVers('jpcPratique','${g}')`]));
   if(tx)l.push(['Un texte',tx.detail,8,tx.lance]);
   if(ec)l.push(['Une leçon d\'écoute',`La ${ec.n} sur ${JP_EC.length}, par de vraies voix`,5,"jpVers('jpeQuestions')"]);
+  l.push(['En voiture','La leçon d\'écoute, puis les phrases de tes leçons',15,"jpVers('jpeVoiture')"]);
+  if(su)l.push(['Du vocabulaire','Dix mots à écrire ici, ou plus de cartes dans Anki',4,"jpVers('jpcPlusMots')"]);
+  if((JP_MEM.trouver('kana')||{}).statut!=='acquis')l.push(['Les kana','Vingt, les ratés d\'abord',2,"jpVers('jpcKana')"]);
   if(av)l.push(['Réviser d\'avance',`${pl(av,'point')} qui reviendrai${av>1?'en':''}t d'ici trois jours`,Math.max(2,Math.round(av*0.9)),"jpVers('jpcReviser',jpcAvance().map(m=>m.id))"]);
   l.push([`Dix questions ${jpNivCible()}`,'Au hasard, comme à l\'examen',4,'jpEntrainer()']); return l; }
 function jpcPlus(){ document.getElementById('leTitre').textContent='En faire plus';
   document.getElementById('leCorps').innerHTML=`<div class="clo-p">Autant que tu veux, dans l'ordre que tu veux. Le plus utile est en haut.</div>${jpcPlusListe().map(([t,d,m,f])=>`<button class="jp-co-l" onclick="modalFerme('leModal');${tdEsc(f)}"><span>＋</span><b>${jpT(t)}</b><em>${jpT(d)}</em><i>${m} min</i></button>`).join('')}`; leMontrer(); }
+const jpcGenre=()=>{ const g=jpGenres(), f=jpDe(JP_LEC).filter(x=>x.type==='pratique'&&x.date===td()).map(x=>x.titre), libre=g.filter(k=>!f.includes(JP_PRATIQUES[k][0])); return libre.find(k=>k!=='dire')||libre[0]||g[jpRangJour()%g.length]; };
+// Le « + » d'une étape faite : encore une du même genre. Rien de neuf en réserve ? La plus utile à revoir.
+const JPC_ENCORE={
+  kana:()=>jpcKana(),
+  erreurs(){ if(jpDus().length||jpErrDues().length)return jpcReviser(); const av=jpcAvance(), l=av.length?av:jpVus().sort((a,b)=>(a.derniere===td())-(b.derniere===td())||a.stabilite-b.stabilite).slice(0,6); return l.length?jpcReviser(l.map(m=>m.id)):toast('Les révisions arrivent avec ta première leçon','info'); },
+  lecon:()=>jpCoursSuivante()?jpcOuvrir():jpcProgramme(),
+  mock:()=>jpVers('jpxOuvrir'),
+  parler:()=>jpcParler(),
+  oreille:()=>jpVers(jpEcSuivante()?'jpeQuestions':'jpeListe'),
+  lecture(){ const x=jpTexteSuivant(); if(x)return x.id?jpcTexte(x.id):jpLecture(); const v=jpDe(JP_LEC).filter(y=>y.type==='lecture'&&/^l-/.test(y.id)).sort((a,b)=>a.date.localeCompare(b.date))[0]; toast(v?'Plus de texte neuf pour l\'instant : on relit le plus ancien':'Aucun texte en réserve : demande-en un à Claude, sous « Lecture guidée »','info'); return v?jpcTexte(v.id):jpAller('prof'); },
+  pratique:()=>jpSuivante('jp_lecon')?jpLecon():jpcPratique(jpcGenre()),
+  annales:()=>jpAller('prof'),
+  ecoute:()=>jpVers('jpeVoiture')};
+async function jpcEncore(code){ const f=JPC_ENCORE[code]; if(f)return f(); if(/^anki/.test(code))return jpcPlusMots(code); return jpcTemps(code); }
+// Ce qui se fait ailleurs se note ici, en minutes, et s'annule.
+async function jpcTemps(code,min){ const m=min||jpBloc(code).min, j=jpJour(td()), avant=j&&{...j}; await jpFait(code,m); renderJp(); offerUndo(`${m} minutes de plus notées`,async()=>{ const x=avant||{date:td(),minutes:0,blocs:'',ressenti:0,note:''}; Object.assign(jpJour(td()),x); await jpSauverJour(jpJour(td())); renderJp(); }); }
+
+// Plus de mots : ici, en les écrivant ; ou dans Anki, en relevant sa limite du jour.
+function jpcPlusMots(code){ const c=/^anki/.test(code||'')?code:'anki_v'; document.getElementById('leTitre').textContent='Du vocabulaire';
+  document.getElementById('leCorps').innerHTML=`<button class="jp-co-l" onclick="modalFerme('leModal');jpVers('jpcDixMots')"><span>＋</span><b>Dix mots à écrire, ici</b><em>Ceux de tes leçons et de tes cartes, du français vers le japonais</em><i>4 min</i></button>
+    <button class="jp-co-l" onclick="modalFerme('leModal');jpcTemps('${c}',15)"><span>✓</span><b>J'ai fait plus d'Anki</b><em>Note quinze minutes de plus</em><i>15 min</i></button>
+    <div class="clo-p">Anki dit que tu as fini ? Sur le paquet, l'étude personnalisée (« Custom study ») relève la limite, pour aujourd'hui seulement.</div>`; leMontrer(); }
+async function jpcDixMots(){ const su=jpProg().L.filter(jpCoursSu); await jpcNiveaux(su.map(e=>e.id)); await jpcCharger('vocab'); const L=su.flatMap(e=>(JPC.L.get(e.id)||{m:[]}).m).map(m=>JPC.mots.get(m)), C=jpDe(JP_CAR).map(c=>JPC.banque.get(c.recto)), pris=new Set(), l=[...exMelange(C.filter(jpcEcrivable)).slice(0,5),...exMelange(L.filter(jpcEcrivable))].filter(x=>!pris.has(x.mot)&&pris.add(x.mot)).slice(0,10);
+  if(!l.length){ toast('Les mots arrivent avec ta première leçon','info'); return; }
+  const code=jpFaits(td()).includes('anki_v')?'anki_v':'pratique'; exLancer({titre:'Dix mots',items:l.map(x=>({...jpcMotItem(x),ref:'m:'+x.mot,point:x.mot,niv:x.niv,comp:'vocab'})),reprend:true,seance:true,async fin(r){ await jpNoter('pratique','Dix mots',r,{}); await jpFait(code,r.minutes); return exBilan(r); }}); }

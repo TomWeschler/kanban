@@ -342,7 +342,8 @@ quarante-cinq minutes environ, d'une traite le soir ou en deux fois.
 groupes dans un autre ordre, 私は sous-entendu, じゃないです pour ではありません. Bloqué ? « Un coup de pouce » donne les mots, pas la phrase.
 L'appli se trompe encore parfois : **C'était juste** rend le point.
 
-**En faire plus** : le bouton sous la séance ouvre tout le reste, le plus utile d'abord. Une autre leçon, une conversation, un texte, des révisions
+**En faire plus** : chaque étape faite garde un **＋**, qui en lance une autre du même genre (la leçon suivante, une autre scène, dix mots de plus…).
+Le bouton sous la séance ouvre tout le reste, le plus utile d'abord. Une autre leçon, une conversation, un texte, des révisions
 d'avance, autant que tu veux. Rien ne se paie le lendemain, sauf les révisions que chaque leçon ajoute.
 
 **En voiture** : bouton **En voiture**, réseau nécessaire. La leçon d'écoute du moment, quelques phrases de tes leçons, la leçon encore, puis les
