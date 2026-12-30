@@ -1,0 +1,1406 @@
+誰|だれ|qui|1|5|あの 人[ひと] は {誰[だれ]} です か。|Qui est cette personne ?
+男|おとこ|homme|3|5|{男[おとこ]} の 人[ひと] が 二人[ふたり] います。|Il y a deux hommes.
+女|おんな|femme|3|5|あの {女[おんな]} の 人[ひと] は 先生[せんせい] です。|Cette femme est professeure.
+先|さき|avant, devant|0|5|お{先[さき]} に 失礼[しつれい]します。|Je pars avant vous, excusez-moi.
+物|もの|chose, objet|2|5|甘[あま]い {物[もの]} が 好[す]き です。|J'aime les choses sucrées.
+色|いろ|couleur|2|5|どんな {色[いろ]} が 好[す]き です か。|Quelle couleur aimes-tu ?
+なぜ||pourquoi|1|5|{なぜ} 来[き]ませんでした か。|Pourquoi n'es-tu pas venu ?
+女の子|おんなのこ|fille|3|5|{女[おんな]の子[こ]} が 公園[こうえん] で 遊[あそ]んで います。|Une fille joue au parc.
+男の子|おとこのこ|garçon|3|5|{男[おとこ]の子[こ]} が 走[はし]って います。|Un garçon court.
+結構|けっこう|bien ; non merci|1|5|もう {結構[けっこう]} です。|Non merci, j'ai assez mangé.
+こっち||par ici (familier)|3|5|{こっち} へ 来[き]て ください。|Viens par ici.
+そっち||par là, de ton côté (familier)|3|5|{そっち} は 寒[さむ]い です か。|Il fait froid de ton côté ?
+あっち||là-bas (familier)|3|5|駅[えき] は {あっち} です。|La gare, c'est là-bas.
+どっち||lequel des deux (familier)|1|5|犬[いぬ] と 猫[ねこ] と、 {どっち} が 好[す]き です か。|Tu préfères les chiens ou les chats ?
+死ぬ|しぬ|mourir|0|5|水[みず] が ない と、 魚[さかな] は {死[し]にます}。|Sans eau, les poissons meurent.
+色々|いろいろ|toutes sortes de|0|5|{色々[いろいろ]} な 国[くに] へ 行[い]きました。|Je suis allé dans toutes sortes de pays.
+多分|たぶん|peut-être, sans doute|1|5|{多分[たぶん]}、 明日[あした] は 雨[あめ] です。|Demain, il pleuvra sans doute.
+可愛い|かわいい|mignon|3|5|あの 犬[いぬ] は {可愛[かわい]い} です ね。|Ce chien est mignon.
+黒|くろ|le noir|1|5|{黒[くろ]} の 靴[くつ] を 買[か]いました。|J'ai acheté des chaussures noires.
+黒い|くろい|noir|2|5|{黒[くろ]い} かばん は 私[わたし] の です。|Le sac noir est à moi.
+白い|しろい|blanc|2|5|{白[しろ]い} シャツ を 着[き]て います。|Il porte une chemise blanche.
+赤|あか|le rouge|1|5|信号[しんごう] が {赤[あか]} です。|Le feu est rouge.
+青|あお|le bleu, le vert du feu|1|5|信号[しんごう] が {青[あお]} に なりました。|Le feu est passé au vert.
+青い|あおい|bleu|2|5|空[そら] が {青[あお]い} です。|Le ciel est bleu.
+緑|みどり|le vert|1|5|{緑[みどり]} の お茶[ちゃ] を 飲[の]みます。|Je bois du thé vert.
+黄色い|きいろい|jaune|0|5|{黄色[きいろ]い} 花[はな] が 咲[さ]いて います。|Des fleurs jaunes sont ouvertes.
+茶色|ちゃいろ|le marron|0|5|{茶色[ちゃいろ]} の 犬[いぬ] が います。|Il y a un chien marron.
+皆さん|みなさん|tout le monde (poli)||5|{皆[みな]さん}、 おはよう ございます。|Bonjour à tous.
+かかる||prendre (du temps), coûter|2|5|駅[えき] まで 十分[じゅっぷん] {かかります}。|Il faut dix minutes jusqu'à la gare.
+北|きた|nord|0|5|{北[きた]} の 町[まち] は 寒[さむ]い です。|Les villes du nord sont froides.
+南|みなみ|sud|0|5|{南[みなみ]} の 島[しま] へ 行[い]きたいです。|Je veux aller dans une île du sud.
+東|ひがし|est|0|5|太陽[たいよう] は {東[ひがし]} から 出[で]ます。|Le soleil se lève à l'est.
+西|にし|ouest|0|5|{西[にし]} の 空[そら] が 赤[あか]い です。|Le ciel est rouge à l'ouest.
+耳|みみ|oreille|2|5|この 犬[いぬ] は {耳[みみ]} が 大[おお]きい です。|Ce chien a de grandes oreilles.
+鼻|はな|nez|0|5|{鼻[はな]} が 痛[いた]い です。|J'ai mal au nez.
+クラス||classe|1|5|同[おな]じ {クラス} の 友達[ともだち] です。|C'est un ami de ma classe.
+いくつ||combien ; quel âge||5|りんご を {いくつ} 買[か]います か。|Combien de pommes achètes-tu ?
+生徒|せいと|élève|1|5|この 学校[がっこう] に は {生徒[せいと]} が 五百[ごひゃく]人[にん] います。|Il y a cinq cents élèves dans cette école.
+沢山|たくさん|beaucoup|3|5|本[ほん] が {沢山[たくさん]} あります。|Il y a beaucoup de livres.
+建物|たてもの|bâtiment|2|5|あの 高[たか]い {建物[たてもの]} は 何[なん] です か。|Quel est ce grand bâtiment ?
+低い|ひくい|bas, petit|2|5|この 机[つくえ] は {低[ひく]い} です。|Ce bureau est bas.
+ゼロ||zéro|1|5|電話[でんわ] 番号[ばんごう] は {ゼロ} から 始[はじ]まります。|Le numéro commence par zéro.
+ベッド||lit|1|5|{ベッド} で 本[ほん] を 読[よ]みます。|Je lis au lit.
+姉|あね|ma grande sœur|0|5|{姉[あね]} は 東京[とうきょう] に 住[す]んで います。|Ma grande sœur habite à Tokyo.
+お姉さん|おねえさん|grande sœur (d'un autre)||5|{お姉[ねえ]さん} は お元気[げんき] です か。|Votre grande sœur va bien ?
+お兄さん|おにいさん|grand frère (d'un autre)||5|{お兄[にい]さん} は 何歳[なんさい] です か。|Quel âge a ton grand frère ?
+自動車|じどうしゃ|automobile||5|父[ちち] は {自動[じどう]車[しゃ]} の 会社[かいしゃ] で 働[はたら]いて います。|Mon père travaille dans une société automobile.
+キロ||kilo, kilomètre|1|5|駅[えき] まで 二[に]{キロ} あります。|Il y a deux kilomètres jusqu'à la gare.
+グラム||gramme|1|5|肉[にく] を 三百[さんびゃく]{グラム} ください。|Trois cents grammes de viande, s'il vous plaît.
+弱い|よわい|faible|2|5|父[ちち] は お酒[さけ] に {弱[よわ]い} です。|Mon père ne tient pas l'alcool.
+カレー||curry|0|5|昼[ひる]ご飯[はん] に {カレー} を 食[た]べました。|J'ai mangé un curry à midi.
+初め|はじめ|le début|0|5|{初[はじ]め} は 難[むずか]しかったです。|Au début, c'était difficile.
+毎年|まいとし|chaque année|0|5|{毎年[まいとし]}、 海[うみ] へ 行[い]きます。|Je vais à la mer chaque année.
+向こう|むこう|en face, de l'autre côté|2|5|道[みち] の {向[む]こう} に 銀行[ぎんこう] が あります。|Il y a une banque de l'autre côté de la rue.
+ポスト||boîte aux lettres|1|5|手紙[てがみ] を {ポスト} に 入[い]れました。|J'ai mis la lettre à la boîte.
+今週|こんしゅう|cette semaine|0|5|{今週[こんしゅう]} は 忙[いそが]しい です。|Je suis occupé cette semaine.
+今月|こんげつ|ce mois-ci|0|5|{今月[こんげつ]}、 日本[にほん] へ 行[い]きます。|Je vais au Japon ce mois-ci.
+辺|へん|les environs|0|5|この {辺[へん]} に 駅[えき] は あります か。|Y a-t-il une gare par ici ?
+置く|おく|poser|0|5|かばん を ここ に {置[お]いて} ください。|Posez votre sac ici.
+ギター||guitare|1|5|弟[おとうと] は {ギター} が 上手[じょうず] です。|Mon petit frère joue bien de la guitare.
+上げる|あげる|lever, monter|0|5|手[て] を {上[あ]げて} ください。|Levez la main.
+ペット||animal de compagnie|1|5|{ペット} が います か。|Avez-vous un animal ?
+ポケット||poche|1|5|鍵[かぎ] は {ポケット} の 中[なか] です。|La clé est dans ma poche.
+門|もん|portail|1|5|学校[がっこう] の {門[もん]} の 前[まえ] で 会[あ]いましょう。|Retrouvons-nous devant le portail de l'école.
+池|いけ|étang|2|5|{池[いけ]} に 魚[さかな] が います。|Il y a des poissons dans l'étang.
+いかが||comment (poli) ; ça vous dit ?|2|5|コーヒー は {いかが} です か。|Voulez-vous un café ?
+夕方|ゆうがた|la fin d'après-midi|0|5|{夕方[ゆうがた]}、 雨[あめ] が 降[ふ]りました。|Il a plu en fin d'après-midi.
+奥さん|おくさん|votre épouse, sa femme||5|田中[たなか]さん の {奥[おく]さん} は 医者[いしゃ] です。|La femme de M. Tanaka est médecin.
+薄い|うすい|fin, clair, léger|0|5|この 本[ほん] は {薄[うす]い} です。|Ce livre est mince.
+厚い|あつい|épais|0|5|{厚[あつ]い} 辞書[じしょ] を 買[か]いました。|J'ai acheté un gros dictionnaire.
+太い|ふとい|gros, épais|2|5|{太[ふと]い} ペン で 書[か]いて ください。|Écrivez avec un gros stylo.
+細い|ほそい|fin, étroit|2|5|この 道[みち] は {細[ほそ]い} です。|Cette rue est étroite.
+丸い|まるい|rond||5|{丸[まる]い} テーブル が ほしい です。|Je voudrais une table ronde.
+スカート||jupe|2|5|妹[いもうと] は {スカート} が 好[す]き です。|Ma petite sœur aime les jupes.
+ズボン||pantalon|1|5|この {ズボン} は 長[なが]い です。|Ce pantalon est long.
+ワイシャツ||chemise|0|5|毎日[まいにち] {ワイシャツ} を 着[き]ます。|Je mets une chemise tous les jours.
+上着|うわぎ|veste|0|5|暑[あつ]い から、 {上着[うわぎ]} を 脱[ぬ]ぎます。|J'enlève ma veste, il fait chaud.
+靴下|くつした|chaussettes|2|5|{靴下[くつした]} を はいて ください。|Mets des chaussettes.
+洋服|ようふく|vêtements|0|5|デパート で {洋服[ようふく]} を 買[か]いました。|J'ai acheté des vêtements au grand magasin.
+はく||mettre (bas, chaussures)|1|5|新[あたら]しい 靴[くつ] を {はきます}。|Je mets mes nouvelles chaussures.
+まずい||mauvais (au goût)|2|5|この スープ は {まずい} です。|Cette soupe est mauvaise.
+地下鉄|ちかてつ|métro||5|{地下[ちか]鉄[てつ]} で 会社[かいしゃ] へ 行[い]きます。|Je vais au travail en métro.
+それでは||bon, alors||5|{それ} {で} {は}、 始[はじ]めましょう。|Bon, commençons.
+答える|こたえる|répondre|2|5|質問[しつもん] に {答[こた]えて} ください。|Répondez à la question.
+醤油|しょうゆ|sauce soja|0|5|{醤油[しょうゆ]} を 少[すこ]し 入[い]れます。|On met un peu de sauce soja.
+大勢|おおぜい|beaucoup de monde|3|5|公園[こうえん] に 人[ひと] が {大勢[おおぜい]} います。|Il y a beaucoup de monde au parc.
+出口|でぐち|sortie|1|5|{出口[でぐち]} は どこ です か。|Où est la sortie ?
+入口|いりぐち|entrée|0|5|{入口[いりぐち]} で 待[ま]って います。|Je t'attends à l'entrée.
+玄関|げんかん|entrée d'une maison|1|5|{玄関[げんかん]} で 靴[くつ] を 脱[ぬ]ぎます。|On enlève ses chaussures dans l'entrée.
+ナイフ||couteau|1|5|{ナイフ} で りんご を 切[き]ります。|Je coupe la pomme avec un couteau.
+フォーク||fourchette|1|5|{フォーク} で 食[た]べて も いい です か。|Puis-je manger avec une fourchette ?
+スプーン||cuillère|2|5|{スプーン} を 二[ふた]つ ください。|Deux cuillères, s'il vous plaît.
+丁度|ちょうど|juste, exactement|0|5|今[いま]、 {丁度[ちょうど]} 三[さん]時[じ] です。|Il est exactement trois heures.
+食堂|しょくどう|réfectoire, cantine|0|5|会社[かいしゃ] の {食堂[しょくどう]} で 昼[ひる]ご飯[はん] を 食[た]べます。|Je déjeune à la cantine de l'entreprise.
+カレンダー||calendrier|2|5|壁[かべ] に {カレンダー} が あります。|Il y a un calendrier au mur.
+どなた||qui (poli)|1|5|すみません、 {どなた} です か。|Excusez-moi, qui êtes-vous ?
+大使館|たいしかん|ambassade||5|{大使[たいし]館[かん]} は 駅[えき] の 近[ちか]く です。|L'ambassade est près de la gare.
+紅茶|こうちゃ|thé noir|0|5|{紅茶[こうちゃ]} に 砂糖[さとう] を 入[い]れます か。|Tu mets du sucre dans ton thé ?
+渡す|わたす|remettre, donner|0|5|田中[たなか]さん に この 手紙[てがみ] を {渡[わた]して} ください。|Remets cette lettre à M. Tanaka.
+昨夜|ゆうべ|hier soir||5|{昨夜[ゆうべ]} は 十時[じゅうじ] に 寝[ね]ました。|Hier soir, j'ai dormi à dix heures.
+交差点|こうさてん|carrefour||5|次[つぎ] の {交差[こうさ]} {点[てん]} を 右[みぎ] に 曲[ま]がって ください。|Tournez à droite au prochain carrefour.
+喫茶店|きっさてん|salon de thé, café||5|{喫茶[きっさ]店[てん]} で コーヒー を 飲[の]みました。|J'ai bu un café dans un salon de thé.
+台所|だいどころ|cuisine (pièce)|0|5|母[はは] は {台所[だいどころ]} に います。|Ma mère est dans la cuisine.
+吹く|ふく|souffler|1|5|風[かぜ] が 強[つよ]く {吹[ふ]いて} います。|Le vent souffle fort.
+飴|あめ|bonbon|0|5|{飴[あめ]} を 一[ひと]つ どうぞ。|Prenez un bonbon.
+夕飯|ゆうはん|dîner|0|5|{夕飯[ゆうはん]} は 七時[しちじ] です。|Le dîner est à sept heures.
+封筒|ふうとう|enveloppe|0|5|{封筒[ふうとう]} に 名前[なまえ] を 書[か]きました。|J'ai écrit mon nom sur l'enveloppe.
+牛肉|ぎゅうにく|viande de bœuf|0|5|{牛肉[ぎゅうにく]} は 高[たか]い です。|Le bœuf est cher.
+豚肉|ぶたにく|viande de porc|0|5|{豚肉[ぶたにく]} と 野菜[やさい] を 買[か]いました。|J'ai acheté du porc et des légumes.
+鶏肉|とりにく|viande de poulet||5|{鶏肉[とりにく]} で スープ を 作[つく]ります。|Je fais une soupe avec du poulet.
+要る|いる|avoir besoin|0|5|ビザ が {要[い]ります} か。|Faut-il un visa ?
+鉛筆|えんぴつ|crayon|0|5|{鉛筆[えんぴつ]} で 書[か]いて ください。|Écrivez au crayon.
+ボールペン||stylo à bille||5|{ボール} {ペン} を 貸[か]して ください。|Prête-moi un stylo.
+石鹸|せっけん|savon|0|5|{石鹸[せっけん]} で 手[て] を 洗[あら]います。|Je me lave les mains au savon.
+段々|だんだん|peu à peu|1|5|{段々[だんだん]} 寒[さむ]く なります。|Il fait de plus en plus froid.
+明後日|あさって|après-demain||5|{明後日[あさって]}、 テスト が あります。|Il y a un contrôle après-demain.
+本棚|ほんだな|étagère à livres|1|5|{本棚[ほんだな]} に 辞書[じしょ] が あります。|Le dictionnaire est dans la bibliothèque.
+ハンカチ||mouchoir|0|5|{ハンカチ} を 忘[わす]れました。|J'ai oublié mon mouchoir.
+伯父|おじ|mon oncle|0|5|{伯父[おじ]} は 北海道[ほっかいどう] に 住[す]んで います。|Mon oncle habite à Hokkaido.
+伯母さん|おばさん|tante (d'un autre)||5|{伯母[おば]さん} は 料理[りょうり] が 上手[じょうず] です ね。|Votre tante cuisine bien.
+ストーブ||poêle, chauffage|2|5|{ストーブ} を つけて も いい です か。|Puis-je allumer le chauffage ?
+交番|こうばん|poste de police de quartier|0|5|{交番[こうばん]} で 道[みち] を 聞[き]きました。|J'ai demandé mon chemin au poste de police.
+おまわりさん||agent de police||5|{おまわりさん} に 道[みち] を 聞[き]きました。|J'ai demandé mon chemin à un agent.
+警官|けいかん|policier|0|5|駅[えき] の 前[まえ] に {警官[けいかん]} が います。|Il y a un policier devant la gare.
+鳴く|なく|crier, chanter (animal)|0|5|朝[あさ]、 鳥[とり] が {鳴[な]きます}。|Le matin, les oiseaux chantent.
+茶碗|ちゃわん|bol à riz|0|5|{茶碗[ちゃわん]} を 洗[あら]いました。|J'ai lavé les bols.
+無くす|なくす|perdre (un objet)|0|5|財布[さいふ] を {無[な]くしました}。|J'ai perdu mon portefeuille.
+灰皿|はいざら|cendrier|0|5|{灰皿[はいざら]} は あります か。|Avez-vous un cendrier ?
+勤める|つとめる|être employé à|3|5|姉[あね] は 銀行[ぎんこう] に {勤[つと]めて} います。|Ma grande sœur travaille dans une banque.
+締める|しめる|serrer, attacher|2|5|ネクタイ を {締[し]めます}。|Je noue ma cravate.
+葉書|はがき|carte postale|0|5|友達[ともだち] に {葉書[はがき]} を 出[だ]しました。|J'ai envoyé une carte à un ami.
+八百屋|やおや|marchand de légumes|0|5|{八百屋[やおや]} で トマト を 買[か]いました。|J'ai acheté des tomates chez le marchand de légumes.
+立派|りっぱ|magnifique, imposant|0|5|{立派[りっぱ]} な 家[いえ] です ね。|Quelle belle maison !
+背広|せびろ|costume|0|5|父[ちち] は 毎日[まいにち] {背広[せびろ]} を 着[き]ます。|Mon père met un costume tous les jours.
+易しい|やさしい|facile|0|5|この 問題[もんだい] は {易[やさ]しい} です。|Cette question est facile.
+曇る|くもる|se couvrir (ciel)|2|5|午後[ごご] から {曇[くも]ります}。|Le ciel se couvrira dans l'après-midi.
+温い|ぬるい|tiède||5|この お茶[ちゃ] は {温[ぬる]い} です。|Ce thé est tiède.
+お手洗い|おてあらい|toilettes (poli)||5|{お手洗[てあら]い} は どちら です か。|Où sont les toilettes ?
+お皿|おさら|assiette||5|{お皿[さら]} を 五[ご]枚[まい] 出[だ]して ください。|Sors cinq assiettes.
+映画館|えいがかん|cinéma||5|駅[えき] の 前[まえ] に {映画[えいが]館[かん]} が あります。|Il y a un cinéma devant la gare.
+晩御飯|ばんごはん|repas du soir|3|5|{晩御飯[ばんごはん]} は 何[なに] が いい です か。|Que veux-tu pour ce soir ?
+朝御飯|あさごはん|petit-déjeuner|3|5|{朝御飯[あさごはん]} を 食[た]べました か。|As-tu pris ton petit-déjeuner ?
+昼御飯|ひるごはん|déjeuner|3|5|一緒[いっしょ] に {昼御飯[ひるごはん]} を 食[た]べません か。|On déjeune ensemble ?
+差す|さす|ouvrir (un parapluie)|1|5|雨[あめ] だ から、 傘[かさ] を {差[さ]します}。|J'ouvre mon parapluie, il pleut.
+掛ける|かける|accrocher ; mettre (lunettes)|2|5|壁[かべ] に 絵[え] を {掛[か]けました}。|J'ai accroché un tableau au mur.
+居間|いま|salon, pièce à vivre|2|5|家族[かぞく] は {居間[いま]} で テレビ を 見[み]て います。|La famille regarde la télé dans le salon.
+月|つき|la lune ; mois|2|4|今夜[こんや] は {月[つき]} が きれい に 見[み]える。|Ce soir, on voit bien la lune.
+くれる||donner (à moi)|0|4|友達[ともだち] が 本[ほん] を {くれた}。|Un ami m'a donné un livre.
+力|ちから|force|3|4|弟[おとうと] は {力[ちから]} が 強[つよ]い。|Mon petit frère a de la force.
+以上|いじょう|au moins, plus de|1|4|二十歳[はたち] {以上[いじょう]} の 人[ひと] だけ 入[い]れます。|Seules les personnes de vingt ans et plus peuvent entrer.
+以下|いか|au plus, moins de|1|4|千[せん]円[えん] {以下[いか]} の 物[もの] を 探[さが]して いる。|Je cherche quelque chose à moins de mille yens.
+以内|いない|en moins de, dans les|1|4|一時間[いちじかん] {以内[いない]} に 着[つ]く と 思[おも]います。|Je pense arriver en moins d'une heure.
+以外|いがい|sauf, à part|1|4|日曜日[にちようび] {以外[いがい]} は 毎日[まいにち] 開[あ]いて います。|C'est ouvert tous les jours sauf le dimanche.
+用|よう|affaire à régler|1|4|ちょっと {用[よう]} が あって、 行[い]けません。|J'ai quelque chose à faire, je ne peux pas venir.
+心|こころ|cœur, esprit|2|4|母[はは] は {心[こころ]} が 優[やさ]しい 人[ひと] です。|Ma mère a bon cœur.
+別|べつ|autre, à part|0|4|{別[べつ]} の 店[みせ] に 行[い]って みよう。|Essayons un autre magasin.
+場所|ばしょ|endroit|0|4|会議[かいぎ] の {場所[ばしょ]} が 変[か]わりました。|Le lieu de la réunion a changé.
+利用|りよう|utilisation|0|4|この 部屋[へや] は だれ で も {利用[りよう]} できます。|Tout le monde peut utiliser cette salle.
+普通|ふつう|normal, ordinaire|0|4|{普通[ふつう]}、 朝[あさ] は 何時[なんじ] に 起[お]きます か。|D'habitude, à quelle heure te lèves-tu ?
+通り|とおり|rue|3|4|この {通[とお]り} は 夜[よる] で も 明[あか]るい。|Cette rue est éclairée même la nuit.
+放送|ほうそう|diffusion, émission|0|4|その 番組[ばんぐみ] は 九時[くじ] から {放送[ほうそう]}される。|L'émission passe à partir de neuf heures.
+研究|けんきゅう|recherche|0|4|兄[あに] は 大学[だいがく] で 魚[さかな] の {研究[けんきゅう]} を して いる。|Mon frère fait de la recherche sur les poissons à l'université.
+戦争|せんそう|guerre|0|4|祖父[そふ] は {戦争[せんそう]} の 話[はなし] を して くれた。|Mon grand-père m'a raconté la guerre.
+男性|だんせい|homme (soutenu)|0|4|知[し]らない {男性[だんせい]} に 道[みち] を 聞[き]かれた。|Un inconnu m'a demandé son chemin.
+注意|ちゅうい|attention, avertissement|1|4|車[くるま] に {注意[ちゅうい]}して 歩[ある]いて ください。|Faites attention aux voitures en marchant.
+安全|あんぜん|sécurité, sûr|0|4|この 町[まち] は 夜[よる] も {安全[あんぜん]} です。|Cette ville est sûre, même la nuit.
+ほとんど||presque tout ; presque pas|2|4|宿題[しゅくだい] は {ほとんど} 終[お]わった。|J'ai presque fini mes devoirs.
+政治|せいじ|politique|0|4|父[ちち] は よく {政治[せいじ]} の 話[はなし] を する。|Mon père parle souvent de politique.
+線|せん|ligne|1|4|大事[だいじ] な ところ に {線[せん]} を 引[ひ]いて ください。|Soulignez les passages importants.
+光|ひかり|lumière|3|4|窓[まど] から 朝[あさ] の {光[ひかり]} が 入[はい]って くる。|La lumière du matin entre par la fenêtre.
+専門|せんもん|spécialité|0|4|私[わたし] の {専門[せんもん]} は 日本[にほん] の 歴史[れきし] です。|Ma spécialité est l'histoire du Japon.
+彼ら|かれら|ils, eux||4|{彼[かれ]ら} は 同[おな]じ 会社[かいしゃ] で 働[はたら]いて いる。|Ils travaillent dans la même entreprise.
+変|へん|bizarre|1|4|冷蔵[れいぞう]庫[こ] から {変[へん]} な 音[おと] が する。|Le réfrigérateur fait un bruit bizarre.
+最も|もっとも|le plus (soutenu)|3|4|これ は 日本[にほん] で {最[もっと]も} 古[ふる]い 寺[てら] です。|C'est le plus vieux temple du Japon.
+気分|きぶん|humeur, état physique|1|4|今日[きょう] は {気分[きぶん]} が いい から、 歩[ある]いて 行[い]こう。|Je me sens bien aujourd'hui, allons-y à pied.
+しっかり||solidement, sérieusement|3|4|朝[あさ]ご飯[はん] を {しっかり} 食[た]べた ほう が いい。|Il vaut mieux bien manger le matin.
+用意|ようい|préparation|1|4|旅行[りょこう] の {用意[ようい]} は もう できた？|Tes affaires de voyage sont prêtes ?
+科学|かがく|science|1|4|子[こ]ども の ころ から {科学[かがく]} が 好[す]き だった。|J'aime les sciences depuis l'enfance.
+裏|うら|arrière, envers|2|4|駐車[ちゅうしゃ]場[じょう] は 店[みせ] の {裏[うら]} に あります。|Le parking est derrière le magasin.
+表|おもて|devant, endroit||4|封筒[ふうとう] の {表[おもて]} に 住所[じゅうしょ] を 書[か]く。|On écrit l'adresse au recto de l'enveloppe.
+周り|まわり|autour, entourage|0|4|家[いえ] の {周[まわ]り} に 木[き] が たくさん ある。|Il y a beaucoup d'arbres autour de la maison.
+火|ひ|feu|1|4|寝[ね]る 前[まえ] に {火[ひ]} を 消[け]して ください。|Éteignez le feu avant de dormir.
+素晴らしい|すばらしい|magnifique|4|4|山[やま] の 上[うえ] から の 景色[けしき] は {素晴[すば]らしかった}。|La vue du sommet était magnifique.
+または||ou bien||4|電話[でんわ] {また} {は} メール で 連絡[れんらく]して ください。|Contactez-nous par téléphone ou par mail.
+仕方|しかた|manière de faire|0|4|予約[よやく] の {仕方[しかた]} を 教[おし]えて もらった。|On m'a expliqué comment réserver.
+国際|こくさい|international|0|4|ここ で {国際[こくさい]} 会議[かいぎ] が 開[ひら]かれる。|Une conférence internationale se tient ici.
+森|もり|forêt|0|4|{森[もり]} の 中[なか] は 静[しず]か で、 涼[すず]しかった。|Dans la forêt, il faisait calme et frais.
+生産|せいさん|production|0|4|この 工場[こうじょう] で は 車[くるま] を {生産[せいさん]}して いる。|Cette usine produit des voitures.
+石|いし|pierre|2|4|川[かわ] で 丸[まる]い {石[いし]} を 拾[ひろ]った。|J'ai ramassé une pierre ronde dans la rivière.
+髪|かみ|cheveux|2|4|暑[あつ]い の で、 {髪[かみ]} を 短[みじか]く 切[き]った。|Il fait chaud, je me suis coupé les cheveux court.
+ひげ||barbe, moustache|0|4|父[ちち] は 毎朝[まいあさ] {ひげ} を そる。|Mon père se rase tous les matins.
+凄い|すごい|incroyable, impressionnant|2|4|{凄[すご]い} 雨[あめ] で、 電車[でんしゃ] が 止[と]まった。|Il pleuvait si fort que le train s'est arrêté.
+事務所|じむしょ|bureau (lieu)||4|{事務[じむ]所[ところ]} は 五[ご]階[かい] に あります。|Le bureau est au quatrième étage.
+機会|きかい|occasion|2|4|日本[にほん] 語[ご] を 使[つか]う {機会[きかい]} が 少[すく]ない。|J'ai peu d'occasions d'utiliser le japonais.
+美しい|うつくしい|beau|4|4|この 町[まち] は 雪[ゆき] の 日[ひ] が 一番[いちばん] {美[うつく]しい}。|C'est sous la neige que cette ville est la plus belle.
+代わり|かわり|à la place|0|4|母[はは] の {代[か]わり} に 買[か]い物[もの] に 行[い]った。|Je suis allé faire les courses à la place de ma mère.
+例えば|たとえば|par exemple|2|4|甘[あま]い 物[もの]、 {例[たと]えば} ケーキ が 好[す]き です。|J'aime le sucré, par exemple les gâteaux.
+ビル||immeuble|1|4|駅前[えきまえ] に 新[あたら]しい {ビル} が 建[た]った。|Un nouvel immeuble s'est construit devant la gare.
+市民|しみん|citoyen, habitant|1|4|この 図書[としょ]館[かん] は {市民[しみん]} なら 誰[だれ] で も 使[つか]える。|Tout habitant de la ville peut utiliser cette bibliothèque.
+首|くび|cou|0|4|長[なが]く 座[すわ]って いて、 {首[くび]} が 痛[いた]く なった。|À force d'être assis, j'ai mal au cou.
+喉|のど|gorge|1|4|歌[うた]い すぎて、 {喉[のど]} が 痛[いた]い。|J'ai trop chanté, j'ai mal à la gorge.
+指|ゆび|doigt|2|4|料理[りょうり] を して いて、 {指[ゆび]} を 切[き]って しまった。|Je me suis coupé le doigt en cuisinant.
+腕|うで|bras|2|4|{腕[うで]} が 疲[つか]れて、 もう 持[も]てない。|J'ai les bras fatigués, je ne peux plus le porter.
+背中|せなか|dos|0|4|{背中[せなか]} に 何[なに] か 付[つ]いて います よ。|Vous avez quelque chose dans le dos.
+毛|け|poil, cheveu|0|4|うち の 犬[いぬ] は {毛[け]} が 長[なが]い。|Notre chien a les poils longs.
+血|ち|sang|0|4|転[ころ]んで、 足[あし] から {血[ち]} が 出[で]た。|Je suis tombé et ma jambe a saigné.
+そろそろ||bientôt, il est temps de|1|4|{そろそろ} 帰[かえ]らなければ なりません。|Il va falloir que je rentre.
+どんどん||de plus en plus, sans arrêt|1|4|日本[にほん] 語[ご] が {どんどん} 上手[じょうず] に なって いる。|Ton japonais progresse à toute vitesse.
+ガス||gaz|1|4|出[で]かける 前[まえ] に {ガス} を 止[と]めた。|J'ai coupé le gaz avant de sortir.
+しばらく||un certain temps|2|4|{しばらく} ここ で 待[ま]って いて ください。|Attendez ici un moment.
+交通|こうつう|circulation, transports|0|4|この 辺[へん] は {交通[こうつう]} が 便利[べんり] だ。|Le quartier est bien desservi.
+工場|こうじょう|usine|3|4|父[ちち] は 車[くるま] の {工場[こうじょう]} で 働[はたら]いて いる。|Mon père travaille dans une usine de voitures.
+葉|は|feuille|0|4|秋[あき] に なる と、 木[こ]の{葉[は]} が 赤[あか]く なる。|En automne, les feuilles rougissent.
+草|くさ|herbe|2|4|庭[にわ] の {草[くさ]} を 取[と]る の は 大変[たいへん] だ。|C'est dur de désherber le jardin.
+枝|えだ|branche|0|4|強[つよ]い 風[かぜ] で {枝[えだ]} が 折[お]れた。|Une branche a cassé à cause du vent.
+ひどい||affreux, terrible|2|4|昨日[きのう] は {ひどい} 風邪[かぜ] で 寝[ね]て いた。|Hier, j'étais au lit avec un gros rhume.
+是非|ぜひ|absolument, à tout prix|1|4|{是非[ぜひ]} 一[いち]度[ど] 遊[あそ]び に 来[き]て ください。|Venez absolument nous voir un jour.
+空気|くうき|air|1|4|窓[まど] を 開[あ]けて、 {空気[くうき]} を 入[い]れましょう。|Ouvrons la fenêtre pour aérer.
+はっきり||clairement|3|4|もう 少[すこ]し {はっきり} 話[はな]して ください。|Parlez un peu plus distinctement.
+変える|かえる|changer (quelque chose)|0|4|予定[よてい] を {変[か]えて} も いい です か。|Puis-je changer le programme ?
+産業|さんぎょう|industrie|0|4|この 町[まち] の {産業[さんぎょう]} は 漁業[ぎょぎょう] です。|L'activité de cette ville est la pêche.
+両方|りょうほう|les deux|0|4|犬[いぬ] も 猫[ねこ] も {両方[りょうほう]} 飼[か]って いる。|J'ai à la fois un chien et un chat.
+翻訳|ほんやく|traduction|0|4|この 小説[しょうせつ] は 英語[えいご] に {翻訳[ほんやく]}された。|Ce roman a été traduit en anglais.
+スーツ||costume, tailleur|1|4|面接[めんせつ] に は {スーツ} で 行[い]く つもり だ。|Je compte aller à l'entretien en costume.
+教会|きょうかい|église|0|4|あの {教会[きょうかい]} は 百[ひゃく]年[ねん] 前[まえ] に 建[た]てられた。|Cette église a été construite il y a cent ans.
+匂い|におい|odeur|2|4|台所[だいどころ] から いい {匂[にお]い} が する。|Une bonne odeur vient de la cuisine.
+適当|てきとう|adéquat ; approximatif|0|4|{適当[てきとう]} な 大[おお]きさ に 切[き]って ください。|Coupez en morceaux de taille convenable.
+鏡|かがみ|miroir|3|4|出[で]かける 前[まえ] に {鏡[かがみ]} を 見[み]る。|Je me regarde dans la glace avant de sortir.
+決して|けっして|jamais, en aucun cas|0|4|約束[やくそく] は {決[けっ]して} 忘[わす]れません。|Je n'oublierai jamais ma promesse.
+真面目|まじめ|sérieux|0|4|彼[かれ] は {真面目[まじめ]} で、 よく 働[はたら]く。|Il est sérieux et travaille bien.
+高校生|こうこうせい|lycéen||4|姉[あね] の 息子[むすこ] は {高校[こうこう]生[なま]} に なった。|Le fils de ma sœur est entré au lycée.
+高校|こうこう|lycée|0|4|{高校[こうこう]} の 友達[ともだち] に 十[じゅう]年[ねん]ぶり に 会[あ]った。|J'ai revu un ami de lycée après dix ans.
+中学校|ちゅうがっこう|collège||4|{中学校[ちゅうがっこう]} で 英語[えいご] を 習[なら]い 始[はじ]めた。|J'ai commencé l'anglais au collège.
+大学生|だいがくせい|étudiant (université)||4|{大学[だいがく]生[なま]} の とき、 一人[ひとり] で 暮[く]らして いた。|Étudiant, je vivais seul.
+神社|じんじゃ|sanctuaire shinto|1|4|正月[しょうがつ] に 家族[かぞく] と {神社[じんじゃ]} へ 行[い]く。|Au Nouvel An, on va au sanctuaire en famille.
+寺|てら|temple bouddhiste|2|4|京都[きょうと] に は 古[ふる]い {寺[てら]} が 多[おお]い。|Il y a beaucoup de vieux temples à Kyoto.
+上がる|あがる|monter, augmenter|0|4|また 電車[でんしゃ] の 料金[りょうきん] が {上[あ]がった}。|Le prix du train a encore augmenté.
+下げる|さげる|baisser (quelque chose)|2|4|音[おと] を 少[すこ]し {下[さ]げて} くれません か。|Tu peux baisser un peu le son ?
+具合|ぐあい|état (santé, machine)|0|4|{具合[ぐあい]} が 悪[わる]い の で、 早[はや]く 帰[かえ]ります。|Je ne me sens pas bien, je rentre plus tôt.
+大分|だいぶ|pas mal, nettement||4|熱[ねつ] は {大分[だいぶ]} 下[さ]がりました。|La fièvre a nettement baissé.
+入学|にゅうがく|entrée dans une école|0|4|娘[むすめ] は 四月[しがつ] に 小[しょう]学校[がっこう] に {入学[にゅうがく]}する。|Ma fille entre à l'école en avril.
+ガラス||verre (matière)|0|4|{ガラス} の コップ を 割[わ]って しまった。|J'ai cassé un verre.
+輸入|ゆにゅう|importation|0|4|この 店[みせ] は 外国[がいこく] の 家具[かぐ] を {輸入[ゆにゅう]}して いる。|Ce magasin importe des meubles.
+数学|すうがく|mathématiques|0|4|{数学[すうがく]} の 試験[しけん] が 一番[いちばん] 心配[しんぱい] だ。|C'est l'examen de maths qui m'inquiète le plus.
+競争|きょうそう|concurrence, course|0|4|駅[えき] まで {競争[きょうそう]} しよう！|On fait la course jusqu'à la gare !
+道具|どうぐ|outil, ustensile|3|4|料理[りょうり] の {道具[どうぐ]} を 買[か]いそろえた。|J'ai acheté tous les ustensiles de cuisine.
+大体|だいたい|en gros, à peu près|0|4|話[はなし] は {大体[だいたい]} 分[わ]かりました。|J'ai compris l'essentiel.
+もうすぐ||bientôt||4|{もう} {すぐ} 春[はる] です ね。|C'est bientôt le printemps.
+済む|すむ|se terminer, être réglé|1|4|仕事[しごと] が {済[す]ん} {だ}ら、 電話[でんわ]します。|Je t'appelle dès que j'ai fini le travail.
+港|みなと|port|0|4|{港[みなと]} に 大[おお]きな 船[ふね] が 着[つ]いた。|Un grand bateau est arrivé au port.
+それほど||pas tellement||4|この 映画[えいが] は {それ} {ほど} 面白[おもしろ]く なかった。|Ce film n'était pas si intéressant.
+丁寧|ていねい|poli, soigné|1|4|{丁寧[ていねい]} に 説明[せつめい]して くれて、 よく 分[わ]かった。|On m'a bien expliqué, j'ai tout compris.
+下着|したぎ|sous-vêtements|0|4|旅行[りょこう] に {下着[したぎ]} を 何枚[なんまい] 持[も]って 行[い]く？|Tu emportes combien de sous-vêtements ?
+雲|くも|nuage|1|4|黒[くろ]い {雲[くも]} が 出[で]て きた。|Des nuages noirs apparaissent.
+布団|ふとん|futon, couette|0|4|天気[てんき] が いい の で、 {布団[ふとん]} を 干[ほ]した。|Il fait beau, j'ai aéré les futons.
+たまに||de temps en temps|0|4|{たまに} 一人[ひとり] で 映画[えいが] を 見[み] に 行[い]く。|Je vais parfois seul au cinéma.
+医学|いがく|médecine (étude)|1|4|姉[あね] は {医学[いがく]} を 勉強[べんきょう]して いる。|Ma sœur étudie la médecine.
+林|はやし|bois, petite forêt|0|4|家[いえ] の 後[うし]ろ に 小[ちい]さい {林[はやし]} が ある。|Il y a un petit bois derrière la maison.
+割合|わりあい|proportion|0|4|外国[がいこく]人[じん] の {割合[わりあい]} が 増[ふ]えて いる。|La proportion d'étrangers augmente.
+故障|こしょう|panne|0|4|エレベーター が {故障[こしょう]}して いる。|L'ascenseur est en panne.
+お湯|おゆ|eau chaude||4|{お湯[ゆ]} を 沸[わ]かして、 お茶[ちゃ] を 入[い]れた。|J'ai fait bouillir de l'eau pour le thé.
+湖|みずうみ|lac|3|4|夏[なつ] は {湖[みずうみ]} で 泳[およ]ぐ こと が できる。|L'été, on peut nager dans le lac.
+糸|いと|fil|1|4|針[はり] と {糸[いと]} を 貸[か]して ください。|Prête-moi une aiguille et du fil.
+細かい|こまかい|fin, détaillé|3|4|{細[こま]かい} 字[じ] は 読[よ]みにくい。|Les petits caractères sont difficiles à lire.
+この間|このあいだ|l'autre jour||4|{この} {間[あいだ]}、 駅[えき] で 先生[せんせい] に 会[あ]った。|L'autre jour, j'ai croisé le professeur à la gare.
+海岸|かいがん|bord de mer|0|4|朝[あさ]、 {海岸[かいがん]} を 散歩[さんぽ]する の が 好[す]き だ。|J'aime me promener le matin au bord de la mer.
+喜ぶ|よろこぶ|se réjouir|3|4|プレゼント を あげたら、 母[はは] が {喜[よろこ]ん} {だ}。|Le cadeau a fait plaisir à ma mère.
+文学|ぶんがく|littérature|1|4|大学[だいがく] で 日本[にほん] {文学[ぶんがく]} を 勉強[べんきょう]した。|J'ai étudié la littérature japonaise à l'université.
+昼間|ひるま|la journée|3|4|{昼間[ひるま]} は 暖[あたた]かい が、 夜[よる] は 寒[さむ]い。|Il fait bon la journée, mais froid la nuit.
+水道|すいどう|eau courante|0|4|{水道[すいどう]} の 水[みず] を 飲[の]んで も 大丈夫[だいじょうぶ] です。|On peut boire l'eau du robinet.
+校長|こうちょう|directeur d'école|0|4|{校長[こうちょう]} 先生[せんせい] の 話[はなし] は いつ も 長[なが]い。|Les discours du directeur sont toujours longs.
+遠慮|えんりょ|réserve, retenue|0|4|{遠慮[えんりょ]}しないで、 たくさん 食[た]べて ください。|Ne vous gênez pas, mangez bien.
+砂|すな|sable|0|4|靴[くつ] の 中[なか] に {砂[すな]} が 入[はい]った。|J'ai du sable dans mes chaussures.
+お礼|おれい|remerciement||4|手伝[てつだ]って くれた {お礼[れい]} に、 花[はな] を あげた。|Je lui ai offert des fleurs pour son aide.
+一生懸命|いっしょうけんめい|de toutes ses forces||4|試験[しけん] の ため に {一生懸命[いっしょうけんめい]} 勉強[べんきょう]して いる。|Je travaille d'arrache-pied pour l'examen.
+随分|ずいぶん|très, bien|1|4|{随分[ずいぶん]} 大[おお]きく なりました ね。|Comme tu as grandi !
+公務員|こうむいん|fonctionnaire||4|兄[あに] は {公務[こうむ]員[いん]} に なりたがって いる。|Mon frère veut devenir fonctionnaire.
+打つ|うつ|frapper, taper|1|4|転[ころ]んで、 頭[あたま] を {打[う]って} しまった。|Je suis tombé et me suis cogné la tête.
+貿易|ぼうえき|commerce extérieur|0|4|{貿易[ぼうえき]} の 会社[かいしゃ] で 働[はたら]いて いる。|Je travaille dans une société d'import-export.
+棚|たな|étagère|0|4|{棚[たな]} の 上[うえ] の 箱[はこ] を 取[と]って もらえる？|Tu peux me passer la boîte sur l'étagère ?
+西洋|せいよう|l'Occident|1|4|この 建物[たてもの] は {西洋[せいよう]} の 城[しろ] の よう だ。|Ce bâtiment ressemble à un château occidental.
+世話|せわ|soin, aide|2|4|旅行[りょこう] の 間[あいだ]、 猫[ねこ] の {世話[せわ]} を 頼[たの]ん だ。|J'ai fait garder mon chat pendant le voyage.
+熱心|ねっしん|passionné, assidu|1|4|{熱心[ねっしん]} に 練習[れんしゅう]した から、 上手[じょうず] に なった。|À force de s'entraîner avec sérieux, il a progressé.
+レジ||caisse|1|4|{レジ} の 前[まえ] に 人[ひと] が 並[なら]んで いる。|Les gens font la queue à la caisse.
+立てる|たてる|dresser, établir|2|4|夏休[なつやす]み の 計画[けいかく] を {立[た]てよう}。|Faisons des projets pour les vacances d'été.
+踊る|おどる|danser|0|4|祭[まつ]り で みんな と {踊[おど]った}。|J'ai dansé avec tout le monde à la fête.
+味噌|みそ|miso|1|4|{味噌[みそ]} が なくなった から、 買[か]って きて。|Il n'y a plus de miso, va en acheter.
+回る|まわる|tourner, faire le tour|0|4|一日[いちにち] で 町[まち] を {回[まわ]る} こと が できる。|On peut faire le tour de la ville en un jour.
+特急|とっきゅう|express|0|4|{特急[とっきゅう]} に 乗[の]れば、 一時間[いちじかん] で 着[つ]く。|En express, on arrive en une heure.
+急行|きゅうこう|train semi-direct|0|4|この 駅[えき] に は {急行[きゅうこう]} が 止[と]まらない。|Le semi-direct ne s'arrête pas à cette gare.
+注射|ちゅうしゃ|piqûre|0|4|子[こ]ども は {注射[ちゅうしゃ]} が 嫌[きら]い だ。|Les enfants détestent les piqûres.
+とうとう||finalement, enfin|0|4|{とうとう} 雨[あめ] が 降[ふ]り 出[だ]した。|Il s'est finalement mis à pleuvoir.
+正月|しょうがつ|Nouvel An|0|4|{正月[しょうがつ]} は 家族[かぞく] と ゆっくり 過[す]ごす。|Je passe le Nouvel An tranquillement en famille.
+投げる|なげる|lancer|2|4|ボール を こっち に {投[な]げて}！|Lance-moi la balle !
+光る|ひかる|briller|2|4|空[そら] に 星[ほし] が {光[ひか]って} いる。|Les étoiles brillent dans le ciel.
+旅館|りょかん|auberge japonaise|0|4|温泉[おんせん] の ある {旅館[りょかん]} に 泊[と]まりたい。|Je voudrais dormir dans une auberge avec source chaude.
+不便|ふべん|peu pratique|1|4|車[くるま] が ない と、 ここ は {不便[ふべん]} だ。|Sans voiture, ici, ce n'est pas pratique.
+隅|すみ|coin (intérieur)|1|4|部屋[へや] の {隅[すみ]} に 小[ちい]さい 机[つくえ] を 置[お]いた。|J'ai mis un petit bureau dans un coin de la pièce.
+水泳|すいえい|natation|0|4|{水泳[すいえい]} は 体[からだ] に いい そう だ。|Il paraît que la natation est bonne pour la santé.
+祈る|いのる|prier|2|4|試験[しけん] に 受[う]かる よう に {祈[いの]って} いる。|Je prie pour que tu réussisses ton examen.
+塗る|ぬる|enduire, peindre|0|4|パン に バター を {塗[ぬ]って} 食[た]べる。|Je mange du pain beurré.
+屋上|おくじょう|toit-terrasse|0|4|{屋上[おくじょう]} から 花火[はなび] が 見[み]える。|On voit le feu d'artifice depuis le toit.
+郊外|こうがい|banlieue|1|4|{郊外[こうがい]} に 家[いえ] を 買[か]う つもり だ。|J'ai l'intention d'acheter une maison en banlieue.
+歯医者|はいしゃ|dentiste||4|{歯[は]} {医者[いしゃ]} に 行[い]く の が 怖[こわ]い。|J'ai peur d'aller chez le dentiste.
+無くなる|なくなる|disparaître, s'épuiser|0|4|机[つくえ] の 上[うえ] の 鍵[かぎ] が {無[な]くなった}。|La clé qui était sur le bureau a disparu.
+亡くなる|なくなる|décéder|0|4|祖父[そふ] は 去年[きょねん] {亡[な]くなりました}。|Mon grand-père est décédé l'an dernier.
+手袋|てぶくろ|gants|2|4|寒[さむ]い から、 {手袋[てぶくろ]} を し なさい。|Mets des gants, il fait froid.
+盛ん|さかん|florissant, très pratiqué|0|4|この 国[くに] で は サッカー が {盛[さか]ん} だ。|Le football est très pratiqué dans ce pays.
+浅い|あさい|peu profond|0|4|この 川[かわ] は {浅[あさ]い} から、 歩[ある]いて 渡[わた]れる。|Cette rivière est peu profonde, on peut la traverser à pied.
+カーテン||rideau|1|4|{カーテン} を 開[あ]けたら、 雪[ゆき] だった。|En ouvrant le rideau, j'ai vu qu'il neigeait.
+揺れる|ゆれる|trembler, se balancer|0|4|地震[じしん] で 家[いえ] が {揺[ゆ]れた}。|La maison a tremblé pendant le séisme.
+柔らかい|やわらかい|mou, tendre|4|4|この 肉[にく] は {柔[やわ]らかくて} おいしい。|Cette viande est tendre et bonne.
+堅い|かたい|dur|0|4|この パン は {堅[かた]くて} 食[た]べられない。|Ce pain est trop dur, impossible de le manger.
+別れる|わかれる|se séparer|3|4|駅[えき] の 前[まえ] で 友達[ともだち] と {別[わか]れた}。|J'ai quitté mon ami devant la gare.
+畳|たたみ|tatami|0|4|{畳[たたみ]} の 部屋[へや] で 寝[ね]る の は 初[はじ]めて だ。|C'est la première fois que je dors dans une pièce à tatamis.
+騒ぐ|さわぐ|faire du bruit|2|4|夜[よる] 遅[おそ]く {騒[さわ]がない}で ください。|Ne faites pas de bruit tard le soir.
+辞典|じてん|dictionnaire|0|4|漢字[かんじ] の {辞典[じてん]} で 調[しら]べて みた。|J'ai cherché dans un dictionnaire de kanji.
+支度|したく|préparatifs|0|4|急[いそ]いで 出[で]かける {支度[したく]} を した。|Je me suis préparé à sortir en vitesse.
+お嬢さん|おじょうさん|votre fille, demoiselle||4|{お嬢[じょう]さん} は もう 働[はたら]いて いらっしゃる んです か。|Votre fille travaille déjà ?
+乗り物|のりもの|véhicule|0|4|子[こ]ども は {乗[の]り物[もの]} が 大好[だいす]き だ。|Les enfants adorent les véhicules.
+地理|ちり|géographie|1|4|{地理[ちり]} の 授業[じゅぎょう] で 世界[せかい] の 川[かわ] を 覚[おぼ]えた。|En géographie, j'ai appris les fleuves du monde.
+移る|うつる|déménager, se transmettre|2|4|会社[かいしゃ] が 新[あたら]しい ビル に {移[うつ]る} そう だ。|Il paraît que l'entreprise déménage dans un nouvel immeuble.
+退院|たいいん|sortie d'hôpital|0|4|父[ちち] は 来週[らいしゅう] {退院[たいいん]} できる そう です。|Mon père pourra sortir de l'hôpital la semaine prochaine.
+入院|にゅういん|hospitalisation|0|4|友達[ともだち] が {入院[にゅういん]}した の で、 お見舞[みま]い に 行[い]く。|Mon ami est hospitalisé, je vais lui rendre visite.
+届ける|とどける|livrer, apporter|3|4|荷物[にもつ] を 家[いえ] まで {届[とど]けて} もらった。|Je me suis fait livrer le colis.
+赤ん坊|あかんぼう|bébé|0|4|{赤[あか]ん坊[ぼう]} が 泣[な]いて、 眠[ねむ]れなかった。|Le bébé pleurait, je n'ai pas pu dormir.
+売り場|うりば|rayon|0|4|靴[くつ] {売[う]り場[ば]} は 三階[さんがい] で ございます。|Le rayon chaussures est au deuxième étage.
+ぶどう||raisin|0|4|この {ぶどう} は とても 甘[あま]い。|Ce raisin est très sucré.
+拾う|ひろう|ramasser|0|4|道[みち] で 財布[さいふ] を {拾[ひろ]った}。|J'ai trouvé un portefeuille dans la rue.
+スーツケース||valise|4|4|{スーツケース} が 重[おも]くて、 持[も]てない。|Ma valise est trop lourde à porter.
+エスカレーター||escalator|4|4|{エスカレーター} で 二階[にかい] へ 上[あ]がって ください。|Montez au premier par l'escalator.
+折れる|おれる|se casser, se plier|2|4|雪[ゆき] の 重[おも]さ で 木[き] が {折[お]れた}。|L'arbre s'est cassé sous le poids de la neige.
+折る|おる|plier, casser|1|4|紙[かみ] を 半分[はんぶん] に {折[お]って} ください。|Pliez la feuille en deux.
+復習|ふくしゅう|révision|0|4|寝[ね]る 前[まえ] に、 今日[きょう] 習[なら]った こと を {復習[ふくしゅう]}する。|Avant de dormir, je révise ce que j'ai appris.
+予習|よしゅう|préparation d'un cours|0|4|授業[じゅぎょう] の 前[まえ] に {予習[よしゅう]}して おいた。|J'ai préparé le cours à l'avance.
+苦い|にがい|amer|2|4|この 薬[くすり] は {苦[にが]い} けれど、 よく 効[き]く。|Ce médicament est amer, mais efficace.
+見物|けんぶつ|visite, spectacle|0|4|京都[きょうと] を {見物[けんぶつ]}して から 帰[かえ]る つもり だ。|Je compte visiter Kyoto avant de rentrer.
+尋ねる|たずねる|demander, interroger|3|4|駅員[えきいん] に 時間[じかん] を {尋[たず]ねた}。|J'ai demandé l'heure à un employé de la gare.
+訪ねる|たずねる|rendre visite|3|4|先生[せんせい] の お宅[たく] を {訪[たず]ねた}。|J'ai rendu visite à mon professeur.
+ちっとも||pas du tout|3|4|薬[くすり] を 飲[の]んで も {ちっとも} よく ならない。|Même avec les médicaments, ça ne va pas mieux du tout.
+捕まえる|つかまえる|attraper|0|4|子[こ]ども の とき、 よく 虫[むし] を {捕[つか]まえた}。|Enfant, j'attrapais souvent des insectes.
+褒める|ほめる|féliciter|2|4|先生[せんせい] に 発音[はつおん] を {褒[ほ]められた}。|Le professeur m'a complimenté sur ma prononciation.
+乾く|かわく|sécher|2|4|雨[あめ] の 日[ひ] は 洗濯[せんたく]物[もの] が {乾[かわ]かない}。|Le linge ne sèche pas les jours de pluie.
+滑る|すべる|glisser|2|4|雪[ゆき] の 道[みち] で {滑[すべ]って} 転[ころ]ん だ。|J'ai glissé et je suis tombé sur la neige.
+ごちそう||bon repas, régal||4|誕生日[たんじょうび] に 母[はは] が {ごちそう} を 作[つく]って くれた。|Ma mère m'a préparé un bon repas d'anniversaire.
+品物|しなもの|article, marchandise|0|4|この 店[みせ] は {品物[しなもの]} が いい。|Ce magasin a de bons articles.
+消しゴム|けしごむ|gomme||4|{消[け]し} {ゴム} を 貸[か]して くれない？|Tu me prêtes ta gomme ?
+濡れる|ぬれる|être mouillé|0|4|傘[かさ] が なくて、 {濡[ぬ]れて} しまった。|Je n'avais pas de parapluie, je suis trempé.
+いじめる||persécuter, embêter|0|4|弱[よわ]い 人[ひと] を {いじめて} は いけない。|Il ne faut pas s'en prendre aux faibles.
+冷える|ひえる|se refroidir|2|4|ビール が よく {冷[ひ]えて} いる。|La bière est bien fraîche.
+焼ける|やける|cuire, griller|0|4|パン が {焼[や]けた} よ。|Le pain est cuit !
+包む|つつむ|emballer|2|4|プレゼント な の で、 {包[つつ]んで} ください。|C'est pour offrir, emballez-le s'il vous plaît.
+止む|やむ|s'arrêter (pluie)|0|4|雨[あめ] が {止[や]ん} {だ}ら、 出[で]かけよう。|On sortira quand la pluie aura cessé.
+汚れる|よごれる|se salir|0|4|白[しろ]い 服[ふく] は すぐ {汚[よご]れる}。|Les vêtements blancs se salissent vite.
+床屋|とこや|coiffeur, barbier|0|4|月[つき] に 一[いち]度[ど]、 {床屋[とこや]} へ 行[い]く。|Je vais chez le coiffeur une fois par mois.
+家内|かない|ma femme|1|4|{家内[かない]} は 料理[りょうり] が 上手[じょうず] です。|Ma femme cuisine bien.
+ご主人|ごしゅじん|votre mari||4|{ご主人[しゅじん]} に よろしく お伝[つた]え ください。|Saluez votre mari de ma part.
+釣る|つる|pêcher|0|4|父[ちち] が 大[おお]きな 魚[さかな] を {釣[つ]った}。|Mon père a pêché un gros poisson.
+植える|うえる|planter|0|4|庭[にわ] に 桜[さくら] の 木[き] を {植[う]えた}。|J'ai planté un cerisier dans le jardin.
+沸く|わく|bouillir|0|4|お湯[ゆ] が {沸[わ]いた}ら、 火[ひ] を 止[と]めて。|Coupe le feu quand l'eau bout.
+沸かす|わかす|faire bouillir|0|4|お風呂[ふろ] を {沸[わ]かして} おきました。|J'ai fait chauffer le bain.
+真ん中|まんなか|le milieu|0|4|部屋[へや] の {真[ま]ん中[なか]} に テーブル が ある。|Il y a une table au milieu de la pièce.
+暮れる|くれる|tomber (jour), finir|0|4|日[ひ] が {暮[く]れる} 前[まえ] に 帰[かえ]ろう。|Rentrons avant la tombée du jour.
+似る|にる|ressembler|0|4|私[わたし] は 父[ちち] に {似[に]て} いる と よく 言[い]われる。|On me dit souvent que je ressemble à mon père.
+写す|うつす|copier, photographier|2|4|友達[ともだち] の ノート を {写[うつ]させて} もらった。|Mon ami m'a laissé copier ses notes.
+押し入れ|おしいれ|placard japonais|0|4|布団[ふとん] を {押[お]し入[い]れ} に しまった。|J'ai rangé le futon dans le placard.
+参る|まいる|aller, venir (humble)|1|4|すぐ に {参[まい]ります} の で、 お待[ま]ち ください。|J'arrive tout de suite, veuillez patienter.
+取り替える|とりかえる|remplacer, échanger|0|4|古[ふる]い 電球[でんきゅう] を {取[と]り替[か]えた}。|J'ai changé la vieille ampoule.
+再来週|さらいしゅう|dans deux semaines||4|{再来[さらい]週[しゅう]} から 夏休[なつやす]み だ。|Les vacances d'été commencent dans deux semaines.
+漬ける|つける|faire macérer|0|4|野菜[やさい] を 塩[しお] に {漬[つ]けて} おく。|On laisse les légumes dans le sel.
+かまう||se soucier de, gêner|2|4|窓[まど] を 開[あ]けて も {かまいません} か。|Ça ne vous gêne pas si j'ouvre la fenêtre ?
+お祭り|おまつり|fête, festival||4|夏[なつ] の {お祭[まつ]り} で 花火[はなび] を 見[み]た。|J'ai vu un feu d'artifice à la fête de l'été.
+お見舞い|おみまい|visite à un malade||4|{お見舞[みま]い} に 果物[くだもの] を 持[も]って 行[い]った。|J'ai apporté des fruits au malade.
+展覧会|てんらんかい|exposition||4|美術[びじゅつ]館[かん] で 写真[しゃしん] の {展覧[てんらん]} {会[かい]} を やって いる。|Il y a une exposition de photos au musée.
+運転手|うんてんしゅ|chauffeur||4|タクシー の {運転[うんてん]手[しゅ]} に 住所[じゅうしょ] を 見[み]せた。|J'ai montré l'adresse au chauffeur de taxi.
+非常に|ひじょうに|extrêmement||4|今年[ことし] の 夏[なつ] は {非常[ひじょう]} {に} 暑[あつ]かった。|L'été a été extrêmement chaud cette année.
+食料品|しょくりょうひん|alimentation||4|{食料[しょくりょう]品[ひん]} は スーパー で 買[か]って いる。|J'achète la nourriture au supermarché.
+駐車場|ちゅうしゃじょう|parking||4|{駐車[ちゅうしゃ]場[じょう]} が いっぱい で、 止[と]められなかった。|Le parking était plein, je n'ai pas pu me garer.
+看護師|かんごし|infirmier||4|{看護[かんご]師[し]} の 仕事[しごと] は 大変[たいへん] だ が、 大切[たいせつ] だ。|Le métier d'infirmier est dur, mais important.
+お陰|おかげ|grâce à|0|4|先生[せんせい] の {お陰[かげ]} で 合格[ごうかく] できました。|J'ai réussi grâce à vous, professeur.
+大抵|たいてい|en général|0|4|休[やす]み の 日[ひ] は {大抵[たいてい]} 家[いえ] に いる。|Les jours de repos, je suis en général à la maison.
+承知|しょうち|être au courant, accepter|0|4|はい、 {承知[しょうち]}しました。|Bien, c'est entendu.
+木綿|もめん|coton|0|4|夏[なつ] は {木綿[もめん]} の シャツ が 気持[きも]ち いい。|L'été, une chemise en coton est agréable.
+億|おく|cent millions|1|4|日本[にほん] の 人口[じんこう] は 約[やく]一[いち]{億[おく]}二千[にせん]万[まん]人[にん] だ。|Le Japon compte environ cent vingt millions d'habitants.
+工業|こうぎょう|industrie (secteur)|1|4|この 辺[へん] は {工業[こうぎょう]} が 盛[さか]ん だ。|L'industrie est développée par ici.
+講義|こうぎ|cours magistral|3|4|午後[ごご] の {講義[こうぎ]} は 眠[ねむ]く なる。|Les cours de l'après-midi donnent sommeil.
+考え|かんがえ|idée, opinion|3|3|いい {考[かんが]え} が あったら、 教[おし]えて ください。|Si tu as une bonne idée, dis-la-moi.
+感じ|かんじ|impression, sensation|0|3|初[はじ]めて 会[あ]った の に、 懐[なつ]かしい {感[かん]じ} が した。|On se rencontrait pour la première fois, mais j'avais une impression familière.
+感じる|かんじる|ressentir|0|3|最近[さいきん]、 体力[たいりょく] が なくなった と {感[かん]じる}。|Je sens que je perds en endurance ces temps-ci.
+使用|しよう|usage|0|3|会議[かいぎ]室[しつ] は ただいま {使用[しよう]}中[ちゅう] です。|La salle de réunion est actuellement occupée.
+作品|さくひん|œuvre|0|3|この 画家[がか] の {作品[さくひん]} は 世界中[せかいじゅう] で 愛[あい]されて いる。|Les œuvres de ce peintre sont aimées dans le monde entier.
+企業|きぎょう|entreprise|1|3|大[おお]きな {企業[きぎょう]} ほど、 決[き]める の に 時間[じかん] が かかる。|Plus une entreprise est grande, plus elle met de temps à décider.
+存在|そんざい|existence, présence|0|3|彼[かれ] は チーム に とって 大切[たいせつ] な {存在[そんざい]} だ。|C'est quelqu'un d'important pour l'équipe.
+現在|げんざい|actuellement|1|3|{現在[げんざい]}、 この 道路[どうろ] は 工事[こうじ] の ため 通[とお]れない。|Cette route est actuellement fermée pour travaux.
+状態|じょうたい|état, condition|0|3|この 車[くるま] は 古[ふる]い わり に {状態[じょうたい]} が いい。|Cette voiture est en bon état pour son âge.
+実際|じっさい|en réalité|0|3|{実際[じっさい]} に 行[い]って みたら、 写真[しゃしん] と 違[ちが]って いた。|En y allant pour de vrai, ce n'était pas comme sur la photo.
+今回|こんかい|cette fois-ci|1|3|{今回[こんかい]} の 旅行[りょこう] は、 天気[てんき] に 恵[めぐ]まれた。|Pour ce voyage, on a eu beau temps.
+個人|こじん|individu, personnel|1|3|{個人[こじん]}的[てき] な 質問[しつもん] に は お答[こた]え できません。|Je ne peux pas répondre aux questions personnelles.
+理解|りかい|compréhension|1|3|相手[あいて] の 気持[きも]ち を {理解[りかい]} しよう と する こと が 大切[たいせつ] だ。|L'important est d'essayer de comprendre l'autre.
+全て|すべて|tout|1|3|悪[わる]い の は {全[すべ]て} 私[わたし] です。|Tout est ma faute.
+内容|ないよう|contenu|0|3|メール の {内容[ないよう]} を もう 一[いち]度[ど] 確認[かくにん]して ください。|Vérifiez encore une fois le contenu du mail.
+活動|かつどう|activité|0|3|週末[しゅうまつ] は 環境[かんきょう] を 守[まも]る {活動[かつどう]} に 参加[さんか]して いる。|Le week-end, je participe à des actions pour l'environnement.
+状況|じょうきょう|situation|0|3|{状況[じょうきょう]} が 変[か]わり 次第[しだい]、 ご連絡[れんらく]します。|Je vous contacterai dès que la situation évoluera.
+販売|はんばい|vente|0|3|チケット は 明日[あした] から {販売[はんばい]}される。|Les billets sont en vente à partir de demain.
+かなり||assez, nettement|1|3|試験[しけん] は {かなり} 難[むずか]しかったらしい。|Il paraît que l'examen était assez difficile.
+完全|かんぜん|complet, total|0|3|けが が {完全[かんぜん]} に 治[なお]る まで、 走[はし]って は いけない。|Il ne faut pas courir avant la guérison complète.
+一般|いっぱん|général, grand public|0|3|この お城[しろ] は {一般[いっぱん]} の 人[ひと] に も 公開[こうかい]されて いる。|Ce château est aussi ouvert au grand public.
+攻撃|こうげき|attaque|0|3|相手[あいて] の {攻撃[こうげき]} が 速[はや]くて、 守[まも]り きれなかった。|L'attaque adverse était trop rapide, on n'a pas pu tenir.
+自身|じしん|soi-même|1|3|それ は 彼[かれ] {自身[じしん]} が 決[き]めた こと だ。|C'est lui-même qui l'a décidé.
+部分|ぶぶん|partie|1|3|分[わ]からない {部分[ぶぶん]} だけ、 もう 一[いち]度[ど] 読[よ]ん だ。|Je n'ai relu que la partie que je ne comprenais pas.
+ちゃんと||correctement, comme il faut|0|3|{ちゃんと} 寝[ね]ない と、 体[からだ] を 壊[こわ]す よ。|Si tu ne dors pas correctement, tu vas tomber malade.
+機能|きのう|fonction|1|3|この 電話[でんわ] に は 使[つか]わない {機能[きのう]} が 多[おお] すぎる。|Ce téléphone a trop de fonctions inutiles.
+重要|じゅうよう|important|0|3|{重要[じゅうよう]} な 書類[しょるい] な の で、 なくさない よう に。|Ce document est important, ne le perdez pas.
+目的|もくてき|but, objectif|0|3|{目的[もくてき]} も なく 町[まち] を 歩[ある]く の が 好[す]き だ。|J'aime marcher en ville sans but.
+開始|かいし|début|0|3|試合[しあい] は 雨[あめ] の ため、 一時間[いちじかん] 遅[おく]れて {開始[かいし]}された。|Le match a commencé avec une heure de retard à cause de la pluie.
+地域|ちいき|région, quartier|1|3|この {地域[ちいき]} で は、 冬[ふゆ] に 雪[ゆき] が よく 降[ふ]る。|Dans cette région, il neige souvent l'hiver.
+姿|すがた|silhouette, apparence|1|3|母[はは] の {姿[すがた]} が 見[み]えなく なる まで 手[て] を 振[ふ]った。|J'ai fait signe jusqu'à ce que ma mère disparaisse de ma vue.
+期間|きかん|période, durée|1|3|申[もう]し込[こ]み の {期間[きかん]} は 来週[らいしゅう] まで だ。|La période d'inscription court jusqu'à la semaine prochaine.
+管理|かんり|gestion|1|3|健康[けんこう] {管理[かんり]} も 仕事[しごと] の うち だ。|Prendre soin de sa santé fait partie du travail.
+街|まち|ville, quartier animé|2|3|夜[よる] の {街[まち]} は 昼[ひる] と は 違[ちが]う 顔[かお] を 見[み]せる。|La nuit, la ville montre un autre visage.
+以前|いぜん|auparavant|1|3|{以前[いぜん]} 住[す]んで いた 町[まち] を、 久[ひさ]しぶり に 訪[たず]ねた。|Je suis retourné dans la ville où j'habitais avant.
+記念|きねん|commémoration, souvenir|0|3|卒業[そつぎょう] の {記念[きねん]} に、 みんな で 写真[しゃしん] を 撮[と]った。|On a pris une photo tous ensemble en souvenir du diplôme.
+効果|こうか|effet|1|3|この 薬[くすり] は 飲[の]んで も あまり {効果[こうか]} が なかった。|Ce médicament n'a guère eu d'effet.
+期待|きたい|attente, espoir|0|3|みんな の {期待[きたい]} に 応[こた]える ため に 頑張[がんば]った。|J'ai fait de mon mieux pour répondre aux attentes de tous.
+過去|かこ|passé|1|3|{過去[かこ]} の こと を いつ まで も 悩[なや]んで も 仕方[しかた] が ない。|À quoi bon ruminer sans fin le passé ?
+イメージ||image, impression|2|3|日本[にほん] に 対[たい]する {イメージ} が 変[か]わった。|Mon image du Japon a changé.
+レベル||niveau|1|3|自分[じぶん] の {レベル} に 合[あ]った 本[ほん] を 選[えら]ぶ と いい。|Il est bon de choisir un livre à son niveau.
+最終|さいしゅう|final, dernier|0|3|{最終[さいしゅう]} 電車[でんしゃ] に 間[ま]に合[あ]わなかった。|J'ai raté le dernier train.
+評価|ひょうか|évaluation, appréciation|1|3|彼[かれ] の 仕事[しごと] は 上司[じょうし] に 高[たか]く {評価[ひょうか]}されて いる。|Son travail est très apprécié de son chef.
+選手|せんしゅ|joueur, athlète|1|3|子[こ]ども の ころ、 野球[やきゅう] {選手[せんしゅ]} に なりたかった。|Enfant, je voulais devenir joueur de baseball.
+関連|かんれん|lien, rapport|0|3|事故[じこ] に {関連[かんれん]}する ニュース が 続[つづ]いて いる。|Les nouvelles liées à l'accident se succèdent.
+サービス||service|1|3|あの 店[みせ] は 安[やす]い うえ に {サービス} も いい。|Ce magasin est bon marché, et en plus le service est bon.
+全く|まったく|totalement ; pas du tout|0|3|彼[かれ] の 言[い]って いる こと が {全[まった]く} 理解[りかい] できない。|Je ne comprends absolument pas ce qu'il dit.
+全国|ぜんこく|tout le pays|1|3|この 歌[うた] は {全国[ぜんこく]} で 歌[うた]われて いる。|Cette chanson est chantée dans tout le pays.
+希望|きぼう|espoir, souhait|0|3|{希望[きぼう]} の 大学[だいがく] に 入[い]れる よう に 勉強[べんきょう]して いる。|J'étudie pour entrer dans l'université que je souhaite.
+デザイン||design|2|3|{デザイン} より 使[つか]いやすさ で 選[えら]ん だ。|J'ai choisi pour la facilité d'usage plutôt que le design.
+データ||données|1|3|{データ} が 消[き]えない よう に 保存[ほぞん]して おいた。|J'ai sauvegardé pour ne pas perdre les données.
+発見|はっけん|découverte|0|3|新[あたら]しい 星[ほし] が {発見[はっけん]}された そう だ。|On aurait découvert une nouvelle étoile.
+協力|きょうりょく|coopération|0|3|皆[みな]さん の {協力[きょうりょく]} が なければ、 できませんでした。|Je n'aurais pas pu le faire sans votre aide.
+程度|ていど|degré, à peu près|0|3|駅[えき] から 歩[ある]いて 十分[じゅっぷん] {程度[ていど]} だ。|C'est à une dizaine de minutes à pied de la gare.
+逆|ぎゃく|inverse|0|3|急[いそ]いで いた せい で、 {逆[ぎゃく]} の 電車[でんしゃ] に 乗[の]って しまった。|Pressé, j'ai pris le train dans le mauvais sens.
+メンバー||membre|1|3|新[あたら]しい {メンバー} が 三人[さんにん] 加[くわ]わった。|Trois nouveaux membres nous ont rejoints.
+変更|へんこう|modification|0|3|予定[よてい] が {変更[へんこう]} に なったら、 知[し]らせて ください。|Prévenez-moi si le programme change.
+契約|けいやく|contrat|0|3|よく 読[よ]まず に {契約[けいやく]}する と、 後[あと] で 困[こま]る よ。|Si tu signes sans bien lire, tu le regretteras.
+敵|てき|ennemi|0|3|昨日[きのう] の {敵[てき]} が、 今日[きょう] の 友[とも] に なる こと も ある。|L'ennemi d'hier peut devenir l'ami d'aujourd'hui.
+組|くみ|groupe, classe|2|3|子[こ]どもたち は 二[ふた]つ の {組[くみ]} に 分[わ]かれた。|Les enfants se sont divisés en deux groupes.
+話題|わだい|sujet de conversation|0|3|今[いま]、 この 映画[えいが] が {話題[わだい]} に なって いる。|On parle beaucoup de ce film en ce moment.
+対象|たいしょう|cible, objet|0|3|この アンケート は 学生[がくせい] を {対象[たいしょう]} に して いる。|Ce questionnaire s'adresse aux étudiants.
+試し|ためし|essai|3|3|{試[ため]し} に 一口[ひとくち] 食[た]べて みて。|Goûte une bouchée pour voir.
+選挙|せんきょ|élection|1|3|{選挙[せんきょ]} の 結果[けっか] は、 夜[よる] 遅[おそ]く 発表[はっぴょう]された。|Les résultats de l'élection ont été annoncés tard dans la nuit.
+面|めん|face, aspect|0|3|どんな 仕事[しごと] に も いい {面[めん]} と 悪[わる]い {面[めん]} が ある。|Tout travail a ses bons et ses mauvais côtés.
+報告|ほうこく|rapport, compte rendu|0|3|結果[けっか] を 上司[じょうし] に {報告[ほうこく]}しなければ ならない。|Je dois rendre compte du résultat à mon chef.
+流れ|ながれ|courant, déroulement|3|3|川[かわ] の {流[なが]れ} が 速[はや]い の で、 泳[およ]がないで ください。|Le courant est fort, ne nagez pas.
+移動|いどう|déplacement|0|3|{移動[いどう]} の 時間[じかん] を 使[つか]って 単語[たんご] を 覚[おぼ]えて いる。|J'apprends du vocabulaire pendant mes trajets.
+表示|ひょうじ|affichage|0|3|画面[がめん] に {表示[ひょうじ]}された 番号[ばんごう] を 押[お]して ください。|Tapez le numéro affiché à l'écran.
+全体|ぜんたい|ensemble, totalité|0|3|細[こま]かい こと より、 まず {全体[ぜんたい]} を 見[み]よう。|Avant les détails, regardons l'ensemble.
+文字|もじ|lettre, caractère|1|3|{文字[もじ]} が 小[ちい]さ すぎて 読[よ]めない。|Les caractères sont trop petits, je ne peux pas lire.
+秒|びょう|seconde|1|3|たった 一[いち]{秒[びょう]} の 差[さ] で 負[ま]けて しまった。|J'ai perdu d'une seule seconde.
+能力|のうりょく|capacité|1|3|彼女[かのじょ] は 人[ひと] の 話[はなし] を 聞[き]く {能力[のうりょく]} が 高[たか]い。|Elle a une grande capacité d'écoute.
+誕生|たんじょう|naissance|0|3|孫[まご] の {誕生[たんじょう]} を 家族[かぞく] みんな で 喜[よろこ]ん だ。|Toute la famille s'est réjouie de la naissance du petit-fils.
+訳|わけ|raison, sens|1|3|こんな に 遅[おく]れた {訳[わけ]} を 説明[せつめい]して ください。|Expliquez-moi la raison d'un tel retard.
+ほぼ||presque, à peu près|1|3|工事[こうじ] は {ほぼ} 予定[よてい] どおり に 進[すす]んで いる。|Les travaux avancent à peu près comme prévu.
+一方|いっぽう|d'un côté, en revanche|3|3|都会[とかい] の 人口[じんこう] は 増[ふ]える {一方[いっぽう]} だ。|La population des villes ne fait qu'augmenter.
+価値|かち|valeur|1|3|この 本[ほん] は 何度[なんど] も 読[よ]む {価値[かち]} が ある。|Ce livre mérite d'être lu plusieurs fois.
+保護|ほご|protection|1|3|森[もり] の 動物[どうぶつ] を {保護[ほご]}する ため の 法律[ほうりつ] が できた。|Une loi a été créée pour protéger les animaux de la forêt.
+意識|いしき|conscience|1|3|正[ただ]しい 発音[はつおん] を {意識[いしき]}しながら 話[はな]して いる。|Je parle en faisant attention à la prononciation.
+担当|たんとう|responsable, en charge de|0|3|{担当[たんとう]} の 者[もの] に 代[か]わります の で、 少々[しょうしょう] お待[ま]ち ください。|Je vous passe la personne responsable, un instant.
+時期|じき|période, moment|1|3|この {時期[じき]} は、 どこ へ 行[い]って も 混[こ]んで いる。|À cette période, c'est bondé partout.
+精神|せいしん|esprit, mental|1|3|{精神[せいしん]}的[てき] に 強[つよ]い 人[ひと] に なりたい。|Je voudrais devenir quelqu'un de fort mentalement.
+組織|そしき|organisation|1|3|国際[こくさい]的[てき] な {組織[そしき]} で 働[はたら]いた 経験[けいけん] が ある。|J'ai travaillé dans une organisation internationale.
+それぞれ||chacun|2|3|人[ひと] に は {それぞれ} 違[ちが]う 考[かんが]え方[かた] が ある。|Chacun a sa façon de penser.
+タイトル||titre|1|3|映画[えいが] の {タイトル} が どう して も 思[おも]い出[だ]せない。|Je n'arrive pas à me rappeler le titre du film.
+死|し|mort|1|3|祖父[そふ] の {死[し]} を きっかけ に、 医者[いしゃ] を 目指[めざ]した。|C'est la mort de mon grand-père qui m'a poussé vers la médecine.
+しかも||en plus, de surcroît|2|3|この 店[みせ] は 安[やす]くて、 {しかも} おいしい。|C'est bon marché ici, et en plus c'est bon.
+例|れい|exemple|1|3|{例[れい]} を 挙[あ]げて 説明[せつめい]して いただけません か。|Pourriez-vous expliquer avec un exemple ?
+営業|えいぎょう|activité commerciale, ouverture|0|3|当店[とうてん] は 夜[よる] 十時[じゅうじ] まで {営業[えいぎょう]}して おります。|Notre magasin est ouvert jusqu'à vingt-deux heures.
+当時|とうじ|à l'époque|1|3|{当時[とうじ]} は 携帯[けいたい] 電話[でんわ] を 持[も]って いる 人[ひと] が 少[すく]なかった。|À l'époque, peu de gens avaient un téléphone portable.
+自然|しぜん|nature, naturel|0|3|{自然[しぜん]} の 中[なか] で 過[す]ごす と、 気持[きも]ち が 落[お]ち着[つ]く。|Passer du temps dans la nature m'apaise.
+事実|じじつ|fait, vérité|1|3|うわさ は {事実[じじつ]} と は 違[ちが]って いた。|La rumeur ne correspondait pas aux faits.
+大会|たいかい|tournoi, grande réunion|0|3|全国[ぜんこく] {大会[たいかい]} に 出[で]る ため、 毎日[まいにち] 練習[れんしゅう]して いる。|Je m'entraîne chaque jour pour participer au tournoi national.
+自動|じどう|automatique|0|3|この 電気[でんき] は {自動[じどう]} で 消[き]える よう に なって いる。|Cette lumière s'éteint automatiquement.
+記憶|きおく|mémoire, souvenir|0|3|小[ちい]さい ころ の {記憶[きおく]} は あまり 残[のこ]って いない。|Il me reste peu de souvenirs de ma petite enfance.
+労働|ろうどう|travail, main-d'œuvre|0|3|長[ちょう]時間[じかん] の {労働[ろうどう]} が 問題[もんだい] に なって いる。|Les longues heures de travail posent problème.
+未来|みらい|avenir, futur|1|3|子[こ]どもたち の {未来[みらい]} の ため に、 地球[ちきゅう] を 守[まも]ろう。|Protégeons la Terre pour l'avenir des enfants.
+現実|げんじつ|réalité|0|3|夢[ゆめ] と {現実[げんじつ]} は 違[ちが]う もの だ。|Le rêve et la réalité, ce n'est pas pareil.
+種|たね|graine||3|庭[にわ] に 花[はな] の {種[たね]} を まいた。|J'ai semé des graines de fleurs dans le jardin.
+位置|いち|position|1|3|机[つくえ] の {位置[いち]} を 変[か]えたら、 部屋[へや] が 広[ひろ]く 見[み]える。|En déplaçant le bureau, la pièce paraît plus grande.
+印象|いんしょう|impression|0|3|第[だい]一[いち]{印象[いんしょう]} は 大切[たいせつ] だ と 言[い]われて いる。|On dit que la première impression compte.
+本人|ほんにん|la personne elle-même|1|3|{本人[ほんにん]} でなければ、 受[う]け取[と]れません。|Seule la personne concernée peut le retirer.
+出会い|であい|rencontre|0|3|先生[せんせい] と の {出会[であ]い} が 人生[じんせい] を 変[か]えた。|Ma rencontre avec ce professeur a changé ma vie.
+出会う|であう|rencontrer|2|3|留学[りゅうがく]中[ちゅう] に 今[いま] の 妻[つま] と {出会[であ]った}。|J'ai rencontré ma femme pendant mes études à l'étranger.
+参考|さんこう|référence|0|3|先輩[せんぱい] の 意見[いけん] を {参考[さんこう]} に して 決[き]めた。|J'ai décidé en m'appuyant sur l'avis de mes aînés.
+友人|ゆうじん|ami (soutenu)|0|3|{友人[ゆうじん]} の 紹介[しょうかい] で、 この 仕事[しごと] を 見[み]つけた。|J'ai trouvé ce travail grâce à un ami.
+地球|ちきゅう|la Terre|0|3|{地球[ちきゅう]} の 温度[おんど] は 少[すこ]し ずつ 上[あ]がって いる。|La température de la Terre monte peu à peu.
+実施|じっし|mise en œuvre|0|3|新[あたら]しい 制度[せいど] は 来年[らいねん] から {実施[じっし]}される。|Le nouveau système sera appliqué l'an prochain.
+馬|うま|cheval|2|3|{馬[うま]} に 乗[の]る の は、 見[み]る ほど 簡単[かんたん] で は ない。|Monter à cheval n'est pas aussi facile qu'il y paraît.
+国民|こくみん|le peuple, les citoyens|0|3|{国民[こくみん]} の 声[こえ] に 耳[みみ] を 傾[かたむ]けるべきだ。|Il faudrait écouter la voix du peuple.
+大統領|だいとうりょう|président (d'un pays)|3|3|{大統領[だいとうりょう]} が 来月[らいげつ]、 日本[にほん] を 訪[おとず]れる こと に なった。|Le président se rendra au Japon le mois prochain.
+少女|しょうじょ|jeune fille|1|3|この 小説[しょうせつ] の 主人[しゅじん]公[こう] は 十[じゅう]二[に]歳[さい] の {少女[しょうじょ]} だ。|L'héroïne de ce roman est une fille de douze ans.
+少年|しょうねん|jeune garçon|0|3|公園[こうえん] で {少年[しょうねん]}たち が サッカー を して いる。|Des garçons jouent au football dans le parc.
+正直|しょうじき|honnête, franc|3|3|{正直[しょうじき]} に 言[い]う と、 あまり 自信[じしん] が ない。|Pour être honnête, je n'ai pas très confiance en moi.
+価格|かかく|prix|0|3|ガソリン の {価格[かかく]} が 上[あ]がり 続[つづ]けて いる。|Le prix de l'essence ne cesse d'augmenter.
+差|さ|écart, différence|0|3|朝[あさ] と 夜[よる] の 温度[おんど] の {差[さ]} が 大[おお]きい。|L'écart de température entre le matin et le soir est grand.
+明らか|あきらか|évident, clair|2|3|事故[じこ] の 原因[げんいん] が {明[あき]らか} に なった。|La cause de l'accident a été établie.
+消費|しょうひ|consommation|0|3|電気[でんき] の {消費[しょうひ]} を 減[へ]らす ため に、 エアコン を 消[け]した。|J'ai éteint la climatisation pour consommer moins d'électricité.
+犯罪|はんざい|crime|0|3|この 町[まち] で は {犯罪[はんざい]} が 減[へ]って きて いる。|La criminalité diminue dans cette ville.
+監督|かんとく|réalisateur, entraîneur|0|3|この {監督[かんとく]} の 映画[えいが] なら、 どれ も 面白[おもしろ]い。|Tous les films de ce réalisateur sont intéressants.
+経営|けいえい|gestion d'entreprise|0|3|父[ちち] は 小[ちい]さな レストラン を {経営[けいえい]}して いる。|Mon père tient un petit restaurant.
+障害|しょうがい|obstacle, handicap|0|3|{障害[しょうがい]} の ある 人[ひと] も 使[つか]いやすい 駅[えき] に するべきだ。|Il faut rendre la gare accessible aux personnes handicapées.
+国家|こっか|État, nation|1|3|これ は {国家[こっか]} の 安全[あんぜん] に 関[かか]わる 問題[もんだい] だ。|C'est une question qui touche à la sécurité de l'État.
+役|やく|rôle|2|3|彼[かれ] は 父親[ちちおや] の {役[やく]} を 見事[みごと] に 演[えん]じた。|Il a joué le rôle du père à la perfection.
+戦い|たたかい|combat|0|3|病気[びょうき] と の 長[なが]い {戦[たたか]い} が 始[はじ]まった。|Un long combat contre la maladie a commencé.
+戦う|たたかう|se battre|0|3|強[つよ]い 相手[あいて] と {戦[たたか]う} ほう が 勉強[べんきょう] に なる。|On apprend plus en affrontant un adversaire fort.
+疲れ|つかれ|fatigue|3|3|温泉[おんせん] に 入[はい]ったら、 {疲[つか]れ} が 取[と]れた。|Le bain chaud a chassé ma fatigue.
+脳|のう|cerveau|1|3|{脳[のう]} は 使[つか]えば 使[つか]う ほど よく 働[はたら]く。|Plus on se sert de son cerveau, mieux il fonctionne.
+制度|せいど|système, institution|1|3|この {制度[せいど]} は、 働[はたら]く 母親[ははおや] を 助[たす]ける ため に 作[つく]られた。|Ce système a été créé pour aider les mères qui travaillent.
+制限|せいげん|limite|3|3|食[た]べ 放題[ほうだい] だ が、 時間[じかん] に {制限[せいげん]} が ある。|C'est à volonté, mais le temps est limité.
+地方|ちほう|région, province|1|3|{地方[ちほう]} で は、 車[くるま] が ない と 生活[せいかつ]しにくい。|En province, il est difficile de vivre sans voiture.
+完成|かんせい|achèvement|0|3|橋[はし] が {完成[かんせい]}する まで、 あと 二[に]年[ねん] かかる。|Il faudra encore deux ans pour achever le pont.
+方向|ほうこう|direction|0|3|駅[えき] は この {方向[ほうこう]} で 合[あ]って います か。|La gare, c'est bien dans cette direction ?
+自己|じこ|soi|1|3|面接[めんせつ] で は、 まず {自己[じこ]} 紹介[しょうかい] を させられた。|À l'entretien, on m'a d'abord fait me présenter.
+当然|とうぜん|naturel, évident|0|3|あんな に 練習[れんしゅう]した の だ から、 勝[か]って {当然[とうぜん]} だ。|Avec un tel entraînement, il est normal de gagner.
+恋|こい|amour|1|3|高校[こうこう]生[なま] の {恋[こい]} を 描[えが]いた 映画[えいが] が 人気[にんき] だ。|Un film sur l'amour entre lycéens a du succès.
+旅|たび|voyage|2|3|電車[でんしゃ] の {旅[たび]} は、 時間[じかん] が かかる から こそ 楽[たの]しい。|Le voyage en train est agréable justement parce qu'il prend du temps.
+特徴|とくちょう|caractéristique|0|3|この 鳥[とり] は 長[なが]い 尾[お] が {特徴[とくちょう]} だ。|Cet oiseau se reconnaît à sa longue queue.
+人物|じんぶつ|personnage, personne|1|3|歴史[れきし]上[じょう] の {人物[じんぶつ]} で、 だれ を 尊敬[そんけい]して います か。|Quel personnage historique admirez-vous ?
+逮捕|たいほ|arrestation|1|3|犯人[はんにん] が {逮捕[たいほ]}されて、 町[まち] の 人[ひと] は 安心[あんしん]した。|Le coupable a été arrêté, les habitants sont soulagés.
+予想|よそう|prévision, attente|0|3|結果[けっか] は {予想[よそう]} と は 反対[はんたい] だった。|Le résultat a été contraire aux prévisions.
+今後|こんご|désormais, à l'avenir|0|3|{今後[こんご]}とも よろしく お願[ねが]い いたします。|Je compte sur vous à l'avenir aussi.
+医療|いりょう|soins médicaux|0|3|{医療[いりょう]} の 進歩[しんぽ] で、 長生[ながい]きする 人[ひと] が 増[ふ]えた。|Grâce aux progrès médicaux, on vit plus longtemps.
+命|いのち|vie|1|3|シート ベルト の おかげ で {命[いのち]} が 助[たす]かった。|La ceinture de sécurité m'a sauvé la vie.
+賞|しょう|prix, récompense|1|3|この 作品[さくひん] は 国際[こくさい]的[てき] な {賞[しょう]} を 取[と]った。|Cette œuvre a remporté un prix international.
+通信|つうしん|communication|0|3|台風[たいふう] で {通信[つうしん]} が 一時[いちじ] 止[と]まった。|Les communications ont été coupées un moment par le typhon.
+新た|あらた|nouveau|1|3|四月[しがつ] から {新[あら]た} な 生活[せいかつ] が 始[はじ]まる。|Une nouvelle vie commence en avril.
+条件|じょうけん|condition|3|3|給料[きゅうりょう] は いい が、 {条件[じょうけん]} が 厳[きび]しい。|Le salaire est bon, mais les conditions sont dures.
+現場|げんば|lieu, terrain|0|3|警察[けいさつ] が 事故[じこ] の {現場[げんば]} を 調[しら]べて いる。|La police examine le lieu de l'accident.
+直接|ちょくせつ|directement|0|3|電話[でんわ] より {直接[ちょくせつ]} 会[あ]って 話[はな]した ほう が いい。|Mieux vaut se parler en personne qu'au téléphone.
+治療|ちりょう|traitement médical|0|3|早[はや]く {治療[ちりょう]} を 始[はじ]めれば、 治[なお]る 病気[びょうき] だ。|C'est une maladie qui guérit si on la traite tôt.
+種類|しゅるい|sorte, espèce|1|3|この 店[みせ] に は 百[ひゃく]{種類[しゅるい]} 以上[いじょう] の お茶[ちゃ] が ある。|Ce magasin a plus de cent sortes de thé.
+投票|とうひょう|vote|0|3|十[じゅう]八[はっ]歳[さい] に なれば {投票[とうひょう]} できる。|On peut voter dès dix-huit ans.
+活躍|かつやく|réussite, rôle actif|0|3|彼女[かのじょ] は 海外[かいがい] で {活躍[かつやく]}して いる。|Elle s'illustre à l'étranger.
+土|つち|terre, sol|2|3|雨[あめ] の あと は、 {土[つち]} の 匂[にお]い が する。|Après la pluie, ça sent la terre.
+安定|あんてい|stabilité|0|3|{安定[あんてい]}した 仕事[しごと] を 探[さが]して いる。|Je cherche un emploi stable.
+広告|こうこく|publicité|0|3|{広告[こうこく]} を 見[み]て、 この 店[みせ] を 知[し]った。|J'ai connu ce magasin par une publicité.
+胸|むね|poitrine, cœur|2|3|その 話[はなし] を 聞[き]いて、 {胸[むね]} が 痛[いた]く なった。|Cette histoire m'a serré le cœur.
+謎|なぞ|mystère|0|3|なぜ 彼[かれ] が 辞[や]めた の か、 いまだ に {謎[なぞ]} だ。|Pourquoi il est parti reste un mystère.
+連続|れんぞく|à la suite, de suite|0|3|三日[みっか] {連続[れんぞく]} で 雨[あめ] が 降[ふ]って いる。|Il pleut depuis trois jours d'affilée.
+都市|とし|grande ville|1|3|{都市[とし]} に 人[ひと] が 集[あつ]まり すぎて いる。|Trop de monde se concentre dans les grandes villes.
+馬鹿|ばか|idiot, bête|1|3|そんな {馬鹿[ばか]} な こと を 言[い]う な。|Ne dis pas de telles bêtises.
+処理|しょり|traitement (dossier, déchets)|1|3|ごみ の {処理[しょり]} に は お金[かね] が かかる。|Le traitement des déchets coûte cher.
+常に|つねに|toujours, constamment||3|彼[かれ] は {常[つね]} {に} 冷静[れいせい] だ。|Il garde toujours son calme.
+満足|まんぞく|satisfaction|1|3|今[いま] の 生活[せいかつ] に {満足[まんぞく]}して いる。|Je suis satisfait de ma vie actuelle.
+やはり||comme prévu, finalement|2|3|{やはり}、 自分[じぶん] で 作[つく]った ほう が おいしい。|Finalement, c'est meilleur quand on le fait soi-même.
+いずれ||tôt ou tard|0|3|{いずれ} 本当[ほんとう] の こと が 分[わ]かる だろう。|On saura la vérité tôt ou tard.
+メッセージ||message|1|3|留守[るす] 番[ばん] 電話[でんわ] に {メッセージ} を 残[のこ]した。|J'ai laissé un message sur le répondeur.
+主張|しゅちょう|affirmation, revendication|0|3|自分[じぶん] の {主張[しゅちょう]} ばかり しないで、 人[ひと] の 話[はなし] も 聞[き]き なさい。|Écoute aussi les autres au lieu de n'affirmer que ton avis.
+同様|どうよう|de même, pareil|0|3|去年[きょねん] と {同様[どうよう]}、 今年[ことし] も 参加[さんか]者[しゃ] が 多[おお]かった。|Comme l'an dernier, il y a eu beaucoup de participants.
+団体|だんたい|groupe, association|0|3|{団体[だんたい]} で 申[もう]し込[こ]む と、 安[やす]く なる。|C'est moins cher si on s'inscrit en groupe.
+定期|ていき|régulier, périodique|1|3|{定期[ていき]}的[てき] に 歯[は] を 見[み]て もらって いる。|Je fais contrôler mes dents régulièrement.
+様々|さまざま|divers, varié|2|3|この 町[まち] に は {様々[さまざま]} な 国[くに] の 人[ひと] が 住[す]んで いる。|Des gens de divers pays habitent cette ville.
+物語|ものがたり|récit, histoire|3|3|祖母[そぼ] は 寝[ね]る 前[まえ] に {物語[ものがたり]} を 聞[き]かせて くれた。|Ma grand-mère me racontait des histoires avant de dormir.
+瞬間|しゅんかん|instant|0|3|ドア を 開[あ]けた {瞬間[しゅんかん]}、 猫[ねこ] が 飛[と]び出[だ]した。|À l'instant où j'ai ouvert la porte, le chat a bondi dehors.
+罪|つみ|crime, faute|1|3|{罪[つみ]} を 認[みと]めれば、 許[ゆる]される と いう もの で は ない。|Avouer sa faute ne suffit pas à être pardonné.
+とにかく||en tout cas, quoi qu'il en soit|1|3|{とにかく} 一[いち]度[ど] やって みよう。|Essayons toujours une fois.
+感覚|かんかく|sens, sensation|0|3|寒[さむ]さ で 指[ゆび] の {感覚[かんかく]} が なくなった。|Avec le froid, je ne sens plus mes doigts.
+指導|しどう|encadrement, conseils|0|3|先生[せんせい] の {指導[しどう]} の もと で 論文[ろんぶん] を 書[か]いた。|J'ai écrit mon mémoire sous la direction du professeur.
+操作|そうさ|manipulation, commande|1|3|この 機械[きかい] は {操作[そうさ]} が 簡単[かんたん] だ。|Cette machine est facile à utiliser.
+普段|ふだん|d'ordinaire|1|3|{普段[ふだん]} は 静[しず]か な 人[ひと] な の に、 昨日[きのう] は よく 話[はな]した。|D'ordinaire si calme, il a beaucoup parlé hier.
+禁止|きんし|interdiction|0|3|館内[かんない] で の 撮影[さつえい] は {禁止[きんし]}されて います。|Il est interdit de photographier dans le bâtiment.
+あるいは||ou bien, peut-être|2|3|電車[でんしゃ]、 {あるいは} バス で 行[い]く こと が できる。|On peut y aller en train ou en bus.
+穴|あな|trou|2|3|靴下[くつした] に {穴[あな]} が 開[あ]いて いる。|Ma chaussette est trouée.
+舞台|ぶたい|scène|1|3|彼女[かのじょ] は 初[はじ]めて の {舞台[ぶたい]} で 緊張[きんちょう]して いた。|Elle avait le trac pour sa première scène.
+雰囲気|ふんいき|ambiance|3|3|この 店[みせ] は {雰囲気[ふんいき]} が よくて、 つい 長[なが]く いて しまう。|L'ambiance est si agréable ici qu'on s'attarde.
+信頼|しんらい|confiance|0|3|約束[やくそく] を 守[まも]らない 人[ひと] は {信頼[しんらい]}されない。|On ne fait pas confiance à qui ne tient pas parole.
+信用|しんよう|confiance, crédit|0|3|彼[かれ] の 話[はなし] は {信用[しんよう]}しない ほう が いい。|Mieux vaut ne pas croire ce qu'il raconte.
+感情|かんじょう|sentiment, émotion|0|3|彼[かれ] は {感情[かんじょう]} を あまり 顔[かお] に 出[だ]さない。|Il montre peu ses émotions.
+批判|ひはん|critique|0|3|{批判[ひはん]}されて も、 考[かんが]え を 変[か]えなかった。|Malgré les critiques, il n'a pas changé d'avis.
+既に|すでに|déjà|1|3|駅[えき] に 着[つ]いた とき、 電車[でんしゃ] は {既[すで]に} 出[で]て いた。|À mon arrivée en gare, le train était déjà parti.
+相当|そうとう|considérable, assez|0|3|あの 家[いえ] は {相当[そうとう]} 古[ふる]い に 違[ちが]い ない。|Cette maison doit être très ancienne.
+維持|いじ|maintien|1|3|体重[たいじゅう] を {維持[いじ]}する ため に、 毎日[まいにち] 歩[ある]いて いる。|Je marche chaque jour pour garder mon poids.
+要素|ようそ|élément|1|3|成功[せいこう] に は 運[うん] と いう {要素[ようそ]} も ある。|La réussite comporte aussi une part de chance.
+設計|せっけい|conception, plans|0|3|この 橋[はし] を {設計[せっけい]}した の は 若[わか]い 女性[じょせい] だ。|C'est une jeune femme qui a conçu ce pont.
+身体|しんたい|le corps|1|3|{身体[しんたい]} の 調子[ちょうし] を 整[ととの]える こと から 始[はじ]めよう。|Commençons par remettre le corps en forme.
+唯一|ゆいいつ|unique, seul|1|3|彼[かれ] は 私[わたし] が {唯一[ゆいいつ]} 信頼[しんらい] できる 友人[ゆうじん] だ。|C'est le seul ami en qui j'ai confiance.
+城|しろ|château|0|3|山[やま] の 上[うえ] に 古[ふる]い {城[しろ]} が 残[のこ]って いる。|Un vieux château subsiste au sommet de la montagne.
+得る|える|obtenir||3|失敗[しっぱい] から {得[え]る} こと も 多[おお]い。|On tire beaucoup de ses échecs.
+提案|ていあん|proposition|0|3|彼[かれ] の {提案[ていあん]} に 全員[ぜんいん] が 賛成[さんせい]した。|Tout le monde a approuvé sa proposition.
+検査|けんさ|examen, contrôle|1|3|病院[びょういん] で 詳[くわ]しい {検査[けんさ]} を 受[う]ける こと に なった。|Je vais passer des examens approfondis à l'hôpital.
+確実|かくじつ|certain, sûr|0|3|早[はや]く 行[い]けば、 {確実[かくじつ]} に 座[すわ]れる。|En y allant tôt, on est sûr d'être assis.
+製品|せいひん|produit|0|3|この 会社[かいしゃ] の {製品[せいひん]} は 壊[こわ]れにくい。|Les produits de cette société sont solides.
+余裕|よゆう|marge, aisance|0|3|時間[じかん] に {余裕[よゆう]} を 持[も]って 出[で]かけましょう。|Partons avec de la marge.
+同士|どうし|entre (pairs)|1|3|隣[となり]{同士[どうし]}、 助[たす]け合[あ]って 暮[く]らして いる。|Entre voisins, on s'entraide.
+年代|ねんだい|époque, tranche d'âge|0|3|この 曲[きょく] は 幅広[はばひろ]い {年代[ねんだい]} に 人気[にんき] が ある。|Ce morceau plaît à toutes les générations.
+挑戦|ちょうせん|défi|0|3|何歳[なんさい] に なって も、 新[あたら]しい こと に {挑戦[ちょうせん]}したい。|Quel que soit mon âge, je veux tenter de nouvelles choses.
+権利|けんり|droit|1|3|だれ に で も 教育[きょういく] を 受[う]ける {権利[けんり]} が ある。|Tout le monde a droit à l'éducation.
+目標|もくひょう|objectif|0|3|小[ちい]さい {目標[もくひょう]} を 立[た]てた ほう が 続[つづ]けやすい。|Il est plus facile de tenir avec de petits objectifs.
+知識|ちしき|connaissances|1|3|本[ほん] を 読[よ]めば 読[よ]む ほど {知識[ちしき]} が 増[ふ]える。|Plus on lit, plus on a de connaissances.
+不思議|ふしぎ|étrange, mystérieux|0|3|彼[かれ] が 来[こ]ない なんて、 {不思議[ふしぎ]} だ。|C'est étrange qu'il ne vienne pas.
+中央|ちゅうおう|centre|0|3|広場[ひろば] の {中央[ちゅうおう]} に 大[おお]きな 時計[とけい] が ある。|Une grande horloge se dresse au centre de la place.
+保存|ほぞん|conservation, sauvegarde|0|3|肉[にく] は 冷凍[れいとう]すれば、 長[なが]く {保存[ほぞん]} できる。|La viande se conserve longtemps au congélateur.
+優勝|ゆうしょう|victoire (d'un tournoi)|0|3|去年[きょねん] 負[ま]けた チーム が、 今年[ことし] {優勝[ゆうしょう]}した。|L'équipe battue l'an dernier a gagné cette année.
+土地|とち|terrain|0|3|駅[えき] の 近[ちか]く の {土地[とち]} は 値段[ねだん] が 高[たか]い。|Les terrains près de la gare sont chers.
+患者|かんじゃ|patient|0|3|この 病院[びょういん] は {患者[かんじゃ]} に 親切[しんせつ] だ。|Cet hôpital est attentionné envers les patients.
+エネルギー||énergie|2|3|太陽[たいよう] の {エネルギー} を 利用[りよう]した 家[いえ] が 増[ふ]えて いる。|Les maisons utilisant l'énergie solaire se multiplient.
+チャンス||occasion, chance|1|3|こんな {チャンス} は 二[に]度[ど] と ない か も しれない。|Une telle occasion ne se représentera peut-être pas.
+回復|かいふく|rétablissement|0|3|手術[しゅじゅつ] の あと、 順調[じゅんちょう] に {回復[かいふく]}して いる。|Il se remet bien de son opération.
+実行|じっこう|exécution, passage à l'acte|0|3|計画[けいかく] を {実行[じっこう]} に 移[うつ]す の は 難[むずか]しい。|Il est difficile de passer du projet à l'action.
+様子|ようす|air, état, situation|0|3|彼女[かのじょ] は 疲[つか]れて いる {様子[ようす]} だった。|Elle avait l'air fatiguée.
+次第|しだい|dès que ; selon|0|3|それ は あなた の 努力[どりょく] {次第[しだい]} だ。|Cela dépend de tes efforts.
+爆発|ばくはつ|explosion|0|3|工場[こうじょう] で {爆発[ばくはつ]} が 起[お]きて、 三人[さんにん] が けが を した。|Une explosion à l'usine a fait trois blessés.
+面倒|めんどう|pénible ; soin|3|3|{面倒[めんどう]} な こと ほど、 先[さき] に 済[す]ませた ほう が いい。|Plus c'est pénible, plus il vaut mieux s'en débarrasser d'abord.
+お互い|おたがい|l'un l'autre||3|{お互[たが]い} に 助[たす]け合[あ]う こと が 大切[たいせつ] だ。|Il est important de s'entraider.
+突然|とつぜん|soudain|0|3|{突然[とつぜん]} 電気[でんき] が 消[き]えて、 真[ま]っ暗[くら] に なった。|La lumière s'est soudain éteinte, tout est devenu noir.
+一体|いったい|diable, donc (dans une question)|0|3|{一体[いったい]}、 何[なに] が 起[お]きた んです か。|Que s'est-il donc passé ?
+女優|じょゆう|actrice|0|3|あの {女優[じょゆう]} は 歌[うた] も 上手[じょうず] だ。|Cette actrice chante bien aussi.
+教授|きょうじゅ|professeur d'université|0|3|{教授[きょうじゅ]} に 論文[ろんぶん] を 見[み]て いただいた。|Le professeur a bien voulu lire mon mémoire.
+残り|のこり|le reste|3|3|宿題[しゅくだい] の {残[のこ]り} は 明日[あした] やる つもり だ。|Je compte faire le reste de mes devoirs demain.
+注目|ちゅうもく|attention, intérêt|0|3|若[わか]い 選手[せんしゅ] に {注目[ちゅうもく]} が 集[あつ]まって いる。|Tous les regards se tournent vers un jeune joueur.
+無事|ぶじ|sain et sauf, sans incident|0|3|みんな {無事[ぶじ]} だ と 聞[き]いて、 ほっと した。|J'ai été soulagé d'apprendre que tous étaient sains et saufs.
+異常|いじょう|anormal|0|3|今年[ことし] の 暑[あつ]さ は {異常[いじょう]} だ。|La chaleur de cette année est anormale.
+要求|ようきゅう|exigence, demande|0|3|客[きゃく] の {要求[ようきゅう]} に すべて 応[こた]える の は 無理[むり] だ。|Il est impossible de répondre à toutes les exigences des clients.
+証明|しょうめい|preuve, attestation|0|3|自分[じぶん] が 正[ただ]しい こと を {証明[しょうめい]}したい。|Je veux prouver que j'ai raison.
+集中|しゅうちゅう|concentration|0|3|周[まわ]り が うるさくて、 {集中[しゅうちゅう]} できない。|Il y a trop de bruit, je n'arrive pas à me concentrer.
+魅力|みりょく|charme, attrait|0|3|この 町[まち] の {魅力[みりょく]} は、 人[ひと] の 温[あたた]かさ だ。|Le charme de cette ville, c'est la chaleur des gens.
+依頼|いらい|demande, commande|0|3|友人[ゆうじん] に 翻訳[ほんやく] を {依頼[いらい]}された。|Un ami m'a demandé une traduction.
+完了|かんりょう|achèvement|0|3|登録[とうろく] が {完了[かんりょう]}する と、 メール が 届[とど]きます。|Une fois l'inscription terminée, vous recevrez un mail.
+実現|じつげん|réalisation|0|3|長年[ながねん] の 夢[ゆめ] が ついに {実現[じつげん]}した。|Un rêve de longue date s'est enfin réalisé.
+更に|さらに|encore plus, en outre|1|3|雨[あめ] に 加[くわ]えて、 風[かぜ] も {更[さら]に} 強[つよ]く なった。|En plus de la pluie, le vent s'est encore renforcé.
+検討|けんとう|examen, étude (d'un projet)|0|3|よく {検討[けんとう]}して から、 お返事[へんじ]します。|Je vous répondrai après mûre réflexion.
+構成|こうせい|composition, structure|0|3|この 本[ほん] は 三[みっ]つ の 章[しょう] で {構成[こうせい]}されて いる。|Ce livre se compose de trois chapitres.
+死亡|しぼう|décès|0|3|この 事故[じこ] で 二人[ふたり] が {死亡[しぼう]}した。|Deux personnes sont mortes dans cet accident.
+母親|ははおや|mère|0|3|{母親[ははおや]} と いう もの は、 いつ も 子[こ]ども を 心配[しんぱい]して いる。|Une mère s'inquiète toujours pour ses enfants.
+父親|ちちおや|père|0|3|彼[かれ] は 三人[さんにん] の 子[こ] の {父親[ちちおや]} だ。|Il est père de trois enfants.
+異なる|ことなる|différer|3|3|国[くに] に よって 習慣[しゅうかん] が {異[こと]なる}。|Les coutumes diffèrent selon les pays.
+立場|たちば|position, point de vue|1|3|相手[あいて] の {立場[たちば]} に 立[た]って 考[かんが]えて みよう。|Essayons de nous mettre à la place de l'autre.
+製造|せいぞう|fabrication|0|3|この 工場[こうじょう] で は 時計[とけい] を {製造[せいぞう]}して いる。|Cette usine fabrique des montres.
+人類|じんるい|humanité|1|3|月[つき] に 立[た]つ こと は {人類[じんるい]} の 夢[ゆめ] だった。|Marcher sur la Lune était un rêve de l'humanité.
+到着|とうちゃく|arrivée|0|3|飛行[ひこう] 機[き] の {到着[とうちゃく]} が 一時間[いちじかん] 遅[おく]れる そう だ。|L'avion aurait une heure de retard.
+含む|ふくむ|contenir, inclure|2|3|この 値段[ねだん] は 税金[ぜいきん] を {含[ふく]んで} います。|Ce prix comprend les taxes.
+税金|ぜいきん|impôt, taxe|0|3|給料[きゅうりょう] の 中[なか] から {税金[ぜいきん]} が 引[ひ]かれる。|Les impôts sont prélevés sur le salaire.
+腹|はら|ventre|2|3|{腹[はら]} が 減[へ]って は 何[なに] も できない。|Le ventre vide, on ne peut rien faire.
+集団|しゅうだん|groupe|0|3|子[こ]ども は {集団[しゅうだん]} の 中[なか] で 多[おお]く を 学[まな]ぶ。|L'enfant apprend beaucoup en groupe.
+券|けん|ticket, bon|1|3|入場[にゅうじょう] {券[けん]} は ネット で も 買[か]える。|Les billets d'entrée s'achètent aussi en ligne.
+恋人|こいびと|petit ami, petite amie|0|3|{恋人[こいびと]} と 別[わか]れた ばかり で、 元気[げんき] が ない。|Il vient de rompre, il n'a pas le moral.
+板|いた|planche|1|3|{板[いた]} を 二枚[にまい] 使[つか]って 棚[たな] を 作[つく]った。|J'ai fait une étagère avec deux planches.
+比較|ひかく|comparaison|0|3|去年[きょねん] に {比較[ひかく]}する と、 客[きゃく] が 増[ふ]えた。|Par rapport à l'an dernier, il y a plus de clients.
+演奏|えんそう|interprétation musicale|0|3|ピアノ の {演奏[えんそう]} に 感動[かんどう]した。|L'interprétation au piano m'a ému.
+裁判|さいばん|procès|1|3|この 問題[もんだい] は {裁判[さいばん]} で 争[あらそ]われる こと に なった。|L'affaire va être portée en justice.
+まるで||tout à fait comme|0|3|{まるで} 夢[ゆめ] を 見[み]て いる よう だ。|On dirait que je rêve.
+ミス||erreur|1|3|小[ちい]さな {ミス} が 大[おお]きな 事故[じこ] に つながる。|Une petite erreur peut mener à un grave accident.
+修正|しゅうせい|correction|0|3|計画[けいかく] を 少[すこ]し {修正[しゅうせい]}する 必要[ひつよう] が ある。|Il faut corriger un peu le plan.
+分析|ぶんせき|analyse|0|3|集[あつ]めた データ を {分析[ぶんせき]}して いる。|J'analyse les données recueillies.
+感想|かんそう|impressions, avis|0|3|本[ほん] を 読[よ]ん だ {感想[かんそう]} を 書[か]かされた。|On m'a fait écrire mes impressions de lecture.
+我々|われわれ|nous (soutenu)|0|3|{我々[われわれ]} は 最後[さいご] まで あきらめない。|Nous n'abandonnerons pas avant la fin.
+範囲|はんい|étendue, portée|1|3|試験[しけん] の {範囲[はんい]} が 広[ひろ]くて 大変[たいへん] だ。|Le programme de l'examen est vaste, c'est dur.
+運|うん|chance, sort|1|3|{運[うん]} が よければ、 富士山[ふじさん] が 見[み]える。|Avec de la chance, on voit le mont Fuji.
+道路|どうろ|route|1|3|大雪[おおゆき] の せい で {道路[どうろ]} が 通[とお]れない。|La route est bloquée à cause de la neige.
+与える|あたえる|donner, accorder|0|3|子[こ]ども に 考[かんが]える 時間[じかん] を {与[あた]える}べきだ。|Il faut donner aux enfants le temps de réfléchir.
+出身|しゅっしん|originaire de|0|3|彼[かれ] は 北海道[ほっかいどう] の {出身[しゅっしん]} だけ あって、 寒[さむ]さ に 強[つよ]い。|Étant de Hokkaido, il ne craint pas le froid.
+劇場|げきじょう|théâtre|0|3|{劇場[げきじょう]} は 開演[かいえん] 前[まえ] から 混[こ]んで いた。|Le théâtre était plein avant même le début.
+拡大|かくだい|agrandissement, expansion|0|3|会社[かいしゃ] は 海外[かいがい] で 仕事[しごと] を {拡大[かくだい]}して いる。|L'entreprise se développe à l'étranger.
+改善|かいぜん|amélioration|0|3|食[しょく] 生活[せいかつ] を {改善[かいぜん]}した ところ、 体[からだ] が 軽[かる]く なった。|En améliorant mon alimentation, je me suis senti plus léger.
+暮らし|くらし|vie quotidienne|0|3|田舎[いなか] で の {暮[く]らし} に も、 もう 慣[な]れた。|Je me suis habitué à la vie à la campagne.
+最低|さいてい|le minimum ; nul|0|3|{最低[さいてい]} で も 三日[みっか] は かかる。|Il faut au minimum trois jours.
+歓迎|かんげい|bienvenue, accueil|0|3|新入[しんにゅう] 社員[しゃいん] を {歓迎[かんげい]}する 会[かい] が 開[ひら]かれた。|On a organisé une fête pour accueillir les nouveaux employés.
+訓練|くんれん|entraînement, exercice|1|3|学校[がっこう] で 地震[じしん] の {訓練[くんれん]} が 行[おこな]われた。|Un exercice en cas de séisme a eu lieu à l'école.
+世紀|せいき|siècle|1|3|この 寺[てら] は 八[はっ]{世紀[せいき]} に 建[た]てられた。|Ce temple a été bâti au VIIIe siècle.
+候補|こうほ|candidat|1|3|旅行[りょこう] 先[さき] の {候補[こうほ]} が 三[みっ]つ ある。|Il y a trois destinations possibles.
+好み|このみ|goût, préférence|1|3|味[あじ] の {好[この]み} は 人[ひと] に よって 違[ちが]う。|Les goûts varient selon les gens.
+日常|にちじょう|le quotidien|0|3|{日常[にちじょう]} の 小[ちい]さな 幸[しあわ]せ を 大切[たいせつ] に したい。|Je veux chérir les petits bonheurs du quotidien.
+興奮|こうふん|excitation|0|3|{興奮[こうふん]}して、 昨日[きのう] は 眠[ねむ]れなかった。|J'étais trop excité pour dormir hier.
+遅れ|おくれ|retard|0|3|仕事[しごと] の {遅[おく]れ} を 取[と]り戻[もど]さなければ ならない。|Il faut rattraper le retard dans le travail.
+ストレス||stress|2|3|運動[うんどう] は {ストレス} の 解消[かいしょう] に 役立[やくだ]つ。|Le sport aide à évacuer le stress.
+再び|ふたたび|de nouveau|0|3|彼[かれ] は 十[じゅう]年[ねん]後[ご]、 {再[ふたた]び} この 町[まち] に 戻[もど]って きた。|Dix ans plus tard, il est revenu dans cette ville.
+模様|もよう|motif, dessin|0|3|花[はな] の {模様[もよう]} の 着物[きもの] を 選[えら]ん だ。|J'ai choisi un kimono à motif floral.
+肌|はだ|peau|1|3|冬[ふゆ] は 空気[くうき] が 乾[かわ]いて、 {肌[はだ]} が 荒[あ]れる。|L'hiver, l'air sec abîme la peau.
+言語|げんご|langue, langage|1|3|世界[せかい] に は 七千[ななせん]もの {言語[げんご]} が ある と 言[い]われる。|On dit qu'il existe sept mille langues dans le monde.
+質|しつ|qualité|0|3|量[りょう] より {質[しつ]} の ほう が 大事[だいじ] だ。|La qualité compte plus que la quantité.
+伝統|でんとう|tradition|0|3|この 祭[まつ]り に は 三百[さんびゃく]年[ねん] の {伝統[でんとう]} が ある。|Cette fête a trois cents ans de tradition.
+医師|いし|médecin (soutenu)|1|3|{医師[いし]} の 指示[しじ] に 従[したが]って 薬[くすり] を 飲[の]む。|On prend le médicament selon les indications du médecin.
+宗教|しゅうきょう|religion|1|3|世界[せかい] に は さまざま な {宗教[しゅうきょう]} が ある。|Il existe toutes sortes de religions dans le monde.
+巨大|きょだい|gigantesque|0|3|{巨大[きょだい]} な 船[ふね] が 港[みなと] に 入[はい]って きた。|Un navire gigantesque est entré au port.
+生命|せいめい|la vie|1|3|ほか の 星[ほし] に {生命[せいめい]} は 存在[そんざい]する だろう か。|La vie existe-t-elle sur d'autres planètes ?
+高速|こうそく|grande vitesse|0|3|{高速[こうそく]} 道路[どうろ] を 使[つか]えば、 二時間[にじかん] で 行[い]ける。|Par l'autoroute, on y va en deux heures.
+鬼|おに|démon, ogre|2|3|昔話[むかしばなし] に は {鬼[おに]} が よく 出[で]て くる。|Les démons apparaissent souvent dans les contes.
+中身|なかみ|contenu|2|3|箱[はこ] の {中身[なかみ]} は 開[あ]けて みる まで 分[わ]からない。|On ne sait pas ce qu'il y a dans la boîte avant de l'ouvrir.
+利益|りえき|bénéfice, profit|1|3|{利益[りえき]} だけ を 考[かんが]える 会社[かいしゃ] は 長[なが]く 続[つづ]かない。|Une entreprise qui ne pense qu'au profit ne dure pas.
+地下|ちか|sous-sol|1|3|{地下[ちか]} の 駐車[ちゅうしゃ]場[じょう] に 車[くるま] を 止[と]めた。|J'ai garé la voiture au parking souterrain.
+大臣|だいじん|ministre|1|3|{大臣[だいじん]} の 発言[はつげん] が 問題[もんだい] に なって いる。|Les propos du ministre font polémique.
+宣伝|せんでん|publicité, promotion|0|3|テレビ で {宣伝[せんでん]}した とたん、 客[きゃく] が 増[ふ]えた。|Dès la publicité à la télé, les clients ont afflué.
+建設|けんせつ|construction|0|3|新[あたら]しい 空港[くうこう] の {建設[けんせつ]} に 反対[はんたい]する 人[ひと] も いる。|Certains s'opposent à la construction du nouvel aéroport.
+当たり前|あたりまえ|évident, normal|0|3|約束[やくそく] を 守[まも]る の は {当[あ]たり前[まえ]} の こと だ。|Tenir ses promesses, c'est la moindre des choses.
+痛み|いたみ|douleur|3|3|薬[くすり] を 飲[の]む と、 {痛[いた]み} が 消[き]えた。|La douleur a disparu avec le médicament.
+記者|きしゃ|journaliste|1|3|新聞[しんぶん] {記者[きしゃ]} に なって、 世界[せかい] を 回[まわ]りたい。|Je veux devenir journaliste et parcourir le monde.
+インタビュー||interview|1|3|選手[せんしゅ] が {インタビュー} に 答[こた]えて いる。|Le joueur répond à une interview.
+世の中|よのなか|le monde, la société|2|3|{世[よ]の中[なか]} に は、 いろいろ な 人[ひと] が いる。|Il y a de tout en ce monde.
+住宅|じゅうたく|habitation, logement|0|3|この 辺[あた]り は 静[しず]か な {住宅[じゅうたく]} 地[ち] だ。|Par ici, c'est un quartier résidentiel calme.
+単位|たんい|unité ; crédit universitaire|1|3|{単位[たんい]} が 足[た]りなくて、 卒業[そつぎょう] できない か も しれない。|Il me manque des crédits, je n'aurai peut-être pas mon diplôme.
+建築|けんちく|architecture|0|3|大学[だいがく] で {建築[けんちく]} を 学[まな]んで いる。|J'étudie l'architecture à l'université.
+心理|しんり|psychologie|1|3|広告[こうこく] は 人[ひと] の {心理[しんり]} を うまく 利用[りよう]して いる。|La publicité exploite habilement la psychologie.
+手術|しゅじゅつ|opération chirurgicale|1|3|{手術[しゅじゅつ]} は 三時間[さんじかん] 以上[いじょう] かかった。|L'opération a duré plus de trois heures.
+求める|もとめる|demander, rechercher|3|3|住民[じゅうみん] は 市[し] に 説明[せつめい] を {求[もと]めて} いる。|Les habitants demandent des explications à la mairie.
+無視|むし|ignorer|1|3|信号[しんごう] を {無視[むし]}する の は 危[あぶ]ない。|Il est dangereux de ne pas respecter les feux.
+章|しょう|chapitre|1|3|最後[さいご] の {章[しょう]} を 読[よ]んで、 泣[な]いて しまった。|J'ai pleuré en lisant le dernier chapitre.
+美人|びじん|belle femme|0|3|姉[あね] は {美人[びじん]} だ と よく 言[い]われる。|On dit souvent que ma sœur est belle.
+議論|ぎろん|débat, discussion|1|3|{議論[ぎろん]} は 夜[よる] 遅[おそ]く まで 続[つづ]いた。|Le débat a duré jusque tard dans la nuit.
+資格|しかく|qualification, diplôme|0|3|仕事[しごと] を しながら {資格[しかく]} を 取[と]った。|J'ai obtenu ma qualification tout en travaillant.
+バランス||équilibre|0|3|栄養[えいよう] の {バランス} を 考[かんが]えて 食[た]べて いる。|Je mange en pensant à l'équilibre nutritionnel.
+優秀|ゆうしゅう|excellent, brillant|0|3|彼[かれ] は 学生[がくせい] 時代[じだい] から とても {優秀[ゆうしゅう]} だった。|Il était déjà brillant étudiant.
+出版|しゅっぱん|publication|0|3|ブログ が 本[ほん] と して {出版[しゅっぱん]}された。|Le blog a été publié en livre.
+思い出|おもいで|souvenir|0|3|写真[しゃしん] を 見[み]る たび に、 旅[たび] の {思[おも]い出[で]} が よみがえる。|À chaque photo, les souvenirs du voyage reviennent.
+牛|うし|vache, bœuf|0|3|北海道[ほっかいどう] で 初[はじ]めて {牛[うし]} の 乳[ちち] を しぼった。|J'ai trait une vache pour la première fois à Hokkaido.
+速度|そくど|vitesse|1|3|雨[あめ] の 日[ひ] は {速度[そくど]} を 落[お]として 運転[うんてん]する。|Les jours de pluie, je conduis moins vite.
+傾向|けいこう|tendance|0|3|若者[わかもの] は 車[くるま] を 買[か]わない {傾向[けいこう]} が ある。|Les jeunes ont tendance à ne plus acheter de voiture.
+抵抗|ていこう|résistance|0|3|虫[むし] を 食[た]べる こと に は {抵抗[ていこう]} が ある。|J'ai du mal à l'idée de manger des insectes.
+疑問|ぎもん|doute, question|0|3|{疑問[ぎもん]} が あれば、 いつ で も 聞[き]いて ください。|Si vous avez des questions, demandez quand vous voulez.
+疑う|うたがう|douter, soupçonner|0|3|彼[かれ] の 話[はなし] を {疑[うたが]う} わけ で は ない が、 証拠[しょうこ] が 欲[ほ]しい。|Ce n'est pas que je doute de lui, mais je veux une preuve.
+臭い|くさい|puant|2|3|この 魚[さかな] は 少[すこ]し {臭[くさ]い}。|Ce poisson sent un peu.
+だが||mais, cependant||3|便利[べんり] だ。 {だ} {が}、 値段[ねだん] が 高[たか] すぎる。|C'est pratique. Mais c'est beaucoup trop cher.
+生物|せいぶつ|être vivant, biologie|1|3|海[うみ] に は 知[し]られて いない {生物[せいぶつ]} が たくさん いる。|La mer abrite beaucoup d'êtres vivants inconnus.
+神経|しんけい|nerfs|1|3|細[こま]かい 作業[さぎょう] は {神経[しんけい]} を 使[つか]う。|Le travail minutieux met les nerfs à l'épreuve.
+身長|しんちょう|taille (personne)|0|3|弟[おとうと] に {身長[しんちょう]} を 抜[ぬ]かれて しまった。|Mon petit frère m'a dépassé en taille.
+体重|たいじゅう|poids|0|3|食[た]べ すぎる と、 すぐ に {体重[たいじゅう]} が 増[ふ]える。|Je prends vite du poids quand je mange trop.
+共通|きょうつう|commun|0|3|私[わたし]たち に は {共通[きょうつう]} の 趣味[しゅみ] が ある。|Nous avons un loisir en commun.
+具体的|ぐたいてき|concret||3|もう 少[すこ]し {具体[ぐたい]的[てき]} に 話[はな]して ください。|Soyez un peu plus concret.
+否定|ひてい|négation, démenti|0|3|彼[かれ] は うわさ を はっきり {否定[ひてい]}した。|Il a nettement démenti la rumeur.
+汗|あせ|sueur|1|3|走[はし]ったら、 {汗[あせ]} を かいた。|J'ai transpiré en courant.
+涙|なみだ|larme|1|3|うれしくて {涙[なみだ]} が 止[と]まらなかった。|J'étais si heureux que je n'arrêtais pas de pleurer.
+骨|ほね|os ; arête|2|3|魚[さかな] の {骨[ほね]} に 気[き] を つけて 食[た]べて ね。|Attention aux arêtes en mangeant.
+骨折|こっせつ|fracture|0|3|スキー で 足[あし] を {骨折[こっせつ]}した。|Je me suis cassé la jambe au ski.
+どうしても||à tout prix ; malgré tout||3|{どう} {して} {も} 今日[きょう]中[じゅう] に 終[お]わらせたい。|Je veux absolument finir aujourd'hui.
+一生|いっしょう|toute la vie|0|3|この 恩[おん] は {一生[いっしょう]} 忘[わす]れません。|Je n'oublierai jamais votre bonté de ma vie.
+上司|じょうし|supérieur hiérarchique|1|3|{上司[じょうし]} に 相談[そうだん]した 上[うえ] で 決[き]めます。|Je déciderai après en avoir parlé à mon chef.
+同僚|どうりょう|collègue|0|3|仕事[しごと] の あと、 {同僚[どうりょう]} と 飲[の]み に 行[い]った。|Je suis allé boire un verre avec des collègues.
+共同|きょうどう|en commun|0|3|台所[だいどころ] は {共同[きょうどう]} で 使[つか]って いる。|On partage la cuisine.
+床|ゆか|plancher, sol|0|3|{床[ゆか]} に 物[もの] を 置[お]かないで ください。|Ne posez rien par terre.
+怒り|いかり|colère|3|3|彼[かれ] は {怒[いか]り} を 抑[おさ]えて 静[しず]か に 話[はな]した。|Il a parlé calmement en contenant sa colère.
+案|あん|proposition, projet|1|3|だれ か いい {案[あん]} は ありません か。|Quelqu'un a-t-il une bonne proposition ?
+理想|りそう|idéal|0|3|{理想[りそう]} と 現実[げんじつ] の 差[さ] に 悩[なや]んで いる。|Je suis tiraillé entre l'idéal et la réalité.
+違反|いはん|infraction|0|3|駐車[ちゅうしゃ] {違反[いはん]} で 罰金[ばっきん] を 払[はら]わされた。|J'ai dû payer une amende pour stationnement interdit.
+食品|しょくひん|produit alimentaire|0|3|{食品[しょくひん]} の 値上[ねあ]がり が 続[つづ]いて いる。|La hausse des prix alimentaires se poursuit.
+それとも||ou bien||3|歩[ある]きます か。 {それ} {と} {も} バス に 乗[の]ります か。|On marche ? Ou on prend le bus ?
+単純|たんじゅん|simple|0|3|{単純[たんじゅん]} な ミス ほど 気[き]づきにくい。|Plus une erreur est simple, moins on la remarque.
+困難|こんなん|difficulté|1|3|どんな {困難[こんなん]} が あって も、 あきらめない。|Quelles que soient les difficultés, je n'abandonne pas.
+独立|どくりつ|indépendance|0|3|会社[かいしゃ] から {独立[どくりつ]}して、 店[みせ] を 開[ひら]いた。|J'ai quitté l'entreprise pour ouvrir mon magasin.
+輪|わ|anneau, cercle|1|3|みんな で {輪[わ]} に なって 踊[おど]った。|On a dansé tous en cercle.
+関心|かんしん|intérêt|0|3|若者[わかもの] の 政治[せいじ] へ の {関心[かんしん]} が 高[たか]まって いる。|L'intérêt des jeunes pour la politique grandit.
+予算|よさん|budget|0|3|{予算[よさん]}内[ない] で 泊[と]まれる 宿[やど] を 探[さが]そう。|Cherchons un hôtel qui rentre dans le budget.
+保証|ほしょう|garantie|0|3|この パソコン は 一年間[いちねんかん] の {保証[ほしょう]} が 付[つ]いて いる。|Cet ordinateur est garanti un an.
+列|れつ|file, rangée|1|3|店[みせ] の 前[まえ] に 長[なが]い {列[れつ]} が できて いた。|Une longue file s'était formée devant le magasin.
+学習|がくしゅう|apprentissage|0|3|外国[がいこく] 語[ご] の {学習[がくしゅう]} は 毎日[まいにち] 続[つづ]ける こと が 大事[だいじ] だ。|L'important, dans l'apprentissage d'une langue, est de continuer chaque jour.
+肩|かた|épaule|1|3|パソコン の 使[つか]いすぎ で {肩[かた]} が こる。|J'ai les épaules raides à force d'ordinateur.
+課題|かだい|sujet, devoir, problème à résoudre|0|3|ごみ を 減[へ]らす こと が 町[まち] の {課題[かだい]} だ。|Réduire les déchets est le défi de la ville.
+あらゆる||tous les, toutes sortes de|3|3|{あらゆる} 方法[ほうほう] を 試[ため]した が、 だめ だった。|J'ai tout essayé, en vain.
+サイン||signature ; signe|1|3|ここ に {サイン} を お願[ねが]い します。|Signez ici, s'il vous plaît.
+何とか|なんとか|tant bien que mal||3|走[はし]って、 {何[なん]} {と} {か} 電車[でんしゃ] に 間[ま]に合[あ]った。|En courant, j'ai réussi à avoir le train.
+影|かげ|ombre|1|3|夕方[ゆうがた] に なる と、 {影[かげ]} が 長[なが]く なる。|Le soir, les ombres s'allongent.
+恐怖|きょうふ|terreur, peur|1|3|高[たか]い 所[ところ] に 立[た]つ と {恐怖[きょうふ]} を 感[かん]じる。|J'ai peur quand je suis en hauteur.
+有効|ゆうこう|valable, efficace|0|3|この 切符[きっぷ] は 二[ふた]日間[かかん] {有効[ゆうこう]} です。|Ce billet est valable deux jours.
+驚き|おどろき|surprise|0|3|彼[かれ] の 成功[せいこう] は {驚[おどろ]き} で は ない。|Son succès n'est pas une surprise.
+一瞬|いっしゅん|un instant|0|3|{一瞬[いっしゅん]}、 だれ だ か 分[わ]からなかった。|Un instant, je ne l'ai pas reconnu.
+植物|しょくぶつ|plante|2|3|{植物[しょくぶつ]} に 水[みず] を やる の を 忘[わす]れて いた。|J'avais oublié d'arroser les plantes.
+殺す|ころす|tuer|0|3|虫[むし] も {殺[ころ]せない} ほど 優[やさ]しい 人[ひと] だ。|Il est si doux qu'il ne ferait pas de mal à une mouche.
+波|なみ|vague|2|3|今日[きょう] は {波[なみ]} が 高[たか]い の で、 船[ふね] が 出[で]ない。|Les vagues sont hautes, le bateau ne part pas.
+義務|ぎむ|obligation, devoir|1|3|税金[ぜいきん] を 払[はら]う の は 国民[こくみん] の {義務[ぎむ]} だ。|Payer l'impôt est un devoir du citoyen.
+職業|しょくぎょう|profession|2|3|ここ に {職業[しょくぎょう]} を 書[か]いて ください。|Écrivez ici votre profession.
+不満|ふまん|mécontentement|0|3|給料[きゅうりょう] に {不満[ふまん]} が あって、 会社[かいしゃ] を 辞[や]めた。|Mécontent de mon salaire, j'ai quitté l'entreprise.
+仲|なか|relation, entente|1|3|二人[ふたり] は {仲[なか]} が いい くせ に、 よく けんかする。|Ils s'entendent bien et pourtant se disputent souvent.
+列車|れっしゃ|train (grande ligne)|0|3|夜行[やこう] {列車[れっしゃ]} で 北[きた] へ 向[む]かった。|Je suis parti vers le nord par le train de nuit.
+周囲|しゅうい|entourage, environs|1|3|{周囲[しゅうい]} の 反対[はんたい] に も かかわらず、 留学[りゅうがく]した。|Je suis parti étudier à l'étranger malgré l'opposition de mon entourage.
+数字|すうじ|chiffre|0|3|{数字[すうじ]} の 七[なな] は 縁起[えんぎ] が いい と される。|Le chiffre sept est considéré comme porte-bonheur.
+整理|せいり|rangement, tri|1|3|机[つくえ] の 上[うえ] を {整理[せいり]}したら、 気分[きぶん] も すっきり した。|Ranger mon bureau m'a aussi éclairci les idées.
+現状|げんじょう|situation actuelle|0|3|{現状[げんじょう]} に 満足[まんぞく]して いて は、 成長[せいちょう] できない。|On ne progresse pas en se contentant de l'état actuel.
+起こる|おこる|se produire|2|3|いつ 地震[じしん] が {起[お]こる} か、 だれ に も 分[わ]からない。|Personne ne sait quand un séisme se produira.
+超える|こえる|dépasser|0|3|参加[さんか]者[しゃ] は 千[せん]人[にん] を {超[こ]えた}。|Il y a eu plus de mille participants.
+進める|すすめる|faire avancer|0|3|話[はな]し合[あ]いながら、 計画[けいかく] を {進[すす]めて} いこう。|Faisons avancer le projet en discutant.
+限界|げんかい|limite|0|3|自分[じぶん] の {限界[げんかい]} を 自分[じぶん] で 決[き]めない ほう が いい。|Mieux vaut ne pas se fixer soi-même ses limites.
+ショック||choc|1|3|試験[しけん] に 落[お]ちて、 {ショック} を 受[う]けた。|J'ai été sous le choc d'avoir raté l'examen.
+嵐|あらし|tempête|1|3|{嵐[あらし]} の あと、 空[そら] は う その よう に 晴[は]れた。|Après la tempête, le ciel s'est dégagé comme par magie.
+差別|さべつ|discrimination|1|3|{差別[さべつ]} の ない 社会[しゃかい] を 作[つく]りたい。|Je voudrais bâtir une société sans discrimination.
+明確|めいかく|clair, précis|0|3|目的[もくてき] を {明確[めいかく]} に して から 始[はじ]めよう。|Clarifions le but avant de commencer.
+永遠|えいえん|éternité|0|3|{永遠[えいえん]} に 続[つづ]く もの など ない。|Rien ne dure éternellement.
+現象|げんしょう|phénomène|0|3|不思議[ふしぎ] な 自然[しぜん] {現象[げんしょう]} が 観察[かんさつ]された。|On a observé un étrange phénomène naturel.
+示す|しめす|montrer, indiquer|2|3|グラフ は 人口[じんこう] の 変化[へんか] を {示[しめ]して} いる。|Le graphique montre l'évolution de la population.
+血液|けつえき|sang|2|3|{血液[けつえき]} 検査[けんさ] の 結果[けっか] は 来週[らいしゅう] 出[で]ます。|Le résultat de l'analyse de sang arrivera la semaine prochaine.
+覚悟|かくご|résolution, être prêt à|1|3|失敗[しっぱい]する {覚悟[かくご]} で 挑戦[ちょうせん]した。|J'ai tenté ma chance, prêt à échouer.
+語る|かたる|raconter|0|3|祖父[そふ] は 昔[むかし] の こと を 静[しず]か に {語[かた]った}。|Grand-père a raconté doucement le temps passé.
+鉄|てつ|fer|0|3|{鉄[てつ]} は 熱[あつ]い うち に 打[う]て。|Il faut battre le fer pendant qu'il est chaud.
+いわゆる||ce qu'on appelle|3|3|彼[かれ] は {いわゆる} 天才[てんさい] だ。|C'est ce qu'on appelle un génie.
+学者|がくしゃ|savant, chercheur|0|3|{学者[がくしゃ]} の 間[あいだ] で も 意見[いけん] が 分[わ]かれて いる。|Même parmi les savants, les avis divergent.
+共に|ともに|ensemble, avec||3|年[とし] を 取[と]る と {共[とも]} {に}、 目[め] が 悪[わる]く なって きた。|Ma vue baisse avec l'âge.
+味方|みかた|allié|0|3|どんな とき も、 母[はは] は 私[わたし] の {味方[みかた]} だった。|En toute occasion, ma mère était de mon côté.
+場面|ばめん|scène, situation|0|3|映画[えいが] の 最後[さいご] の {場面[ばめん]} が 忘[わす]れられない。|Je ne peux pas oublier la dernière scène du film.
+就職|しゅうしょく|trouver un emploi|0|3|卒業[そつぎょう]して も {就職[しゅうしょく]} できる と は 限[かぎ]らない。|Avoir son diplôme ne garantit pas un emploi.
+幅|はば|largeur|0|3|この 道[みち] は {幅[はば]} が 狭[せま]くて、 車[くるま] が 通[とお]れない。|Cette rue est trop étroite pour les voitures.
+筋肉|きんにく|muscle|1|3|運動[うんどう]しない と、 {筋肉[きんにく]} が 落[お]ちる。|Sans exercice, on perd du muscle.
+腰|こし|reins, hanches|0|3|重[おも]い 物[もの] を 持[も]って、 {腰[こし]} を 痛[いた]めた。|Je me suis fait mal au dos en portant un poids.
+膝|ひざ|genou|0|3|階段[かいだん] を 下[お]りる とき、 {膝[ひざ]} が 痛[いた]む。|J'ai mal au genou en descendant l'escalier.
+見事|みごと|splendide|1|3|庭[にわ] の 桜[さくら] が {見事[みごと]} に 咲[さ]いた。|Les cerisiers du jardin ont magnifiquement fleuri.
+設備|せつび|équipement|1|3|この ホテル は {設備[せつび]} が 整[ととの]って いる。|Cet hôtel est bien équipé.
+谷|たに|vallée|2|3|深[ふか]い {谷[たに]} に 細[ほそ]い 橋[はし] が かかって いる。|Un pont étroit enjambe la vallée profonde.
+鉄道|てつどう|chemin de fer|0|3|この 町[まち] に {鉄道[てつどう]} が 通[かよ]った の は 百[ひゃく]年[ねん] 前[まえ] だ。|Le chemin de fer est arrivé ici il y a cent ans.
+人工|じんこう|artificiel|0|3|ここ は {人工[じんこう]}的[てき] に 作[つく]られた 島[しま] だ。|C'est une île artificielle.
+免許|めんきょ|permis|1|3|車[くるま] の {免許[めんきょ]} を 取[と]る の に、 三[さん]か月[げつ] かかった。|J'ai mis trois mois à passer mon permis.
+全身|ぜんしん|tout le corps|0|3|山登[やまのぼ]り の 翌日[よくじつ]、 {全身[ぜんしん]} が 痛[いた]かった。|Le lendemain de la randonnée, j'avais mal partout.
+夫婦|ふうふ|couple marié|1|3|隣[となり] の {夫婦[ふうふ]} は、 いつ も 二人[ふたり] で 散歩[さんぽ]して いる。|Le couple d'à côté se promène toujours à deux.
+奥|おく|le fond|1|3|大事[だいじ] な 書類[しょるい] は 引[ひ]き出[だ]し の {奥[おく]} に しまった。|J'ai rangé le document important au fond du tiroir.
+恐ろしい|おそろしい|effrayant|4|3|昨夜[さくや]、 {恐[おそ]ろしい} 夢[ゆめ] を 見[み]た。|J'ai fait un rêve effrayant la nuit dernière.
+毒|どく|poison|2|3|この きのこ に は {毒[どく]} が ある。|Ce champignon est vénéneux.
+活用|かつよう|mise à profit|0|3|空[あ]いた 時間[じかん] を {活用[かつよう]}して 勉強[べんきょう]する。|J'utilise mes moments libres pour étudier.
+勇気|ゆうき|courage|1|3|{勇気[ゆうき]} を 出[だ]して、 彼女[かのじょ] に 話[はな]しかけた。|J'ai pris mon courage à deux mains et je lui ai parlé.
+勢い|いきおい|élan, vigueur|3|3|チーム は 勝[か]って {勢[いきお]い} に 乗[の]った。|La victoire a donné de l'élan à l'équipe.
+多少|たしょう|plus ou moins, un peu|0|3|{多少[たしょう]} 高[たか]くて も、 長[なが]く 使[つか]える 物[もの] を 買[か]う。|Même un peu plus cher, j'achète ce qui dure.
+必死|ひっし|désespéré, de toutes ses forces|0|3|{必死[ひっし]} に 走[はし]った が、 間[ま]に合[あ]わなかった。|J'ai couru comme un fou, mais trop tard.
+意思|いし|volonté, intention|1|3|自分[じぶん] の {意思[いし]} で はっきり 断[ことわ]った。|J'ai refusé clairement, de mon plein gré.
+笑い|わらい|rire|0|3|会場[かいじょう] は 大[おお]きな {笑[わら]い} に 包[つつ]まれた。|La salle a éclaté de rire.
+老人|ろうじん|personne âgée|0|3|電車[でんしゃ] で {老人[ろうじん]} に 席[せき] を 譲[ゆず]った。|J'ai cédé ma place à une personne âgée dans le train.
+表情|ひょうじょう|expression du visage|3|3|結果[けっか] を 聞[き]いて、 彼[かれ] の {表情[ひょうじょう]} が 変[か]わった。|Son visage a changé en apprenant le résultat.
+化学|かがく|chimie|1|3|理科[りか] の 中[なか] で は {化学[かがく]} が 一番[いちばん] 得意[とくい] だった。|En sciences, c'est en chimie que j'étais le meilleur.
+合計|ごうけい|total|0|3|{合計[ごうけい]} で 五千[ごせん]円[えん] に なります。|Cela fait cinq mille yens en tout.
+意外|いがい|inattendu|0|3|{意外[いがい]} な こと に、 彼[かれ] は 甘[あま]い 物[もの] が 大好[だいす]き だ。|Chose inattendue, il adore le sucré.
+願い|ねがい|souhait|2|3|たった 一[ひと]つ の {願[ねが]い} が かなった。|Mon unique souhait s'est réalisé.
+願う|ねがう|souhaiter|2|3|皆様[みなさま] の 幸[しあわ]せ を 心[こころ] から {願[ねが]って} います。|Je vous souhaite sincèrement d'être heureux.
+強力|きょうりょく|puissant|0|3|{強力[きょうりょく]} な 薬[くすり] な の で、 飲[の]みすぎ に 注意[ちゅうい]して ください。|C'est un médicament puissant, attention à ne pas en abuser.
+心臓|しんぞう|cœur (organe)|0|3|緊張[きんちょう]して、 {心臓[しんぞう]} が どきどき する。|J'ai le trac, mon cœur bat fort.
+期限|きげん|date limite|1|3|レポート の {期限[きげん]} は 明日[あした] の 朝[あさ] だ。|Le rapport est à rendre pour demain matin.
+流行|りゅうこう|mode, épidémie|0|3|今[いま]、 風邪[かぜ] が {流行[りゅうこう]}して いる。|Il y a une épidémie de rhume en ce moment.
+混乱|こんらん|confusion|0|3|急[きゅう] な 変更[へんこう] で 現場[げんば] は {混乱[こんらん]}した。|Le changement soudain a semé la confusion.
+貴重|きちょう|précieux|0|3|{貴重[きちょう]} な お時間[じかん] を ありがとう ございました。|Merci pour votre temps précieux.
+費用|ひよう|frais, coût|1|3|引[ひ]っ越[こ]し の {費用[ひよう]} は 会社[かいしゃ] が 払[はら]って くれる。|L'entreprise paie les frais de déménagement.
+順|じゅん|ordre|0|3|背[せ] の 高[たか]い {順[じゅん]} に 並[なら]んで ください。|Mettez-vous en rang par ordre de taille.
+順番|じゅんばん|tour, ordre|0|3|{順番[じゅんばん]} が 来[く]る まで、 座[すわ]って お待[ま]ち ください。|Asseyez-vous en attendant votre tour.
+きちんと||soigneusement, correctement|2|3|服[ふく] は {きちんと} たたんで しまい なさい。|Plie tes vêtements correctement et range-les.
+やや||un peu, légèrement|1|3|明日[あした] は 今日[きょう] より {やや} 暖[あたた]かい でしょう。|Demain, il fera un peu plus doux qu'aujourd'hui.
+現金|げんきん|argent liquide|3|3|ここ で は {現金[げんきん]} しか 使[つか]えません。|On ne peut payer qu'en espèces ici.
+睡眠|すいみん|sommeil|0|3|{睡眠[すいみん]} 不足[ふそく] の せい で、 頭[あたま] が 働[はたら]かない。|Par manque de sommeil, j'ai la tête vide.
+出来事|できごと|événement|2|3|今日[きょう] の {出来事[できごと]} を 日記[にっき] に 書[か]いた。|J'ai noté les événements du jour dans mon journal.
+単に|たんに|simplement|1|3|{単[たん]に} 忘[わす]れて いた だけ だ。|J'avais simplement oublié.
+氷|こおり|glace|0|3|池[いけ] の {氷[こおり]} の 上[うえ] を 歩[ある]いて は いけない。|Il ne faut pas marcher sur la glace de l'étang.
+油|あぶら|huile|0|3|{油[あぶら]} の 多[おお]い 料理[りょうり] は 控[ひか]えて いる。|J'évite les plats gras.
+減少|げんしょう|diminution|0|3|子[こ]ども の 数[かず] は 年々[ねんねん] {減少[げんしょう]}して いる。|Le nombre d'enfants diminue d'année en année.
+請求|せいきゅう|réclamation, facturation|0|3|電話[でんわ]代[だい] の {請求[せいきゅう]} を 見[み]て 驚[おどろ]いた。|J'ai été surpris par la facture de téléphone.
+長期|ちょうき|longue durée|1|3|{長期[ちょうき]} の 休[やす]み が 取[と]れたら、 旅[たび] に 出[で]たい。|Si je pouvais prendre un long congé, je partirais en voyage.
+世間|せけん|le monde, les gens|1|3|{世間[せけん]} の 目[め] を 気[き] に しすぎ だ。|Tu te soucies trop du regard des autres.
+先日|せんじつ|l'autre jour (poli)|0|3|{先日[せんじつ]} は お世話[せわ] に なりました。|Merci encore pour l'autre jour.
+同時|どうじ|en même temps|0|3|ドア が 閉[し]まる と {同時[どうじ]} に、 電話[でんわ] が 鳴[な]った。|Le téléphone a sonné au moment où la porte se fermait.
+底|そこ|fond|0|3|海[うみ] の {底[そこ]} に は 何[なに] が ある の だろう。|Qu'y a-t-il au fond de la mer ?
+真剣|しんけん|sérieux|0|3|彼[かれ] は {真剣[しんけん]} な 顔[かお] で 話[はなし] を 聞[き]いて いた。|Il écoutait d'un air sérieux.
+羽|はね|aile, plume|0|3|鳥[とり] が 大[おお]きな {羽[はね]} を 広[ひろ]げた。|L'oiseau a déployé ses grandes ailes.
+自慢|じまん|se vanter, fierté|0|3|彼[かれ] は いつ も 車[くるま] の {自慢[じまん]} ばかり して いる。|Il se vante sans cesse de sa voiture.
+金属|きんぞく|métal|1|3|この 箱[はこ] は {金属[きんぞく]} で できて いる。|Cette boîte est en métal.
+予測|よそく|prévision|0|3|売[う]り上[あ]げ を {予測[よそく]}する の は 難[むずか]しい。|Il est difficile de prévoir les ventes.
+冒険|ぼうけん|aventure|0|3|子[こ]ども の ころ は 毎日[まいにち] が {冒険[ぼうけん]} だった。|Enfant, chaque jour était une aventure.
+材料|ざいりょう|ingrédient, matériau|3|3|{材料[ざいりょう]} さえ あれば、 すぐ に 作[つく]れる。|Pourvu qu'on ait les ingrédients, c'est vite fait.
+棒|ぼう|bâton|0|3|{棒[ぼう]} で 地面[じめん] に 絵[え] を 描[か]いた。|J'ai dessiné par terre avec un bâton.
+激しい|はげしい|violent, intense|3|3|{激[はげ]しい} 雨[あめ] で 前[まえ] が 見[み]えない。|Avec cette pluie violente, on ne voit rien devant.
+考慮|こうりょ|prise en compte|1|3|天気[てんき] を {考慮[こうりょ]}して、 予定[よてい] を 変[か]えた。|J'ai modifié le programme en tenant compte du temps.
+解釈|かいしゃく|interprétation|1|3|この 文[ぶん] は いろいろ に {解釈[かいしゃく]} できる。|Cette phrase peut s'interpréter de plusieurs façons.
+辺り|あたり|alentours|1|3|{辺[あた]り} は もう 真[ま]っ暗[くら] だった。|Aux alentours, il faisait déjà nuit noire.
+香り|かおり|parfum, arôme|0|3|コーヒー の {香[かお]り} で 目[め] が 覚[さ]めた。|L'odeur du café m'a réveillé.
+休憩|きゅうけい|pause|0|3|二時間[にじかん] 歩[ある]いたら、 少[すこ]し {休憩[きゅうけい]} しよう。|Faisons une pause après deux heures de marche.
+俳優|はいゆう|acteur|0|3|この {俳優[はいゆう]} は どんな 役[やく] で も こなす。|Cet acteur sait tout jouer.
+大半|たいはん|la majeure partie|0|3|参加[さんか]者[しゃ] の {大半[たいはん]} は 学生[がくせい] だった。|La plupart des participants étaient des étudiants.
+息|いき|souffle, respiration|1|3|寒[さむ]くて、 {息[いき]} が 白[しろ]く 見[み]える。|Il fait si froid qu'on voit son souffle.
+症状|しょうじょう|symptôme|3|3|どんな {症状[しょうじょう]} が あります か。|Quels symptômes avez-vous ?
+皮|かわ|peau, écorce|2|3|りんご の {皮[かわ]} を むいて から 切[き]る。|On épluche la pomme avant de la couper.
+観察|かんさつ|observation|0|3|虫[むし] を {観察[かんさつ]}する の が 好[す]き な 子[こ] だった。|C'était un enfant qui aimait observer les insectes.
+一致|いっち|concordance, accord|0|3|二人[ふたり] の 意見[いけん] が 珍[めずら]しく {一致[いっち]}した。|Pour une fois, ils étaient du même avis.
+不正|ふせい|fraude, injustice|0|3|試験[しけん] で {不正[ふせい]} を した 学生[がくせい] は 退学[たいがく] に なった。|L'étudiant qui avait triché a été renvoyé.
+姉妹|しまい|sœurs|1|3|あの 二人[ふたり] は {姉妹[しまい]} の よう に 仲[なか] が いい。|Elles s'entendent comme des sœurs.
+岩|いわ|rocher|2|3|大[おお]きな {岩[いわ]} の 上[うえ] で 休[やす]ん だ。|On s'est reposés sur un gros rocher.
+弁当|べんとう|repas à emporter|3|3|毎朝[まいあさ]、 自分[じぶん] で {弁当[べんとう]} を 作[つく]って いる。|Je prépare mon repas moi-même chaque matin.
+微妙|びみょう|subtil ; mitigé|0|3|味[あじ] は {微妙[びみょう]} に 違[ちが]う が、 どちら も おいしい。|Le goût diffère subtilement, mais les deux sont bons.
+缶|かん|boîte de conserve, canette|1|3|空[あ]き{缶[かん]} は こちら に 捨[す]てて ください。|Jetez les canettes vides ici.
+財産|ざいさん|biens, fortune|1|3|健康[けんこう] は 何[なに] より の {財産[ざいさん]} だ。|La santé est la plus grande des richesses.
+中古|ちゅうこ|d'occasion|0|3|{中古[ちゅうこ]} の 車[くるま] で も 十分[じゅうぶん] 使[つか]える。|Une voiture d'occasion suffit largement.
+刺激|しげき|stimulation|0|3|都会[とかい] の 生活[せいかつ] は {刺激[しげき]} が 多[おお]い。|La vie en ville est pleine de stimulations.
+化粧|けしょう|maquillage|2|3|{化粧[けしょう]} を しないで 出[で]かける の は 嫌[いや] だ。|Je n'aime pas sortir sans maquillage.
+吸収|きゅうしゅう|absorption|0|3|この タオル は 水[みず] を よく {吸収[きゅうしゅう]}する。|Cette serviette absorbe bien l'eau.
+屋根|やね|toit|1|3|{屋根[やね]} に 雪[ゆき] が 積[つ]もって いる。|La neige s'est accumulée sur le toit.
+才能|さいのう|talent|0|3|彼女[かのじょ] に は 音楽[おんがく] の {才能[さいのう]} が ある。|Elle a un don pour la musique.
+正体|しょうたい|vraie nature, identité|1|3|変[へん] な 音[おと] の {正体[しょうたい]} は、 風[かぜ] だった。|Le bruit étrange, c'était en fait le vent.
+相変わらず|あいかわらず|comme toujours||3|{相[あい]変[か]わらず} お忙[いそが]し そう です ね。|Toujours aussi occupé, à ce que je vois.
+温度|おんど|température (mesure)|1|3|部屋[へや] の {温度[おんど]} を 二十[にじゅう]度[ど] に 保[たも]つ。|On maintient la pièce à vingt degrés.
+重視|じゅうし|accorder de l'importance|1|3|この 会社[かいしゃ] は 経験[けいけん] を {重視[じゅうし]}する。|Cette entreprise attache de l'importance à l'expérience.
+付き合い|つきあい|relations, fréquentation|0|3|彼[かれ] と は 十[じゅう]年[ねん] 以上[いじょう] の {付[つ]き合[あ]い} だ。|On se connaît depuis plus de dix ans.
+付き合う|つきあう|sortir avec, accompagner|3|3|買[か]い物[もの] に {付[つ]き合[あ]って} くれない？|Tu veux bien m'accompagner faire les courses ?
+柄|がら|motif, dessin|0|3|この シャツ は {柄[がら]} が 派手[はで] すぎる。|Le motif de cette chemise est trop voyant.
+正式|せいしき|officiel|0|3|結婚[けっこん] を {正式[せいしき]} に 発表[はっぴょう]した。|Ils ont annoncé officiellement leur mariage.
+猿|さる|singe|1|3|{猿[さる]} も 木[き] から 落[お]ちる。|Même les singes tombent des arbres.
+真似|まね|imitation|0|3|弟[おとうと] は 何[なん] で も 兄[あに] の {真似[まね]} を したがる。|Le petit veut toujours imiter son grand frère.
+表面|ひょうめん|surface|3|3|月[つき] の {表面[ひょうめん]} に は 多[おお]く の 穴[あな] が ある。|La surface de la Lune est criblée de trous.
+金額|きんがく|somme, montant|0|3|{金額[きんがく]} を 確[たし]かめて から 払[はら]う。|Je vérifie le montant avant de payer.
+鍋|なべ|casserole, marmite|1|3|寒[さむ]い 日[ひ] は {鍋[なべ]} 料理[りょうり] が 一番[いちばん] だ。|Quand il fait froid, rien ne vaut une fondue.
+スイッチ||interrupteur|1|3|電気[でんき] の {スイッチ} が どこ に ある か 分[わ]からない。|Je ne sais pas où est l'interrupteur.
+冷静|れいせい|calme, posé|0|3|{冷静[れいせい]} に なって から、 もう 一[いち]度[ど] 話[はな]そう。|Reparlons-en une fois calmés.
+呼吸|こきゅう|respiration|0|3|ゆっくり {呼吸[こきゅう]}する と 落[お]ち着[つ]く。|Respirer lentement apaise.
+成人|せいじん|adulte|0|3|日本[にほん] で は 十[じゅう]八[はっ]歳[さい] で {成人[せいじん]} に なる。|Au Japon, on est majeur à dix-huit ans.
+滞在|たいざい|séjour|0|3|一週間[いっしゅうかん] の {滞在[たいざい]} で は 短[みじか] すぎる。|Une semaine de séjour, c'est trop court.
+通過|つうか|passage, traversée|0|3|急行[きゅうこう] は 小[ちい]さい 駅[えき] を {通過[つうか]}する。|Le semi-direct ne s'arrête pas aux petites gares.
+適切|てきせつ|approprié|0|3|{適切[てきせつ]} な 言葉[ことば] が 見[み]つからない。|Je ne trouve pas le mot juste.
+扱う|あつかう|traiter, manier|0|3|割[わ]れ物[もの] な の で、 丁寧[ていねい] に {扱[あつか]って} ください。|C'est fragile, manipulez-le avec soin.
+流れる|ながれる|couler, s'écouler|3|3|町[まち] の 真[ま]ん中[なか] を 川[かわ] が {流[なが]れて} いる。|Une rivière coule au milieu de la ville.
+流す|ながす|faire couler|2|3|涙[なみだ] を {流[なが]して} 喜[よろこ]ん だ。|Il a pleuré de joie.
+現れる|あらわれる|apparaître|4|3|約束[やくそく] の 時間[じかん] を 過[す]ぎて も、 彼[かれ] は {現[あらわ]れなかった}。|L'heure passée, il n'était toujours pas là.
+発達|はったつ|développement|0|3|技術[ぎじゅつ] の {発達[はったつ]} で 生活[せいかつ] が 便利[べんり] に なった。|Le progrès technique a facilité la vie.
+結論|けつろん|conclusion|0|3|話[はな]し合[あ]って も {結論[けつろん]} が 出[で]なかった。|Malgré la discussion, on n'a pas conclu.
+舌|した|langue (organe)|2|3|熱[あつ]い お茶[ちゃ] で {舌[した]} を やけどした。|Je me suis brûlé la langue avec du thé.
+誤解|ごかい|malentendu|0|3|{誤解[ごかい]} を 招[まね]く よう な 言[い]い方[かた] は やめよう。|Évitons de parler d'une façon qui prête à confusion.
+豆|まめ|haricot, grain|2|3|コーヒー は {豆[まめ]} から 選[えら]んで いる。|Je choisis mon café par le grain.
+過程|かてい|processus|0|3|結果[けっか] だけ でなく、 {過程[かてい]} も 大事[だいじ] だ。|Le chemin compte autant que le résultat.
+アンケート||questionnaire|1|3|{アンケート} に ご協力[きょうりょく] ください。|Merci de répondre à notre questionnaire.
+マイナス||moins, négatif|0|3|今朝[けさ] は {マイナス} 五[ご]度[ど] まで 下[さ]がった。|Il a fait moins cinq ce matin.
+主要|しゅよう|principal|0|3|{主要[しゅよう]} な 都市[とし] に は 空港[くうこう] が ある。|Les principales villes ont un aéroport.
+偶然|ぐうぜん|hasard|0|3|{偶然[ぐうぜん]}、 同[おな]じ 電車[でんしゃ] に 乗[の]り合[あ]わせた。|Par hasard, on s'est retrouvés dans le même train.
+印刷|いんさつ|impression (papier)|0|3|資料[しりょう] を {印刷[いんさつ]}して 配[くば]った。|J'ai imprimé et distribué les documents.
+墓|はか|tombe|2|3|お盆[ぼん] に は 家族[かぞく] で {墓[はか]} に お参[まい]りする。|À la fête des morts, on va en famille sur les tombes.
+尊敬|そんけい|respect, admiration|0|3|{尊敬[そんけい]}する 人[ひと] は 父[ちち] です。|La personne que j'admire est mon père.
+演技|えんぎ|jeu d'acteur|1|3|彼[かれ] の {演技[えんぎ]} に 観客[かんきゃく] は 息[いき] を のん だ。|Son jeu a tenu le public en haleine.
+眺め|ながめ|vue, panorama|3|3|この 部屋[へや] から の {眺[なが]め} は 最高[さいこう] だ。|La vue depuis cette chambre est superbe.
+眺める|ながめる|contempler|3|3|窓[まど] の 外[そと] を ぼんやり {眺[なが]めて} いた。|Je regardais dehors, l'esprit ailleurs.
+裸|はだか|nu|0|3|日本[にほん] の 温泉[おんせん] に は {裸[はだか]} で 入[はい]る。|Au Japon, on entre nu dans les sources chaudes.
+資源|しげん|ressources|1|3|日本[にほん] は {資源[しげん]} が 少[すく]ない 国[くに] だ。|Le Japon est un pays pauvre en ressources.
+賛成|さんせい|approbation, pour|0|3|その 意見[いけん] に は {賛成[さんせい]} できない。|Je ne peux pas être d'accord avec cet avis.
+跡|あと|trace|1|3|雪[ゆき] の 上[うえ] に 動物[どうぶつ] の {跡[あと]} が あった。|Il y avait des traces d'animal sur la neige.
+宝|たから|trésor|3|3|子[こ]ども は {宝[たから]} だ と 祖母[そぼ] は 言[い]う。|Ma grand-mère dit que les enfants sont un trésor.
+幸い|さいわい|heureusement|0|3|{幸[さいわ]い}、 けが人[にん] は 出[で]なかった。|Heureusement, il n'y a pas eu de blessés.
+決まり|きまり|règle|0|3|学校[がっこう] の {決[き]まり} を 守[まも]り なさい。|Respecte le règlement de l'école.
+稼ぐ|かせぐ|gagner (de l'argent)|2|3|学費[がくひ] を 自分[じぶん] で {稼[かせ]いで} いる。|Je gagne moi-même de quoi payer mes études.
+課|か|section, leçon|1|3|今日[きょう] は 第[だい]五[ご]{課[か]} から 始[はじ]めます。|Nous commençons aujourd'hui à la leçon cinq.
+不幸|ふこう|malheur|2|3|{不幸[ふこう]} は 続[つづ]く もの だ と 言[い]われる。|On dit qu'un malheur n'arrive jamais seul.
+孫|まご|petit-enfant|2|3|{孫[まご]} が 遊[あそ]び に 来[く]る の を 楽[たの]しみ に して いる。|J'attends avec joie la visite de mes petits-enfants.
+豊か|ゆたか|riche, abondant|1|3|{豊[ゆた]か} な 自然[しぜん] に 囲[かこ]まれて 育[そだ]った。|J'ai grandi au milieu d'une nature généreuse.
+豪華|ごうか|luxueux|1|3|{豪華[ごうか]} な 料理[りょうり] が 並[なら]んで いた。|Des plats somptueux étaient servis.
+たっぷり||à volonté, largement|3|3|時間[じかん] は {たっぷり} ある から、 急[いそ]がなくて いい。|On a tout notre temps, inutile de se presser.
+外出|がいしゅつ|sortie|0|3|雨[あめ] の 日[ひ] は {外出[がいしゅつ]}する 気[き] に ならない。|Les jours de pluie, je n'ai pas envie de sortir.
+帰宅|きたく|retour à la maison|0|3|{帰宅[きたく]}する と すぐ、 テレビ を つけて しまう。|À peine rentré, j'allume la télé.
+徐々に|じょじょに|peu à peu||3|薬[くすり] が {徐々[じょじょ]} {に} 効[き]いて きた。|Le médicament fait effet petit à petit.
+楽器|がっき|instrument de musique|0|3|何[なに] か {楽器[がっき]} が 弾[ひ]けたら いい の に。|J'aimerais tant savoir jouer d'un instrument.
+郵便|ゆうびん|courrier|0|3|{郵便[ゆうびん]} で 送[おく]る と 三日[みっか] かかる。|Par la poste, il faut trois jours.
+除く|のぞく|enlever, excepter|0|3|月曜日[げつようび] を {除[のぞ]いて}、 毎日[まいにち] 開[あ]いて いる。|C'est ouvert tous les jours sauf le lundi.
+風景|ふうけい|paysage|1|3|昔[むかし] の {風景[ふうけい]} が まだ 残[のこ]って いる。|Le paysage d'autrefois subsiste encore.
+首都|しゅと|capitale|1|3|日本[にほん] の {首都[しゅと]} は 東京[とうきょう] だ。|La capitale du Japon est Tokyo.
+タオル||serviette|1|3|{タオル} は 部屋[へや] に 用意[ようい]して あります。|Les serviettes sont dans la chambre.
+単語|たんご|mot, vocabulaire|0|3|{単語[たんご]} は 文[ぶん] の 中[なか] で 覚[おぼ]えた ほう が いい。|Il vaut mieux apprendre les mots dans une phrase.
+実に|じつに|vraiment||3|{実[じつ]} {に} すばらしい 演奏[えんそう] だった。|C'était une interprétation vraiment remarquable.
+実力|じつりょく|compétence réelle|0|3|試合[しあい] で {実力[じつりょく]} を 出[だ]し 切[き]れなかった。|Je n'ai pas pu montrer ce que je valais au match.
+根|ね|racine|1|3|この 木[き] は {根[ね]} が 深[ぶか]い。|Cet arbre a des racines profondes.
+汚染|おせん|pollution|0|3|川[かわ] の {汚染[おせん]} が 問題[もんだい] に なって いる。|La pollution de la rivière pose problème.
+加減|かげん|réglage, état|0|3|塩[しお] の {加減[かげん]} が 難[むずか]しい。|Le dosage du sel est délicat.
+時刻|じこく|heure (précise)|1|3|電車[でんしゃ] の {時刻[じこく]} を 調[しら]べて おいた。|J'ai vérifié les horaires du train.
+農業|のうぎょう|agriculture|1|3|{農業[のうぎょう]} を 始[はじ]める 若者[わかもの] が 増[ふ]えて いる。|De plus en plus de jeunes se lancent dans l'agriculture.
+農家|のうか|agriculteur, ferme|1|3|{農家[のうか]} に 泊[と]まって、 畑[はたけ] を 手伝[てつだ]った。|J'ai logé dans une ferme et aidé aux champs.
+過ごす|すごす|passer (du temps)|2|3|週末[しゅうまつ] は 家[いえ] で のんびり {過[す]ごした}。|J'ai passé le week-end tranquillement à la maison.
+防ぐ|ふせぐ|empêcher, prévenir|2|3|事故[じこ] を {防[ふせ]ぐ} ため に、 信号[しんごう] が 付[つ]けられた。|Un feu a été installé pour éviter les accidents.
+予防|よぼう|prévention|0|3|風邪[かぜ] の {予防[よぼう]} に は 手洗[てあら]い が 一番[いちばん] だ。|Se laver les mains est la meilleure prévention du rhume.
+およそ||environ|0|3|会場[かいじょう] まで {およそ} 三十分[さんじゅっぷん] かかる。|Il faut environ trente minutes jusqu'à la salle.
+プラン||plan, formule|1|3|自分[じぶん] に 合[あ]った {プラン} を 選[えら]べる。|On peut choisir la formule qui nous convient.
+ミルク||lait|1|3|コーヒー に {ミルク} を 入[い]れます か。|Du lait dans votre café ?
+区別|くべつ|distinction|1|3|双子[ふたご] な の で、 {区別[くべつ]} が つかない。|Ils sont jumeaux, on ne les distingue pas.
+双子|ふたご|jumeaux|0|3|{双子[ふたご]} で も 性格[せいかく] は ずいぶん 違[ちが]う。|Même jumeaux, ils ont des caractères très différents.
+地位|ちい|statut, position|1|3|女性[じょせい] の {地位[ちい]} は 少[すこ]し ずつ 高[たか]まって きた。|Le statut des femmes s'est peu à peu élevé.
+衝突|しょうとつ|collision|0|3|車[くるま] と バス が {衝突[しょうとつ]}した。|Une voiture et un bus sont entrés en collision.
+集まり|あつまり|réunion, rassemblement|3|3|日曜日[にちようび] に 近所[きんじょ] の {集[あつ]まり} が ある。|Il y a une réunion de quartier dimanche.
+ジュース||jus|1|3|子[こ]ども に は {ジュース} を 頼[たの]ん だ。|J'ai commandé un jus pour les enfants.
+入場|にゅうじょう|entrée (lieu)|0|3|{入場[にゅうじょう]} は 無料[むりょう] です。|L'entrée est gratuite.
+反省|はんせい|remise en question|0|3|失敗[しっぱい] を {反省[はんせい]}して、 次[つぎ] に 生[い]かそう。|Tirons les leçons de l'échec pour la suite.
+向かい|むかい|en face|0|3|{向[む]かい} の 家[いえ] に 新[あたら]しい 家族[かぞく] が 来[き]た。|Une nouvelle famille s'est installée en face.
+快適|かいてき|confortable|0|3|この 椅子[いす] は {快適[かいてき]} で、 眠[ねむ]く なる。|Ce fauteuil est si confortable qu'on s'endort.
+手間|てま|peine, temps passé|2|3|{手間[てま]} を かけた 料理[りょうり] は やはり おいしい。|Un plat fait avec soin est toujours meilleur.
+援助|えんじょ|aide, assistance|1|3|親[おや] の {援助[えんじょ]} なし で 大学[だいがく] を 出[で]た。|J'ai fini l'université sans l'aide de mes parents.
+文明|ぶんめい|civilisation|0|3|古代[こだい] {文明[ぶんめい]} の 本[ほん] を 読[よ]んで いる。|Je lis un livre sur les civilisations antiques.
+繰り返す|くりかえす|répéter|0|3|同[おな]じ 失敗[しっぱい] を {繰[く]り返[かえ]して} しまった。|J'ai refait la même erreur.
+塔|とう|tour|1|3|{塔[とう]} の 上[うえ] から 町[まち] 全体[ぜんたい] が 見渡[みわた]せる。|Du haut de la tour, on voit toute la ville.
+大した|たいした|important, considérable|1|3|{大[たい]した} けが で は ない の で、 心配[しんぱい]しないで。|Ce n'est pas une grave blessure, ne t'inquiète pas.
+次々|つぎつぎ|l'un après l'autre|2|3|客[きゃく] が {次々[つぎつぎ]} に 入[はい]って くる。|Les clients entrent les uns après les autres.
+残す|のこす|laisser|2|3|ご飯[はん] を {残[のこ]さないで} 食[た]べ なさい。|Finis ton assiette.
+ふと||soudain, sans raison|0|3|{ふと} 昔[むかし] の 友達[ともだち] を 思[おも]い出[だ]した。|J'ai soudain repensé à un vieil ami.
+トレーニング||entraînement|2|3|{トレーニング} を 始[はじ]めて、 体[からだ] が 変[か]わって きた。|Depuis que je m'entraîne, mon corps change.
+博物館|はくぶつかん|musée||3|{博物[はくぶつ]館[かん]} で 恐竜[きょうりゅう] の 骨[ほね] を 見[み]た。|J'ai vu des os de dinosaure au musée.
+国境|こっきょう|frontière|0|3|列車[れっしゃ] は 夜中[よなか] に {国境[こっきょう]} を 越[こ]えた。|Le train a passé la frontière en pleine nuit.
+幸福|こうふく|bonheur|0|3|お金[かね] が あれば {幸福[こうふく]} だ と は 限[かぎ]らない。|L'argent ne fait pas forcément le bonheur.
+新鮮|しんせん|frais|0|3|{新鮮[しんせん]} な 魚[さかな] は 匂[にお]い が しない。|Un poisson frais ne sent pas.
+脂肪|しぼう|graisse|0|3|運動[うんどう]して {脂肪[しぼう]} を 減[へ]らしたい。|Je veux perdre de la graisse en faisant du sport.
+豊富|ほうふ|abondant|0|3|この 果物[くだもの] は ビタミン が {豊富[ほうふ]} だ。|Ce fruit est riche en vitamines.
+ぴったり||parfaitement ajusté|3|3|この 靴[くつ] は 足[あし] に {ぴったり} だ。|Ces chaussures me vont parfaitement.
+ブレーキ||frein|2|3|急[きゅう] に {ブレーキ} を かける と 危[あぶ]ない。|Il est dangereux de freiner brusquement.
+寄付|きふ|don|1|3|集[あつ]めた お金[かね] を 病院[びょういん] に {寄付[きふ]}した。|On a donné l'argent récolté à l'hôpital.
+強調|きょうちょう|insistance|0|3|大切[たいせつ] な 点[てん] を {強調[きょうちょう]}して 話[はな]した。|J'ai insisté sur les points importants.
+意志|いし|volonté|1|3|彼[かれ] は {意志[いし]} が 強[つよ]く、 酒[さけ] を やめた。|Il a de la volonté : il a arrêté l'alcool.
+教科書|きょうかしょ|manuel scolaire||3|{教科[きょうか]書[しょ]} の 十[じゅっ]ページ を 開[ひら]いて ください。|Ouvrez votre manuel à la page dix.
+独特|どくとく|particulier, unique|0|3|この 料理[りょうり] に は {独特[どくとく]} な 香[かお]り が ある。|Ce plat a un parfum bien à lui.
+胃|い|estomac|0|3|食[た]べ すぎて {胃[い]} が 重[おも]い。|J'ai trop mangé, j'ai l'estomac lourd.
+餌|えさ|nourriture (animaux)|0|3|猫[ねこ] に {餌[えさ]} を やる 時間[じかん] だ。|C'est l'heure de nourrir le chat.
+きつい||dur ; serré|0|3|この 仕事[しごと] は {きつい} が、 給料[きゅうりょう] が いい。|Ce travail est dur, mais bien payé.
+マッサージ||massage|3|3|肩[かた] を {マッサージ}して もらった。|Je me suis fait masser les épaules.
+会計|かいけい|addition, comptabilité|0|3|お{会計[かいけい]} を お願[ねが]い します。|L'addition, s'il vous plaît.
+係|かかり|préposé, responsable|1|3|受付[うけつけ] の {係[かかり]} の 人[ひと] に 聞[き]いて みた。|J'ai demandé à la personne de l'accueil.
+増やす|ふやす|augmenter (quelque chose)|2|3|語彙[ごい] を {増[ふ]やす} に は、 読[よ]む の が 一番[いちばん] だ。|Pour enrichir son vocabulaire, rien ne vaut la lecture.
+減らす|へらす|réduire|0|3|砂糖[さとう] を {減[へ]らして}、 果物[くだもの] を 増[ふ]やした。|J'ai réduit le sucre et augmenté les fruits.
+布|ぬの|tissu|0|3|古[ふる]い {布[ぬの]} で かばん を 作[つく]った。|J'ai fait un sac avec un vieux tissu.
+愛情|あいじょう|affection|0|3|{愛情[あいじょう]} を 込[こ]めて 育[そだ]てた 野菜[やさい] だ。|Ce sont des légumes cultivés avec amour.
+有利|ゆうり|avantageux|1|3|英語[えいご] が できる と、 就職[しゅうしょく] に {有利[ゆうり]} だ。|Parler anglais est un atout pour trouver un emploi.
+不利|ふり|désavantageux|1|3|背[せ] が 低[ひく]い こと は {不利[ふり]} と は 限[かぎ]らない。|Être petit n'est pas forcément un handicap.
+雷|かみなり|tonnerre, foudre|3|3|{雷[かみなり]} が 鳴[な]った か と 思[おも]う と、 雨[あめ] が 降[ふ]り 出[だ]した。|À peine le tonnerre grondait-il que la pluie est tombée.
+トンネル||tunnel|0|3|{トンネル} を 抜[ぬ]ける と、 海[うみ] が 見[み]えた。|Au sortir du tunnel, on a vu la mer.
+性質|せいしつ|nature, propriété|0|3|水[みず] に は、 冷[ひ]える と 固[かた]まる {性質[せいしつ]} が ある。|L'eau a la propriété de durcir au froid.
+火災|かさい|incendie|0|3|{火災[かさい]} の 際[さい] は、 エレベーター を 使[つか]わないで ください。|En cas d'incendie, n'utilisez pas l'ascenseur.
+照明|しょうめい|éclairage|0|3|{照明[しょうめい]} を 変[か]えたら、 部屋[へや] が 落[お]ち着[つ]いた。|En changeant l'éclairage, la pièce est devenue apaisante.
+端|はし|bord, extrémité|0|3|道[みち] の {端[はし]} を 歩[ある]いて ください。|Marchez au bord de la route.
+警告|けいこく|avertissement|0|3|画面[がめん] に {警告[けいこく]} が 出[で]て、 動[うご]かなく なった。|Un avertissement s'est affiché et tout s'est bloqué.
+もしも||si jamais||3|{もし} {も} の とき の ため に、 貯金[ちょきん]して いる。|J'épargne au cas où.
+地味|じみ|sobre, discret|2|3|{地味[じみ]} な 色[いろ] の 服[ふく] が 好[す]き だ。|J'aime les vêtements aux couleurs sobres.
+派手|はで|voyant|2|3|そんな {派手[はで]} な 服[ふく] で 会社[かいしゃ] に 行[い]く の？|Tu vas au bureau dans une tenue aussi voyante ?
+徹底|てってい|à fond, rigoureux|0|3|会社[かいしゃ] は 残業[ざんぎょう] を 減[へ]らす こと を {徹底[てってい]}した。|L'entreprise a tout fait pour réduire les heures supplémentaires.
+悩む|なやむ|se tourmenter|2|3|進学[しんがく]する か どう か {悩[なや]んで} いる。|J'hésite à poursuivre mes études.
+慎重|しんちょう|prudent|0|3|{慎重[しんちょう]} に 考[かんが]えて から 返事[へんじ] を した。|J'ai répondu après avoir bien réfléchi.
+旗|はた|drapeau|2|3|船[ふね] の 上[うえ] で {旗[はた]} が 揺[ゆ]れて いる。|Un drapeau flotte sur le bateau.
+梅|うめ|prunier|0|3|{梅[うめ]} の 花[はな] は 桜[さくら] より 早[はや]く 咲[さ]く。|Les pruniers fleurissent avant les cerisiers.
+詩|し|poème|0|3|子[こ]ども の とき に 習[なら]った {詩[し]} を 今[いま] で も 覚[おぼ]えて いる。|Je me souviens encore d'un poème appris enfant.
+講演|こうえん|conférence|0|3|有名[ゆうめい] な 作家[さっか] の {講演[こうえん]} を 聞[き]き に 行[い]った。|Je suis allé écouter la conférence d'un écrivain célèbre.
+クラシック||musique classique|2|3|父[ちち] は {クラシック} しか 聞[き]かない。|Mon père n'écoute que du classique.
+丘|おか|colline|0|3|{丘[おか]} の 上[うえ] に 白[しろ]い 家[いえ] が 見[み]える。|On voit une maison blanche sur la colline.
+乾燥|かんそう|sécheresse, séchage|0|3|冬[ふゆ] は {乾燥[かんそう]}する の で、 火事[かじ] に 注意[ちゅうい] しよう。|L'hiver est sec, attention aux incendies.
+動かす|うごかす|faire bouger|3|3|机[つくえ] を {動[うご]かす} の を 手伝[てつだ]って くれる？|Tu m'aides à déplacer le bureau ?
+望む|のぞむ|souhaiter|0|3|平和[へいわ] を {望[のぞ]まない} 人[ひと] は いない。|Il n'est personne qui ne souhaite la paix.
+望み|のぞみ|espoir, souhait|0|3|まだ {望[のぞ]み} は ある。|Il y a encore de l'espoir.
+読書|どくしょ|lecture|1|3|{読書[どくしょ]} の 秋[あき] と 言[い]われる。|L'automne est, dit-on, la saison de la lecture.
+食料|しょくりょう|nourriture, vivres|2|3|地震[じしん] に 備[そな]えて {食料[しょくりょう]} を 買[か]って おく。|On fait des réserves de nourriture en cas de séisme.
+ところが||or, pourtant||3|晴[は]れる と 言[い]って いた。 {ところ} {が}、 大雨[おおあめ] に なった。|On annonçait du soleil. Or, il a plu à verse.
+倒す|たおす|renverser, abattre|2|3|花瓶[かびん] を {倒[たお]して}、 水[みず] を こぼして しまった。|J'ai renversé le vase et répandu l'eau.
+大陸|たいりく|continent|0|3|船[ふね] で {大陸[たいりく]} に 渡[わた]った。|J'ai gagné le continent en bateau.
+繋がる|つながる|être relié|0|3|電話[でんわ] が なかなか {繋[つな]がらない}。|Je n'arrive pas à avoir la ligne.
+観客|かんきゃく|spectateur|0|3|{観客[かんきゃく]} が 立[た]ち上[あ]がって 拍手[はくしゅ]した。|Le public s'est levé pour applaudir.
+拍手|はくしゅ|applaudissements|1|3|会場[かいじょう] から 大[おお]きな {拍手[はくしゅ]} が 起[お]こった。|De vifs applaudissements ont éclaté dans la salle.
+触れる|ふれる|toucher ; évoquer|0|3|展示[てんじ]品[ひん] に 手[て] を {触[ふ]れない}で ください。|Ne touchez pas aux objets exposés.
+青年|せいねん|jeune homme|0|3|親切[しんせつ] な {青年[せいねん]} が 荷物[にもつ] を 持[も]って くれた。|Un aimable jeune homme a porté mes bagages.
+頭痛|ずつう|mal de tête|0|3|朝[あさ] から {頭痛[ずつう]} が ひどい。|J'ai un violent mal de tête depuis ce matin.
+スケジュール||emploi du temps|2|3|今週[こんしゅう] は {スケジュール} が いっぱい だ。|Mon agenda est plein cette semaine.
+夜中|よなか|milieu de la nuit|3|3|{夜中[よなか]} に 電話[でんわ] で 起[お]こされた。|J'ai été réveillé au milieu de la nuit par le téléphone.
+誇り|ほこり|fierté|0|3|自分[じぶん] の 仕事[しごと] に {誇[ほこ]り} を 持[も]って いる。|Je suis fier de mon travail.
+贅沢|ぜいたく|luxe|3|3|たまに は {贅沢[ぜいたく]} を して も いい だろう。|On a bien le droit à un petit luxe de temps en temps.
+近代|きんだい|époque moderne|1|3|日本[にほん] の {近代[きんだい]} 文学[ぶんがく] を 研究[けんきゅう]して いる。|J'étudie la littérature japonaise moderne.
+すなわち||c'est-à-dire|2|3|首都[しゅと]、 {すなわち} 東京[とうきょう] に 人[ひと] が 集[あつ]まる。|Les gens affluent vers la capitale, c'est-à-dire Tokyo.
+ますます||de plus en plus|2|3|外国[がいこく]人[じん] 観光[かんこう] 客[きゃく] が {ますます} 増[ふ]えて いる。|Les touristes étrangers sont toujours plus nombreux.
+交際|こうさい|fréquentation|0|3|三[さん]年[ねん] の {交際[こうさい]} を 経[へ]て 結婚[けっこん]した。|Ils se sont mariés après trois ans de relation.
+配達|はいたつ|livraison|0|3|新聞[しんぶん] は 毎朝[まいあさ] 五[ご]時[じ] に {配達[はいたつ]}される。|Le journal est livré chaque matin à cinq heures.
+針|はり|aiguille|1|3|時計[とけい] の {針[はり]} が 十二時[じゅうにじ] を 指[さ]して いる。|L'aiguille de l'horloge marque midi.
+指す|さす|indiquer, désigner|1|3|地図[ちず] を {指[さ]しながら} 説明[せつめい]した。|Il a expliqué en montrant la carte.
+主婦|しゅふ|femme au foyer|1|3|{主婦[しゅふ]} の 仕事[しごと] に は 休[やす]み が ない。|Le travail d'une femme au foyer est sans repos.
+予報|よほう|prévisions|0|3|天気[てんき] {予報[よほう]} に よる と、 明日[あした] は 雪[ゆき] だ。|D'après la météo, il neigera demain.
+悲劇|ひげき|tragédie|1|3|戦争[せんそう] の {悲劇[ひげき]} を 忘[わす]れて は ならない。|On ne doit pas oublier la tragédie de la guerre.
+抜ける|ぬける|tomber, se détacher|0|3|子[こ]ども の 歯[は] が {抜[ぬ]けた}。|L'enfant a perdu une dent.
+救う|すくう|sauver|0|3|医者[いしゃ] は 多[おお]く の 命[いのち] を {救[すく]って} きた。|Ce médecin a sauvé bien des vies.
+日付|ひづけ|date|0|3|書類[しょるい] に {日付[ひづけ]} を 入[い]れる の を 忘[わす]れた。|J'ai oublié de dater le document.
+登山|とざん|alpinisme, randonnée|0|3|{登山[とざん]} の 前[まえ] に 天気[てんき] を 確[たし]かめる。|Avant de partir en montagne, on vérifie la météo.
+苦しい|くるしい|pénible, oppressant|3|3|食[た]べ すぎて、 おなか が {苦[くる]しい}。|J'ai trop mangé, je n'en peux plus.
+苦しむ|くるしむ|souffrir|3|3|多[おお]く の 人[ひと] が 病気[びょうき] に {苦[くる]しんで} いる。|Beaucoup de gens souffrent de la maladie.
+やがて||bientôt, au bout d'un moment|0|3|雨[あめ] は {やがて} 雪[ゆき] に 変[か]わった。|La pluie s'est bientôt changée en neige.
+休暇|きゅうか|congé|0|3|来月[らいげつ]、 一週間[いっしゅうかん] の {休暇[きゅうか]} を 取[と]る 予定[よてい] だ。|Je prévois une semaine de congé le mois prochain.
+偉大|いだい|grand, illustre|0|3|{偉大[いだい]} な 発明[はつめい] も 小[ちい]さな 疑問[ぎもん] から 生[う]まれた。|Les grandes inventions sont nées de petites questions.
+商売|しょうばい|commerce|1|3|{商売[しょうばい]} が うまく いって、 店[みせ] を 広[ひろ]げた。|Les affaires marchant bien, il a agrandi le magasin.
+座席|ざせき|siège|0|3|窓側[まどがわ] の {座席[ざせき]} を 予約[よやく]した。|J'ai réservé une place côté fenêtre.
+石油|せきゆ|pétrole|0|3|{石油[せきゆ]} の 値段[ねだん] が 生活[せいかつ] に 影響[えいきょう]する。|Le prix du pétrole influe sur la vie courante.
+羨ましい|うらやましい|enviable|5|3|語学[ごがく] が 得意[とくい] な 人[ひと] が {羨[うらや]ましい}。|J'envie les gens doués pour les langues.
+さっぱり||rafraîchi ; pas du tout|3|3|何[なに] を 言[い]って いる の か {さっぱり} 分[わ]からない。|Je ne comprends rien du tout à ce qu'il dit.
+乗客|じょうきゃく|passager|0|3|{乗客[じょうきゃく]} は 全員[ぜんいん] 無事[ぶじ] だった。|Tous les passagers étaient sains et saufs.
+伝わる|つたわる|se transmettre|0|3|気持[きも]ち は 言葉[ことば] に しない と {伝[つた]わらない}。|Les sentiments ne passent pas sans les mots.
+巣|す|nid|0|3|屋根[やね] の 下[した] に 鳥[とり] が {巣[す]} を 作[つく]った。|Un oiseau a fait son nid sous le toit.
+救助|きゅうじょ|secours|1|3|山[やま] で {救助[きゅうじょ]} を 待[ま]って いた。|J'attendais les secours en montagne.
+機嫌|きげん|humeur|0|3|父[ちち] は 今日[きょう]、 {機嫌[きげん]} が 悪[わる]い よう だ。|Mon père a l'air de mauvaise humeur aujourd'hui.
+煙|けむり|fumée|0|3|窓[まど] から {煙[けむり]} が 出[で]て いる。|De la fumée sort de la fenêtre.
+友情|ゆうじょう|amitié|0|3|二人[ふたり] の {友情[ゆうじょう]} は 一生[いっしょう] 続[つづ]いた。|Leur amitié a duré toute la vie.
+服装|ふくそう|tenue|0|3|面接[めんせつ] に ふさわしい {服装[ふくそう]} で 来[き]て ください。|Venez dans une tenue adaptée à un entretien.
+粉|こな|poudre, farine|2|3|{粉[こな]} に 水[みず] を 加[くわ]えて 混[ま]ぜる。|On ajoute de l'eau à la farine et on mélange.
+光景|こうけい|spectacle, scène|0|3|今朝[けさ]、 不思議[ふしぎ] な {光景[こうけい]} を 目[め] に した。|J'ai vu une scène étrange ce matin.
+穏やか|おだやか|calme, doux|2|3|彼[かれ] は {穏[おだ]やか} な 性格[せいかく] で、 怒[おこ]った こと が ない。|Il est d'un naturel doux, il ne s'est jamais fâché.
+輝く|かがやく|briller|3|3|子[こ]ども の 目[め] が {輝[かがや]いて} いた。|Les yeux de l'enfant brillaient.
+収穫|しゅうかく|récolte|0|3|今年[ことし] は 米[べい] の {収穫[しゅうかく]} が 少[すく]なかった。|La récolte de riz a été maigre cette année.
+推薦|すいせん|recommandation|0|3|先生[せんせい] の {推薦[すいせん]} で 奨学金[しょうがくきん] を もらった。|J'ai eu une bourse sur recommandation du professeur.
+物事|ものごと|les choses|2|3|{物事[ものごと]} を 前向[まえむ]き に 考[かんが]える よう に して いる。|Je m'efforce de voir les choses du bon côté.
+親戚|しんせき|parent, famille|0|3|正月[しょうがつ] に は {親戚[しんせき]} が 大勢[おおぜい] 集[あつ]まる。|Au Nouvel An, toute la famille se réunit.
+賢い|かしこい|intelligent|3|3|この 犬[いぬ] は {賢[かしこ]くて}、 すぐ に 覚[おぼ]える。|Ce chien est intelligent, il apprend vite.
+あちこち||ici et là|2|3|町[まち] の {あちこち} で 工事[こうじ] を して いる。|Il y a des travaux un peu partout en ville.
+のんびり||tranquillement|3|3|田舎[いなか] で {のんびり} 暮[く]らしたい。|Je voudrais vivre tranquillement à la campagne.
+合わせる|あわせる|ajuster, réunir|3|3|みんな の 予定[よてい] を {合[あ]わせる} の は 大変[たいへん] だ。|Il est difficile d'accorder les agendas de tous.
+宿泊|しゅくはく|hébergement|0|3|{宿泊[しゅくはく]} の 費用[ひよう] は 一泊[いっぱく] 八千[はっせん]円[えん] だ。|L'hébergement coûte huit mille yens la nuit.
+岸|きし|rive|1|3|船[ふね] が {岸[きし]} に 近[ちか]づいて きた。|Le bateau s'approche de la rive.
+演説|えんぜつ|discours|0|3|駅前[えきまえ] で 政治[せいじ]家[か] が {演説[えんぜつ]}して いる。|Un politicien fait un discours devant la gare.
+生じる|しょうじる|survenir, naître|0|3|予定[よてい] に 変更[へんこう] が {生[しょう]じた} 場合[ばあい] は 連絡[れんらく]します。|Nous vous préviendrons en cas de changement.
+表す|あらわす|exprimer, représenter|3|3|赤[あか]い 線[せん] は 地下[ちか]鉄[てつ] を {表[あらわ]して} いる。|La ligne rouge représente le métro.
+半ば|なかば|milieu|3|3|来月[らいげつ] の {半[なか]ば} に 引[ひ]っ越[こ]す 予定[よてい] だ。|Je déménage au milieu du mois prochain.
+基づく|もとづく|se fonder sur|3|3|この 映画[えいが] は 事実[じじつ] に {基[もと]づいて} いる。|Ce film est basé sur des faits réels.
+婚約|こんやく|fiançailles|0|3|二人[ふたり] は 先月[せんげつ] {婚約[こんやく]}した ばかり だ。|Ils viennent de se fiancer le mois dernier.
+幼い|おさない|très jeune, puéril|3|3|{幼[おさな]い} ころ、 祖母[そぼ] に 育[そだ]てられた。|Tout petit, j'ai été élevé par ma grand-mère.
+恐らく|おそらく|probablement|2|3|{恐[おそ]らく} 彼[かれ] は 来[こ]ないだろう。|Il ne viendra probablement pas.
+順調|じゅんちょう|sans accroc|0|3|工事[こうじ] は {順調[じゅんちょう]} に 進[すす]んで いる。|Les travaux avancent bien.
+消防|しょうぼう|pompiers, lutte contre le feu|0|3|すぐ に {消防[しょうぼう]}車[しゃ] が 来[き]て くれた。|Le camion de pompiers est venu tout de suite.
+知恵|ちえ|sagesse, astuce|2|3|みんな で {知恵[ちえ]} を 出[だ]し合[あ]った。|On a mis nos idées en commun.
+砂漠|さばく|désert|0|3|{砂漠[さばく]} の 夜[よる] は とても 寒[さむ]い。|Les nuits du désert sont très froides.
+芽|め|bourgeon, pousse|1|3|春[はる] に なって、 木[き]の{芽[め]} が 出[で]て きた。|Au printemps, les bourgeons sont sortis.
+公平|こうへい|équitable|0|3|ケーキ を {公平[こうへい]} に 分[わ]けて ください。|Partagez le gâteau équitablement.
+水準|すいじゅん|niveau, standard|0|3|この 国[くに] の 教育[きょういく] {水準[すいじゅん]} は 高[たか]い。|Le niveau d'instruction de ce pays est élevé.
+独身|どくしん|célibataire|0|3|彼[かれ] は 四十[よんじゅっ]歳[さい] に なって も {独身[どくしん]} だ。|À quarante ans, il est toujours célibataire.
+瓶|びん|bouteille|1|3|{瓶[びん]} の ふた が 固[かた]くて 開[あ]かない。|Le bouchon de la bouteille est dur, impossible d'ouvrir.
+叩く|たたく|frapper, taper|2|3|だれ か が ドア を {叩[たた]いて} いる。|Quelqu'un frappe à la porte.
+戻す|もどす|remettre, rendre|2|3|使[つか]ったら、 元[もと] の 場所[ばしょ] に {戻[もど]して} ください。|Remettez-le à sa place après usage.
+経つ|たつ|passer (temps)|1|3|日本[にほん] に 来[き]て から、 もう 五[ご]年[ねん] が {経[た]った}。|Cinq ans ont passé depuis mon arrivée au Japon.
+通学|つうがく|trajet vers l'école|0|3|自転[じてん]車[しゃ] で {通学[つうがく]}して いる。|Je vais à l'école à vélo.
+ベンチ||banc|1|3|公園[こうえん] の {ベンチ} で 本[ほん] を 読[よ]ん だ。|J'ai lu sur un banc du parc.
+似合う|にあう|aller bien (vêtement)|2|3|その 帽子[ぼうし]、 よく {似合[にあ]って} いる よ。|Ce chapeau te va bien.
+支店|してん|succursale|0|3|大阪[おおさか] に {支店[してん]} を 出[だ]す こと に なった。|On va ouvrir une succursale à Osaka.
+害|がい|nuisance, tort|1|3|たばこ は 体[からだ] に {害[がい]} が ある。|Le tabac nuit à la santé.
+熱中|ねっちゅう|se passionner|0|3|ゲーム に {熱中[ねっちゅう]}して、 時間[じかん] を 忘[わす]れた。|Pris par le jeu, j'ai oublié l'heure.
+絵画|かいが|peinture|1|3|美術[びじゅつ]館[かん] で 古[ふる]い {絵画[かいが]} を 鑑賞[かんしょう]した。|J'ai admiré des peintures anciennes au musée.
+そっと||doucement, discrètement|0|3|赤[あか]ちゃん を 起[お]こさない よう に、 {そっと} 歩[ある]いた。|J'ai marché doucement pour ne pas réveiller le bébé.
+伸びる|のびる|s'allonger, progresser|2|3|一[いち]年[ねん] で 背[せ] が 十[じゅっ]センチ も {伸[の]びた}。|J'ai pris dix centimètres en un an.
+大いに|おおいに|grandement|1|3|結果[けっか] に は {大[おお]いに} 満足[まんぞく]して いる。|Je suis pleinement satisfait du résultat.
+家事|かじ|tâches ménagères|1|3|{家事[かじ]} は 夫婦[ふうふ] で 分[わ]けて いる。|On se partage les tâches ménagères.
+感心|かんしん|admiration|0|3|彼[かれ] の 努力[どりょく] に は {感心[かんしん]}させられる。|Ses efforts forcent l'admiration.
+支払う|しはらう|payer|3|3|家賃[やちん] は 月末[げつまつ] に {支払[しはら]う} こと に なって いる。|Le loyer se paie en fin de mois.
+気候|きこう|climat|0|3|この 島[しま] は 一年中[いちねんじゅう] {気候[きこう]} が 穏[おだ]やか だ。|Le climat de cette île est doux toute l'année.
+科目|かもく|matière|0|3|好[す]き な {科目[かもく]} は 歴史[れきし] だった。|Ma matière préférée était l'histoire.
+菓子|かし|gâteau, confiserie|1|3|お茶[ちゃ] と 一緒[いっしょ] に {菓子[かし]} を 出[だ]した。|J'ai servi des gâteaux avec le thé.
+辞める|やめる|démissionner|0|3|彼[かれ] は 突然[とつぜん] 会社[かいしゃ] を {辞[や]めて} しまった。|Il a démissionné soudainement.
+進学|しんがく|poursuite d'études|0|3|大学[だいがく] に {進学[しんがく]}する か、 就職[しゅうしょく]する か 迷[まよ]う。|J'hésite entre l'université et un emploi.
+従う|したがう|suivre, obéir|0|3|係[かかり] の 人[ひと] の 指示[しじ] に {従[したが]って} ください。|Suivez les instructions du personnel.
+握手|あくしゅ|poignée de main|1|3|二人[ふたり] は 笑[わら]って {握手[あくしゅ]}した。|Ils se sont serré la main en souriant.
+案外|あんがい|étonnamment|0|3|難[むずか]し そう だった が、 {案外[あんがい]} 簡単[かんたん] だった。|Ça semblait dur, mais c'était étonnamment simple.
+食欲|しょくよく|appétit|0|3|暑[あつ]さ で {食欲[しょくよく]} が ない。|La chaleur me coupe l'appétit.
+高価|こうか|coûteux|1|3|{高価[こうか]} な 物[もの] ほど 大切[たいせつ] に 使[つか]う。|Plus un objet est cher, plus on en prend soin.
+がっかり||déçu|3|3|試合[しあい] が 中止[ちゅうし] に なって {がっかり} した。|J'ai été déçu que le match soit annulé.
+家具|かぐ|meuble|1|3|{家具[かぐ]} を 買[か]う 前[まえ] に、 部屋[へや] を 測[はか]った。|J'ai mesuré la pièce avant d'acheter les meubles.
+泡|あわ|mousse, bulle|2|3|石[せっ]けん の {泡[あわ]} で 手[て] を 洗[あら]う。|On se lave les mains avec la mousse du savon.
+組む|くむ|croiser, s'associer|1|3|腕[うで] を {組[く]んで} 考[かんが]え込[こ]んで いる。|Il réfléchit, les bras croisés.
+しばしば||souvent (soutenu)|1|3|この 町[まち] は {しばしば} 霧[きり] に 包[つつ]まれる。|Cette ville est souvent noyée dans le brouillard.
+たまらない||insupportable, irrésistible||3|のど が 渇[かわ]いて {たまらない}。|Je meurs de soif.
+奪う|うばう|voler, ravir|2|3|かばん を {奪[うば]われ} {そう} に なった。|On a failli m'arracher mon sac.
+支える|ささえる|soutenir|0|3|家族[かぞく] に {支[ささ]えられて} ここ まで 来[こ]られた。|Je suis arrivé ici grâce au soutien de ma famille.
+要するに|ようするに|en somme||3|{要[よう]する} {に}、 お金[かね] が 足[た]りない の だ。|En somme, on manque d'argent.
+四季|しき|les quatre saisons|1|3|日本[にほん] は {四季[しき]} が はっきり して いる。|Au Japon, les quatre saisons sont bien marquées.
+祝う|いわう|fêter|2|3|家族[かぞく] みんな で 誕生日[たんじょうび] を {祝[いわ]った}。|On a fêté l'anniversaire en famille.
+遂に|ついに|enfin, finalement|1|3|十[じゅう]年[ねん] かけて、 {遂[つい]に} 本[ほん] が 完成[かんせい]した。|Au bout de dix ans, le livre est enfin achevé.
+ほっと||soulagé|0|3|合格[ごうかく] と 聞[き]いて、 {ほっと} した。|J'ai été soulagé d'apprendre que j'étais reçu.
+受け取る|うけとる|recevoir|0|3|荷物[にもつ] は 明日[あした] {受[う]け取[と]る} 予定[よてい] だ。|Je dois recevoir le colis demain.
+好む|このむ|aimer, préférer (soutenu)|2|3|父[ちち] は 静[しず]か な 場所[ばしょ] を {好[この]む}。|Mon père préfère les endroits calmes.
+欠点|けってん|défaut|3|3|だれ に で も {欠点[けってん]} は ある。|Tout le monde a des défauts.
+追う|おう|poursuivre|0|3|警官[けいかん] が 泥棒[どろぼう] を {追[お]って} いる。|Un policier poursuit un voleur.
+高める|たかめる|élever, accroître|3|3|チーム の 力[ちから] を {高[たか]める} ため に 合宿[がっしゅく] を した。|On a fait un stage pour renforcer l'équipe.
+外す|はずす|enlever, détacher|0|3|眼鏡[めがね] を {外[はず]す} {と}、 何[なに] も 見[み]えない。|Sans mes lunettes, je ne vois rien.
+気付く|きづく|remarquer|2|3|財布[さいふ] が ない こと に {気付[きづ]いた}。|J'ai remarqué que je n'avais plus mon portefeuille.
+叫ぶ|さけぶ|crier|2|3|「助[たす]けて！」 と {叫[さけ]ぶ} 声[こえ] が 聞[き]こえた。|J'ai entendu crier « Au secours ! ».
+名刺|めいし|carte de visite|0|3|初[はじ]めて 会[あ]う 人[ひと] に {名刺[めいし]} を 渡[わた]す。|On donne sa carte à ceux qu'on rencontre pour la première fois.
+吐く|はく|vomir ; expirer|1|3|息[いき] を ゆっくり {吐[は]いて} ください。|Expirez lentement.
+平等|びょうどう|égalité|0|3|男女[だんじょ] は {平等[びょうどう]} で あるべきだ。|Hommes et femmes devraient être égaux.
+直ちに|ただちに|immédiatement|1|3|危険[きけん] です から、 {直[ただ]ちに} 避難[ひなん]して ください。|C'est dangereux, évacuez immédiatement.
+間隔|かんかく|intervalle|0|3|バス は 十分[じゅっぷん] {間隔[かんかく]} で 来[く]る。|Le bus passe toutes les dix minutes.
+僅か|わずか|à peine|1|3|{僅[わず]か} 五分[ごふん] で 売[う]り切[き]れた。|Tout a été vendu en à peine cinq minutes.
+生地|きじ|tissu, pâte|1|3|パン の {生地[きじ]} を 一時間[いちじかん] 休[やす]ませる。|On laisse reposer la pâte à pain une heure.
+貝|かい|coquillage|1|3|海[うみ] で 拾[ひろ]った {貝[かい]} を 並[なら]べた。|J'ai aligné les coquillages ramassés à la mer.
+通訳|つうやく|interprète|1|3|{通訳[つうやく]} を 通[とお]して 話[はな]した。|On s'est parlé par le biais d'un interprète.
+革|かわ|cuir|2|3|この {革[かわ]} の 靴[くつ] は 十[じゅう]年[ねん] 履[は]いて いる。|Je porte ces chaussures en cuir depuis dix ans.
+お洒落|おしゃれ|élégant, chic|2|3|駅前[えきまえ] に {お洒落[しゃれ]} な カフェ が できた。|Un café chic a ouvert devant la gare.
+克服|こくふく|surmonter|0|3|苦手[にがて] な 漢字[かんじ] を {克服[こくふく]}したい。|Je veux surmonter mes difficultés en kanji.
+悔しい|くやしい|vexant, rageant|3|3|あと 一点[いってん] で 負[ま]けて、 とても {悔[くや]しい}。|J'enrage d'avoir perdu à un point près.
+温暖|おんだん|doux (climat)|0|3|地球[ちきゅう] {温暖[おんだん]}化[か] が 進[すす]んで いる。|Le réchauffement climatique s'aggrave.
+結ぶ|むすぶ|nouer, conclure|0|3|靴[くつ] の ひも を しっかり {結[むす]ん} {だ}。|J'ai bien noué mes lacets.
+袖|そで|manche|0|3|この シャツ は {袖[そで]} が 長[なが] すぎる。|Les manches de cette chemise sont trop longues.
+離れる|はなれる|s'éloigner, quitter|3|3|故郷[こきょう] を {離[はな]れて} 十[じゅう]年[ねん] に なる。|Voilà dix ans que j'ai quitté mon pays natal.
+離す|はなす|éloigner, lâcher|2|3|子[こ]ども から 目[め] を {離[はな]さない}で ください。|Ne quittez pas votre enfant des yeux.
+まとめる||rassembler, résumer|0|3|意見[いけん] を 一[ひと]つ に {まとめる} の に 苦労[くろう]した。|J'ai eu du mal à réunir les avis en un seul.
+まとまる||se mettre en ordre, s'accorder|0|3|話[はなし] が やっと {まとまった}。|On est enfin tombés d'accord.
+去る|さる|quitter, s'en aller|1|3|彼[かれ] は 何[なに] も 言[い]わず に {去[さ]って} いった。|Il est parti sans rien dire.
+抱く|だく|prendre dans ses bras||3|母親[ははおや] が 赤[あか]ちゃん を {抱[だ]いて} いる。|Une mère tient son bébé dans les bras.
+抱える|かかえる|porter dans les bras, avoir (un problème)|0|3|大[おお]きな 荷物[にもつ] を {抱[かか]えて} 電車[でんしゃ] に 乗[の]った。|J'ai pris le train les bras chargés.
+燃える|もえる|brûler|0|3|乾[かわ]いた 木[き] は よく {燃[も]える}。|Le bois sec brûle bien.
+訴える|うったえる|porter plainte, se plaindre de|3|3|会社[かいしゃ] を {訴[うった]える} こと に した。|J'ai décidé de poursuivre l'entreprise.
+占める|しめる|occuper (une part)|2|3|女性[じょせい] が 社員[しゃいん] の 半分[はんぶん] を {占[し]めて} いる。|Les femmes représentent la moitié du personnel.
+真っ赤|まっか|tout rouge|3|3|恥[は]ずかしくて、 顔[かお] が {真[ま]っ赤[か]} に なった。|J'ai rougi de honte.
+なぜなら||car, parce que||3|行[い]かなかった。 {なぜ} {なら}、 雨[あめ] だった から だ。|Je n'y suis pas allé. C'est qu'il pleuvait.
+したがって||par conséquent||3|雪[ゆき] が 続[つづ]いて いる。 {したがって}、 電車[でんしゃ] は 遅[おく]れる だろう。|Il neige toujours. Les trains auront donc du retard.
+曜日|ようび|jour de la semaine|0|3|会議[かいぎ] は いつ も 同[おな]じ {曜日[ようび]} に ある。|La réunion tombe toujours le même jour de la semaine.
+昼食|ちゅうしょく|déjeuner (soutenu)|0|3|{昼食[ちゅうしょく]} は 各自[かくじ] で 用意[ようい]して ください。|Prévoyez chacun votre déjeuner.
+失業|しつぎょう|chômage|0|3|{失業[しつぎょう]}した 友人[ゆうじん] の 相談[そうだん] に 乗[の]った。|J'ai conseillé un ami au chômage.
+横断|おうだん|traversée|0|3|{横断[おうだん]} 歩道[ほどう] を 渡[わた]りましょう。|Traversons au passage piéton.
+歩道|ほどう|trottoir|0|3|自転[じてん]車[しゃ] で {歩道[ほどう]} を 走[はし]って は いけない。|Il est interdit de rouler à vélo sur le trottoir.
+通行|つうこう|passage, circulation|0|3|工事[こうじ] の ため、 この 道[みち] は {通行[つうこう]} 止[と]め だ。|Cette route est fermée pour travaux.
+退屈|たいくつ|ennuyeux|0|3|話[はなし] が 長[なが]くて {退屈[たいくつ]}した。|Le discours était long, je me suis ennuyé.
+問い|とい|question|0|3|次[つぎ] の {問[と]い} に 答[こた]え なさい。|Répondez à la question suivante.
+問う|とう|interroger, demander|0|3|経験[けいけん] の 有無[うむ] は {問[と]いません}。|Aucune expérience n'est exigée.
+専攻|せんこう|spécialité universitaire|0|3|大学[だいがく] で は 経済[けいざい] を {専攻[せんこう]}して いる。|À l'université, je me spécialise en économie.
+知らせ|しらせ|nouvelle, avis|0|3|合格[ごうかく] の {知[し]らせ} が 届[とど]いた。|La nouvelle de ma réussite est arrivée.
+いたずら||farce, bêtise|0|3|弟[おとうと] は いつ も {いたずら} ばかり して いる。|Mon petit frère ne fait que des bêtises.
+分ける|わける|partager, diviser|2|3|お菓子[かし] を みんな で {分[わ]けた}。|On s'est partagé les gâteaux.
+分かれる|わかれる|se diviser|3|3|この 先[さき] で 道[みち] が 二[ふた]つ に {分[わ]かれる}。|Plus loin, la route se sépare en deux.
+振る|ふる|agiter, secouer|0|3|駅[えき] の ホーム で 手[て] を {振[ふ]って} 別[わか]れた。|On s'est quittés en agitant la main sur le quai.
+通じる|つうじる|être compris, mener à|0|3|私[わたし] の 日本[にほん] 語[ご] が {通[つう]じて} うれしかった。|J'étais content qu'on comprenne mon japonais.
+頬|ほお|joue|1|3|子[こ]ども の {頬[ほお]} が 赤[あか]い。|L'enfant a les joues rouges.
+高まる|たかまる|s'élever, croître|3|3|健康[けんこう] へ の 関心[かんしん] が {高[たか]まって} いる。|L'intérêt pour la santé grandit.
+招く|まねく|inviter, provoquer|2|3|友人[ゆうじん] を 夕食[ゆうしょく] に {招[まね]いた}。|J'ai invité un ami à dîner.
+殴る|なぐる|frapper (à coups de poing)|2|3|どんな 理由[りゆう] で も、 人[ひと] を {殴[なぐ]って} は いけない。|Quelle que soit la raison, on ne frappe pas les gens.
+混雑|こんざつ|affluence|1|3|朝[あさ] の 電車[でんしゃ] は {混雑[こんざつ]} が ひどい。|Le matin, les trains sont bondés.
+省略|しょうりゃく|abréviation, omission|0|3|日本[にほん] 語[ご] で は 主語[しゅご] が よく {省略[しょうりゃく]}される。|En japonais, on omet souvent le sujet.
+省く|はぶく|supprimer, économiser|2|3|無駄[むだ] な 時間[じかん] を {省[はぶ]きたい}。|Je veux éliminer les pertes de temps.
+騒音|そうおん|bruit, nuisance sonore|0|3|道路[どうろ] の {騒音[そうおん]} で 眠[ねむ]れない。|Le bruit de la route m'empêche de dormir.
+育つ|そだつ|grandir|2|3|子[こ]ども は 親[おや] の 言葉[ことば] を 聞[き]いて {育[そだ]つ}。|Les enfants grandissent en écoutant leurs parents.
+負う|おう|porter (blessure, responsabilité)|0|3|事故[じこ] で 大[だい]けが を {負[お]った}。|Il a été gravement blessé dans l'accident.
+貧しい|まずしい|pauvre|3|3|家[いえ] は {貧[まず]しかった} が、 毎日[まいにち] が 楽[たの]しかった。|On était pauvres, mais heureux chaque jour.
+スピーチ||discours|2|3|友人[ゆうじん] の 結婚[けっこん] 式[しき] で {スピーチ} を 頼[たの]まれた。|On m'a demandé un discours au mariage d'un ami.
+互い|たがい|réciproque, l'un l'autre|0|3|二人[ふたり] は {互[たが]い} を 信[しん]じて いる。|Ils se font confiance l'un à l'autre.
+体温|たいおん|température du corps|1|3|毎朝[まいあさ] {体温[たいおん]} を 測[はか]って いる。|Je prends ma température chaque matin.
+増す|ます|augmenter|0|3|川[かわ] の 水[みず] が {増[ま]して} きた。|La rivière monte.
+失望|しつぼう|déception|0|3|彼[かれ] の 態度[たいど] に は {失望[しつぼう]}した。|Son attitude m'a déçu.
+礼儀|れいぎ|politesse|3|3|{礼儀[れいぎ]} 正[ただ]しい 子[こ] に 育[そだ]って ほしい。|J'aimerais qu'il devienne un enfant bien élevé.
+蚊|か|moustique|0|3|{蚊[か]} に 刺[さ]されて かゆい。|Un moustique m'a piqué, ça gratte.
+迷子|まいご|enfant perdu|1|3|デパート で 子[こ]ども が {迷子[まいご]} に なった。|Mon enfant s'est perdu au grand magasin.
+鋭い|するどい|aigu, perspicace|3|3|彼[かれ] は いつ も {鋭[するど]い} 質問[しつもん] を する。|Il pose toujours des questions pertinentes.
+じっと||fixement, sans bouger|0|3|猫[ねこ] が 鳥[とり] を {じっと} 見[み]て いる。|Le chat fixe l'oiseau.
+伸ばす|のばす|allonger, développer|2|3|髪[かみ] を {伸[の]ばして} いる ところ だ。|Je me laisse pousser les cheveux.
+加わる|くわわる|se joindre à|0|3|途中[とちゅう] から 話[はなし] に {加[くわ]わった}。|Je me suis joint à la conversation en cours de route.
+埋める|うめる|enterrer, combler|0|3|犬[いぬ] が 骨[ほね] を 土[つち] に {埋[う]めた}。|Le chien a enterré un os.
+挙げる|あげる|citer, lever|0|3|例[れい] を いくつ か {挙[あ]げて} みましょう。|Citons quelques exemples.
+気の毒|きのどく|pitoyable, triste pour qqn|3|3|事故[じこ] に あった 人[ひと] が {気[き]の毒[どく]} だ。|Je plains les victimes de l'accident.
+湿度|しつど|humidité|1|3|梅雨[つゆ] は {湿度[しつど]} が 高[たか]くて 過[す]ごしにくい。|La saison des pluies est humide et pénible.
+頼る|たよる|compter sur|2|3|親[おや] に {頼[たよ]らず} に 生活[せいかつ]したい。|Je veux vivre sans dépendre de mes parents.
+任せる|まかせる|confier|3|3|この 仕事[しごと] は 君[きみ] に {任[まか]せる} よ。|Je te confie ce travail.
+達する|たっする|atteindre|0|3|寄付[きふ] は 百[ひゃく]万[まん]円[えん] に {達[たっ]した}。|Les dons ont atteint un million de yens.
+ユーモア||humour|1|3|彼[かれ] は {ユーモア} が あって、 人気[にんき]者[もの] だ。|Il a de l'humour, tout le monde l'aime.
+嫌う|きらう|détester|0|3|彼女[かのじょ] は うそ を {嫌[きら]う}。|Elle déteste les mensonges.
+捕まる|つかまる|se faire prendre|0|3|泥棒[どろぼう] が ついに {捕[つか]まった}。|Le voleur s'est enfin fait prendre.
+診察|しんさつ|consultation médicale|0|3|{診察[しんさつ]} の 予約[よやく] を 取[と]った。|J'ai pris rendez-vous chez le médecin.
+診る|みる|examiner (un patient)|1|3|一[いち]度[ど]、 医者[いしゃ] に {診[み]て} もらった ほう が いい。|Tu devrais te faire examiner par un médecin.
+争う|あらそう|se disputer, rivaliser|3|3|兄弟[きょうだい] で 財産[ざいさん] を {争[あらそ]って} いる。|Les frères se disputent l'héritage.
+毛布|もうふ|couverture|1|3|寒[さむ]い の で、 もう 一[いち]枚[まい] {毛布[もうふ]} を ください。|J'ai froid, donnez-moi une autre couverture.
+記入|きにゅう|remplir (un formulaire)|0|3|必要[ひつよう] な こと を 用紙[ようし] に {記入[きにゅう]}して ください。|Remplissez le formulaire.
+上達|じょうたつ|progrès|0|3|毎日[まいにち] 話[はな]せば、 {上達[じょうたつ]} が 早[はや]い。|On progresse vite en parlant chaque jour.
+愉快|ゆかい|amusant, joyeux|1|3|彼[かれ] と 話[はな]して いる と {愉快[ゆかい]} だ。|C'est un plaisir de parler avec lui.
+握る|にぎる|serrer, tenir|0|3|母[はは] の 手[て] を しっかり {握[にぎ]った}。|J'ai serré fort la main de ma mère.
+映る|うつる|se refléter, passer à l'écran|2|3|湖[みずうみ] に 山[やま] が {映[うつ]って} いる。|La montagne se reflète dans le lac.
+清潔|せいけつ|propre, hygiénique|0|3|台所[だいどころ] は いつ も {清潔[せいけつ]} に して おこう。|Gardons toujours la cuisine propre.
+解く|とく|résoudre|1|3|この 問題[もんだい] を {解[と]く} の に 一時間[いちじかん] かかった。|J'ai mis une heure à résoudre ce problème.
+解ける|とける|être résolu, se défaire|2|3|長年[ながねん] の 謎[なぞ] が {解[と]けた}。|Une vieille énigme est résolue.
+徹夜|てつや|nuit blanche|0|3|{徹夜[てつや]} で 勉強[べんきょう]して も、 頭[あたま] に 入[はい]らない。|Étudier toute la nuit ne sert à rien.
+発車|はっしゃ|départ (train, bus)|0|3|ま も なく 電車[でんしゃ] が {発車[はっしゃ]}します。|Le train va partir.
+等しい|ひとしい|égal|3|3|この 二[ふた]つ の 箱[はこ] は 重[おも]さ が {等[ひと]しい}。|Ces deux boîtes ont le même poids.
+重ねる|かさねる|empiler, répéter|0|3|皿[さら] を {重[かさ]ねて} 運[はこ]ん だ。|J'ai porté les assiettes en pile.
+重なる|かさなる|se superposer, tomber en même temps|0|3|会議[かいぎ] と 歯[は] 医者[いしゃ] の 予約[よやく] が {重[かさ]なった}。|La réunion tombe en même temps que mon dentiste.
+陽気|ようき|gai|0|3|彼[かれ] は {陽気[ようき]} で、 いつ も 歌[うた]って いる。|Il est gai, il chante tout le temps.
+向ける|むける|diriger vers|0|3|カメラ を {向[む]ける} と、 子[こ]ども は 笑[わら]った。|L'enfant a souri quand j'ai braqué l'appareil.
+向く|むく|se tourner, convenir|0|3|この 仕事[しごと] は 私[わたし] に {向[む]いて} いない。|Ce travail n'est pas fait pour moi.
+咳|せき|toux|2|3|{咳[せき]} が 三日[みっか] も 止[と]まらない。|Je tousse depuis trois jours.
+梅雨|つゆ|saison des pluies|0|3|{梅雨[つゆ]} が 明[あ]ければ、 夏[なつ] だ。|Après la saison des pluies, c'est l'été.
+終える|おえる|terminer|0|3|宿題[しゅくだい] を {終[お]えて} から 遊[あそ]び に 行[い]った。|Je suis allé jouer après avoir fini mes devoirs.
+被る|かぶる|mettre sur la tête, subir|2|3|日差[ひざ]し が 強[つよ]い の で、 帽子[ぼうし] を {被[かぶ]った}。|Le soleil tapait, j'ai mis un chapeau.
+及ぼす|およぼす|exercer (une influence)|3|3|親[おや] は 子[こ]ども に 大[おお]きな 影響[えいきょう] を {及[およ]ぼす}。|Les parents ont une grande influence sur l'enfant.
+広げる|ひろげる|étendre, ouvrir|0|3|机[つくえ] の 上[うえ] に 地図[ちず] を {広[ひろ]げた}。|J'ai étalé la carte sur le bureau.
+生える|はえる|pousser|2|3|庭[にわ] に 草[くさ] が {生[は]えて} きた。|L'herbe a poussé dans le jardin.
+正午|しょうご|midi|1|3|{正午[しょうご]} に 広場[ひろば] で 待[ま]ち合[あ]わせた。|On s'est donné rendez-vous à midi sur la place.
+破る|やぶる|déchirer, enfreindre|2|3|約束[やくそく] を {破[やぶ]る} 人[ひと] は 信[しん]じられない。|On ne peut pas croire qui rompt ses promesses.
+破れる|やぶれる|se déchirer|3|3|ズボン の ポケット が {破[やぶ]れて} いる。|La poche de mon pantalon est déchirée.
+農民|のうみん|paysan|0|3|{農民[のうみん]}たち は 雨[あめ] を 待[ま]って いた。|Les paysans attendaient la pluie.
+震える|ふるえる|trembler|0|3|寒[さむ]くて 手[て] が {震[ふる]える}。|J'ai si froid que mes mains tremblent.
+上等|じょうとう|de qualité supérieure||3|{上等[じょうとう]} な ワイン を いただいた。|On m'a offert un vin de qualité.
+余分|よぶん|en trop, supplément|0|3|{余分[よぶん]} な お金[かね] は 持[も]って いない。|Je n'ai pas d'argent en trop.
+余る|あまる|être en trop, rester|2|3|料理[りょうり] が {余[あま]った}ら、 冷凍[れいとう] しよう。|S'il reste à manger, on congèlera.
+乗せる|のせる|faire monter, transporter|0|3|駅[えき] まで 車[くるま] に {乗[の]せて} もらった。|On m'a conduit en voiture à la gare.
+載せる|のせる|poser sur, publier|0|3|写真[しゃしん] を ブログ に {載[の]せた}。|J'ai publié la photo sur mon blog.
+載る|のる|être publié|0|3|その 記事[きじ] は 今日[きょう] の 新聞[しんぶん] に {載[の]って} いる。|L'article est dans le journal d'aujourd'hui.
+数える|かぞえる|compter|3|3|参加[さんか]者[しゃ] を {数[かぞ]えた}ら、 三十[さんじゅう]人[にん] だった。|En comptant, on était trente.
+述べる|のべる|exprimer, exposer|2|3|自分[じぶん] の 意見[いけん] を はっきり {述[の]べ} {なさい}。|Exprime clairement ton opinion.
+引っ張る|ひっぱる|tirer|3|3|この ひも を {引[ひ]っ張[ぱ]る} と、 電気[でんき] が つく。|En tirant ce cordon, la lumière s'allume.
+備える|そなえる|se préparer à|3|3|地震[じしん] に {備[そな]えて} 水[みず] を 買[か]って おいた。|J'ai acheté de l'eau en prévision d'un séisme.
+産む|うむ|donner naissance|0|3|猫[ねこ] が 子[こ] を 五[ご]匹[ひき] {産[う]ん} {だ}。|La chatte a eu cinq petits.
+親しい|したしい|proche, intime|3|3|{親[した]しい} 友人[ゆうじん] だけ を 招[まね]いた。|Je n'ai invité que des amis proches.
+飽きる|あきる|se lasser|2|3|毎日[まいにち] 同[おな]じ 料理[りょうり] で は {飽[あ]きて} しまう。|On se lasse de manger tous les jours pareil.
+大家|おおや|propriétaire (location)|1|3|{大家[おおや]}さん に 家賃[やちん] を 払[はら]った。|J'ai payé le loyer au propriétaire.
+洗剤|せんざい|lessive, produit vaisselle|0|3|{洗剤[せんざい]} が 切[き]れた の で 買[か]って きた。|Il n'y avait plus de lessive, j'en ai acheté.
+作物|さくもつ|cultures, récolte|2|3|雨[あめ] が 少[すく]なくて、 {作物[さくもつ]} が 育[そだ]たない。|Il pleut trop peu, les cultures ne poussent pas.
+掲示|けいじ|affichage|0|3|試験[しけん] の 結果[けっか] は {掲示[けいじ]}板[ばん] に 張[は]り出[だ]される。|Les résultats sont affichés au panneau.
+決心|けっしん|décision, résolution|1|3|留学[りゅうがく]する {決心[けっしん]} が ついた。|Je me suis décidé à partir étudier à l'étranger.
+たびたび||souvent, à plusieurs reprises|0|3|{たびたび} お電話[でんわ]して すみません。|Pardon de vous appeler si souvent.
+刺す|さす|piquer|1|3|針[はり] で 指[ゆび] を {刺[さ]して} しまった。|Je me suis piqué le doigt avec une aiguille.
+取り上げる|とりあげる|aborder, retirer|0|3|今日[きょう] は この 問題[もんだい] を {取[と]り上[あ]げます}。|Aujourd'hui, nous aborderons ce problème.
+沈む|しずむ|couler, se coucher (soleil)|0|3|夕日[ゆうひ] が 海[うみ] に {沈[しず]んで} いく。|Le soleil couchant plonge dans la mer.
+昇る|のぼる|se lever (soleil)|0|3|日[ひ] が {昇[のぼ]る} 前[まえ] に 出発[しゅっぱつ]した。|Nous sommes partis avant le lever du soleil.
+ぼんやり||vaguement, distraitement|3|3|{ぼんやり} して いて、 駅[えき] を 乗[の]り過[す]ごした。|Distrait, j'ai raté ma station.
+包装|ほうそう|emballage|0|3|{包装[ほうそう]} は 要[い]りません。|Pas besoin d'emballage.
+器用|きよう|habile de ses mains|1|3|父[ちち] は {器用[きよう]} で、 何[なん] で も 直[なお]せる。|Mon père est habile, il sait tout réparer.
+欠ける|かける|manquer, être ébréché|0|3|この カップ は 少[すこ]し {欠[か]けて} いる。|Cette tasse est un peu ébréchée.
+注ぐ|そそぐ|verser|0|3|グラス に 水[みず] を {注[そそ]い} {だ}。|J'ai versé de l'eau dans le verre.
+築く|きずく|bâtir|2|3|二人[ふたり] は 幸[しあわ]せ な 家庭[かてい] を {築[きず]いた}。|Ils ont fondé un foyer heureux.
+覆う|おおう|couvrir|0|3|山[やま] は 雪[ゆき] に {覆[おお]われて} いる。|La montagne est couverte de neige.
+責める|せめる|reprocher|2|3|自分[じぶん] を {責[せ]めない}で ください。|Ne vous faites pas de reproches.
+しゃべる||bavarder|2|3|授業[じゅぎょう]中[ちゅう] に {しゃべる} な。|Ne bavarde pas en classe.
+見当|けんとう|estimation, idée|3|3|いくら かかる か、 {見当[けんとう]} も つかない。|Je n'ai aucune idée du prix.
+塀|へい|mur d'enceinte|0|3|猫[ねこ] が {塀[へい]} の 上[うえ] で 寝[ね]て いる。|Le chat dort sur le mur.
+暗記|あんき|apprendre par cœur|0|3|{暗記[あんき]}する だけ で は 話[はな]せる よう に ならない。|Apprendre par cœur ne suffit pas pour parler.
+閉じる|とじる|fermer|2|3|目[め] を {閉[と]じて} 音楽[おんがく] を 聞[き]いた。|J'ai écouté la musique les yeux fermés.
+掴む|つかむ|saisir|2|3|チャンス を {掴[つか]む} の は 自分[じぶん] だ。|C'est à toi de saisir ta chance.
+積む|つむ|entasser, accumuler|0|3|若[わか]い うち に 経験[けいけん] を {積[つ]み} {なさい}。|Accumule de l'expérience tant que tu es jeune.
+積もる|つもる|s'accumuler (neige)|2|3|一晩[ひとばん] で 雪[ゆき] が 三十[さんじゅっ]センチ {積[つ]もった}。|Il est tombé trente centimètres de neige en une nuit.
+混ぜる|まぜる|mélanger|2|3|卵[たまご] と 牛乳[ぎゅうにゅう] を よく {混[ま]ぜる}。|On mélange bien l'œuf et le lait.
+混じる|まじる|se mêler||3|雨[あめ] に 雪[ゆき] が {混[ま]じって} いる。|De la neige se mêle à la pluie.
+覚める|さめる|se réveiller|2|3|物音[ものおと] で 目[め] が {覚[さ]めた}。|Un bruit m'a réveillé.
+ぐっすり||profondément (dormir)|3|3|昨夜[さくや] は {ぐっすり} 眠[ねむ]れた。|J'ai dormi profondément cette nuit.
+勧める|すすめる|recommander, conseiller|0|3|医者[いしゃ] に 運動[うんどう] を {勧[すす]められた}。|Le médecin m'a conseillé de faire du sport.
+燃やす|もやす|brûler (quelque chose)|0|3|古[ふる]い 手紙[てがみ] を 全部[ぜんぶ] {燃[も]やした}。|J'ai brûlé toutes les vieilles lettres.
+虫歯|むしば|carie|0|3|甘[あま]い 物[もの] を 食[た]べ すぎて {虫歯[むしば]} に なった。|J'ai une carie à force de sucreries.
+合図|あいず|signal|1|3|先生[せんせい] の {合図[あいず]} で 一斉[いっせい] に 走[はし]り 出[だ]した。|Au signal du professeur, tous se sont mis à courir.
+揃う|そろう|être au complet|2|3|全員[ぜんいん] {揃[そろ]った}ら 出発[しゅっぱつ] しよう。|Partons quand tout le monde sera là.
+揃える|そろえる|assortir, aligner|3|3|玄関[げんかん] で 靴[くつ] を {揃[そろ]えて} 置[お]く。|On range ses chaussures bien droites dans l'entrée.
+雇う|やとう|embaucher|2|3|店[みせ] は アルバイト を 三人[さんにん] {雇[やと]った}。|Le magasin a embauché trois étudiants.
+応じる|おうじる|répondre à, selon|0|3|必要[ひつよう] に {応[おう]じて} 説明[せつめい] を 加[くわ]えます。|J'ajouterai des explications au besoin.
+居眠り|いねむり|somnolence|3|3|会議[かいぎ]中[ちゅう] に {居眠[いねむ]り}して しまった。|Je me suis assoupi pendant la réunion.
+意地悪|いじわる|méchant||3|{意地悪[いじわる]} な こと を 言[い]わないで。|Ne sois pas méchant.
+裏切る|うらぎる|trahir|3|3|友人[ゆうじん] を {裏切[うらぎ]る} こと は できない。|Je ne peux pas trahir un ami.
+溜まる|たまる|s'accumuler|0|3|仕事[しごと] が {溜[た]まって} いて 休[やす]めない。|Le travail s'accumule, impossible de me reposer.
+溜める|ためる|accumuler, économiser|0|3|お金[かね] を {溜[た]めて} 車[くるま] を 買[か]いたい。|Je veux économiser pour acheter une voiture.
+鳴らす|ならす|faire sonner|0|3|ベル を {鳴[な]らした} が、 だれ も 出[で]なかった。|J'ai sonné, mais personne n'est venu.
+作法|さほう|bonnes manières|1|3|食事[しょくじ] の {作法[さほう]} は 国[くに] に よって 違[ちが]う。|Les manières de table varient selon les pays.
+騙す|だます|tromper|2|3|うまい 話[はなし] に {騙[だま]されない} よう に。|Ne vous laissez pas avoir par de belles promesses.
+溺れる|おぼれる|se noyer|0|3|川[かわ] で {溺[おぼ]れて} いる 子[こ] を 助[たす]けた。|J'ai sauvé un enfant qui se noyait dans la rivière.
+話し合う|はなしあう|discuter ensemble|4|3|家族[かぞく] で {話[はな]し合[あ]って} 決[き]めた。|On a décidé après en avoir parlé en famille.
+隠れる|かくれる|se cacher|3|3|猫[ねこ] が ソファー の 下[した] に {隠[かく]れて} いる。|Le chat est caché sous le canapé.
+蹴る|ける|donner un coup de pied|1|3|ボール を 思[おも]い切[き]り {蹴[け]った}。|J'ai tapé de toutes mes forces dans le ballon.
+ぶつける||cogner|0|3|テーブル に 足[あし] を {ぶつけた}。|Je me suis cogné le pied contre la table.
+巻く|まく|enrouler|0|3|首[くび] に マフラー を {巻[ま]いた}。|J'ai enroulé une écharpe autour de mon cou.
+酔う|よう|être ivre, avoir le mal des transports|1|3|船[ふね] に {酔[よ]って} しまった。|J'ai eu le mal de mer.
+突く|つく|piquer, pousser|0|3|棒[ぼう] で {突[つ]いて} みた が、 動[うご]かない。|J'ai poussé avec un bâton, mais ça ne bouge pas.
+預ける|あずける|confier, déposer|3|3|荷物[にもつ] を ホテル に {預[あず]けた}。|J'ai laissé mes bagages à l'hôtel.
+預かる|あずかる|garder (pour quelqu'un)|3|3|隣[となり] の 犬[いぬ] を 三日間[みっかかん] {預[あず]かる} こと に なった。|Je vais garder trois jours le chien des voisins.
+平ら|たいら|plat|0|3|石[いし] を {平[たい]ら} な 所[ところ] に 置[お]いた。|J'ai posé la pierre à plat.
+深める|ふかめる|approfondir|3|3|旅[たび] を 通[とお]して 友情[ゆうじょう] を {深[ふか]めた}。|Le voyage a renforcé notre amitié.
+すれ違う|すれちがう|se croiser|4|3|廊下[ろうか] で 先生[せんせい] と {すれ違[ちが]った}。|J'ai croisé le professeur dans le couloir.
+建つ|たつ|être construit|1|3|駅前[えきまえ] に 高[たか]い ビル が {建[た]った}。|Une tour s'est élevée devant la gare.
+明かり|あかり|lumière, lampe|0|3|家々[いえいえ] に {明[あ]かり} が ついた。|Les maisons se sont éclairées.
+命じる|めいじる|ordonner|0|3|社長[しゃちょう] は 出張[しゅっちょう] を {命[めい]じた}。|Le patron a ordonné un déplacement.
+腐る|くさる|pourrir|2|3|夏[なつ] は 食[た]べ物[もの] が {腐[くさ]り}やすい。|L'été, la nourriture s'abîme vite.
+あいにく||malheureusement|0|3|{あいにく}、 本日[ほんじつ] は 満席[まんせき] です。|Malheureusement, nous sommes complets aujourd'hui.
+両替|りょうがえ|change|0|3|空港[くうこう] で 円[えん] を ユーロ に {両替[りょうがえ]}した。|J'ai changé des yens en euros à l'aéroport.
+かゆい||qui démange|2|3|目[め] が {かゆくて}、 涙[なみだ] が 出[で]る。|Les yeux me démangent et pleurent.
+温める|あたためる|réchauffer|4|3|スープ を {温[あたた]めて} から 出[だ]した。|J'ai réchauffé la soupe avant de servir.
+行儀|ぎょうぎ|manières, tenue|0|3|この 子[こ] は {行儀[ぎょうぎ]} が いい。|Cet enfant se tient bien.
+悲しむ|かなしむ|être triste|3|3|彼[かれ] の 死[し] を みんな が {悲[かな]しん} {だ}。|Tous ont pleuré sa mort.
+持ち上げる|もちあげる|soulever|0|3|一人[ひとり] で 机[つくえ] を {持[も]ち上[あ]げた}。|J'ai soulevé le bureau tout seul.
+流行る|はやる|être à la mode|2|3|今年[ことし] は 緑[みどり] の 服[ふく] が {流行[はや]って} いる。|Le vert est à la mode cette année.
+囲む|かこむ|entourer|0|3|正[ただ]しい 答[こた]え を 丸[まる] で {囲[かこ]んで} ください。|Entourez la bonne réponse.
+大人しい|おとなしい|sage, calme|4|3|この 犬[いぬ] は {大人[おとな]しくて} 飼[か]いやすい。|Ce chien est calme et facile à vivre.
+要点|ようてん|points essentiels|3|3|{要点[ようてん]} だけ 話[はな]して ください。|Allez à l'essentiel.
+汚す|よごす|salir|0|3|買[か]った ばかり の 服[ふく] を {汚[よご]して} しまった。|J'ai sali un vêtement tout neuf.
+詰める|つめる|remplir, serrer|2|3|かばん に 服[ふく] を {詰[つ]めた}。|J'ai fourré des vêtements dans mon sac.
+にっこり||avec un sourire|3|3|彼女[かのじょ] は {にっこり} 笑[わら]って 答[こた]えた。|Elle a répondu avec un grand sourire.
+利口|りこう|malin, intelligent|0|3|{利口[りこう]} な 子[こ] だ から、 すぐ に 分[わ]かる だろう。|C'est un enfant malin, il comprendra vite.
+お辞儀|おじぎ|salut, révérence||3|{お辞儀[じぎ]} を して 部屋[へや] を 出[で]た。|J'ai salué et quitté la pièce.
+そのうえ||en outre||3|道[みち] に 迷[まよ]い、 {その} {うえ} 雨[あめ] まで 降[ふ]って きた。|Je me suis perdu, et en plus il s'est mis à pleuvoir.
+優れる|すぐれる|exceller|3|3|彼[かれ] は 体力[たいりょく] に {優[すぐ]れて} いる。|Il a une excellente condition physique.
+四角|しかく|carré|3|3|{四角[しかく]}い 箱[はこ] に 入[い]れて 送[おく]った。|Je l'ai envoyé dans une boîte carrée.
+凍る|こおる|geler|0|3|寒[さむ]さ で 水道[すいどう] が {凍[こお]った}。|Le froid a gelé les canalisations.
+煮る|にる|cuire à l'eau, mijoter|0|3|弱[よわ]い 火[ひ] で 三十分[さんじゅっぷん] {煮[に]る}。|On laisse mijoter trente minutes à feu doux.
+炒める|いためる|faire sauter|3|3|野菜[やさい] を 油[あぶら] で {炒[いた]める}。|On fait sauter les légumes à l'huile.
+茹でる|ゆでる|cuire à l'eau bouillante|2|3|卵[たまご] を 十分[じゅっぷん] {茹[ゆ]でた}。|J'ai fait cuire les œufs dix minutes.
+揚げる|あげる|frire|0|3|魚[さかな] を 油[あぶら] で {揚[あ]げて} 食[た]べた。|On a mangé du poisson frit.
+蒸す|むす|cuire à la vapeur||3|芋[いも] は {蒸[む]した} ほう が 甘[あま]い。|Les pommes de terre sont plus douces à la vapeur.
+教わる|おそわる|apprendre (de quelqu'un)|0|3|料理[りょうり] は 祖母[そぼ] に {教[おそ]わった}。|C'est ma grand-mère qui m'a appris à cuisiner.
+訳す|やくす|traduire|2|3|この 文[ぶん] を 日本[にほん] 語[ご] に {訳[やく]して} ください。|Traduisez cette phrase en japonais.
+蒸し暑い|むしあつい|chaud et humide|4|3|日本[にほん] の 夏[なつ] は {蒸[む]し暑[あつ]い}。|L'été japonais est chaud et humide.
+延びる|のびる|être prolongé, reporté|2|3|会議[かいぎ] が 一時間[いちじかん] も {延[の]びた}。|La réunion s'est prolongée d'une heure.
+延ばす|のばす|repousser, prolonger|2|3|締[し]め切[き]り を 一日[いちにち] {延[の]ばして} もらった。|On m'a accordé un jour de plus.
+通り過ぎる|とおりすぎる|passer devant|5|3|気付[きづ]かず に 店[みせ] を {通[とお]り過[す]ぎた}。|J'ai dépassé le magasin sans le voir.
+微笑む|ほほえむ|sourire|3|3|赤[あか]ちゃん が 私[わたし] に {微笑[ほほえ]ん} {だ}。|Le bébé m'a souri.
+いらいら||agacé|0|3|電車[でんしゃ] が 来[こ]なくて {いらいら}した。|Le train ne venait pas, ça m'a agacé.
+まぶしい||éblouissant|3|3|朝[あさ] の 光[ひかり] が {まぶしい}。|La lumière du matin est éblouissante.
+滅多に|めったに|rarement||3|父[ちち] は {滅多[めった]} {に} 怒[おこ]らない。|Mon père se fâche rarement.
+年寄り|としより|personne âgée|3|3|{年寄[としよ]り} を 大切[たいせつ] に しよう。|Prenons soin des personnes âgées.
+明ける|あける|se lever (jour), finir|0|3|夜[よ] が {明[あ]ける} まで 話[はな]し 続[つづ]けた。|On a parlé jusqu'au lever du jour.
+目上|めうえ|supérieur, aîné|0|3|{目上[めうえ]} の 人[ひと] に は 敬語[けいご] を 使[つか]う。|On parle poliment à ses supérieurs.
+降ろす|おろす|descendre, faire descendre|2|3|棚[たな] から 箱[はこ] を {降[お]ろした}。|J'ai descendu la boîte de l'étagère.
+乾かす|かわかす|faire sécher|3|3|髪[かみ] を {乾[かわ]かして} から 寝[ね] なさい。|Sèche-toi les cheveux avant de dormir.
+こぼす||renverser (liquide)|2|3|コーヒー を 服[ふく] に {こぼした}。|J'ai renversé du café sur mes vêtements.
+こぼれる||se répandre, couler|3|3|涙[なみだ] が {こぼれ} そう に なった。|J'ai failli pleurer.
+剥く|むく|éplucher|0|3|みかん の 皮[かわ] を {剥[む]いた}。|J'ai épluché une mandarine.
+ですから||c'est pourquoi||3|危険[きけん] です。 {です} {から}、 近[ちか]づかないで ください。|C'est dangereux. N'approchez donc pas.
+片付く|かたづく|être rangé|3|3|部屋[へや] が やっと {片付[かたづ]いた}。|La pièce est enfin rangée.
+満ちる|みちる|être plein de|2|3|彼[かれ] の 顔[かお] は 自信[じしん] に {満[み]ちて} いた。|Son visage était plein d'assurance.
+思い付く|おもいつく|avoir l'idée de|4|3|いい 方法[ほうほう] を {思[おも]い付[つ]いた}。|J'ai trouvé un bon moyen.
+畳む|たたむ|plier|0|3|洗濯[せんたく]物[もの] を {畳[たた]んで} しまった。|J'ai plié et rangé le linge.
+摘む|つむ|cueillir|0|3|野原[のはら] で 花[はな] を {摘[つ]ん} {だ}。|J'ai cueilli des fleurs dans le pré.
+適する|てきする|convenir à|3|3|この 土[つち] は 野菜[やさい] 作[つく]り に {適[てき]して} いる。|Cette terre convient aux légumes.
+冷ます|さます|refroidir|2|3|熱[あつ]い から、 {冷[さ]まして} から 食[た]べて。|C'est chaud, laisse refroidir avant de manger.
+怠ける|なまける|paresser|3|3|{怠[なま]けて} いる と、 すぐ に 下手[へた] に なる。|Quand on se relâche, on régresse vite.
+泊める|とめる|héberger|0|3|友人[ゆうじん] を 一晩[ひとばん] {泊[と]めた}。|J'ai hébergé un ami pour la nuit.
+追い付く|おいつく|rattraper|3|3|走[はし]って 友達[ともだち] に {追[お]い付[つ]いた}。|J'ai couru et rattrapé mon ami.
+人込み|ひとごみ|foule|0|3|{人込[ひとご]み} の 中[なか] で 財布[さいふ] を 盗[ぬす]まれた。|On m'a volé mon portefeuille dans la foule.
+煮える|にえる|être cuit (à l'eau)|0|3|豆[まめ] が 柔[やわ]らかく {煮[に]えた}。|Les haricots sont cuits et tendres.
+湿る|しめる|être humide|0|3|雨[あめ] で 空気[くうき] が {湿[しめ]って} いる。|L'air est humide à cause de la pluie.
+いつまでも||pour toujours||3|{いつ} {まで} {も} お元気[げんき] で いて ください。|Portez-vous bien longtemps encore.
+うがい||gargarisme|0|3|帰[かえ]ったら 手洗[てあら]い と {うがい} を しよう。|En rentrant, lavons-nous les mains et gargarisons-nous.
+そのうち||un de ces jours||3|{その} {うち} 慣[な]れる よ。|Tu t'y habitueras avec le temps.
+とんでもない||pas du tout, absurde||3|お金[かね] なんて、 {とんでも} {ない}。|De l'argent ? Il n'en est pas question.
+もしかすると||peut-être bien||3|{もし} {か} {する} {と}、 彼[かれ] は 知[し]って いた の か も しれない。|Il le savait peut-être.
+わがまま||capricieux, égoïste|3|3|{わがまま} ばかり 言[い]わないで。|Arrête tes caprices.
+主に|おもに|principalement|1|3|客[きゃく] は {主[おも]に} 学生[がくせい] だ。|Les clients sont surtout des étudiants.
+大部分|だいぶぶん|la plus grande partie||3|仕事[しごと] の {大[だい]部分[ぶぶん]} は 終[お]わった。|La plus grande partie du travail est faite.
+奨学金|しょうがくきん|bourse d'études||3|{奨学金[しょうがくきん]} を もらって 大学[だいがく] に 通[かよ]った。|J'ai fait l'université avec une bourse.
+積極的|せっきょくてき|actif, volontaire||3|授業[じゅぎょう] で は {積極[せっきょく]的[てき]} に 発言[はつげん] しよう。|Prenons activement la parole en classe.
+親友|しんゆう|meilleur ami|0|3|彼[かれ] は 高校[こうこう] 時代[じだい] から の {親友[しんゆう]} だ。|C'est mon meilleur ami depuis le lycée.
