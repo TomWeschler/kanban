@@ -96,7 +96,7 @@ Demande : le cours le plus complet possible, une seule séance par jour (deux le
 - [x] Cours N5 réécrit : 50 leçons, 10 bilans, dans `japonais/n5.txt` (chargé à la demande) et `japonais/mots.txt`
 - [x] Moteur : mémoire par point (`jp_memoire`, FSRS-6), séance unique, consolidation, onglet « Révisions », plan recalculé (v2.39)
 - [x] Cours N4 : 50 leçons, 10 bilans (v2.40)
-- [ ] Cours N3 : 55 leçons, 11 bilans
+- [x] Cours N3 : 55 leçons, 11 bilans (v2.41)
 - [ ] Anki piloté : cartes des leçons et des erreurs, rôles des paquets, retard absorbé
 - [ ] Assistant : un « atelier » sur les points déjà vus, jamais une leçon neuve (serveur 18, un seul collage à la fin)
 - [ ] Épreuves, écrans, guide, passe complète, publication
@@ -474,3 +474,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - 50 leçons et 10 bilans, au même format que le N5, dans `japonais/n4.txt` : phrase dans la phrase, volonté et projet, donner et recevoir, conditions, cause et but, états et essais, déroulement, impressions, passif et causatif, politesse, nuances. Elles s'enchaînent après le dernier bilan N5.
 - Le programme s'ouvre toujours au niveau en cours ; l'autre niveau est à un clic.
 - Lectures relues mot par mot. Un mot coupé par du gras garde sa bonne lecture (N5 corrigé aussi).
+
+**v2.41.0 : le cours N3** (30/12/2026), serveur inchangé (version 17).
+- 55 leçons et 11 bilans dans `japonais/n3.txt` : temps, sources et sujets, causes, obligations et certitudes, degrés, contrastes, évolutions, intentions, dire et nuancer, expressions de l'écrit, comparer et conclure. Le cours est complet : 155 leçons, 32 bilans, environ 1 850 mots expliqués.
+- En exercice, le bouton des lectures ne couvre plus le compte des questions sur téléphone.

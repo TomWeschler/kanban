@@ -398,7 +398,7 @@ e {急[いそ]げば}、 間[ま]に合[あ]います。|En nous dépêchant, no
 e {安[やす]ければ}、 二[ふた]つ 買[か]います。|Si c'est bon marché, j'en achète deux.
 e 毎日[まいにち] {練習[れんしゅう]すれば}、 上手[じょうず] に なります よ。|Si tu t'entraînes tous les jours, tu progresseras.
 e 切符[きっぷ] は どこ で {買[か]えば} いい です か。|Où dois-je acheter le ticket ?
-e もっと 早[はや]く {寝[ね]れば} よかったです。|J'aurais dû me coucher plus tôt.
+e もっと 早[はや]く{寝[ね]れば}よかった です。|J'aurais dû me coucher plus tôt.
 e 都合[つごう] が {よければ}、 土曜日[どようび] に 会[あ]いません か。|Si ça vous convient, on se voit samedi ?
 d A|パソコン が 動[うご]かない んです が、 どう すれば いい です か。|Mon ordinateur ne marche plus, que dois-je faire ?
 d B|この ボタン を 長[なが]く 押[お]せば、 動[うご]きます よ。|En appuyant longtemps sur ce bouton, il redémarrera.

@@ -1,9 +1,9 @@
-私|わたし|je, moi||5|
-学生|がくせい|étudiant|0|5|
+私|わたし|je, moi||5|私たち 私向き
+学生|がくせい|étudiant|0|5|学生向け
 先生|せんせい|professeur|3|5|
 会社員|かいしゃいん|employé d'entreprise||5|
 フランス人|フランスじん|Français||5|
-日本人|にほんじん|Japonais||5|
+日本人|にほんじん|Japonais||5|は日本人
 医者|いしゃ|médecin|0|5|
 名前|なまえ|nom, prénom|0|5|
 さん||M., Mme (après un nom)||5|か山田さん 中村さん 山田さん 田中さん 鈴木さん 高橋さん
@@ -22,7 +22,7 @@
 本|ほん|livre|1|5|
 車|くるま|voiture|0|5|
 会社|かいしゃ|entreprise|0|5|
-電話|でんわ|téléphone|0|5|電話したら 電話したらすぐ 電話して 電話します 電話する
+電話|でんわ|téléphone|0|5|電話した 電話したら 電話したらすぐ 電話したらどうり 電話して 電話します 電話する
 傘|かさ|parapluie|1|5|
 大学|だいがく|université|0|5|
 英語|えいご|anglais (langue)|0|5|
@@ -40,12 +40,12 @@
 椅子|いす|chaise|0|5|
 新聞|しんぶん|journal|0|5|
 それ||cela (près de toi)|0|5|
-あれ||cela là-bas|0|5|
+あれ||cela là-bas|0|5|あれば
 どれ||lequel|1|5|
-その||ce… (près de toi)|0|5|
+その||ce… (près de toi)|0|5|はその
 あの||ce… là-bas|0|5|
 どの||quel… (parmi plusieurs)|1|5|
-だれ||qui|1|5|
+だれ||qui|1|5|とだれ
 銀行|ぎんこう|banque|0|5|
 駅|えき|gare|1|5|
 トイレ||toilettes|1|5|
@@ -67,7 +67,7 @@
 はじめまして||enchanté||5|
 よろしくお願いします|よろしくおねがいします|je compte sur vous||5|
 自己紹介|じこしょうかい|présentation de soi||5|
-水|みず|eau|0|5|
+水|みず|eau|0|5|水っぽくて
 お茶|おちゃ|thé||5|
 犬|いぬ|chien|2|5|
 猫|ねこ|chat|1|5|
@@ -89,7 +89,7 @@
 午前|ごぜん|le matin (avant midi)|1|5|
 午後|ごご|l'après-midi|1|5|
 会議|かいぎ|réunion|1|5|
-時間|じかん|temps, heure (durée)|0|5|
+時間|じかん|temps, heure (durée)|0|5|八時間
 図書館|としょかん|bibliothèque||5|
 時|じ|heure (à l'horloge)|1|5|三時 五時 六時
 分|ふん|minute||5|
@@ -113,19 +113,19 @@
 ありがとうございます||merci beaucoup||5|
 食べます|たべます|manger||5|
 飲みます|のみます|boire||5|飲まない 飲まなければ 飲み 飲みながら 飲みました 飲みません 飲む 飲ん 飲んで
-起きます|おきます|se lever||5|起き 起きた 起きたら 起きて 起きなければ 起きられませんでした 起きられる 起きる
-寝ます|ねます|se coucher, dormir||5|寝 寝た 寝たいです 寝たり 寝て 寝ないで 寝ませんでした 寝よう 寝られませんでした 寝られる 寝る 寝れば
+起きます|おきます|se lever||5|起き 起きた 起きたら 起きて 起きなければ 起きました 起きられませんでした 起きられる 起きる 起きれば
+寝ます|ねます|se coucher, dormir||5|寝 寝ず 寝た 寝たいです 寝たり 寝て 寝ないで 寝ませんでした 寝よう 寝られませんでした 寝られる 寝る
 働きます|はたらきます|travailler||5|
-勉強します|べんきょうします|étudier||5|勉強 勉強し 勉強した 勉強したくない 勉強して 勉強しません 勉強する
-休みます|やすみます|se reposer||5|休ませて 休もう 休ん
+勉強します|べんきょうします|étudier||5|勉強 勉強し 勉強した 勉強したくない 勉強して 勉強しません 勉強する 勉強すれば
+休みます|やすみます|se reposer||5|休ませて 休む 休もう 休ん 休んで
 毎日|まいにち|chaque jour|1|5|
 一週間|いっしゅうかん|une semaine||5|
 今年|ことし|cette année|0|5|
 読みます|よみます|lire||5|
-買います|かいます|acheter||5|買い 買いたい 買いたいです 買いました 買いません 買いませんでした 買う 買えば 買った 買って
+買います|かいます|acheter||5|は買った 買い 買いたい 買いたいです 買いました 買いません 買いませんでした 買う 買えば 買った 買って
 書きます|かきます|écrire||5|
-聞きます|ききます|écouter, demander||5|聞いた 聞いて 聞きながら 聞きました 聞く 聞けば
-見ます|みます|regarder, voir||5|見 見た 見たい 見たら 見たり 見て 見なく 見にくい 見ました 見ません 見よう 見られます 見る
+聞きます|ききます|écouter, demander||5|聞いた 聞いて 聞かせて 聞きながら 聞きました 聞く 聞けば
+見ます|みます|regarder, voir||5|見 見た 見たい 見たら 見たり 見て 見ない 見なく 見にくい 見ました 見ません 見よう 見られます 見る
 手紙|てがみ|lettre|0|5|
 音楽|おんがく|musique|1|5|
 映画|えいが|film|0|5|
@@ -148,7 +148,7 @@
 来年|らいねん|l'année prochaine|0|5|
 ごろ||vers (une heure)|1|5|
 始まります|はじまります|commencer||5|始まる
-終わります|おわります|finir||5|終わったら 終わらなかった 終わらなくて
+終わります|おわります|finir||5|終わった 終わったら 終わって 終わらせて 終わらなかった 終わらなくて
 部屋|へや|chambre, pièce|2|5|
 レストラン||restaurant|1|5|
 公園|こうえん|parc|0|5|
@@ -177,9 +177,9 @@
 去年|きょねん|l'année dernière|1|5|
 天気|てんき|le temps qu'il fait|1|5|
 雨|あめ|pluie|1|5|
-会います|あいます|rencontrer, voir (quelqu'un)||5|会いました 会いましょう 会いません 会う
+会います|あいます|rencontrer, voir (quelqu'un)||5|会いました 会いましょう 会いません 会う 会って
 作ります|つくります|fabriquer, préparer||5|
-撮ります|とります|prendre (une photo)||5|撮って 撮らないで 撮りました 撮りませんでした
+撮ります|とります|prendre (une photo)||5|撮ったり 撮って 撮らせて 撮らないで 撮りました 撮りませんでした
 お金|おかね|argent||5|
 兄弟|きょうだい|frères et sœurs|1|5|
 子ども|こども|enfant|0|5|
@@ -202,7 +202,7 @@
 送ります|おくります|envoyer||5|
 出します|だします|sortir, rendre, remettre||5|出して 出しました
 メール||e-mail|1|5|
-決めます|きめます|décider||5|
+決めます|きめます|décider||5|決めて 決められない 決められません
 いい||bon, bien|1|5|いいます
 暑い|あつい|chaud (temps)|2|5|暑かった 暑かったです 暑く 暑くて
 寒い|さむい|froid (temps)|2|5|寒かったです 寒がって 寒く
@@ -210,41 +210,41 @@
 大変|たいへん|pénible, dur|0|5|
 気をつけて|きをつけて|fais attention||5|
 危ない|あぶない|dangereux|0|5|
-おいしい||bon (goût)|0|5|おいし おいしかったです おいしく
+おいしい||bon (goût)|0|5|おいし おいしかった おいしかったです おいしく
 あ||ah|1|5|
 新しい|あたらしい|nouveau, neuf|4|5|
 先月|せんげつ|le mois dernier|1|5|
 小さい|ちいさい|petit|3|5|小さ 小さくて
-高い|たかい|cher, haut|2|5|高 高かったです 高かったら 高く 高くて
-安い|やすい|bon marché|2|5|安いらしい 安くて 安ければ
-大きい|おおきい|grand|3|5|大きく
+高い|たかい|cher, haut|2|5|高 高かった 高かったです 高かったら 高く 高くて
+安い|やすい|bon marché|2|5|安いらしい 安かった 安かったです 安く 安くて 安ければ
+大きい|おおきい|grand|3|5|大きかったです 大きく
 古い|ふるい|vieux (objet)|2|5|古くて
-忙しい|いそがしい|occupé|4|5|忙し 忙しく 忙しくて
-面白い|おもしろい|intéressant, drôle|4|5|面白かったです 面白く
-難しい|むずかしい|difficile|0|5|難しかったでしょう 難しかったです 難しく 難しくて
+忙しい|いそがしい|occupé|4|5|忙し 忙しく 忙しくて 忙しさ
+面白い|おもしろい|intéressant, drôle|4|5|面白 面白かった 面白かったです 面白く
+難しい|むずかしい|difficile|0|5|難しかった 難しかったでしょう 難しかったです 難しく 難しくて 難しければ
 が||mais (entre deux phrases)|0|5|
 静か|しずか|calme|1|5|
 有名|ゆうめい|célèbre|0|5|
 元気|げんき|en forme, plein d'énergie|1|5|お元気
-便利|べんり|pratique|1|5|
+便利|べんり|pratique|1|5|便利さ
 簡単|かんたん|simple, facile|0|5|
 暇|ひま|libre, inoccupé|0|5|
 親切|しんせつ|gentil, serviable|1|5|
 にぎやか||animé|2|5|
 とても||très|0|5|
 どう||comment|1|5|
-近い|ちかい|proche|2|5|
+近い|ちかい|proche|2|5|近ければ
 でも||mais (en début de phrase)||5|
 から||parce que (après la cause)|1|5|
-楽しい|たのしい|amusant, agréable|3|5|楽し 楽しかったです
+楽しい|たのしい|amusant, agréable|3|5|楽し 楽しかったです 楽しく
 広い|ひろい|vaste|2|5|広くて
 狭い|せまい|étroit|2|5|
-明るい|あかるい|clair, lumineux|0|5|明るかったです
-暗い|くらい|sombre|0|5|
+明るい|あかるい|clair, lumineux|0|5|明るかったです 明るく 明るくて
+暗い|くらい|sombre|0|5|暗く
 若い|わかい|jeune|2|5|若くて
-優しい|やさしい|gentil, doux|0|5|優し
+優しい|やさしい|gentil, doux|0|5|優し 優しかった
 どんな||quel genre de|1|5|
-旅行|りょこう|voyage|0|5|旅行したいです 旅行して 旅行する
+旅行|りょこう|voyage|0|5|旅行した 旅行したいです 旅行して 旅行する
 料理|りょうり|cuisine, plat|1|5|料理します 料理する
 試験|しけん|examen|2|5|
 ホテル||hôtel|1|5|
@@ -252,17 +252,17 @@
 遠い|とおい|loin|0|5|遠かったです
 問題|もんだい|question, problème|0|5|
 夏|なつ|été|2|5|
-多い|おおい|nombreux|1|5|多かったです 多く
+多い|おおい|nombreux|1|5|多 多かったです
 あまり||pas tellement (avec négation)|0|5|
 いつも||toujours||5|
 よく||souvent, bien|1|5|
 時々|ときどき|parfois|2|5|
 全然|ぜんぜん|pas du tout (avec négation)|0|5|
 お酒|おさけ|alcool||5|
-運動します|うんどうします|faire du sport||5|運動した
-走ります|はしります|courir||5|走って
+運動します|うんどうします|faire du sport||5|運動 運動した 運動して
+走ります|はしります|courir||5|走って 走り
 だいたい||à peu près, en général|0|5|
-分かります|わかります|comprendre||5|分かった 分からない 分からなければ 分かりました 分かりません 分かりやすい
+分かります|わかります|comprendre||5|が分かった 分かった 分かって 分からない 分からなく 分からなければ 分かりました 分かりません 分かりませんでした 分かりやすい 分かる
 お寺|おてら|temple||5|
 ところ||endroit, point|3|5|
 こと||chose, fait|2|5|
@@ -271,7 +271,7 @@
 上手|じょうず|doué|3|5|
 下手|へた|pas doué|2|5|
 欲しい|ほしい|vouloir (un objet)|2|5|欲しがって
-できます||savoir faire, pouvoir||5|できました できません できる できるらしい
+できます||savoir faire, pouvoir||5|できた できない できなかった できました できません できる できるらしい
 母|はは|ma mère|1|5|
 少し|すこし|un peu|2|5|
 寿司|すし|sushi|1|5|お寿司
@@ -281,13 +281,13 @@
 まだまだ||loin d'être au point|1|5|
 どうして||pourquoi||5|
 どのくらい||combien de temps, à peu près combien||5|
-かかります||prendre (du temps), coûter||5|かかりました
+かかります||prendre (du temps), coûter||5|かかりたい かかりました
 人気|にんき|popularité|0|5|
 仕事|しごと|travail|0|5|
 週末|しゅうまつ|week-end|0|5|
 いろいろ||varié, toutes sortes|0|5|
 一時間|いちじかん|une heure (durée)||5|
-何か|なにか|quelque chose||5|
+何か|なにか|quelque chose||5|何かして
 だれか||quelqu'un||5|
 どこか||quelque part||5|
 だれも||personne (avec négation)||5|
@@ -298,7 +298,7 @@
 飲み物|のみもの|boisson|2|5|
 今晩|こんばん|ce soir|1|5|
 持ちます|もちます|tenir, porter, avoir||5|お持ち 持ちましょう 持って
-手伝います|てつだいます|aider||5|手伝いました 手伝いましょう 手伝って
+手伝います|てつだいます|aider||5|手伝いました 手伝いましょう 手伝う 手伝って
 食事|しょくじ|repas|0|5|
 窓|まど|fenêtre|1|5|
 開けます|あけます|ouvrir||5|
@@ -310,28 +310,28 @@
 有名人|ゆうめいじん|célébrité||5|
 ゆっくり||lentement, tranquillement|3|5|
 痩せます|やせます|maigrir||5|
-習います|ならいます|apprendre (avec quelqu'un)||5|習い 習いたいです 習いました
+習います|ならいます|apprendre (avec quelqu'un)||5|
 夏休み|なつやすみ|vacances d'été|3|5|
 ほか||autre|0|5|
-少ない|すくない|peu nombreux|3|5|少なくて
+少ない|すくない|peu nombreux|3|5|少なかった 少なくて
 二人|ふたり|deux personnes|3|5|
 りんご||pomme|0|5|
 一つ|ひとつ|un (objet)||5|
 二つ|ふたつ|deux (objets)||5|
 三つ|みっつ|trois (objets)||5|
-枚|まい|(objets plats)||5|三枚
+枚|まい|(objets plats)||5|一枚 三枚
 回|かい|fois|1|5|二回
 歳|さい|ans (âge)||5|三十歳
 ビール||bière|1|5|
 切手|きって|timbre|0|5|
 いらっしゃいませ||bienvenue (dans un magasin)||5|
 買い物|かいもの|courses, achats|0|5|
-遊びます|あそびます|s'amuser, passer du temps||5|遊ばせて 遊ばせます 遊び 遊んで
+遊びます|あそびます|s'amuser, passer du temps||5|遊ばせて 遊ばせます 遊ん 遊んで
 花見|はなみ|admirer les cerisiers|3|5|
 迎えます|むかえます|accueillir, aller chercher||5|迎え
 空港|くうこう|aéroport|0|5|
 泊まります|とまります|passer la nuit||5|
-歩く|あるく|marcher|2|5|歩いたり 歩きながら 歩きました 歩きましょう
+歩く|あるく|marcher|2|5|歩いたり 歩き 歩きながら 歩きました 歩きましょう 歩きます
 お母さん|おかあさん|mère (d'un autre, ou en s'adressant à elle)||5|
 だけ||seulement||5|
 牛乳|ぎゅうにゅう|lait|0|5|
@@ -341,21 +341,21 @@
 靴|くつ|chaussure|2|5|
 引き出し|ひきだし|tiroir|0|5|
 話す|はなす|parler|2|5|話し 話して 話しました
-読む|よむ|lire|1|5|読ませて 読み 読みにくい 読みました 読めば 読んだり 読んで
+読む|よむ|lire|1|5|読まず 読ませて 読み 読みたい 読みにくい 読みました 読むべきで 読めば 読ん 読んだり 読んで
 行く|いく|aller|0|5|は行きたい 行かせて 行かない 行かなかった 行かなければ 行きたい 行きたいです 行きたかったです 行きたがって 行きたく 行きたくない 行きました 行きましょう 行きません 行きませんでした 行けば 行こう 行った 行って
-食べる|たべる|manger|2|5|食べ 食べさせました 食べさせられました 食べた 食べたいです 食べたり 食べて 食べない 食べないで 食べなかった 食べました 食べましょう 食べません 食べませんでした 食べられます 食べられません
-する||faire|0|5|し しすぎ した したいです して しない しないで しながら しなければ しました しましょう しません しよう しろ すれば
-来る|くる|venir|1|5|来た 来て 来ない 来ないでしょう 来なかった 来なくて 来ました 来ましたおいしい 来ません 来ませんでした 来られます 来れば
+食べる|たべる|manger|2|5|食べ 食べさせました 食べさせられました 食べず 食べた 食べたいです 食べたり 食べて 食べない 食べないで 食べなかった 食べながら 食べました 食べましょう 食べません 食べませんでした 食べよう 食べられます 食べられません
+する||faire|0|5|し しすぎ した したいです したら して して猫坂 しない しないで しながら しなければ しました しましょう しません しよう しろ するべきじゃない すれば せず
+来る|くる|venir|1|5|来た 来たら 来て 来ない 来ないでしょう 来なかった 来なくて 来ました 来ましたおいしい 来ません 来ませんでした 来られないなら 来られます 来れば
 趣味|しゅみ|loisir, passion|1|5|
 漢字|かんじ|kanji|0|5|
 ピアノ||piano|0|5|
 弾く|ひく|jouer (piano, guitare)|0|5|
 運転する|うんてんする|conduire||5|運転しないで
 山|やま|montagne|2|5|
-登る|のぼる|monter, gravir|0|5|登った
-泳ぐ|およぐ|nager|2|5|泳ぎたかったです
-使う|つかう|utiliser|0|5|使いました 使います 使いやすい 使わない 使わないで
-作る|つくる|fabriquer, préparer|2|5|作った 作って 作りました
+登る|のぼる|monter, gravir|0|5|登った 登って 登り 登りたい 登りたく
+泳ぐ|およぐ|nager|2|5|泳い 泳ぎたかったです
+使う|つかう|utiliser|0|5|使いました 使います 使いやすい 使ったら 使って 使わず 使わない 使わないで
+作る|つくる|fabriquer, préparer|2|5|作った 作って 作られて 作り 作りました 作れば
 早い|はやい|rapide, tôt|2|5|
 読み方|よみかた|lecture, façon de lire||5|
 使い方|つかいかた|mode d'emploi||5|
@@ -364,16 +364,16 @@
 すぐ||tout de suite|1|5|
 もっと||plus, davantage|1|5|にもっと
 ケーキ||gâteau|1|5|
-言う|いう|dire||5|言いました 言います 言った 言って 言われました
+言う|いう|dire||5|言い 言いました 言います 言えば 言った 言って 言わないで 言われた 言われて 言われました
 毎週|まいしゅう|chaque semaine|0|5|
-待つ|まつ|attendre|1|5|待って
-書く|かく|écrire|1|5|書いて 書かせます 書き 書きやすい
-急ぐ|いそぐ|se dépêcher|2|5|急いで 急ぎます
-呼ぶ|よぶ|appeler|0|5|
-座る|すわる|s'asseoir|0|5|座って
+待つ|まつ|attendre|1|5|お待ち 待って
+書く|かく|écrire|1|5|書いて 書かず 書かせます 書かれました 書き 書きました 書きやすい 書こう
+急ぐ|いそぐ|se dépêcher|2|5|急い 急いで 急ぎます
+呼ぶ|よぶ|appeler|0|5|呼ばれて 呼んで
+座る|すわる|s'asseoir|0|5|座った 座って
 立つ|たつ|se lever, se tenir debout|1|5|
 もう一度|もういちど|encore une fois||5|
-貸す|かす|prêter|0|5|貸して
+貸す|かす|prêter|0|5|お貸し 貸して
 どうぞ||je vous en prie, tenez|1|5|
 見せる|みせる|montrer|2|5|見せて
 消す|けす|éteindre, effacer|0|5|消さないで 消した 消して
@@ -382,18 +382,18 @@
 左|ひだり|gauche|0|5|
 曲がる|まがる|tourner|0|5|曲がって
 入る|はいる|entrer|1|5|に入る 入った 入って 入らない 入らないで 入りました
-開ける|あける|ouvrir|0|5|開けて 開けました 開けましょう
+開ける|あける|ouvrir|0|5|開けた 開けて 開けました 開けましょう 開けよう
 パスポート||passeport|3|5|
 次|つぎ|suivant, prochain|2|5|
 角|かど|coin de rue||5|
-知る|しる|apprendre, savoir|0|5|知って 知らない 知りません 知りませんでした
+知る|しる|apprendre, savoir|0|5|お知らせ 知って 知らない 知らなかった 知りたく 知りません 知りませんでした
 結婚する|けっこんする|se marier||5|結婚した 結婚して 結婚するらしいです
-働く|はたらく|travailler|0|5|働いて 働きながら 働きません
+働く|はたらく|travailler|0|5|働いて 働き 働きながら 働きません
 住む|すむ|habiter|1|5|住みたいです 住んで
-着る|きる|porter, mettre (haut du corps)|0|5|着て
+着る|きる|porter, mettre (haut du corps)|0|5|着た 着て 着ない
 外|そと|dehors|1|5|
 雪|ゆき|neige|2|5|
-降る|ふる|tomber (pluie, neige)|1|5|降って 降られました 降り
+降る|ふる|tomber (pluie, neige)|1|5|降った 降って 降らない 降られました 降り
 ご飯|ごはん|repas, riz cuit|1|5|
 パリ||Paris|1|5|
 もしもし||allô|1|5|
@@ -402,7 +402,7 @@
 たばこ||cigarette|0|5|
 触る|さわる|toucher|0|5|触って
 止める|とめる|arrêter, garer|0|5|止めて
-借りる|かりる|emprunter|0|5|借りて
+借りる|かりる|emprunter|0|5|借りて 借りられます
 教室|きょうしつ|salle de classe|0|5|
 美術館|びじゅつかん|musée (d'art)||5|
 顔|かお|visage|0|5|
@@ -418,13 +418,13 @@
 浴びる|あびる|prendre (une douche)|0|5|浴びて 浴びます
 絵|え|tableau, dessin|1|5|
 上野|うえの|Ueno (quartier de Tokyo)|0|5|
-出る|でる|sortir|1|5|出た 出て 出ました 出ます 出られます
+出る|でる|sortir|1|5|出た 出て 出なかった 出ました 出ます 出よう 出られない 出られます
 全部|ぜんぶ|tout|1|5|全部して
 言われる|いわれる|se faire dire||5|
 心配する|しんぱいする|s'inquiéter||5|心配 心配させたくない 心配しないで
-忘れる|わすれる|oublier|0|5|忘れて 忘れました
-入れる|いれる|mettre dedans|0|5|入れて 入れないで
-押す|おす|pousser, appuyer|0|5|押さないで 押せば
+忘れる|わすれる|oublier|0|5|忘れた 忘れっぽくて 忘れて 忘れました
+入れる|いれる|mettre dedans|0|5|入れた 入れて 入れないで 入れません
+押す|おす|pousser, appuyer|0|5|押さないで 押し 押せば
 遅れる|おくれる|être en retard|0|5|遅れた 遅れて 遅れない 遅れないで
 無理をする|むりをする|forcer, trop en faire||5|
 ボタン||bouton|0|5|
@@ -433,7 +433,7 @@
 ううん||non (familier)|0|5|
 うん||oui (familier)|1|5|
 薬|くすり|médicament|0|5|は薬
-払う|はらう|payer|2|5|払わせて 払わなくて
+払う|はらう|payer|2|5|払います 払ったり 払わせて 払わなかったり 払わなくて
 早く|はやく|tôt, vite|2|5|は早く
 返す|かえす|rendre|1|5|返さなければ
 残業する|ざんぎょうする|faire des heures supplémentaires||5|
@@ -444,26 +444,26 @@
 富士山|ふじさん|le mont Fuji||5|
 温泉|おんせん|source chaude|0|5|
 相撲|すもう|sumo|0|5|
-掃除する|そうじする|faire le ménage||5|掃除したり 掃除して 掃除します
-洗濯する|せんたくする|faire la lessive||5|洗濯したり
+掃除する|そうじする|faire le ménage||5|掃除した 掃除したり 掃除して 掃除します
+洗濯する|せんたくする|faire la lessive||5|
 一度|いちど|une fois||5|
 一度も|いちども|pas une seule fois (avec négation)||5|
 とき||quand, moment|2|5|
 子どものとき|こどものとき|enfant, quand j'étais petit||5|
-病気|びょうき|maladie|0|5|
+病気|びょうき|maladie|0|5|病気がち
 三年前|さんねんまえ|il y a trois ans||5|
 道|みち|chemin, route|0|5|
 渡る|わたる|traverser|0|5|
 電話をかける|でんわをかける|téléphoner||5|
 コンサート||concert|1|5|
-かける||(電話を) passer un appel, accrocher|0|5|かけて かけない かけなければ かけます
+かける||(電話を) passer un appel, accrocher|0|5|かけ かけて かけない かけなければ かけます
 頭|あたま|tête|2|5|
-痛い|いたい|douloureux|2|5|痛かった 痛くて
+痛い|いたい|douloureux|2|5|痛かった 痛く 痛くて
 熱|ねつ|fièvre|2|5|
 風邪をひく|かぜをひく|attraper froid||5|
 具合が悪い|ぐあいがわるい|se sentir mal||5|
 実は|じつは|en fait||5|
-もらう||recevoir|0|5|もらいました もらった
+もらう||recevoir|0|5|もらいました もらおう もらった もらって
 ので||comme, puisque||5|
 一番|いちばん|le plus, numéro un|0|5|
 冬|ふゆ|hiver|2|5|
@@ -475,15 +475,15 @@
 ほう||côté (dans une comparaison)|0|5|
 動物|どうぶつ|animal|0|5|
 東京タワー|とうきょうタワー|la tour de Tokyo||5|
-疲れる|つかれる|se fatiguer|3|5|疲れた 疲れて 疲れました
-眠い|ねむい|qui a sommeil|0|5|眠
+疲れる|つかれる|se fatiguer|3|5|疲れ 疲れた 疲れて 疲れました
+眠い|ねむい|qui a sommeil|0|5|眠 眠く
 お腹がすく|おなかがすく|avoir faim||5|
 だから||c'est pourquoi||5|
 けど||mais (parlé)|1|5|
 うるさい||bruyant|3|5|
-間に合う|まにあう|être à temps|3|5|間に合います 間に合いませんでした
+間に合う|まにあう|être à temps|3|5|間に合います 間に合いませんでした 間に合わないでしょう
 タクシー||taxi|1|5|
-思う|おもう|penser|2|5|思いました 思います 思って 思ってる
+思う|おもう|penser|2|5|思い 思いながら 思いました 思います 思った 思ったら 思って 思ってる
 きっと||sûrement|1|5|
 たぶん||peut-être, probablement|1|5|
 意見|いけん|avis, opinion|1|5|
@@ -492,15 +492,15 @@
 役に立つ|やくにたつ|être utile||5|
 長い|ながい|long|2|5|長く
 彼|かれ|il, lui, petit ami|1|5|
-なる||devenir|1|5|なった なって ならない ならなかった なりたい なりたいです なりました なります なりません
+なる||devenir|1|5|なった なっちゃう なって ならない ならなかった なり なりがち なりたい なりたいです なりたければ なりました なります なりません なれば
 暖かい|あたたかい|doux, tiède|4|5|暖かく
 涼しい|すずしい|frais|3|5|
 医者になる|いしゃになる|devenir médecin||5|
-続ける|つづける|continuer|0|5|
-卒業する|そつぎょうする|obtenir son diplôme||5|卒業して 卒業します
-留学する|りゅうがくする|étudier à l'étranger||5|留学させたいです 留学します
+続ける|つづける|continuer|0|5|続けて
+卒業する|そつぎょうする|obtenir son diplôme||5|卒業 卒業して 卒業します
+留学する|りゅうがくする|étudier à l'étranger||5|留学させたいです 留学したい 留学します
 つもり||intention|0|5|
-風邪|かぜ|rhume|0|5|
+風邪|かぜ|rhume|0|5|風邪っぽい
 ひく||attraper (un rhume), tirer|0|5|ひいた
 お腹|おなか|ventre|0|5|
 すく||se vider (avoir faim)|0|5|すいた すいて すきました
@@ -511,7 +511,7 @@
 晴れ|はれ|beau temps|2|5|
 曇り|くもり|temps couvert|3|5|
 風|かぜ|vent|0|5|
-強い|つよい|fort|2|5|
+強い|つよい|fort|2|5|強く
 傘を持っていく|かさをもっていく|emporter un parapluie||5|
 晴れる|はれる|s'éclaircir, faire beau|2|5|
 最初|さいしょ|le début|0|5|
@@ -528,7 +528,7 @@
 お金を下ろす|おかねをおろす|retirer de l'argent||4|
 鍵をかける|かぎをかける|fermer à clé||4|
 赤ちゃん|あかちゃん|bébé|1|4|
-泣く|なく|pleurer|0|4|泣いて 泣き
+泣く|なく|pleurer|0|4|泣いて 泣かず 泣き 泣きたい
 知らせる|しらせる|prévenir||4|
 聞こえる|きこえる|s'entendre, entendre|0|4|聞こえました 聞こえます 聞こえません
 落とす|おとす|faire tomber, perdre|2|4|落としました
@@ -545,16 +545,16 @@
 によると||d'après, selon||4|
 さっき||tout à l'heure (passé)|1|4|
 話|はなし|histoire, propos|3|4|
-調べる|しらべる|chercher, vérifier|3|4|調べましょう
+調べる|しらべる|chercher, vérifier|3|4|調べて 調べましょう
 確かめる|たしかめる|s'assurer|4|4|確かめましょう
-決まる|きまる|être décidé|0|4|決まって
-間違える|まちがえる|se tromper|3|4|
+決まる|きまる|être décidé|0|4|決まって 決まりました
+間違える|まちがえる|se tromper|3|4|間違えて 間違えられます
 サイズ||taille|1|4|
 合う|あう|aller, convenir|1|4|
 席|せき|place assise|1|4|
-答え|こたえ|réponse|2|4|
+答え|こたえ|réponse|2|4|答えませんでした
 予約|よやく|réservation|0|4|予約した 予約して 予約しなくて 予約しなければ
-行ける|いける|pouvoir aller|0|4|
+行ける|いける|pouvoir aller|0|4|行け
 意味|いみ|sens|1|4|
 言葉|ことば|mot, langue|3|4|
 会社をやめる|かいしゃをやめる|quitter son entreprise||4|
@@ -578,7 +578,7 @@
 漢字が読める|かんじがよめる|savoir lire les kanji||4|
 生|なま|cru|1|4|
 平仮名|ひらがな|hiragana|3|4|
-直す|なおす|réparer, corriger|2|4|直して
+直す|なおす|réparer, corriger|2|4|直した 直して
 修理|しゅうり|réparation|1|4|
 ネット||internet|1|4|
 もの||chose|2|4|
@@ -597,24 +597,24 @@
 日|ひ|jour|0|4|
 連休|れんきゅう|week-end prolongé|0|4|
 引っ越す|ひっこす|déménager|3|4|引っ越そう
-貯金する|ちょきんする|épargner||4|貯金 貯金して
+貯金する|ちょきんする|épargner||4|貯金 貯金して 貯金しました
 ダイエット||régime|1|4|ダイエットして
-始める|はじめる|commencer|0|4|始めた 始めよう
-やめる||arrêter|0|4|
+始める|はじめる|commencer|0|4|始めた 始めない 始めよう 始められません
+やめる||arrêter|0|4|やめた やめて やめました
 申し込む|もうしこむ|s'inscrire|4|4|申し込もう
-遅い|おそい|tard, lent|0|4|
+遅い|おそい|tard, lent|0|4|に遅い 遅く
 毎月|まいつき|chaque mois|0|4|
 所|ところ|endroit|1|4|
 転勤|てんきん|mutation|0|4|転勤する
 規則|きそく|règlement|1|4|
 禁煙|きんえん|non-fumeur|0|4|
 制服|せいふく|uniforme|0|4|
-出張する|しゅっちょうする|partir en déplacement||4|
+出張する|しゅっちょうする|partir en déplacement||4|出張した
 車を売る|くるまをうる|vendre sa voiture||4|
 健康|けんこう|santé|0|4|
 ために||pour||4|
 ご家族|ごかぞく|votre famille||4|
-寂しい|さびしい|triste, seul|3|4|寂しく
+寂しい|さびしい|triste, seul|3|4|寂しく 寂しくて
 急|きゅう|soudain|0|4|
 名札|なふだ|badge|0|4|
 つける||mettre, attacher|2|4|つけた
@@ -627,7 +627,7 @@
 朝型|あさがた|du matin, matinal|0|4|
 通う|かよう|fréquenter, aller régulièrement|0|4|通って
 納豆|なっとう|natto|3|4|
-足|あし|pied, jambe|2|4|
+足|あし|pied, jambe|2|4|が足
 走れる|はしれる|pouvoir courir|3|4|走れなく
 生活|せいかつ|vie quotidienne|0|4|
 満員電車|まんいんでんしゃ|train bondé||4|
@@ -653,7 +653,7 @@
 セーター||pull|1|4|
 辞書|じしょ|dictionnaire|1|4|
 妹|いもうと|ma petite sœur|4|4|
-送る|おくる|envoyer, raccompagner|0|4|送って 送りました
+送る|おくる|envoyer, raccompagner|0|4|送った 送ったり 送って 送りました
 紹介する|しょうかいする|présenter||4|
 説明する|せつめいする|expliquer||4|
 案内する|あんないする|guider||4|ご案内しました ご案内します 案内して
@@ -673,7 +673,7 @@
 推薦状|すいせんじょう|lettre de recommandation||4|
 熱がある|ねつがある|avoir de la fièvre||4|
 無理する|むりする|forcer||4|
-相談する|そうだんする|demander conseil||4|相談したら
+相談する|そうだんする|demander conseil||4|相談したら 相談して 相談するべきでした
 野菜を食べる|やさいをたべる|manger des légumes||4|
 早めに|はやめに|un peu en avance||4|
 夜更かし|よふかし|veiller tard|2|4|
@@ -681,15 +681,15 @@
 お風呂|おふろ|bain||4|
 そんなに||autant, à ce point||4|
 止まれ|とまれ|stop (panneau)|0|4|
-逃げる|にげる|fuir|2|4|逃げろ
-頑張る|がんばる|faire de son mieux, tenir bon|3|4|頑張れ
+逃げる|にげる|fuir|2|4|逃げよう 逃げろ
+頑張る|がんばる|faire de son mieux, tenir bon|3|4|頑張って 頑張れ
 立入禁止|たちいりきんし|entrée interdite||4|
 片付ける|かたづける|ranger|4|4|片付け
 うそをつく||mentir||4|
 危険|きけん|danger|0|4|
 あと||encore, il reste|1|4|
 ゲーム||jeu (vidéo)|1|4|
-終わり|おわり|fin|0|4|
+終わり|おわり|fin|0|4|終わりました
 だめ||non, interdit, mauvais|2|4|
 ばかり||ne faire que, rien que||4|
 はーい||ouiii (traînant)|1|4|
@@ -700,7 +700,7 @@
 お医者さん|おいしゃさん|le médecin||4|
 熱が出る|ねつがでる|avoir un accès de fièvre||4|
 桜|さくら|cerisier|0|4|
-咲く|さく|fleurir|0|4|咲きます
+咲く|さく|fleurir|0|4|咲き 咲きます
 ドア||porte|1|4|
 足す|たす|ajouter|0|4|
 お釣り|おつり|la monnaie||4|
@@ -710,13 +710,13 @@
 郵便局|ゆうびんきょく|bureau de poste||4|
 信号|しんごう|feu (de circulation)|0|4|
 右側|みぎがわ|côté droit|0|4|
-着く|つく|arriver|1|4|着いたら 着きます
+着く|つく|arriver|1|4|着いたら 着きました 着きます
 もし||si, au cas où|1|4|
 宝くじが当たる|たからくじがあたる|gagner au loto||4|
 晴れたら|はれたら|s'il fait beau||4|
 足りる|たりる|suffire|0|4|
-連絡する|れんらくする|contacter||4|連絡して
-壊れる|こわれる|se casser|3|4|壊れて
+連絡する|れんらくする|contacter||4|連絡 連絡して
+壊れる|こわれる|se casser|3|4|壊れて 壊れました
 試合|しあい|match|0|4|
 荷物|にもつ|bagage, colis|1|4|
 届く|とどく|être livré, arriver|2|4|届いて
@@ -724,8 +724,8 @@
 空|そら|ciel|1|4|
 飛ぶ|とぶ|voler|0|4|
 虫|むし|insecte|0|4|
-出かける|でかける|sortir|0|4|出かけて 出かけました
-治る|なおる|guérir|2|4|
+出かける|でかける|sortir|0|4|出かけて 出かけました 出かけよう
+治る|なおる|guérir|2|4|治ります
 急げば|いそげば|en se dépêchant||4|
 どうすればいい||que faire ?||4|
 説明書|せつめいしょ|notice||4|
@@ -740,18 +740,18 @@
 飛行機|ひこうき|avion||4|
 詳しい|くわしい|détaillé, bien connaître|3|4|
 半分|はんぶん|moitié|3|4|
-自由|じゆう|libre, liberté|2|4|
+自由|じゆう|libre, liberté|2|4|自由さ
 地図|ちず|plan, carte|1|4|
 アプリ||application|1|4|
 へえ||ah bon|0|4|
 ただ||gratuit|1|4|
 会議中|かいぎちゅう|en réunion||4|
 いくら〜ても||avoir beau||4|
-太る|ふとる|grossir|2|4|
+太る|ふとる|grossir|2|4|太りません
 反対する|はんたいする|s'opposer||4|
 諦める|あきらめる|abandonner|4|4|諦めません
-失敗する|しっぱいする|échouer||4|失敗して
-考える|かんがえる|réfléchir|3|4|考えさせて 考えて
+失敗する|しっぱいする|échouer||4|失敗 失敗した 失敗したら 失敗して
+考える|かんがえる|réfléchir|3|4|考えさせて 考えて 考えれば
 どんなに||si… que, à quel point||4|
 両親|りょうしん|parents|1|4|
 日帰り|ひがえり|aller-retour dans la journée|0|4|
@@ -762,21 +762,21 @@
 家賃|やちん|loyer|1|4|
 店員|てんいん|vendeur|0|4|
 欠席する|けっせきする|être absent||4|
-混む|こむ|être bondé|1|4|
-失礼する|しつれいする|prendre congé, être impoli||4|失礼します
+混む|こむ|être bondé|1|4|混んで
+失礼する|しつれいする|prendre congé, être impoli||4|失礼 失礼します
 お先に|おさきに|avant vous||4|
-眠れる|ねむれる|pouvoir dormir|0|4|眠れます
+眠れる|ねむれる|pouvoir dormir|0|4|眠れます 眠れません
 気に入る|きにいる|plaire||4|
 それなら||dans ce cas||4|
 この辺|このへん|par ici, ce coin||4|
 約束する|やくそくする|promettre||4|
 せっかく||exprès, avec tout ce mal|0|4|
 むだ||inutile, vain|0|4|
-怒る|おこる|se mettre en colère|2|4|
+怒る|おこる|se mettre en colère|2|4|怒って 怒らなかった 怒りっぽく 怒りません
 真冬|まふゆ|en plein hiver|0|4|
 元気なのに|げんきなのに|alors qu'il va bien||4|
 返事が来ない|へんじがこない|ne pas recevoir de réponse||4|
-下がる|さがる|baisser|2|4|下がりません
+下がる|さがる|baisser|2|4|下がります 下がりません
 ごめん||désolé (familier)|0|4|
 切る|きる|couper|1|4|
 はさみ||ciseaux|2|4|
@@ -788,11 +788,11 @@
 毎晩|まいばん|tous les soirs|0|4|
 ためる||mettre de côté|0|4|
 えらい||admirable, bravo|2|4|
-合格する|ごうかくする|réussir un examen||4|
+合格する|ごうかくする|réussir un examen||4|合格 合格しました
 袋|ふくろ|sac|3|4|
 ごみ||déchet, poubelle|2|4|
 忘れないように|わすれないように|pour ne pas oublier||4|
-メモする||noter||4|メモして メモします
+メモする||noter||4|
 転ぶ|ころぶ|tomber (en marchant)|0|4|転ばない
 なるべく||autant que possible|0|4|
 階段|かいだん|escalier|0|4|
@@ -809,19 +809,19 @@
 別々に|べつべつに|séparément||4|
 砂糖|さとう|sucre|2|4|
 スマホ||smartphone||4|
-学ぶ|まなぶ|apprendre|0|4|
+学ぶ|まなぶ|apprendre|0|4|学びました
 授業|じゅぎょう|cours|1|4|
 日本語学校|にほんごがっこう|école de japonais||4|
 ほめる||féliciter|2|4|ほめられた ほめられました
 ほめられる||être félicité||4|
-開く|あく|s'ouvrir||4|開いて 開きます
-閉まる|しまる|se fermer|2|4|
-つく||s'allumer|1|4|ついて
+開く|あく|s'ouvrir||4|開いて 開きます 開きませんでした
+閉まる|しまる|se fermer|2|4|閉まって
+つく||s'allumer|1|4|つきました
 消える|きえる|s'éteindre, disparaître|0|4|消えて
 壊す|こわす|casser|2|4|壊して
 落ちる|おちる|tomber|2|4|落ちて
 財布が落ちている|さいふがおちている|un portefeuille est par terre||4|
-閉める|しめる|fermer|2|4|閉めて 閉めましょう
+閉める|しめる|fermer|2|4|閉めた 閉めて 閉めましょう
 エアコン||climatisation|0|4|
 冷やす|ひやす|refroidir|2|4|冷やして
 飾る|かざる|décorer|0|4|飾って
@@ -860,8 +860,8 @@
 今度|こんど|la prochaine fois|1|4|
 番号|ばんごう|numéro|3|4|
 違う|ちがう|être différent, faux|0|4|
-増える|ふえる|augmenter|2|4|
-減る|へる|diminuer|0|4|減って
+増える|ふえる|augmenter|2|4|増え 増えた 増えたたとえ 増えたでしょう 増えて 増えました 増えます
+減る|へる|diminuer|0|4|減った 減って
 人口|じんこう|population|0|4|
 お腹がすいてくる|おなかがすいてくる|commencer à avoir faim||4|
 連れていく|つれていく|emmener (quelqu'un)||4|
@@ -870,15 +870,15 @@
 おにぎり||boule de riz|2|4|
 お願い|おねがい|s'il te plaît||4|
 忘れ物|わすれもの|objet oublié|0|4|
-取る|とる|prendre|1|4|
+取る|とる|prendre|1|4|取って
 お弁当|おべんとう|panier-repas||4|
 テーブル||table|0|4|
-捨てる|すてる|jeter|0|4|
+捨てる|すてる|jeter|0|4|捨てよう
 隠す|かくす|cacher|2|4|
 入れ忘れる|いれわすれる|oublier de mettre||4|
 続く|つづく|continuer (tout seul)|0|4|
 急に泣きだす|きゅうになきだす|fondre en larmes||4|
-笑う|わらう|rire|0|4|笑い 笑わせます
+笑う|わらう|rire|0|4|笑い 笑いました 笑って 笑わず 笑わせます
 レポート||rapport, exposé|2|4|
 さっきから||depuis tout à l'heure||4|
 習いはじめる|ならいはじめる|se mettre à apprendre||4|
@@ -888,19 +888,19 @@
 着替える|きがえる|se changer|3|4|
 探す|さがす|chercher|0|4|探して
 電話中|でんわちゅう|au téléphone||4|
-戻る|もどる|revenir à sa place|2|4|
+戻る|もどる|revenir à sa place|2|4|戻らない
 焼く|やく|griller, cuire au four|0|4|焼いて 焼き
 ごめんなさい||désolé||4|
 あとで||plus tard||4|
-鳴る|なる|sonner|0|4|
+鳴る|なる|sonner|0|4|鳴らなかった 鳴りました
 太りやすい|ふとりやすい|qui grossit facilement||4|
 歩きにくい|あるきにくい|difficile à marcher||4|
 気持ちが悪い|きもちがわるい|avoir la nausée||4|
-説明|せつめい|explication|0|4|に説明
+説明|せつめい|explication|0|4|に説明 説明させて 説明して
 飲みすぎる|のみすぎる|boire trop||4|
 硬い|かたい|dur|0|4|
 軽い|かるい|léger|0|4|軽くて
-目|め|œil, yeux|1|4|
+目|め|œil, yeux|1|4|お目
 生まれたばかり|うまれたばかり|nouveau-né||4|
 つけたまま||en laissant allumé||4|
 立ったまま|たったまま|debout, sans s'asseoir||4|
@@ -918,7 +918,7 @@
 暗くなる|くらくなる|la nuit tombe||4|
 パン屋|パンや|boulangerie||4|
 左右|さゆう|gauche et droite|1|4|
-反対|はんたい|contraire|0|4|反対して
+反対|はんたい|contraire|0|4|反対された 反対して
 店長|てんちょう|gérant|1|4|
 お客さん|おきゃくさん|client||4|
 最初の日|さいしょのひ|le premier jour||4|
@@ -932,7 +932,7 @@
 シャツ||chemise|1|4|
 なくなる||s'épuiser, disparaître|0|4|なくなり
 今日中|きょうじゅう|dans la journée||4|
-ぬれる||être mouillé|0|4|
+ぬれる||être mouillé|0|4|ぬれた
 人形|にんぎょう|poupée|0|4|
 夢のよう|ゆめのよう|comme un rêve||4|
 道がぬれている|みちがぬれている|la rue est mouillée||4|
@@ -955,7 +955,7 @@
 連絡が来る|れんらくがくる|recevoir des nouvelles||4|
 鍵がかかっている|かぎがかかっている|c'est fermé à clé||4|
 知っているはず|しっているはず|il doit savoir||4|
-おかしい||bizarre|3|4|
+おかしい||bizarre|3|4|おかしくて
 売り切れる|うりきれる|être épuisé|4|4|
 間違い|まちがい|erreur|3|4|
 いや||non (oral)|1|4|
@@ -979,11 +979,11 @@
 叱る|しかる|gronder|0|4|叱られた 叱られました
 泥棒|どろぼう|voleur|0|4|
 建てる|たてる|bâtir|2|4|建てられました
-頼む|たのむ|demander, commander|2|4|
+頼む|たのむ|demander, commander|2|4|頼まれたら
 招待する|しょうたいする|inviter||4|招待されました
 結婚式|けっこんしき|cérémonie de mariage||4|
 八百年前|はっぴゃくねんまえ|il y a huit cents ans||4|
-帰り|かえり|le retour|3|4|お帰り 帰りました
+帰り|かえり|le retour|3|4|お帰り 帰りました 帰りましょう
 世界中|せかいじゅう|dans le monde entier||4|
 塾|じゅく|cours du soir|1|4|
 留学させる|りゅうがくさせる|envoyer étudier à l'étranger||4|
@@ -1042,7 +1042,7 @@
 母さん|かあさん|maman||4|
 いっぱい||plein|1|4|
 文句|もんく|plainte|1|4|
-撮れる|とれる|pouvoir prendre (une photo)|2|4|
+撮れる|とれる|pouvoir prendre (une photo)|2|4|撮れません
 踊り|おどり|danse|0|4|
 火事|かじ|incendie|1|4|
 必要な場合|ひつようなばあい|si nécessaire||4|
@@ -1058,19 +1058,19 @@
 思ったほど|おもったほど|autant que je pensais||4|
 同じくらい|おなじくらい|à peu près autant||4|
 ずっと大きい|ずっとおおきい|bien plus grand||4|
-比べる|くらべる|comparer|0|4|
+比べる|くらべる|comparer|0|4|比べて
 人気がある|にんきがある|être populaire||4|
 速い|はやい|rapide|2|4|速く 速くて
 成績|せいせき|résultats scolaires|0|4|
 新幹線|しんかんせん|train à grande vitesse||4|
 給料|きゅうりょう|salaire|1|4|
-厳しい|きびしい|sévère, strict|3|4|厳しく
+厳しい|きびしい|sévère, strict|3|4|厳し 厳しく
 会場|かいじょう|salle, lieu de l'événement|0|4|
 だれでも||n'importe qui||4|
 いつでもいい||n'importe quand me va||4|
 一万円も|いちまんえんも|pas moins de dix mille yens||4|
 五分しか|ごふんしか|cinq minutes seulement||4|
-残る|のこる|rester|2|4|
+残る|のこる|rester|2|4|残った 残って
 足りない|たりない|ne pas suffire||4|
 お茶でも|おちゃでも|un thé, par exemple||4|
 十本|じゅっぽん|dix (objets longs)||4|
@@ -1089,7 +1089,7 @@
 二十平方メートル|にじゅうへいほうメートル|vingt mètres carrés||4|
 薬局|やっきょく|pharmacie|0|4|
 バナナ||banane|1|4|
-話しかける|はなしかける|adresser la parole|5|4|話しかけます
+話しかける|はなしかける|adresser la parole|5|4|話しかけないで 話しかけます
 コンサートホール||salle de concert||4|
 おいしさ||le bon goût||4|
 十年|じゅうねん|dix ans||4|
@@ -1097,13 +1097,13 @@
 見える|みえる|être visible, se voir|2|4|見えます 見えません
 眼鏡|めがね|lunettes|1|4|
 ああ||ah|1|4|
-止まる|とまる|s'arrêter|0|4|止まった
+止まる|とまる|s'arrêter|0|4|止まった 止まって
 何人|なんにん|combien de personnes||4|
 楽しみ|たのしみ|plaisir attendu|3|4|
 読める|よめる|savoir lire|2|4|読めます
 書ける|かける|savoir écrire|2|4|書けます 書けませんでした
 ため||but, cause|2|4|ためて
-いう||dire, s'appeler|0|4|
+いう||dire, s'appeler|0|4|いって
 もったい||gâchis (もったいない : quel gâchis)|0|4|
 あげる||donner, offrir|0|4|あげて あげました あげましょう
 替わる|かわる|changer, remplacer|0|4|替わって
@@ -1120,8 +1120,8 @@
 はず||devoir (logique), être censé|0|4|
 すぎる||dépasser, trop|2|4|すぎて すぎない すぎました すぎます
 おわる||finir de|0|4|おわったら おわりました
-はじめる||commencer à|0|4|はじめて はじめました はじめましょう
-つづける||continuer à|0|4|つづけました
+はじめる||commencer à|0|4|
+つづける||continuer à|0|4|つづけた つづけました
 だす||se mettre soudain à|1|4|だした だしました
 まま||en l'état|0|4|
 みたい||comme, on dirait|1|4|
@@ -1140,3 +1140,716 @@
 ホール||salle|1|4|
 申し訳|もうしわけ|excuse|0|4|
 ご覧|ごらん|voir (respect)|0|4|
+熱いうちに|あついうちに|tant que c'est chaud||3|
+明るいうちに|あかるいうちに|tant qu'il fait jour||3|
+いつの間にか|いつのまにか|sans qu'on s'en aperçoive||3|
+経験|けいけん|expérience|0|3|
+溶ける|とける|fondre|2|3|溶けない
+済ませる|すませる|terminer, régler||3|
+スープ||soupe|1|3|
+アイス||glace|1|3|
+試験のたびに|しけんのたびに|à chaque examen||3|
+思い出す|おもいだす|se rappeler|4|3|思い出します
+故郷|こきょう|pays natal|1|3|
+喧嘩する|けんかする|se disputer||3|喧嘩した 喧嘩して
+緊張する|きんちょうする|être tendu, avoir le trac||3|緊張します
+成長する|せいちょうする|grandir, progresser||3|
+出張のたびに|しゅっちょうのたびに|à chaque déplacement||3|
+成長|せいちょう|croissance|0|3|
+絵葉書|えはがき|carte postale|2|3|
+停電|ていでん|panne de courant|0|3|
+参加する|さんかする|participer||3|参加しました
+地震が起きる|じしんがおきる|un séisme se produit||3|
+途中で帰る|とちゅうでかえる|partir avant la fin||3|
+発表|はっぴょう|exposé, annonce|0|3|発表します
+邪魔する|じゃまする|déranger||3|邪魔して
+切れる|きれる|être coupé, expirer|2|3|切れちゃった
+かけ直す|かけなおす|rappeler||3|
+気がつく|きがつく|s'apercevoir||3|
+花屋|はなや|fleuriste|2|3|
+飛び出す|とびだす|jaillir, sortir d'un bond|3|3|飛び出しました
+立ち上がる|たちあがる|se lever|0|3|立ち上がった
+倒れる|たおれる|tomber, s'effondrer|3|3|
+急に暗くなる|きゅうにくらくなる|s'assombrir d'un coup||3|
+目が合う|めがあう|croiser le regard||3|
+性格|せいかく|caractère|0|3|
+びしょびしょ||trempé|0|3|
+すごい||incroyable, énorme|2|3|
+以来|いらい|depuis|1|3|
+失う|うしなう|perdre|0|3|
+一人暮らし|ひとりぐらし|le fait de vivre seul|4|3|
+ありがたさ||la valeur (de ce qu'on nous donne)||3|
+気づく|きづく|se rendre compte|2|3|気づいた 気づきました
+親|おや|parent|2|3|
+米|こめ|riz||3|
+学生時代|がくせいじだい|les années d'études||3|
+久しぶり|ひさしぶり|ça fait longtemps||3|
+帰国|きこく|retour au pays|0|3|
+苦労|くろう|peine, difficultés|1|3|
+小屋|こや|refuge, cabane|0|3|
+頂上|ちょうじょう|sommet|3|3|
+太陽|たいよう|soleil|1|3|
+それでも||malgré cela||3|
+あれ以来|あれいらい|depuis ce jour-là||3|
+国によって|くにによって|selon les pays||3|
+習慣|しゅうかん|coutume, habitude|0|3|
+話し合い|はなしあい|discussion|0|3|
+解決する|かいけつする|résoudre||3|解決しました
+台風|たいふう|typhon|3|3|
+被害|ひがい|dégâts|1|3|
+描く|えがく|peindre, dépeindre|2|3|
+夏目漱石|なつめそうせき|Natsume Sôseki, romancier||3|
+多くの|おおくの|de nombreux||3|
+チップ||pourboire|1|3|
+なるほど||je vois|0|3|
+違い|ちがい|différence|0|3|違います
+考え方|かんがえかた|façon de penser||3|
+大工|だいく|charpentier|1|3|
+発明する|はつめいする|inventer||3|
+画家|がか|peintre|0|3|
+王|おう|roi|1|3|
+調査|ちょうさ|enquête|1|3|
+専門家|せんもんか|spécialiste||3|
+記事|きじ|article|1|3|
+事件|じけん|affaire, incident|1|3|
+増加する|ぞうかする|augmenter||3|
+原因|げんいん|cause|0|3|
+物価|ぶっか|les prix|0|3|
+歴史|れきし|histoire|0|3|
+環境問題|かんきょうもんだい|problème écologique||3|
+文化|ぶんか|culture|1|3|
+質問する|しつもんする|poser une question||3|質問
+論文|ろんぶん|mémoire, thèse|0|3|
+詳しく|くわしく|en détail|3|3|
+日本文化|にほんぶんか|culture japonaise||3|
+テーマ||thème, sujet|1|3|
+ぜひ||absolument, volontiers|1|3|
+件|けん|affaire, sujet|1|3|
+客|きゃく|client, invité|0|3|
+態度|たいど|attitude|1|3|
+政府|せいふ|gouvernement|1|3|
+目上の人|めうえのひと|supérieur, aîné||3|
+厳しい態度|きびしいたいど|attitude sévère||3|
+興味を持つ|きょうみをもつ|s'intéresser à||3|
+感謝する|かんしゃする|remercier, être reconnaissant||3|感謝
+敬語|けいご|langage poli|0|3|
+興味|きょうみ|intérêt|1|3|
+住民|じゅうみん|habitants|0|3|
+課長|かちょう|chef de section|0|3|
+まじめ||sérieux|0|3|
+都会|とかい|la grande ville|0|3|
+田舎|いなか|la campagne|0|3|
+女性|じょせい|femme|0|3|
+人生|じんせい|la vie|1|3|
+宝物|たからもの|trésor||3|
+留学生|りゅうがくせい|étudiant étranger||3|
+代表|だいひょう|représentant|0|3|
+教師|きょうし|enseignant|1|3|
+世話になる|せわになる|recevoir l'aide de quelqu'un||3|
+生き物|いきもの|être vivant|2|3|
+外国人|がいこくじん|étranger||3|外国人向け
+一部|いちぶ|une partie|2|3|
+遊び|あそび|jeu|0|3|
+君|きみ|toi (familier)|0|3|
+特別|とくべつ|spécial|0|3|
+ある||un certain|1|3|あった あって ありました あります ありません
+相手|あいて|l'autre, l'interlocuteur|3|3|
+五分前|ごふんまえ|cinq minutes avant||3|
+初めは|はじめは|au début||3|
+無駄|むだ|gaspillage|0|3|
+関係|かんけい|rapport, relation|0|3|
+睡眠不足|すいみんぶそく|manque de sommeil||3|
+中止になる|ちゅうしになる|être annulé||3|
+渋滞|じゅうたい|embouteillage|0|3|
+おかげさまで||bien, grâce à vous||3|
+応援する|おうえんする|encourager||3|応援して
+人のせいにする|ひとのせいにする|rejeter la faute sur autrui||3|
+すっかり||complètement|3|3|
+おめでとう||félicitations||3|
+特に|とくに|particulièrement|1|3|
+受ける|うける|passer (un examen), recevoir|2|3|受けて 受けられなかった 受けられなく 受けられませんでした
+大雪|おおゆき|fortes chutes de neige|0|3|
+工事中|こうじちゅう|en travaux||3|
+通行止め|つうこうどめ|route barrée||3|
+延期する|えんきする|reporter||3|延期
+濃い霧|こいきり|brouillard épais||3|
+不足|ふそく|manque|0|3|
+欠航する|けっこうする|être annulé (vol, bateau)||3|欠航 欠航しました
+参加者|さんかしゃ|participant||3|
+便|びん|vol|1|3|
+すべて||tous, tout|1|3|
+通る|とおる|passer|1|3|
+出発|しゅっぱつ|départ|0|3|
+お知らせする|おしらせする|informer||3|
+大阪行き|おおさかゆき|à destination d'Osaka||3|
+霧|きり|brouillard|0|3|
+濃い|こい|épais, foncé|1|3|
+迷惑|めいわく|gêne, ennui|1|3|
+呼ばれる|よばれる|être appelé||3|
+名前がつく|なまえがつく|recevoir un nom||3|
+似ている|にている|ressembler||3|
+想像する|そうぞうする|imaginer||3|
+判断する|はんだんする|juger||3|
+足跡|あしあと|trace de pas|3|3|
+形|かたち|forme|0|3|
+富士見町|ふじみちょう|Fujimi-chô (« vue sur le Fuji »)|0|3|
+そっくり||tout à fait semblable|3|3|
+村|むら|village|2|3|
+酒|さけ|alcool, saké|0|3|
+坂|さか|pente, côte|2|3|
+猫坂|ねこざか|la pente aux chats||3|
+一匹も|いっぴきも|pas un seul (petit animal)||3|
+桜町|さくらまち|Sakura-machi|3|3|
+乗り遅れる|のりおくれる|rater (un transport)||3|
+どうりで||pas étonnant que||3|
+事情|じじょう|circonstances|0|3|
+納得する|なっとくする|être convaincu, comprendre||3|
+つまり||autrement dit|1|3|
+理由|りゆう|raison|0|3|
+計算する|けいさんする|calculer||3|
+暖房|だんぼう|chauffage|0|3|
+時差|じさ|décalage horaire|1|3|
+六万円|ろくまんえん|soixante mille yens||3|
+プロ||professionnel|1|3|
+まさか||pas possible !|1|3|
+つい||sans le vouloir, malgré soi|1|3|ついた ついて
+だって||mais enfin, parce que||3|
+言い訳|いいわけ|excuse|0|3|
+断る|ことわる|refuser|3|3|
+慌てる|あわてる|s'affoler|0|3|
+急用|きゅうよう|affaire urgente|0|3|
+夢中になる|むちゅうになる|se passionner, s'absorber||3|
+遅刻|ちこく|retard|0|3|
+目覚まし時計|めざましどけい|réveil||3|
+向かう|むかう|se diriger vers|0|3|向かおう 向かった
+冷たい|つめたい|froid (au toucher)|0|3|冷たく
+温かい|あたたかい|chaud (au toucher)|4|3|
+おばあさん||vieille dame, grand-mère||3|
+松|まつ|pin|1|3|
+近所|きんじょ|voisinage|1|3|
+松の家|まつのいえ|la maison au pin||3|は松の家
+必ずしも|かならずしも|pas forcément||3|
+お金持ち|おかねもち|riche||3|
+嘘|うそ|mensonge|1|3|
+冗談|じょうだん|plaisanterie|3|3|
+信じる|しんじる|croire|3|3|
+完璧|かんぺき|parfait|0|3|
+運動する|うんどうする|faire du sport||3|
+給料日|きゅうりょうび|jour de paie||3|
+今夜|こんや|ce soir|1|3|
+さぼる||sécher (les cours, le travail)|2|3|
+秘密|ひみつ|secret|0|3|
+責任|せきにん|responsabilité|0|3|
+約束を破る|やくそくをやぶる|manquer à sa parole||3|
+笑うわけにはいかない|わらうわけにはいかない|je ne peux pas me permettre de rire||3|
+大事な|だいじな|important||3|
+諦めるわけにはいかない|あきらめるわけにはいかない|je n'ai pas le droit d'abandonner||3|
+先輩|せんぱい|aîné (à l'école, au travail)|0|3|
+うつす||transmettre (une maladie)|2|3|
+オンライン||en ligne||3|
+犯人|はんにん|coupable|1|3|
+間に合わないに決まっている|まにあわないにきまっている|on n'y sera jamais à temps||3|
+本物|ほんもの|authentique|0|3|
+偽物|にせもの|contrefaçon|0|3|
+証拠|しょうこ|preuve|0|3|
+勝つ|かつ|gagner|1|3|
+負ける|まける|perdre|0|3|
+僕|ぼく|moi (masculin)|1|3|
+弟さん|おとうとさん|votre petit frère||3|
+クリーム||crème|2|3|
+口|くち|bouche|0|3|
+甘いもの|あまいもの|les choses sucrées||3|
+守る|まもる|protéger, tenir (parole)|2|3|守るべきです
+謝る|あやまる|s'excuser|3|3|謝らない 謝るべきだ
+正直に|しょうじきに|honnêtement||3|
+努力する|どりょくする|faire des efforts||3|努力して
+ゆっくり休む|ゆっくりやすむ|bien se reposer||3|
+他人|たにん|autrui|0|3|
+許す|ゆるす|pardonner, permettre|2|3|
+悪口|わるぐち|médisance|2|3|
+子どものころ|こどものころ|dans mon enfance||3|
+時がたつ|ときがたつ|le temps passe||3|
+懐かしい|なつかしい|qui rappelle de bons souvenirs|4|3|
+川|かわ|rivière|2|3|
+遅くまで|おそくまで|jusque tard||3|
+年を取る|としをとる|vieillir||3|
+人間|にんげん|être humain|0|3|
+宇宙|うちゅう|l'espace|1|3|
+二十年|にじゅうねん|vingt ans||3|
+勝手に|かってに|sans permission||3|
+いつか||un jour||3|
+クビになる||être renvoyé||3|
+黙る|だまる|se taire|2|3|黙って
+最後に|さいごに|à la fin||3|最後に正直に
+次の日|つぎのひ|le lendemain||3|
+見つかる|みつかる|être retrouvé|0|3|見つかった 見つかりました
+後輩|こうはい|cadet (à l'école, au travail)|0|3|
+正直さ|しょうじきさ|honnêteté||3|
+警察|けいさつ|police|0|3|
+涙が出る|なみだがでる|avoir les larmes aux yeux||3|
+死ぬほど|しぬほど|à mourir||3|
+我慢する|がまんする|supporter, se retenir||3|
+驚く|おどろく|être surpris|3|3|驚いて
+動けない|うごけない|ne plus pouvoir bouger||3|
+挨拶|あいさつ|salutation|1|3|
+信じられない|しんじられない|incroyable||3|
+感動する|かんどうする|être ému||3|感動した
+三回|さんかい|trois fois||3|
+我慢してまで|がまんしてまで|jusqu'à prendre sur soi||3|
+捨てるくらいなら|すてるくらいなら|plutôt que de le jeter||3|
+死んだほうがまし|しんだほうがまし|plutôt mourir||3|
+譲る|ゆずる|céder|0|3|
+後悔する|こうかいする|regretter||3|後悔しない
+並ぶ|ならぶ|faire la queue|0|3|並ばなければ 並ん 並んで
+ほかの店|ほかのみせ|un autre magasin||3|
+あんな||un tel (là-bas)|0|3|
+噛む|かむ|mâcher, mordre|1|3|
+複雑|ふくざつ|compliqué|0|3|
+早ければ早いほど|はやければはやいほど|le plus tôt possible||3|
+給料が高い|きゅうりょうがたかい|le salaire est élevé||3|
+不安|ふあん|inquiétude|0|3|
+深い|ふかい|profond||3|
+意味が分かる|いみがわかる|comprendre le sens||3|
+値段|ねだん|prix|0|3|
+大人|おとな|adulte|0|3|
+世界的に|せかいてきに|mondialement||3|
+礼も言わない|れいもいわない|ne même pas dire merci||3|
+栄養|えいよう|valeur nutritive|0|3|
+頭がいい|あたまがいい|intelligent||3|
+性格がいい|せいかくがいい|avoir bon caractère||3|
+国内|こくない|dans le pays|2|3|
+海外|かいがい|l'étranger|1|3|
+夢中|むちゅう|absorbé, passionné|0|3|
+教え方|おしえかた|façon d'enseigner||3|
+テスト||test|1|3|
+名前さえ|なまえさえ|même son nom||3|
+専門家でさえ|せんもんかでさえ|même un spécialiste||3|
+暇さえあれば|ひまさえあれば|dès qu'on a du temps libre||3|
+水さえ|みずさえ|même de l'eau||3|
+基本|きほん|bases|0|3|
+一言|ひとこと|un mot|2|3|
+体力|たいりょく|endurance, forme physique|1|3|
+炊く|たく|cuire (le riz)|0|3|
+生きる|いきる|vivre|2|3|生きて
+コンビニ||supérette|0|3|
+調子|ちょうし|état, forme|0|3|
+得意|とくい|doué, point fort|2|3|
+安心する|あんしんする|être rassuré||3|
+知っているくせに|しっているくせに|alors qu'il le sait||3|
+生意気|なまいき|insolent||3|
+わざと||exprès|1|3|
+金持ちのくせに|かねもちのくせに|alors qu'il est riche||3|
+威張る|いばる|faire l'important|2|3|
+けち||radin|1|3|
+偉そう|えらそう|prétentieux||3|
+ばれる||être démasqué|2|3|ばれた
+たとえ||même si (annonce)|0|3|
+どちらにしても||dans tous les cas||3|
+反対されたとしても|はんたいされたとしても|même si on s'y oppose||3|
+可能|かのう|possible|0|3|
+仮に|かりに|supposons que||3|
+結果|けっか|résultat|0|3|
+意見が違う|いけんがちがう|être d'avis différents||3|
+値段のわりに|ねだんのわりに|pour le prix||3|
+年齢|ねんれい|âge|0|3|
+初めてにしては|はじめてにしては|pour une première fois||3|
+意外に|いがいに|contre toute attente||3|
+評判|ひょうばん|réputation|0|3|
+素人|しろうと|amateur, profane|1|3|
+汚い|きたない|sale|3|3|汚く
+点|てん|note, point|0|3|
+便利な反面|べんりなはんめん|pratique, mais en contrepartie||3|
+危険な|きけんな|dangereux||3|
+育てる|そだてる|élever|3|3|
+収入|しゅうにゅう|revenus|0|3|
+支出|ししゅつ|dépenses|0|3|
+自由な時間|じゆうなじかん|temps libre||3|
+利点|りてん|avantage|0|3|
+インターネット||internet|5|3|
+在宅勤務|ざいたくきんむ|télétravail||3|
+通勤|つうきん|trajet domicile-travail|0|3|
+楽な|らくな|facile, confortable||3|
+運動不足|うんどうぶそく|manque d'exercice||3|
+砂糖のかわりに|さとうのかわりに|à la place du sucre||3|
+交換する|こうかんする|échanger||3|
+代理|だいり|remplaçant|0|3|
+蜂蜜|はちみつ|miel|0|3|
+出席する|しゅっせきする|assister à||3|
+機械|きかい|machine|2|3|
+手段|しゅだん|moyen|1|3|
+時代|じだい|époque|0|3|
+当番|とうばん|tour de service|1|3|
+ところで||au fait||3|
+バター||beurre|1|3|
+オリーブオイル||huile d'olive||3|
+助かる|たすかる|être tiré d'affaire|3|3|
+豆乳|とうにゅう|lait de soja|0|3|
+健太|けんた|Kenta (prénom)|1|3|
+畑|はたけ|champ|0|3|
+立派な|りっぱな|superbe||3|
+苦手|にがて|point faible, qu'on n'aime pas|0|3|
+年を取るにつれて|としをとるにつれて|en vieillissant||3|
+進む|すすむ|avancer|0|3|
+指示|しじ|consigne|1|3|
+経済|けいざい|économie|1|3|
+発展する|はってんする|se développer||3|
+気温|きおん|température|0|3|
+悲しみ|かなしみ|tristesse|0|3|
+実験|じっけん|expérience scientifique|0|3|
+行動する|こうどうする|agir||3|
+暮らす|くらす|vivre|0|3|暮らして
+年とともに|としとともに|avec l'âge||3|
+作家|さっか|écrivain|0|3|
+技術|ぎじゅつ|technique, technologie|1|3|
+時代とともに|じだいとともに|avec l'époque||3|
+進歩|しんぽ|progrès|1|3|
+仲間|なかま|compagnon|3|3|
+きっかけ||déclic, occasion|0|3|
+社員|しゃいん|employé|1|3|
+喜び|よろこび|joie|0|3|
+始まり|はじまり|début|0|3|
+増加|ぞうか|augmentation|0|3|
+上がる一方|あがるいっぽう|en hausse continue||3|
+悪化する|あっかする|empirer||3|
+子どもの数|こどものかず|le nombre d'enfants||3|
+負担|ふたん|charge, fardeau|0|3|
+借金|しゃっきん|dette|3|3|
+景気|けいき|conjoncture|0|3|
+深刻|しんこく|grave|0|3|
+困る|こまる|être embarrassé|2|3|困った 困って
+電気代|でんきだい|facture d'électricité||3|
+忘れがち|わすれがち|qui oublie souvent||3|
+風邪気味|かぜぎみ|un peu enrhumé||3|
+疲れ気味|つかれぎみ|un peu fatigué||3|
+遅れがち|おくれがち|souvent en retard||3|
+寝不足|ねぶそく|manque de sommeil||3|
+食事を抜く|しょくじをぬく|sauter un repas||3|
+緊張気味|きんちょうぎみ|un peu tendu||3|
+顔色|かおいろ|teint, mine|0|3|
+乱れる|みだれる|se dérégler|3|3|乱れがち
+気をつける|きをつける|faire attention||3|
+初心者|しょしんしゃ|débutant||3|
+子どもっぽい|こどもっぽい|puéril||3|
+忘れっぽい|わすれっぽい|qui oublie vite||3|
+怒りっぽい|おこりっぽい|irritable||3|
+ほこりだらけ||plein de poussière||3|
+間違いだらけ|まちがいだらけ|truffé de fautes||3|
+水っぽい|みずっぽい|trop dilué||3|
+泥だらけ|どろだらけ|couvert de boue||3|
+泥|どろ|boue|2|3|
+メモ||note, pense-bête|1|3|メモして メモします メモだらけ
+笑顔|えがお|sourire|1|3|
+傷|きず|blessure|0|3|
+祖父|そふ|grand-père|1|3|
+しかし||cependant|2|3|
+小学校|しょうがっこう|école primaire||3|
+二年前|にねんまえ|il y a deux ans||3|
+作業|さぎょう|travaux|1|3|
+カフェ||café (lieu)|1|3|
+ここ十年|ここじゅうねん|ces dix dernières années||3|
+変化|へんか|changement|1|3|
+閉まり|しまり|fermer|2|3|
+できるだけ||autant que possible||3|
+節約する|せつやくする|économiser||3|
+間食|かんしょく|grignotage|0|3|
+記録する|きろくする|noter, enregistrer||3|
+休肝日|きゅうかんび|jour sans alcool||3|
+避ける|さける|éviter|2|3|
+過ぎる|すぎる|dépasser|2|3|過ぎたら
+プール||piscine|1|3|
+ルール||règle|1|3|
+なかなか||(pas) facilement|0|3|
+起きようとする|おきようとする|essayer de se lever||3|
+認める|みとめる|admettre, reconnaître|0|3|認めよう
+逃げようとする|にげようとする|tenter de s'enfuir||3|
+閉まろうとする|しまろうとする|être en train de se fermer||3|
+説得する|せっとくする|convaincre||3|説得
+無理やり開ける|むりやりあける|ouvrir de force||3|
+助けようとする|たすけようとする|essayer de secourir||3|
+お父さん|おとうさん|papa, votre père||3|
+買ったつもりで|かったつもりで|comme si on l'avait acheté||3|
+死んだつもりで|しんだつもりで|en y mettant toute sa vie||3|
+冗談のつもり|じょうだんのつもり|pour plaisanter||3|
+分かったつもり|わかったつもり|croire avoir compris||3|
+確認不足|かくにんぶそく|vérification insuffisante||3|
+本気|ほんき|sérieux, pour de bon|0|3|
+傷つける|きずつける|blesser|4|3|
+十万円|じゅうまんえん|cent mille yens||3|
+貯める|ためる|économiser, amasser|0|3|
+予定どおり|よていどおり|comme prévu||3|
+思ったとおり|おもったとおり|comme je le pensais||3|
+説明書のとおり|せつめいしょのとおり|selon le mode d'emploi||3|
+そのとおり||exactement||3|
+期待どおり|きたいどおり|à la hauteur des attentes||3|
+順番どおり|じゅんばんどおり|dans l'ordre||3|
+命令|めいれい|ordre|0|3|
+組み立てる|くみたてる|monter, assembler|0|3|組み立てました
+塩|しお|sel|2|3|
+図|ず|schéma|0|3|
+並べる|ならべる|aligner, disposer|0|3|
+散歩のついでに|さんぽのついでに|en profitant de la promenade||3|
+寄る|よる|passer, faire un saut|0|3|寄りました
+出張のついでに|しゅっちょうのついでに|à l'occasion d'un déplacement||3|
+牛乳を買う|ぎゅうにゅうをかう|acheter du lait||3|
+ついでに言うと|ついでにいうと|soit dit en passant||3|
+洗濯|せんたく|lessive|0|3|洗濯したり
+拭く|ふく|essuyer|0|3|拭きました
+奈良|なら|Nara|1|3|
+本屋|ほんや|librairie|1|3|
+観光する|かんこうする|faire du tourisme||3|
+三万円|さんまんえん|trente mille yens||3|
+二十万円|にじゅうまんえん|deux cent mille yens||3|
+その分|そのぶん|la somme correspondante||3|
+そこで||alors, c'est pourquoi||3|
+カナダ||Canada|1|3|
+節約|せつやく|économie|0|3|
+昼休み|ひるやすみ|pause de midi|3|3|
+伝言|でんごん|message (transmis)|0|3|
+延期になる|えんきになる|être reporté||3|
+来週になる|らいしゅうになる|être remis à la semaine prochaine||3|
+首相|しゅしょう|Premier ministre|0|3|
+訪問する|ほうもんする|rendre visite||3|
+つまり間に合わない|つまりまにあわない|autrement dit, trop tard||3|
+返事がない|へんじがない|ne pas avoir de réponse||3|
+卵焼き|たまごやき|omelette japonaise|0|3|
+むしろ||plutôt|1|3|
+別荘|べっそう|maison de vacances|3|3|
+芸術|げいじゅつ|art|0|3|
+社長といっても|しゃちょうといっても|patron, si l'on veut||3|
+表現|ひょうげん|expression|3|3|
+正確|せいかく|exact|0|3|
+三か月|さんかげつ|trois mois||3|
+一曲|いっきょく|un morceau||3|
+大げさ|おおげさ|exagéré|0|3|
+庭|にわ|jardin|0|3|
+必ず|かならず|à coup sûr|0|3|
+正しいとは限らない|ただしいとはかぎらない|pas forcément juste||3|
+例外|れいがい|exception|0|3|
+成功する|せいこうする|réussir||3|
+有名だからといって|ゆうめいだからといって|ce n'est pas parce que c'est célèbre||3|
+常識|じょうしき|sens commun|0|3|
+情報|じょうほう|information|0|3|
+選ぶ|えらぶ|choisir|2|3|
+地元|じもと|du coin, local|0|3|
+まず||d'abord, à peu près sûrement|1|3|
+晴れないかな|はれないかな|si seulement il faisait beau||3|
+独り言|ひとりごと|monologue|0|3|
+帰ろうかな|かえろうかな|et si je rentrais ?||3|
+自信|じしん|confiance en soi|0|3|
+心配になる|しんぱいになる|commencer à s'inquiéter||3|
+受かる|うかる|être reçu|2|3|
+結局|けっきょく|finalement|4|3|
+聴解|ちょうかい|compréhension orale|0|3|
+よろしい||bien, convenable (poli)|3|3|
+治るといい|なおるといい|pourvu que ça guérisse||3|
+うまくいく||bien se passer||3|
+言わなければよかった|いわなければよかった|je n'aurais pas dû le dire||3|
+気持ちを伝える|きもちをつたえる|dire ce qu'on ressent||3|
+残念だった|ざんねんだった|c'était dommage||3|
+準備する|じゅんびする|préparer||3|
+早く寝ればよかった|はやくねればよかった|j'aurais dû me coucher tôt||3|
+面接|めんせつ|entretien d'embauche|0|3|
+最高|さいこう|génial, le meilleur|0|3|
+誘う|さそう|inviter, proposer|0|3|誘った
+絶対|ぜったい|absolument|0|3|
+チケット||billet|1|3|
+ラーメン屋|ラーメンや|restaurant de râmen||3|
+ぬるい||tiède|2|3|ぬるかった
+うどん||udon (nouilles épaisses)|0|3|
+四つ|よっつ|quatre||3|
+五十年|ごじゅうねん|cinquante ans||3|
+見つける|みつける|trouver|0|3|見つけた
+四人|よにん|quatre personnes||3|
+五十人|ごじゅうにん|cinquante personnes||3|
+子ども向け|こどもむけ|pour enfants||3|
+初心者向き|しょしんしゃむき|qui convient aux débutants||3|
+南向き|みなみむき|orienté au sud|0|3|
+高齢者|こうれいしゃ|personnes âgées||3|高齢者向け
+番組|ばんぐみ|émission|0|3|
+商品|しょうひん|produit|1|3|
+開発する|かいはつする|mettre au point||3|開発しました
+短い|みじかい|court|3|3|
+お年寄り|おとしより|personne âgée||3|
+輸出|ゆしゅつ|exportation|0|3|
+心をこめて|こころをこめて|de tout son cœur||3|
+愛|あい|amour|1|3|
+感謝をこめて|かんしゃをこめて|avec gratitude||3|
+一年を通して|いちねんをとおして|toute l'année||3|
+知り合う|しりあう|faire connaissance|3|3|知り合いました 知り合った
+代表的な|だいひょうてきな|représentatif||3|
+手作り|てづくり|fait main|2|3|
+島|しま|île|2|3|
+スポーツ||sport|2|3|
+和食|わしょく|cuisine japonaise|0|3|
+習う|ならう|apprendre (d'un maître)|2|3|習い 習いたいです 習いました 習った
+贈る|おくる|offrir|0|3|
+全員|ぜんいん|tous (les membres)|0|3|
+傘を持たずに|かさをもたずに|sans prendre de parapluie||3|
+何も言わずに|なにもいわずに|sans rien dire||3|
+感動せずに|かんどうせずに|sans être ému||3|
+諦めずに|あきらめずに|sans renoncer||3|
+休まずに|やすまずに|sans se reposer||3|
+思わず|おもわず|malgré soi||3|
+ページ||page|0|3|
+使いきる|つかいきる|utiliser jusqu'au bout||3|
+食べきれない|たべきれない|trop pour tout manger||3|
+飲みかけ|のみかけ|à moitié bu|4|3|
+数えきれない|かぞえきれない|innombrable||3|
+疲れきる|つかれきる|être épuisé||3|
+やりかけの仕事|やりかけのしごと|travail inachevé||3|
+走りきる|はしりきる|courir jusqu'au bout||3|
+四十二キロ|よんじゅうにキロ|quarante-deux kilomètres||3|
+量|りょう|quantité|1|3|
+終わらせる|おわらせる|terminer (quelque chose)||3|
+三冊|さんさつ|trois (livres)||3|
+承知しました|しょうちしました|bien, c'est entendu||3|
+お世話になっております|おせわになっております|formule d'ouverture d'un courriel||3|
+恐れ入ります|おそれいります|je vous prie de m'excuser, merci||3|
+ご連絡いただく|ごれんらくいただく|recevoir un message (humble)||3|
+お越しになる|おこしになる|venir (respect)||3|
+お目にかかる|おめにかかる|rencontrer (humble)||3|
+差し上げる|さしあげる|offrir (humble)|0|3|差し上げます
+青山商事|あおやましょうじ|Aoyama Shôji (société)||3|
+木村|きむら|Kimura|0|3|
+部長様|ぶちょうさま|monsieur le directeur (respect)||3|
+こちらこそ||c'est moi qui vous remercie||3|
+ノート||cahier|1|3|
+申し上げる|もうしあげる|dire (humble)|0|3|
+了解|りょうかい|compris|0|3|
+佐藤|さとう|Satô|1|3|佐藤さん
+贈り物|おくりもの|cadeau|0|3|贈り物向き
+一冊ずつ|いっさつずつ|un par un (livres, cahiers)||3|
+世界に知られる|せかいにしられる|être connu dans le monde||3|
+注文|ちゅうもん|commande|0|3|
+手に取る|てにとる|prendre en main||3|
+二十の国|にじゅうのくに|vingt pays||3|
+去年に比べて|きょねんにくらべて|par rapport à l'an dernier||3|
+平均|へいきん|moyenne|0|3|
+基本給|きほんきゅう|salaire de base||3|
+中心|ちゅうしん|centre|0|3|
+売り上げ|うりあげ|chiffre d'affaires|0|3|
+冷房|れいぼう|climatisation|0|3|
+倍|ばい|double|0|3|
+交通費|こうつうひ|frais de transport||3|
+十パーセント|じゅっパーセント|dix pour cent||3|
+売れる|うれる|se vendre|0|3|売れて
+広がる|ひろがる|se répandre|0|3|
+行われる|おこなわれる|avoir lieu||3|
+教育|きょういく|éducation|0|3|
+現代|げんだい|époque actuelle|1|3|
+社会|しゃかい|société|1|3|
+開催する|かいさいする|organiser (un événement)||3|開催されました
+役割|やくわり|rôle|0|3|
+分野|ぶんや|domaine|1|3|
+卒業式|そつぎょうしき|cérémonie de fin d'études||3|
+体育館|たいいくかん|gymnase||3|
+家庭|かてい|foyer|0|3|
+欠かせない|かかせない|indispensable||3|
+現代社会|げんだいしゃかい|société actuelle||3|
+三月|さんがつ|mars||3|
+第一教室|だいいちきょうしつ|salle de classe numéro un||3|
+開会式|かいかいしき|cérémonie d'ouverture||3|
+市民ホール|しみんホール|salle municipale||3|
+諦めるしかない|あきらめるしかない|il ne reste qu'à renoncer||3|
+方法|ほうほう|moyen, méthode|0|3|
+信じるしかない|しんじるしかない|il ne reste qu'à y croire||3|
+終電|しゅうでん|dernier train|0|3|
+仕方がない|しかたがない|on n'y peut rien||3|
+選択|せんたく|choix|0|3|
+待つしかない|まつしかない|il ne reste qu'à attendre||3|
+法律|ほうりつ|loi|0|3|
+もう少しで|もうすこしで|à deux doigts de||3|
+危うく|あやうく|de justesse|0|3|
+調べたところ|しらべたところ|après vérification||3|
+事故にあう|じこにあう|avoir un accident||3|
+問い合わせる|といあわせる|se renseigner|5|3|問い合わせた
+在庫|ざいこ|stock|0|3|
+忘れるところ|わすれるところ|sur le point d'oublier||3|
+カード||carte (bancaire)|1|3|
+ぶつかる||heurter|0|3|
+許可|きょか|autorisation|1|3|
+手続き|てつづき|démarche|2|3|
+確認してからでないと|かくにんしてからでないと|pas avant vérification||3|
+やってみないことには||tant qu'on n'a pas essayé||3|
+申請する|しんせいする|faire une demande officielle||3|
+決定|けってい|décision|0|3|
+お金を払ってから|おかねをはらってから|après avoir payé||3|
+二十歳|はたち|vingt ans (âge)||3|
+許可をもらう|きょかをもらう|obtenir l'autorisation||3|
+お貸しする|おかしする|prêter, louer (humble)||3|
+会員|かいいん|membre|0|3|
+十年前|じゅうねんまえ|il y a dix ans||3|
+申し込み|もうしこみ|inscription|0|3|
+市|し|ville, municipalité|1|3|
+文法|ぶんぽう|grammaire|0|3|
+会話|かいわ|conversation|0|3|
+わけ||raison, façon dont c'est|1|3|
+やる||faire (familier)|0|3|やって やり やります やろう
+対する|たいする|être face à, envers|3|3|対して
+とたん||à l'instant même|0|3|
+途中|とちゅう|en chemin, à mi-parcours|0|3|
+くせ||manie, défaut|2|3|
+とも||ensemble, en même temps|0|3|
+とおり||tel que, conforme|3|3|どおり
+ついで||occasion, par la même occasion|0|3|
+たび||chaque fois|2|3|
+限る|かぎる|limiter|2|3|限らない 限りません
+おかげ||grâce|0|3|
+ちがい||erreur, différence|0|3|
+かわり||remplacement, échange|0|3|
+最中|さいちゅう|plein milieu|1|3|
+はじめて||pour la première fois|2|3|
+とる||prendre||3|とって
+せい||faute, cause|1|3|
+はじめ||début|0|3|はじめた はじめました はじめましょう
+したがう||suivre, obéir|0|3|したがって
+変わる|かわる|changer (soi-même)|0|3|変わりました 変わります
+自分|じぶん|soi-même|0|3|
+悪い|わるい|mauvais|2|3|悪く
+わり||proportion|0|3|
+つれる||aller de pair|0|3|つれて
+通す|とおす|faire passer, passer par|1|3|通して
+加える|くわえる|ajouter|0|3|加えて
+大きな|おおきな|grand|1|3|
+関する|かんする|concerner|3|3|関して
+こんな||un tel, comme ceci|0|3|
+反面|はんめん|l'autre face|0|3|
+かわる||remplacer|0|3|かわって
+きる||faire jusqu'au bout|1|3|きった きりました
+きれる||pouvoir venir à bout|2|3|きれない きれません
+たつ||s'écouler (temps)|1|3|
+売る|うる|vendre|0|3|売ったら
+年|とし|âge, année||3|
+週|しゅう|semaine|1|3|
+弾ける|ひける|savoir jouer (d'un instrument)|0|3|
+行う|おこなう|mener, organiser|0|3|行われます
+下りる|おりる|descendre|2|3|下りよう
+子|こ|enfant|0|3|
+そして||et puis|0|3|
+多く|おおく|beaucoup, la plupart|1|3|多くて
+通れる|とおれる|pouvoir passer|3|3|通れません
+直る|なおる|être réparé|2|3|直らない
+なれる||pouvoir devenir|2|3|
+ころ||époque, moment|1|3|
+クビ||renvoi (familier)|0|3|
+歩ける|あるける|pouvoir marcher|3|3|歩けない
+まし||préférable, moins pire|0|3|
+言える|いえる|pouvoir dire|0|3|言えませんでした
+炊ける|たける|savoir cuire (le riz)|0|3|炊けない
+呼べる|よべる|pouvoir inviter|0|3|
+戻れる|もどれる|pouvoir revenir|3|3|戻れた
+抜く|ぬく|sauter, retirer|0|3|抜きがち
+気味|ぎみ|un peu, légèrement||3|
+白|しろ|blanc|1|3|白っぽい
+眠る|ねむる|dormir|0|3|眠ろう
+うまい||bon, adroit|2|3|うまく
+熱い|あつい|brûlant, chaud (au toucher)|2|3|
+通ずる|つうずる|passer par|0|3|通じて
+気持ち|きもち|sentiment|0|3|
+こめる||mettre dedans (un sentiment)|2|3|こめて
+最後|さいご|la fin|1|3|
+働ける|はたらける|pouvoir travailler|0|3|
+言いかける|いいかける|commencer à dire|4|3|言いかけて
+予定|よてい|programme prévu|0|3|
+数|かず|nombre||3|
+申し込める|もうしこめる|pouvoir s'inscrire|5|3|申し込めない

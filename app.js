@@ -15790,7 +15790,73 @@ n4-46|〜ばかり・〜だけで|Rien que, rien qu'en
 n4-47|〜場合は・〜とき|En cas de, au moment où
 n4-48|〜ほど〜ない・〜と同じくらい|Moins que, autant que
 n4-49|三つも・千円しか・お茶でも|Autant que ça, seulement ça, un thé par exemple
-n4-50|〜さ・〜とか・〜こと|La grandeur, entre autres, consignes`};
+n4-50|〜さ・〜とか・〜こと|La grandeur, entre autres, consignes`,
+N3:`## Situer dans le temps
+n3-1|〜うちに|Pendant que c'est encore possible
+n3-2|〜たびに|Chaque fois que
+n3-3|〜最中に・〜途中で|En plein milieu, en cours de route
+n3-4|〜たとたん（に）|À peine… que
+n3-5|〜て以来・〜てはじめて|Depuis que, ce n'est qu'en… que
+## Sources, sujets, points de vue
+n3-6|〜によって|Selon, par, à cause de
+n3-7|〜によると・〜によれば|D'après
+n3-8|〜について・〜に関して|À propos de
+n3-9|〜に対して|Envers, face à, en contraste avec
+n3-10|〜にとって・〜として|Pour quelqu'un, en tant que
+## Causes et conséquences
+n3-11|〜おかげで・〜せいで|Grâce à, à cause de
+n3-12|〜ために（原因）|En raison de
+n3-13|〜ことから・〜ところから|Du fait que, d'où le nom
+n3-14|〜わけだ・〜というわけだ|C'est donc pour ça que
+n3-15|〜ものだから・〜もの（もん）|C'est que…
+## Obligations et certitudes
+n3-16|〜わけではない・〜わけがない|Ça ne veut pas dire que, c'est impossible
+n3-17|〜わけにはいかない|Je ne peux pas me permettre de
+n3-18|〜にちがいない・〜に決まっている|C'est sûrement, forcément
+n3-19|〜べきだ・〜ことだ|On devrait, le mieux est de
+n3-20|〜ものだ|C'est dans la nature des choses, autrefois
+## Degrés et limites
+n3-21|〜ほど・〜くらい（程度）|Au point de
+n3-22|〜くらいなら・〜ほうがましだ|Plutôt que de
+n3-23|〜ば〜ほど|Plus… plus
+n3-24|〜だけでなく・〜ばかりか|Non seulement, mais aussi
+n3-25|〜さえ・〜さえ〜ば|Même, il suffit que
+## Contrastes
+n3-26|〜くせに|Alors que (reproche)
+n3-27|〜としても・〜にしても|Même si, quand bien même
+n3-28|〜わりに・〜にしては|Pour, compte tenu de
+n3-29|〜一方で・〜反面|D'un côté, de l'autre
+n3-30|〜かわりに・〜にかわって|Au lieu de, en échange, à la place de
+## Évolutions et tendances
+n3-31|〜につれて・〜にしたがって|À mesure que
+n3-32|〜とともに|Avec, en même temps que
+n3-33|〜一方だ・〜ばかりだ|De plus en plus, ne faire que
+n3-34|〜がち・〜気味<ぎみ>|Avoir tendance à, un peu
+n3-35|〜っぽい・〜だらけ|Qui fait, plein de
+## Intentions et manières
+n3-36|〜ことにしている・〜ようにしている|Je me suis fixé de, je m'efforce de
+n3-37|〜(よ)うとする・〜(よ)うとしない|Tenter de, être sur le point de, refuser de
+n3-38|〜つもりで・〜たつもり|Avec l'intention de, croyant avoir
+n3-39|〜とおりに・〜どおりに|Comme, conformément à
+n3-40|〜ついでに|Par la même occasion
+## Dire, nuancer, juger
+n3-41|〜ということだ・〜って|On dit que, cela veut dire que
+n3-42|〜というより・〜といっても|Plutôt que, enfin c'est vite dit
+n3-43|〜とは限らない|Pas forcément
+n3-44|〜かな・〜だろうか|Je me demande si
+n3-45|〜といい・〜ばよかった|J'espère que, j'aurais dû
+## Expressions de l'écrit
+n3-46|〜向け・〜向き|Destiné à, qui convient à
+n3-47|〜をはじめ・〜を通して・〜をこめて|À commencer par, à travers, avec
+n3-48|〜ずに・〜ずにはいられない|Sans faire, ne pas pouvoir s'empêcher
+n3-49|〜きる・〜きれない・〜かけ|Jusqu'au bout, à moitié fait
+n3-50|敬語のまとめ|Le langage poli, vue d'ensemble
+## Comparer et conclure
+n3-51|〜に比べて・〜に加えて|Comparé à, en plus de
+n3-52|〜において・〜における|Dans, à, en matière de
+n3-53|〜しかない・〜よりほかない|Il ne reste qu'à
+n3-54|〜たところ・〜ところだった|Quand j'ai…, j'ai failli
+n3-55|〜てからでないと・〜ないことには|Pas avant d'avoir`};
 let jpProgFait=null;
 function jpProg(){ if(jpProgFait)return jpProgFait; const E=[]; Object.entries(JP_SOMMAIRE).forEach(([niv,txt])=>{ let ch='', k=0, n=0; const fin=()=>{ if(ch)E.push({id:`${niv.toLowerCase()}-b${k}`,bilan:k,niv,t:'Bilan '+k,f:ch}); };
   txt.split('\n').forEach(l=>{ if(l[0]==='#'){ fin(); ch=l.slice(3); k++; return; } const [id,t,f]=l.split('|'); E.push({id,t,f,niv,ch,k,n:++n}); }); fin(); });
@@ -27690,7 +27756,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.40.1';
+const APP_VERSION='v2.41.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

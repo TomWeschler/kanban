@@ -661,7 +661,7 @@ r 「田中[たなか]さん、 今晩[こんばん]、 一緒[いっしょ]に 
 r 「いい です ね。 何[なに] が 食[た]べたいです か。」|« Bonne idée. Qu'est-ce que tu veux manger ? »
 r 「寿司[すし] が 食[た]べたいです。 駅[えき] の 前[まえ] に いい 店[みせ] が あります よ。」|« Des sushis. Il y a un bon endroit devant la gare, tu sais. »
 r 「山田[やまだ]さん も 来[き]ます か。」「山田[やまだ]さん は 魚[さかな] が 好[す]き じゃないです。」|« Yamada vient aussi ? » « Yamada n'aime pas le poisson. »
-r 「じゃあ、 ほか の 店[みせ] に 行[い]きましょう。 何[なに]か 安[やす]くて おいしい 店[みせ] が あります か。」|« Alors allons ailleurs. Tu connais quelque chose de bon marché et de bon ? »
+r 「じゃあ、 ほかの店[みせ] に 行[い]きましょう。 何[なに]か 安[やす]くて おいしい 店[みせ] が あります か。」|« Alors allons ailleurs. Tu connais quelque chose de bon marché et de bon ? »
 r 「大学[だいがく] の 隣[となり] の レストラン は どう です か。 いつ も 人[ひと]が多[おお]い です が、 おいしい です。」|« Que dirais-tu du restaurant à côté de l'université ? Il y a toujours du monde, mais c'est bon. »
 r 「そこ に しましょう。 七時[しちじ] に 会[あ]いましょう。」|« Allons là. On se voit à sept heures. »
 c どうして寿司[すし]の店[みせ]に行[い]きませんか。|山田[やまだ]さんは魚[さかな]が好[す]きじゃないですから|寿司[すし]は高[たか]いですから|店[みせ]が遠[とお]いですから|時間[じかん]がありませんから|山田[やまだ]さんは魚[さかな]が好[す]きじゃないです。
