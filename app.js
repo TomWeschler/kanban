@@ -16024,7 +16024,7 @@ const jpKpi=(l,v,c,t)=>`<div class="jp-kpi"${t?` title="${tdEsc(t)}"`:''}>
   <div class="jp-kpi-v"${c?` style="color:${c}"`:''}>${tdEsc(v)}</div></div>`;
 
 // Une carte, les étapes dans l'ordre, un seul bouton. Chaque étape dit pourquoi elle est là.
-const jpAnkiDit=()=>{ const P=ankiCfg().plan, l=P?P.lignes.filter(x=>x.role==='garde'):[]; return `Le paquet du professeur d'abord${l.length?', puis '+l.map(x=>x.nom.split('::').pop()+(P.ratt?` (${x.revues})`:'')).join(' et '):', puis tes révisions'}. Coche quand c'est fait.`; };
+const jpAnkiDit=()=>{ const P=ankiCfg().plan, l=P?P.lignes.filter(x=>x.role==='garde'):[]; return `Le paquet du professeur d'abord${l.length?', puis '+l.map(x=>x.nom.split('::').pop().split(/ - | V\d/)[0]+(P.ratt?` (${x.revues})`:'')).join(' et '):', puis tes révisions'}. Coche quand c'est fait.`; };
 function renderJpSeance(){
   const el=document.getElementById('jpSeance'); if(!el)return;
   const E=tdEsc, s=jpSeance();
@@ -27712,7 +27712,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.43.0';
+const APP_VERSION='v2.43.1';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

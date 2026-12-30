@@ -491,3 +491,7 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Claude reçoit les points vus, les fragiles, les ateliers passés et l'avancement. Un atelier incomplet est refusé, avec la raison.
 - Le message du matin dit combien de points de japonais sont à rafraîchir, et si un atelier est prêt.
 - Guide : une partie « Le japonais » (la séance, l'atelier, Anki).
+
+**v2.43.1** (30/12/2026), serveur inchangé (version 18).
+- Un paquet nommé « Hiragana » n'était pas reconnu comme du japonais : il échappait au tri. Corrigé, avec d'autres noms courants.
+- Dans la séance, un nom de paquet à rallonge se dit court.

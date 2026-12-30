@@ -33,7 +33,7 @@ async function ankiRelier(){
 
 // ── Les paquets ──
 const ankiGroupe=n=>n===ANKI_DECK?'prof':/kana|hiragana/i.test(n)?'kana':/rtk|kanji|漢字|heisig/i.test(n)?'anki_k':/gram|jtest|文法/i.test(n)?'anki_g':'anki_v';
-const ankiJaponais=n=>/日本|japon|japan|jlpt|kaishi|tango|rtk|heisig|kanji|kana|jtest|漢字|文法|語彙|\bn[1-5]\b/i.test(n);
+const ankiJaponais=n=>/日本|japon|japan|jlpt|nihongo|kaishi|tango|genki|wanikani|tofugu|rtk|heisig|kanji|kana|hiragana|jtest|漢字|文法|語彙|\bn[1-5]\b/i.test(n);
 const ankiChoix=l=>{ const c=ankiCfg().paquets; return l.filter(n=>n===ANKI_DECK||(c?c.includes(n):ankiJaponais(n))); };
 const ankiEch=s=>s.replace(/(["*_\\])/g,'\\$1'), ankiDe=n=>`"deck:${ankiEch(n)}"`;
 const ankiCompte=q=>ankiAppel('findCards',{query:q}).then(l=>l.length);
@@ -49,7 +49,7 @@ function ankiUnites(p){ const l=p.filter(n=>ankiGroupe(n)!=='prof').sort(), u=[]
 // de neuf ailleurs que dans les leçons. Fonction pure : elle décide, ankiRegler applique.
 const ANKI_JOUR=60, ANKI_RETARD=90, ANKI_SORTIE=20, ANKI_TOUT=9999, ANKI_LECON=6;
 function ankiPlan(l,o){
-  const tri=(g,re)=>l.filter(x=>x.groupe===g&&x.total).sort((a,b)=>(re.test(b.nom)-re.test(a.nom))||(/fran|\bfr\b/i.test(b.nom)-/fran|\bfr\b/i.test(a.nom))||b.total-a.total), V=tri('anki_v',/kaishi/i), K=tri('anki_k',/rtk|heisig|remembering/i), voc=V[0], kan=K[0];
+  const tri=(g,re)=>l.filter(x=>x.groupe===g&&x.total).sort((a,b)=>(re.test(b.nom)-re.test(a.nom))||(/fran|\bfr\b/i.test(b.nom)-/fran|\bfr\b/i.test(a.nom))||b.total-a.total), V=tri('anki_v',/kaishi/i), K=tri('anki_k',/rtk|heisig|remembering|dans la t[êe]te/i), voc=V[0], kan=K[0];
   const retard=[voc,kan].reduce((s,x)=>s+(x?x.dues:0),0), ratt=retard>(o.ratt?ANKI_SORTIE:ANKI_RETARD), pk=kan?Math.min(voc?20:ANKI_JOUR,Math.max(10,kan.dues)):0, pv=ANKI_JOUR-pk, pl=(n,s)=>`${n} ${s}${n>1?'x':''}`, L=[];
   L.push({nom:ANKI_DECK,decks:[ANKI_DECK],role:'prof',neuves:10,revues:ANKI_TOUT,dit:'Les mots et les phrases de tes leçons, et tes fautes tenaces. À ouvrir en premier.'});
   if(voc){ const n=ratt?0:Math.max(3,(o.cartes||0)-ANKI_LECON); L.push({nom:voc.nom,decks:voc.decks,role:'garde',neuves:n,revues:ratt?pv:ANKI_TOUT,dit:ratt?`${pv} révisions par jour, rien de neuf pour l'instant`:`${n} nouveaux mots par jour, et ses révisions`}); }
