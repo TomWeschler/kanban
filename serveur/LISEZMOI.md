@@ -366,6 +366,8 @@ le vrai barème tient compte de la difficulté. La section la plus faible revien
 - Il garde un paquet de mots (Kaishi s'il est là) et un de kanji (RTK), et met les autres en pause. Rien n'est supprimé.
 - Gros retard : 90 révisions par jour, les mieux sues d'abord, et rien de neuf hors de tes leçons jusqu'à ce qu'il soit résorbé.
 - **Rendre mes réglages** remet tes limites d'avant.
+- Au dos de chaque carte, la phrase entière en kana, pour vérifier que tu as bien lu les kanji.
+- **Pas de son, ou « no players found »** : Anki parle avec les voix de Windows. Ajoute la japonaise dans Paramètres → Heure et langue → Voix → Ajouter des voix, puis relance Anki.
 - Fait sur le téléphone, tout attend l'ordinateur : les cartes partent quand tu ouvres la page, Anki lancé.
 
 ## Tes cartes Pokémon

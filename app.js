@@ -15026,8 +15026,8 @@ const jpPilier=k=>JP_PILIERS.find(p=>p[0]===k)||JP_PILIERS[0];
 // professeur choisit celles du jour (jpSeance). `lance` : l'appli les ouvre ;
 // les autres se cochent à la main.
 const JP_BLOCS=[
- {code:'kana',   pilier:'vocab',    ou:'soir',   min:2,  essentiel:true, lance:"jpVers('jpcKana')",
-  titre:'Kana',                 detail:'Vingt kana au clavier : l\'étape disparaît après trois contrôles tenus.'},
+ {code:'kana',   pilier:'vocab',    ou:'soir',   min:3,  essentiel:true, lance:"jpVers('jpcKana')",
+  titre:'Kana',                 detail:'Dix à lire, dix à retrouver. L\'étape disparaît après trois contrôles tenus.'},
  {code:'erreurs',pilier:'grammaire',ou:'soir',   min:5,  essentiel:true, lance:"jpVers('jpcReviser')",
   titre:'Révisions',            detail:'Les points que tu es sur le point d\'oublier, et tes erreurs.'},
  {code:'lecon',  pilier:'grammaire',ou:'soir',   min:12, essentiel:true, lance:"jpCoursOuvrir()",
@@ -15492,7 +15492,7 @@ const JP_FURI=/([\u3400-\u9fff々〆ヶ]+)\[([ぁ-ヿ]+)\]/g;
 const jpNu=t=>String(t||'').replace(JP_FURI,'$1'), jpKanaDe=t=>String(t||'').replace(JP_FURI,'$2');
 const jpRuby=t=>tdEsc(t).replace(JP_FURI,'<ruby>$1<rt>$2</rt></ruby>');
 // 食べ物 + たべもの → 食[た]べ物[もの]
-function jpAnnote(mot,lu){ const P=mot.match(/[\u3400-\u9fff々〆ヶ]+|[^\u3400-\u9fff々〆ヶ]+/g)||[], k=x=>/[\u3400-\u9fff]/.test(x), m=new RegExp('^'+P.map(x=>k(x)?'(.+?)':jpHira(x).replace(/[^ぁ-ゖー]/g,'.')).join('')+'$').exec(jpHira(lu)); let i=0; return m?P.map(x=>k(x)?`${x}[${m[++i]}]`:x).join(''):mot; }
+function jpAnnote(mot,lu){ const P=mot.match(/[\u3400-\u9fff々〆ヶ]+|[^\u3400-\u9fff々〆ヶ]+/g)||[], k=x=>/[\u3400-\u9fff]/.test(x), m=new RegExp('^'+P.map(x=>k(x)?'(.+?)':jpHira(x).replace(/[。、！？「」\s]/g,'').replace(/[^ぁ-ゖー]/g,'.')).join('')+'$').exec(jpHira(lu).replace(/[。、！？「」\s]/g,'')); let i=0; return m?P.map(x=>k(x)?`${x}[${m[++i]}]`:x).join(''):mot; }
 // Dans une phrase en français, chaque morceau de japonais est balisé (avec ses chiffres : 7時) : c'est ce qui l'affiche en grand.
 const jpT=t=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:\[[ぁ-ヿ]+\]|(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${jpRuby(x).replace(/〜[\u3040-\u9fff]/g,'<nobr>$&</nobr>')}</span>`:tdEsc(x)).join('');
 // La même chose dans une page déjà mise en forme.
@@ -15512,11 +15512,14 @@ function jpMemeRep(b,v){ if(exNorm(b)===exNorm(v))return true; if(!v||!JP_JA.tes
 const EX_TYPES=['qcm','trou','ordre','ecoute','dictee','rappel'];
 let ex=null;
 const exNorm=s=>jpNu(s).normalize('NFKC').replace(/[\s。、．，.,!?！？「」]/g,'').toLowerCase();
+// La phrase entière en kana, une fois la réponse donnée : de quoi vérifier qu'on a bien lu les kanji.
+function exKana(x){ if(x.lu)return x.lu; const kj=/[\u3400-\u9fff々]/, s=(/[＿_]/.test(x.q)?x.q.replace(/[＿_]+/,()=>x.bon):x.ja||(JP_JA.test(x.bon)?x.bon:x.q)).replace(/[（(][^（()）]*[)）]/g,''), k=jpKanaDe(s);
+  return kj.test(s)&&!kj.test(k)?(k.match(/[0-9]*[\u3001-\u30ff\uff01-\uff9f][0-9\u3001-\u30ff\uff01-\uff9f]*/g)||[]).join(' '):''; }
 const exMelange=l=>{ const a=l.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 // Ce que l'assistant envoie est relu avant d'être montré : une question sans bonne réponse ne passe pas.
 function exPropre(x){
   if(!x||typeof x!=='object')return null; const t=EX_TYPES.includes(x.type)?x.type:'qcm', s=v=>String(v==null?'':v).trim();
-  const o={type:t,q:s(x.q),texte:s(x.texte),ja:s(x.ja),bon:s(x.bon),point:s(x.point),pourquoi:s(x.pourquoi),accepte:(Array.isArray(x.accepte)?x.accepte:[]).map(s).filter(Boolean),comp:x.comp||'',niv:x.niv||'',ref:x.ref||'',faux:s(x.faux),indice:s(x.indice),mot:x.mot||'',dire:x.dire===true?'une phrase':s(x.dire),src:s(x.src),aide:Array.isArray(x.aide)?x.aide.map(s).filter(Boolean):[],piste:String(x.piste||'').startsWith(JP_IRODORI)?x.piste:''};
+  const o={type:t,q:s(x.q),texte:s(x.texte),ja:s(x.ja),bon:s(x.bon),point:s(x.point),pourquoi:s(x.pourquoi),accepte:(Array.isArray(x.accepte)?x.accepte:[]).map(s).filter(Boolean),comp:x.comp||'',niv:x.niv||'',ref:x.ref||'',faux:s(x.faux),indice:s(x.indice),mot:x.mot||'',lettres:x.lettres===true,lu:s(x.lu),dire:x.dire===true?'une phrase':s(x.dire),src:s(x.src),aide:Array.isArray(x.aide)?x.aide.map(s).filter(Boolean):[],piste:String(x.piste||'').startsWith(JP_IRODORI)?x.piste:''};
   if(!o.bon||(!o.q&&!o.texte&&!o.ja))return null;
   if((t==='ecoute'||t==='dictee')&&!o.piste&&(!o.ja||!jpVoix()))return null;
   if(t==='qcm'||t==='ecoute'){ const c=[...new Set((Array.isArray(x.choix)?x.choix:[]).map(s).filter(Boolean))]; if(!c.includes(o.bon)||c.length<2)return null; o.choix=exMelange(c.slice(0,6)); }
@@ -15546,16 +15549,18 @@ function exDessiner(){
     ${x.bis?'<div class="ex-bis">Encore une fois</div>':''}${son?`<button class="clo-b" onclick="exSon()">🔊 ${x.ja||x.piste?'Réécouter':'Écouter'}</button>${x.ja||x.piste?' <button class="clo-b" onclick="exSon(0.6)">Lentement</button>':''}`:''}
     ${x.dire?`<div class="ex-ind">En japonais, ${E(x.dire)}</div>`:''}<div class="ex-q">${T(x.q)}</div>${x.indice?`<div class="ex-ind">${T(x.indice)}</div>`:''}${x.aide.length&&!vu?`<details class="jp-co-m"><summary>Un coup de pouce : les mots</summary>${x.aide.map(a=>`<div>${T(a)}</div>`).join('')}</details>`:''}
     ${x.type==='qcm'||x.type==='ecoute'?`<div class="ex-cs">${x.choix.map(bouton).join('')}</div>`:''}
-    ${ecrit?(vu?`<div class="jp-io-v on" lang="ja">${E(r&&r.v||'—')}</div>`:jpSaisie('exIn',{valider:'exRepondre',ex:!x.mot&&(x.dire||x.ja)?'Ta phrase : watashi wa…':'Ta réponse : tabete'})):''}
+    ${ecrit?(vu?`<div class="jp-io-v on" lang="ja">${E(r&&r.v||'—')}</div>`:x.lettres?`<div class="jp-io"><input type="text" id="exIn" class="clo-in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Ta réponse" placeholder="En lettres : ka, shu…" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();exLettres();}"></div>`:jpSaisie('exIn',{valider:'exRepondre',ex:!x.mot&&(x.dire||x.ja)?'Ta phrase : watashi wa…':'Ta réponse : tabete'})):''}
     ${x.type==='ordre'?`<div class="ex-ph" lang="ja">${ex.choisis.map((k,i)=>`<button class="clo-b"${vu?' disabled':''} onclick="exMot(${i},1)">${K(x.mots[k])}</button>`).join('')||'<span>Touche les mots dans l\'ordre</span>'}</div>
       <div class="ex-ph libre" lang="ja">${x.mots.map((m,k)=>ex.choisis.includes(k)?'':`<button class="clo-b" onclick="exMot(${k})">${K(m)}</button>`).join('')}</div>`:''}
     ${x.type==='rappel'?(vu?'':`<div class="clo-p">Tu avais répondu : <s>${E(x.faux||'—')}</s></div>`):''}
-    ${vu?`<div class="ex-r ${r&&r.ok?'ok':'ko'}">${x.type==='rappel'?'':r&&r.ok?'<b>Juste.</b> ':'<b>Non.</b> '}${r&&r.ok&&x.type!=='rappel'?x.src&&!jpMemeRep(x.bon,r.v)?`Le modèle : <b class="ex-bon">${T(x.bon)}</b>`:'':`<b class="ex-bon">${T(x.bon)}</b>`}${x.type==='ecoute'&&x.ja?`<div class="ex-ja" lang="ja">${K(x.ja)}</div>`:''}${x.pourquoi?`<div>${jpT(x.pourquoi)}</div>`:''}</div>`:''}
+    ${vu?`<div class="ex-r ${r&&r.ok?'ok':'ko'}">${x.type==='rappel'?'':r&&r.ok?'<b>Juste.</b> ':'<b>Non.</b> '}${r&&r.ok&&x.type!=='rappel'?x.src&&!jpMemeRep(x.bon,r.v)?`Le modèle : <b class="ex-bon">${T(x.bon)}</b>`:'':`<b class="ex-bon">${T(x.bon)}</b>`}${x.type==='ecoute'&&x.ja?`<div class="ex-ja" lang="ja">${K(x.ja)}</div>`:''}${exKana(x)?`<div class="ex-kana" lang="ja">${E(exKana(x))}</div>`:''}${x.pourquoi?`<div>${jpT(x.pourquoi)}</div>`:''}</div>`:''}
     <div class="ex-pied">${x.type==='rappel'?(vu?'<button class="clo-b" onclick="exRappel(false)">Pas encore</button><button class="btn-nav" onclick="exRappel(true)">Je le savais</button>':'<button class="btn-nav" onclick="exVoir()">Voir la réponse</button>')
       :vu?`${/trou|ordre|dictee/.test(x.type)&&r&&r.v&&!r.ok?'<button class="clo-b" onclick="exJuste()">C\'était juste</button>':''}<button class="btn-nav" id="exSuiv" onclick="exSuivant()">Suivant</button>`
-      :`${ecrit?'<button class="btn-nav" onclick="exRepondre(jpLireChamp(\'exIn\'))">Valider</button>':x.type==='ordre'&&ex.choisis.length===x.mots.length?'<button class="btn-nav" onclick="exRepondre(exPhrase())">Valider</button>':''}<button class="clo-b" onclick="exRepondre('')">Je ne sais pas</button>`}</div>`;
+      :`${ecrit?`<button class="btn-nav" onclick="${x.lettres?'exLettres()':"exRepondre(jpLireChamp('exIn'))"}">Valider</button>`:x.type==='ordre'&&ex.choisis.length===x.mots.length?'<button class="btn-nav" onclick="exRepondre(exPhrase())">Valider</button>':''}<button class="clo-b" onclick="exRepondre('')">Je ne sais pas</button>`}</div>`;
   if(!vu&&(x.ja||x.piste)&&son)exSon(); const f=document.getElementById(vu?'exSuiv':'exIn'); if(f)f.focus();
 }
+// Lire un kana : la réponse reste en lettres. Le japonais au-dessus du champ donnerait la solution.
+function exLettres(){ const v=document.getElementById('exIn').value.trim(); if(v)exRepondre(v); }
 const exPhrase=()=>ex.choisis.map(k=>ex.items[ex.i].mots[k]).join('');
 function exMot(k,retirer){ if(retirer)ex.choisis.splice(k,1); else ex.choisis.push(k); exDessiner(); }
 // Ce que la voix dit : le japonais seulement, sans les lectures ni les mots français de la question.
@@ -27739,7 +27744,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.45.1';
+const APP_VERSION='v2.45.2';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

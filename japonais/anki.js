@@ -11,19 +11,23 @@
 // jamais recréé : s'il y dort encore, sa carte passe dans le paquet du
 // professeur, avec son enregistrement d'origine. Quand ce grand paquet n'a plus
 // rien de neuf, le professeur prend le relais avec ses propres mots (vocab.txt).
-const ANKI_DECK='日本語 · Professeur', ANKI_MOT='Professeur 日本語 · mot', ANKI_TROU='Professeur 日本語 · phrase', ANKI_PRE='Professeur · ', ANKI_V=1;
+const ANKI_DECK='日本語 · Professeur', ANKI_MOT='Professeur 日本語 · mot', ANKI_TROU='Professeur 日本語 · phrase', ANKI_PRE='Professeur · ', ANKI_V=2;
 const ANKI_CSS=`.card{font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:20px;line-height:1.6;text-align:center;padding:1em .5em}
 .mot{font-size:54px;line-height:1.6}.ph{font-size:30px;line-height:2}.sens{font-size:26px;margin:.2em 0 .6em}.fr{font-size:20px}.ex{font-size:18px;margin-top:1em}.le{font-size:14px;opacity:.6;margin-top:1.4em}
-rt{font-size:.42em;opacity:.8}.q rt{visibility:hidden}.cloze{color:#2f6fed;font-weight:700}.nightMode .cloze,.night_mode .cloze{color:#8ab8ff}
+rt{font-size:.42em;opacity:.8}.ka{font-size:22px;line-height:1.6;opacity:.85}.ka ruby,.ka rt{display:inline}.ka ruby{font-size:0}.ka rt{font-size:22px;opacity:1}
+.ka:not(:has(rt)){display:none}
+.q rt{visibility:hidden}.cloze{color:#2f6fed;font-weight:700}.nightMode .cloze,.night_mode .cloze{color:#8ab8ff}
 .jp-ac{font-size:24px}.jp-ac i{font-style:normal;border-top:2px solid transparent;padding-top:2px}.jp-ac i.h{border-top-color:#2f6fed}.jp-ac i.d{border-right:2px solid #2f6fed}`;
 const ANKI_SI=(f,h)=>`{{#${f}}}${h}{{/${f}}}`, ANKI_FIN=ANKI_SI('Explication','<div class="ex">{{Explication}}</div>')+ANKI_SI('Lecon','<div class="le">{{Lecon}}</div>')+ANKI_SI('Son','{{tts ja_JP:Son}}');
+// La même phrase, tout en kana : le style montre les lectures à la place des kanji.
+const ankiKa=f=>`<div class="ka" lang="ja">{{${f}}}</div>`;
 const ANKI_MODELES=[
   {modelName:ANKI_MOT,inOrderFields:['Mot','Lecture','Accent','Sens','Phrase','Traduction','Explication','Lecon','Son'],css:ANKI_CSS,isCloze:false,cardTemplates:[{Name:'Carte',
     Front:'<div class="q"><div class="mot" lang="ja">{{Mot}}</div>'+ANKI_SI('Phrase','<div class="ph" lang="ja">{{Phrase}}</div>')+'</div>',
-    Back:'<div class="mot" lang="ja">{{Lecture}}</div>{{Accent}}<div class="sens">{{Sens}}</div>'+ANKI_SI('Phrase','<div class="ph" lang="ja">{{Phrase}}</div><div class="fr">{{Traduction}}</div>')+ANKI_FIN}]},
+    Back:'<div class="mot" lang="ja">{{Lecture}}</div>{{Accent}}{{^Accent}}'+ankiKa('Lecture')+'{{/Accent}}<div class="sens">{{Sens}}</div>'+ANKI_SI('Phrase','<div class="ph" lang="ja">{{Phrase}}</div>'+ankiKa('Phrase')+'<div class="fr">{{Traduction}}</div>')+ANKI_FIN}]},
   {modelName:ANKI_TROU,inOrderFields:['Texte','Traduction','Explication','Lecon','Son'],css:ANKI_CSS,isCloze:true,cardTemplates:[{Name:'Phrase',
     Front:'<div class="ph" lang="ja">{{cloze:Texte}}</div><div class="fr">{{Traduction}}</div>',
-    Back:'<div class="ph" lang="ja">{{cloze:Texte}}</div><div class="fr">{{Traduction}}</div>'+ANKI_FIN}]}];
+    Back:'<div class="ph" lang="ja">{{cloze:Texte}}</div>'+ankiKa('cloze:Texte')+'<div class="fr">{{Traduction}}</div>'+ANKI_FIN}]}];
 
 let ankiPaquetsVus=[], ankiEnCours=false;
 async function ankiAppel(action,params={},ms=15000){ const c=new AbortController(), t=setTimeout(()=>c.abort(),ms); try{ const r=await fetch('http://127.0.0.1:8765',{method:'POST',body:JSON.stringify({action,version:6,params}),signal:c.signal}), j=await r.json(); if(j.error)throw new Error(j.error); return j.result; }finally{ clearTimeout(t); } }
@@ -92,6 +96,7 @@ async function ankiLire(dit){
     // Le compte des mots sus ne prend ni les kanji, ni les phrases ; le retard, une fois le tri accepté, ignore les paquets en pause.
     const tout=[...U.filter(x=>x.total).map(x=>x.q.includes(' -')?`(${x.q})`:x.q),...p.filter(n=>n===ANKI_DECK).map(ankiDe)], ou=l=>`(${l.join(' OR ')})`, mots=[...U.filter(x=>x.groupe==='anki_v'&&x.total).map(x=>x.q.includes(' -')?`(${x.q})`:x.q),...p.filter(n=>n===ANKI_DECK).map(ankiDe)], suivis=ankiCfg().regle?[...P.lignes.filter(x=>x.role==='garde').map(x=>U.find(u=>u.nom===x.nom).q),...p.filter(n=>n===ANKI_DECK).map(ankiDe)].map(q=>`(${q})`):tout, c=(l,q)=>l.length?ankiCompte(`${ou(l)} ${q}`):0;
     const [mures,jeunes,neuves,retard,sus]=[await c(tout,'prop:ivl>=21'),await c(tout,'-is:new prop:ivl<21'),await c(tout,'is:new'),await c(suivis,'is:due'),await c(mots,'prop:ivl>=21 -tag:phrase')];
+    if(ankiCfg().modele&&ankiCfg().modele!==ANKI_V){ await jpcCharger('mots'); await ankiPreparer(); }
     const minuit=new Date(td()+'T04:00').getTime(), il30=Date.now()-30*864e5; let rev=0,juste=0,auj=0; const parBloc={};
     for(const n of p){ const h=await ankiAppel('cardReviews',{deck:n,startID:il30}), g=ankiGroupe(n)==='prof'?'anki_v':ankiGroupe(n); h.forEach(r=>{ if(r[8]===1){ rev++; if(r[3]>1)juste++; } if(r[0]>=minuit){ auj++; parBloc[g]=(parBloc[g]||0)+1; } }); }
     await JP_ANK.mettre({date:td(),mures:String(mures),jeunes:String(jeunes),neuves:String(neuves),retard:String(retard),revues:String(auj),reussite:rev?String(Math.round(1000*juste/rev)/10):'',mots:String(sus)});
@@ -110,11 +115,15 @@ function ankiNote(c){
   if(d.t==='trou')return note(ANKI_TROU,{Texte:jpRuby(ankiSrc(d.src)).replace(/\{([^{}]*)\}/g,(m,x)=>trou(x)),Traduction:tdEsc(c.verso),Explication:e?jpRuby(e.f):'',Lecon:lecon,Son:ankiVoix(d.src)},['phrase']);
   if(d.t==='faute'){ const q=jpRuby(d.q), b=jpRuby(d.bon), i=q.includes('＿'), son=i?ankiVoix(d.q.replace('＿',d.bon)):ankiVoix(d.bon); return note(ANKI_TROU,{Texte:i?q.replace('＿',()=>trou(b)):`${q}<br>${trou(b)}`,Traduction:'',Explication:jpRuby(c.note),Lecon:'Une faute à toi',Son:/[\u3040-\u30ff\u4e00-\u9fff]/.test(son)?son:''},['phrase','faute']); }
   const mot=jpNu(c.recto), m=/^([\u3040-\u30ff・\s]+) — ([\s\S]*)$/.exec(c.verso), lu=m?m[1].trim():'', x=JPC.mots.get(mot)||JPC.banque.get(mot);
-  return note(ANKI_MOT,{Mot:tdEsc(mot),Lecture:lu?jpRuby(jpAnnote(mot,lu)):jpRuby(c.recto),Accent:x&&(!lu||x.lu===lu)?jpcAccent(x):'',Sens:tdEsc(m?m[2]:c.verso),Phrase:d.ph?ankiRub(d.ph):'',Traduction:tdEsc(d.tr||''),Explication:d.t?'':jpRuby(c.note),Lecon:lecon||(d.b?tdEsc(c.note):''),Son:(lu||mot)+(d.ph?'。'+ankiVoix(d.ph):'')},d.b?['mot','courant']:['mot']); }
+  const an=lu?jpAnnote(mot,lu):c.recto, seul=lu&&an===mot&&/[\u3400-\u9fff]/.test(mot);       // une lecture qui ne se répartit pas se pose sur l'ensemble
+  return note(ANKI_MOT,{Mot:tdEsc(mot),Lecture:seul?`<ruby>${tdEsc(mot)}<rt>${tdEsc(lu)}</rt></ruby>`:jpRuby(an),Accent:x&&(!lu||x.lu===lu)?jpcAccent(x):'',Sens:tdEsc(m?m[2]:c.verso),Phrase:d.ph?ankiRub(d.ph):'',Traduction:tdEsc(d.tr||''),Explication:d.t?'':jpRuby(c.note),Lecon:lecon||(d.b?tdEsc(c.note):''),Son:(lu||mot)+(d.ph?'。'+ankiVoix(d.ph):'')},d.b?['mot','courant']:['mot']); }
 async function ankiPreparer(){
   await ankiAppel('createDeck',{deck:ANKI_DECK}); const v=await ankiAppel('modelNames'), maj=ankiCfg().modele!==ANKI_V;
   for(const m of ANKI_MODELES)if(!v.includes(m.modelName))await ankiAppel('createModel',m); else if(maj){ await ankiAppel('updateModelTemplates',{model:{name:m.modelName,templates:Object.fromEntries(m.cardTemplates.map(t=>[t.Name,{Front:t.Front,Back:t.Back}]))}}); await ankiAppel('updateModelStyling',{model:{name:m.modelName,css:m.css}}); }
-  if(maj)ankiPoser({modele:ANKI_V}); }
+  if(maj){ await ankiReprendre(); ankiPoser({modele:ANKI_V}); } }
+// Quand le modèle change, la lecture des cartes déjà parties est réécrite si elle diffère. Leur historique ne bouge pas.
+async function ankiReprendre(){ const L=new Map(jpDe(JP_CAR).filter(c=>c.statut==='envoyee').map(c=>ankiNote(c)).filter(n=>n.modelName===ANKI_MOT).map(n=>[n.fields.Mot,n.fields.Lecture])), ids=L.size?await ankiAppel('findNotes',{query:`"note:${ANKI_MOT}"`}):[];
+  for(const n of ids.length?await ankiAppel('notesInfo',{notes:ids}):[]){ const l=L.get(n.fields.Mot.value); if(l&&l!==n.fields.Lecture.value)await ankiAppel('updateNoteFields',{note:{id:n.noteId,fields:{Lecture:l}}}); } }
 // Un mot courant attend derrière ceux des leçons : sa place parmi les cartes neuves est repoussée loin.
 const ankiApres=async(id,mot)=>{ try{ const rang=[...JPC.banque.keys()].indexOf(mot); for(const card of await ankiAppel('findCards',{query:'nid:'+id}))await ankiAppel('setSpecificValueOfCard',{card,keys:['due'],newValues:[ANKI_LOIN+rang]}); }catch(e){} };
 // Le relais : deux semaines de mots d'avance, pour qu'Anki en ait toujours, même sans ouvrir l'appli.
@@ -139,12 +148,14 @@ async function ankiEnvoyer(auto){
 
 // ── Le panneau, dans Progrès ──
 function ankiCocher(n,on){ const c=new Set(ankiChoix(ankiPaquetsVus)); if(on)c.add(n); else c.delete(n); ankiPoser({paquets:[...c]}); }
+// Anki parle avec les voix de Windows. Le navigateur voit les mêmes : s'il n'en trouve pas de japonaise, les cartes sont muettes.
+const ankiMuet=()=>{ const v='speechSynthesis' in window?speechSynthesis.getVoices():[]; return /Windows/.test(navigator.userAgent)&&v.some(x=>x.localService)&&!v.some(x=>x.localService&&/^ja/i.test(x.lang)); };
 function ankiPanneau(){
   const E=tdEsc, c=ankiCfg(), P=c.plan, att=jpAttente().length, mobile=matchMedia('(pointer:coarse)').matches, s=n=>n>1?'s':'';
   if(mobile)return att?`<div class="clo-p">${att} carte${s(att)} du professeur : elles partiront depuis l'ordinateur, Anki ouvert.</div>`:'';
   if(!c.relie)return `<div class="clo-h"><button class="btn-nav" onclick="ankiVers('ankiRelier')">Relier Anki</button></div><div class="clo-p">${att?`${att} carte${s(att)} attend${att>1?'ent':''}. `:''}Anki ouvert, avec l'extension AnkiConnect (Outils → Extensions → code 2055492159). Il te demandera d'accepter cette page.</div>`;
   const lignes=P?P.lignes.map(x=>`<div class="fi-r"><div class="fi-m"><b>${E(x.nom)}</b><span>${E(x.role==='pause'?x.dit[0].toUpperCase()+x.dit.slice(1):x.dit)}</span></div><span class="fi-b">${x.role==='pause'?'en pause':x.role==='prof'?'le sien':'gardé'}</span></div>`).join(''):'';
-  return `${att?`<div class="clo-h"><button class="btn-nav" onclick="ankiEnvoyer()">Envoyer ${att} carte${s(att)}</button></div>`:''}
+  return `${ankiMuet()?'<div class="clo-p"><b>Tes cartes sont muettes :</b> il manque la voix japonaise de Windows. Paramètres → Heure et langue → Voix → Ajouter des voix → Japonais, puis relance Anki et ton navigateur.</div>':''}${att?`<div class="clo-h"><button class="btn-nav" onclick="ankiEnvoyer()">Envoyer ${att} carte${s(att)}</button></div>`:''}
     ${P&&P.ratt?`<div class="clo-p"><b>${P.retard} cartes en retard.</b> ${ANKI_JOUR} par jour, les mieux sues d'abord : au moins ${P.jours} jours. D'ici là, rien de neuf hors de tes leçons.</div>`:''}
     ${P?c.regle?`<details><summary>Réglé par le professeur</summary>${lignes}<div class="clo-h"><button class="clo-b" onclick="ankiRendre()">Rendre mes réglages</button></div></details>`:`${lignes}<div class="clo-h"><button class="btn-nav" onclick="ankiRegler()">Laisser le professeur régler Anki</button></div><div class="clo-p">Il change les limites par jour, jamais tes cartes ni leur historique. Un bouton rendra tes réglages.</div>`:''}
     ${ankiPaquetsVus.length?`<details><summary>Paquets suivis</summary>${ankiPaquetsVus.filter(n=>n!==ANKI_DECK).map(n=>`<label class="jv-c clo-c"><input type="checkbox"${ankiChoix([n]).length?' checked':''} data-n="${E(n)}" onchange="ankiCocher(this.dataset.n,this.checked)"> ${E(n)}</label>`).join('')}</details>`:''}`; }

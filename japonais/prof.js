@@ -35,6 +35,9 @@ function jpcLire(txt){ let o=null; const ph=s=>{ const [src,fr,alt]=s.split('|')
 const jpcNet=s=>s.replace(/[{} ]/g,'');                              // ce qui s'affiche, lectures comprises
 const jpcHtml=s=>jpRuby(s.replace(/ /g,'')).replace(/\{/g,'<i class="jp-ci">').replace(/\}/g,'</i>');
 const JPC_PART=new Set('は が を に で と へ も の か や から まで より ね よ よね です だ でした だった ので のに けど し ば な'.split(' '));
+// La phrase en kana, un espace entre les groupes, comme dans un manuel de débutant. Rien si elle n'a pas de kanji.
+const JPC_COLLE=/^(は|が|を|に|で|と|へ|も|の|か|や|から|まで|より|ね|よ|よね|です|でした|でしょう|だ|だった|だろう|ので|のに|けど|し|ば|な|て|た|ん|んです|んだ|なら|だけ|ばかり|ほど|しか|くらい|ぐらい|さえ|って|じゃない|じゃないです|ではありません|じゃありません|でも|でなく|ます|ました|ません|ながら|たら|とか|など|わ|ぞ|さ)$/;
+function jpcEnKana(src){ const s=src.replace(/[{}]/g,''); if(!/[\u3400-\u9fff]/.test(jpNu(s)))return ''; return s.split(' ').filter(Boolean).reduce((o,x)=>{ const k=jpKanaDe(x); if(o.length&&!/[。、？！」]$/.test(o[o.length-1])&&JPC_COLLE.test(k.replace(/[。、？！「」…]/g,'')))o[o.length-1]+=k; else o.push(k); return o; },[]).join(' '); }
 // Les morceaux à ranger : la ponctuation part, et les particules se collent au mot quand la phrase est longue.
 function jpcMorceaux(src){ const l=src.replace(/[{}]/g,'').split(' ').map(x=>x.replace(/[、。？！「」]/g,'')).filter(Boolean); if(l.length<=6)return l;
   return l.reduce((o,x)=>{ if(o.length&&JPC_PART.has(x))o[o.length-1]+=x; else o.push(x); return o; },[]); }
@@ -52,11 +55,11 @@ const jpcEcrivable=x=>!!x&&x.lu.length>1&&/^[ぁ-ゖァ-ヺー\u3400-\u9fff々]+
 const jpcMotItem=x=>({type:'trou',mot:x.mot,dire:'un mot',q:x.sens,indice:`Commence par ${(x.lu.match(/^.[ゃゅょャュョ]?/)||[''])[0]}`,bon:x.mot===x.lu?x.mot:jpAnnote(x.mot,x.lu)});
 function jpcFaire(o){ const e=jpcDe(o.id), base={ref:'c:'+o.id,niv:e.niv,comp:'grammaire',point:e.t}, voix=!!jpVoix(), P=[...o.e,...o.d], fr=P.map(p=>p.fr), F={
   qcm:o.c.map(c=>({...c,type:'qcm',...base})),
-  trou:o.e.flatMap(p=>{ const n=(p.src.match(/\{/g)||[]).length; return Array.from({length:n},(_,k)=>{ let i=-1, bon=''; const q=p.src.replace(/\{([^}]*)\}/g,(m,a)=>{ if(++i!==k)return a; bon=a; return '＿'; }); return {type:'trou',q:jpcNet(q),bon:jpcNet(bon),accepte:n===1?p.alt:[],indice:p.fr,...base}; }); }),
-  ordre:P.map(p=>({type:'ordre',q:p.fr,mots:jpcMorceaux(p.src),bon:jpcNet(p.src),...base})).filter(x=>x.mots.length>2&&x.mots.length<9),
-  sens:P.map(p=>({type:voix?'ecoute':'qcm',ja:voix?jpcNet(p.src):'',q:voix?'Que dit la phrase ?':jpcNet(p.src),bon:p.fr,choix:[p.fr,...jpcAutres(fr,p.fr,3)],...base})),
-  dictee:voix?P.filter(p=>jpNu(jpcNet(p.src)).length<22).map(p=>({type:'dictee',ja:jpcNet(p.src),q:'Écris ce que tu entends.',bon:jpcNet(p.src),pourquoi:p.fr,...base})):[],
-  dire:o.e.filter(p=>jpNu(jpcNet(p.src)).length<24).map(p=>({type:'trou',dire:jpcPoli(p.src)?'forme polie':'forme neutre',src:p.src,q:p.fr,bon:jpcNet(p.src),aide:jpcGloses(p.src).map(jpcAide),accepte:p.alt.map(a=>jpcNet(p.src.replace(/\{[^}]*\}/,a))),...base})),
+  trou:o.e.flatMap(p=>{ const n=(p.src.match(/\{/g)||[]).length; return Array.from({length:n},(_,k)=>{ let i=-1, bon=''; const q=p.src.replace(/\{([^}]*)\}/g,(m,a)=>{ if(++i!==k)return a; bon=a; return '＿'; }); return {type:'trou',q:jpcNet(q),bon:jpcNet(bon),accepte:n===1?p.alt:[],indice:p.fr,lu:jpcEnKana(p.src),...base}; }); }),
+  ordre:P.map(p=>({type:'ordre',q:p.fr,mots:jpcMorceaux(p.src),bon:jpcNet(p.src),lu:jpcEnKana(p.src),...base})).filter(x=>x.mots.length>2&&x.mots.length<9),
+  sens:P.map(p=>({type:voix?'ecoute':'qcm',ja:voix?jpcNet(p.src):'',q:voix?'Que dit la phrase ?':jpcNet(p.src),bon:p.fr,choix:[p.fr,...jpcAutres(fr,p.fr,3)],lu:jpcEnKana(p.src),...base})),
+  dictee:voix?P.filter(p=>jpNu(jpcNet(p.src)).length<22).map(p=>({type:'dictee',ja:jpcNet(p.src),q:'Écris ce que tu entends.',bon:jpcNet(p.src),pourquoi:p.fr,lu:jpcEnKana(p.src),...base})):[],
+  dire:o.e.filter(p=>jpNu(jpcNet(p.src)).length<24).map(p=>({type:'trou',dire:jpcPoli(p.src)?'forme polie':'forme neutre',src:p.src,lu:jpcEnKana(p.src),q:p.fr,bon:jpcNet(p.src),aide:jpcGloses(p.src).map(jpcAide),accepte:p.alt.map(a=>jpcNet(p.src.replace(/\{[^}]*\}/,a))),...base})),
   motEcrit:o.m.map(m=>JPC.mots.get(m)).filter(jpcEcrivable).map(x=>({...jpcMotItem(x),...base})),
   mot:o.m.map(m=>JPC.mots.get(m)).filter(Boolean).map((x,i,l)=>({type:'qcm',mot:x.mot,q:x.mot===x.lu?x.mot:jpAnnote(x.mot,x.lu),bon:x.sens,choix:[x.sens,...jpcAutres((l.length>3?l:[...l,...[...JPC.mots.values()].filter(y=>y.niv===x.niv)]).map(y=>y.sens),x.sens,3)],pourquoi:'',...base}))};
   return F; }
@@ -103,7 +106,7 @@ async function jpcBanqueSuite(n){ await jpcCharger('vocab'); const vus=new Set(j
 async function jpcOuvrir(id){ const e=jpProg().par.get(id)||jpCoursSuivante(); if(!e)return; await jpcNiveaux([e.id]); if(e.bilan){ modalFerme('leModal'); return jpcBilan(e.id); }
   const o=JPC.L.get(e.id), n=jpCoursNote(e); if(!o)throw new Error(e.id);
   document.getElementById('leTitre').innerHTML=`<span>${e.niv} · ${e.n}</span> ${jpT(e.t)}`;
-  const expl=o.x.reduce((s,l)=>s+(/^- /.test(l)?'\n':'\n\n')+l,'').trim(), ph=(l,k)=>jpPhrases(l.map(p=>({ja:jpcNet(p.src),html:jpcHtml(p.src),fr:p.fr,qui:p.qui,gloses:jpcGloses(p.src)})),k);
+  const expl=o.x.reduce((s,l)=>s+(/^- /.test(l)?'\n':'\n\n')+l,'').trim(), ph=(l,k)=>jpPhrases(l.map(p=>({ja:jpcNet(p.src),html:jpcHtml(p.src),kana:jpcEnKana(p.src),fr:p.fr,qui:p.qui,gloses:jpcGloses(p.src)})),k);
   document.getElementById('leCorps').innerHTML=`<div class="jp-co-f">${tdEsc(e.f)}</div><div class="jv-xr md">${mdRender(expl)}</div>${o.p?`<div class="jp-piege jv-xr md"><b>Le piège</b>${mdRender(o.p)}</div>`:''}
     <div class="mh-sec">Exemples</div><div class="clo-p">Essaie de comprendre, puis touche la phrase : son sens et ses mots apparaissent.</div>${ph(o.e,'cours')}
     ${o.d.length?`<div class="mh-sec">Le dialogue <button class="clo-b" onclick="jpcEcouter('dial')">🔊 Tout écouter</button></div>${ph(o.d,'dial')}`:''}
@@ -136,12 +139,12 @@ async function jpcBilan(id,avance){ const b=jpProg().par.get(id); await jpcNivea
   exLancer({titre:`${b.t} · ${b.f}`,items,seance:!avance,reprend:!avance,async fin(r){ const p=r.bons/r.total, ok=avance?p>=0.85:p>=0.6; const g=new Map(); r.res.forEach(y=>{ if(y.x.ref.startsWith('c:')){ const k=y.x.ref.slice(2), l=g.get(k)||[]; l.push(y.ok); g.set(k,l); } });
       if(!avance||ok){ await jpMemNoter([...g].filter(([k])=>avance||jpMem(k)).map(([k,l])=>[k,jpcNoteDuo(l),!avance])); await jpNoter('cours',`${b.niv} bilan ${b.bilan} · ${b.f}`,r,{id,niveau:b.niv,section:'grammaire'}); if(avance)await JP_LEC.mettre(...ch.filter(e=>!jpCoursSu(e)).map(e=>({id:e.id,date:td(),langue:jpLg,type:'cours',titre:`${e.niv} ${e.n} · ${e.t} (${e.f})`,section:'acquis',niveau:e.niv,bons:'1',total:'1',minutes:'0',statut:'fait'})));
         await jpFait('lecon',r.minutes); }
-      return exBilan(r)+`<div class="clo-p">${avance?ok?`Chapitre acquis : ses ${ch.length} leçons sont validées. Elles reviendront en révision, pour vérifier.`:'Il faut 85 % pour sauter un chapitre. Rien n\'est perdu : ses leçons t\'attendent dans l\'ordre.':ok?'Chapitre tenu.':'Relis les leçons ratées, puis refais ce bilan.'}</div>${o.r.length?`<details class="jp-co-m"><summary>Le texte, phrase par phrase</summary>${jpPhrases(o.r.map(p=>({ja:jpcNet(p.src),html:jpcHtml(p.src),fr:p.fr,gloses:jpcGloses(p.src)})),'texte')}</details>`:''}`; }}); }
+      return exBilan(r)+`<div class="clo-p">${avance?ok?`Chapitre acquis : ses ${ch.length} leçons sont validées. Elles reviendront en révision, pour vérifier.`:'Il faut 85 % pour sauter un chapitre. Rien n\'est perdu : ses leçons t\'attendent dans l\'ordre.':ok?'Chapitre tenu.':'Relis les leçons ratées, puis refais ce bilan.'}</div>${o.r.length?`<details class="jp-co-m"><summary>Le texte, phrase par phrase</summary>${jpPhrases(o.r.map(p=>({ja:jpcNet(p.src),html:jpcHtml(p.src),kana:jpcEnKana(p.src),fr:p.fr,gloses:jpcGloses(p.src)})),'texte')}</details>`:''}`; }}); }
 
 // ── La lecture : un texte par chapitre tenu, à son rythme (jpLireDu, dans app.js) ──
 const jpcTexteItems=(id,niv)=>{ const o=JPC.L.get(id), texte=o.r.map(p=>jpcNet(p.src)).join(''); return o.c.map(c=>({...c,type:'qcm',texte,ref:'t:'+id,niv,comp:'lecture',point:o.t[0]})); };
 async function jpcTexte(id){ await jpcCharger('mots'); await jpcCharger('textes'); const o=JPC.L.get(id); document.getElementById('leTitre').innerHTML=jpT(o.t[0]);
-  document.getElementById('leCorps').innerHTML=`<div class="clo-p">Lis d'abord sans aide, jusqu'au bout. Touche ensuite une phrase : son sens et ses mots apparaissent.</div>${jpPhrases(o.r.map(p=>({ja:jpcNet(p.src),html:jpcHtml(p.src),fr:p.fr,gloses:jpcGloses(p.src)})),'lecture')}
+  document.getElementById('leCorps').innerHTML=`<div class="clo-p">Lis d'abord sans aide, jusqu'au bout. Touche ensuite une phrase : son sens et ses mots apparaissent.</div>${jpPhrases(o.r.map(p=>({ja:jpcNet(p.src),html:jpcHtml(p.src),kana:jpcEnKana(p.src),fr:p.fr,gloses:jpcGloses(p.src)})),'lecture')}
     <div class="modal-footer"><button class="btn-secondary" onclick="modalFerme('leModal')">Plus tard</button><button class="btn-primary" onclick="jpVers('jpcTexteExos','${id}')">Les questions</button></div>`; leMontrer(); document.querySelector('#leModal .modal').scrollTop=0; }
 async function jpcTexteExos(id){ const o=JPC.L.get(id), e=jpcDe(id.slice(2)), titre=jpNu(o.t[0])+' · '+o.t[1]; modalFerme('leModal');
   exLancer({titre,seance:true,items:jpcTexteItems(id,e.niv),async fin(r){ await exErreurs(r.rates,'lecture'); await jpNoter('lecture',titre,r,{id,niveau:e.niv,section:'lecture'}); await jpLu(r); return exBilan(r); }}); }
@@ -150,9 +153,9 @@ async function jpcTexteExos(id){ const o=JPC.L.get(id), e=jpcDe(id.slice(2)), ti
 // Un mot de la banque à retrouver dans sa phrase ; le français lève le doute.
 const jpcCible=x=>jpcNet((x.src.match(/\{[^}]*\}/g)||[]).join('')), jpcSans=(x,par)=>jpcNet(x.src.replace(/\{[^}]*\}/,par)), jpcSimple=x=>(x.src.match(/\{/g)||[]).length===1;
 function jpcEmploi(x,M){ const c=jpcCible(x), kj=/[\u3400-\u9fff]/, nu=y=>jpNu(jpcCible(y)), fini=y=>nu(y).slice(-1), pres=M.filter(y=>y!==x&&(fini(y)===fini(x)||kj.test(fini(x))&&kj.test(fini(y)))), forme=y=>(kj.test(nu(y))===kj.test(nu(x))?0:2)+(nu(y).slice(-2)===nu(x).slice(-2)?0:1);      // d'abord ceux qui s'écrivent et finissent comme lui
-  const f=[]; exMelange(pres).sort((a,b)=>forme(a)-forme(b)).some(y=>{ const z=jpcCible(y); if(z!==c&&!f.includes(z))f.push(z); return f.length===3; }); return f.length===3?{type:'qcm',q:jpcSans(x,'＿'),indice:x.fr,bon:c,choix:[c,...f],ref:'v:'+x.mot,point:x.mot,niv:x.niv,comp:'vocab'}:null; }
+  const f=[]; exMelange(pres).sort((a,b)=>forme(a)-forme(b)).some(y=>{ const z=jpcCible(y); if(z!==c&&!f.includes(z))f.push(z); return f.length===3; }); return f.length===3?{type:'qcm',q:jpcSans(x,'＿'),indice:x.fr,lu:jpcEnKana(x.src),bon:c,choix:[c,...f],ref:'v:'+x.mot,point:x.mot,niv:x.niv,comp:'vocab'}:null; }
 async function jpcPratique(genre){ const su=jpProg().L.filter(jpCoursSu).slice(-24); await jpcNiveaux(su.map(e=>e.id)); const L=su.map(e=>JPC.L.get(e.id)).filter(Boolean), F=()=>exMelange(L); let items=[];
-  if(genre==='dialogue'){ const rep=L.flatMap(o=>o.d.map(d=>d)); items=F().filter(o=>o.d.length>1).slice(0,6).map(o=>{ const k=1+Math.floor(Math.random()*(o.d.length-1)), d=o.d[k], bon=jpcNet(d.src); return {type:'qcm',texte:o.d.slice(0,k).map(x=>x.qui+' : '+jpcNet(x.src)).join('\n'),q:`Que répond ${d.qui} ?`,bon,choix:[bon,...jpcAutres(rep.filter(x=>!o.d.includes(x)).map(x=>jpcNet(x.src)),bon,3)],pourquoi:d.fr,ref:'d:'+o.id,point:jpcDe(o.id).t,niv:jpcDe(o.id).niv}; }); }
+  if(genre==='dialogue'){ const rep=L.flatMap(o=>o.d.map(d=>d)); items=F().filter(o=>o.d.length>1).slice(0,6).map(o=>{ const k=1+Math.floor(Math.random()*(o.d.length-1)), d=o.d[k], bon=jpcNet(d.src); return {type:'qcm',texte:o.d.slice(0,k).map(x=>x.qui+' : '+jpcNet(x.src)).join('\n'),q:`Que répond ${d.qui} ?`,bon,choix:[bon,...jpcAutres(rep.filter(x=>!o.d.includes(x)).map(x=>jpcNet(x.src)),bon,3)],pourquoi:d.fr,lu:jpcEnKana(d.src),ref:'d:'+o.id,point:jpcDe(o.id).t,niv:jpcDe(o.id).niv}; }); }
   else if(genre==='mots'){ await jpcCharger('vocab'); const n=jpNivCible(), vus=new Set(jpDe(JP_CAR).map(c=>c.recto)), M=[...JPC.banque.values()].filter(x=>x.niv>=n&&jpcSimple(x)), ici=M.filter(x=>x.niv===n); items=[...exMelange(M.filter(x=>vus.has(x.mot))),...exMelange(ici)].filter((x,i,l)=>l.indexOf(x)===i).slice(0,10).map(x=>jpcEmploi(x,M.filter(y=>y.niv===x.niv))).filter(Boolean).slice(0,7); }
   else items=F().slice(0,8).flatMap(o=>jpcTire(jpcFaire(o)[genre],1)).slice(0,6).map(x=>({...x,ref:'d:'+x.ref.slice(2)}));
   const t=JP_PRATIQUES[genre]; exLancer({titre:t[0],items,reprend:true,seance:true,async fin(r){ await jpNoter('pratique',t[0],r,{}); await jpFait('pratique',r.minutes); return exBilan(r); }}); }
@@ -162,12 +165,19 @@ const JPC_KANA=(()=>{ const L=[], lit=(h,r)=>h.split(' ').forEach((x,i)=>{ const
   lit('あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ を ん','a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa o n');
   lit('が ぎ ぐ げ ご ざ じ ず ぜ ぞ だ で ど ば び ぶ べ ぼ ぱ ぴ ぷ ぺ ぽ きゃ しゅ ちょ にゃ りょ じゃ','ga gi gu ge go za ji zu ze zo da de do ba bi bu be bo pa pi pu pe po kya shu cho nya ryo ja'); return L; })();
 // Ceux qu'on confond : ils se proposent ensemble.
-const JPC_SOSIES=['さきち','ぬめね','われね','るろ','はほけ','いり','シツンソノ','クケタ','ウワフヲ','コユヨロ','スヌ','マムア','ナメ','チテ'];
-async function jpcKana(){ const m=JP_MEM.trouver('kana'), rates=[...String(m&&m.titre||'').split(' ')].filter(Boolean), par=new Map(JPC_KANA), ordre=[...JPC_KANA.filter(k=>rates.includes(k[0])),...exMelange(JPC_KANA.filter(k=>!rates.includes(k[0])))].slice(0,20), rom=[...new Set(JPC_KANA.map(k=>k[1]))];
-  const items=exMelange(ordre).map(([k,r])=>{ const s=[...(JPC_SOSIES.find(g=>g.includes(k))||'')].map(c=>par.get(c)).filter(x=>x&&x!==r); return {type:'qcm',q:k,bon:r,choix:[r,...[...new Set([...s,...exMelange(rom)])].filter(x=>x!==r).slice(0,3)],ref:'k:'+k,point:'Kana'}; });
-  exLancer({titre:'Contrôle des kana',items,reprend:true,seance:true,async fin(r){ const p=r.bons/r.total, vues=(+(m&&m.vues)||0)+(p>=0.95&&!(m&&m.derniere===td()&&+m.vues)?1:0), acquis=vues>=3, reste=[...rates.filter(k=>!r.res.some(y=>y.x.q===k&&y.ok)),...r.rates.map(y=>y.x.q)];
+const JPC_SOSIES=['さきちら','ぬめね','ねれわ','るろ','はほけに','いりこ','まもほ','おあ','すむ','くへ','つし','とて','たなに','うら','シツンソノ','クケタワ','ウワフヲラ','コユヨロ','スヌマ','マムア','ナメ','チテ','ルレノ','セヤサ','ホオネ','ロコヨ','ミシ','キモサ','エユ','カヤ','ニハ','ヒセ','リソイ','ヘフ'];
+// Les autres façons d'écrire une lecture : shi ou si, tsu ou tu…
+const JPC_ROM={shi:'si',chi:'ti',tsu:'tu',fu:'hu',ji:'zi',n:'nn',shu:'syu',cho:'tyo cyo',ja:'zya jya'};
+// Trois kana de la même écriture, les plus proches d'abord ; jamais un qui se lise pareil.
+function jpcVoisins(k){ const lu=new Map(JPC_KANA), kata=k===jpKata(k), base=k[0].normalize('NFD')[0], pt=kata?'ャュョヤユヨ':'ゃゅょやゆよ';
+  const pres=k[1]?[...pt].filter(c=>c!==k[1]).map(c=>k[0]+c).filter((x,i)=>i<2||x[1]===pt[pt.indexOf(k[1])+3]):[...JPC_SOSIES.filter(g=>g.includes(k)).join(''),...['','\u3099','\u309a'].map(m=>(base+m).normalize('NFC'))].filter(c=>lu.has(c)&&lu.get(c)!==lu.get(k));
+  return [...new Set([...exMelange(pres),...exMelange(JPC_KANA.map(x=>x[0]).filter(x=>x.length===k.length&&(x===jpKata(x))===kata&&lu.get(x)!==lu.get(k)))])].slice(0,3); }
+// La moitié à lire, en tapant (les ratés d'abord) ; l'autre à retrouver parmi ses sosies.
+async function jpcKana(){ const m=JP_MEM.trouver('kana'), rates=[...String(m&&m.titre||'').split(' ')].filter(Boolean), ordre=[...JPC_KANA.filter(k=>rates.includes(k[0])),...exMelange(JPC_KANA.filter(k=>!rates.includes(k[0])))].slice(0,20);
+  const items=exMelange(ordre.map(([k,r],i)=>({ref:'k:'+k,point:'Kana',...(i<10?{type:'trou',lettres:true,q:k,bon:r,accepte:k==='を'||k==='ヲ'?['wo']:(JPC_ROM[r]||'').split(' ')}:{type:'qcm',q:r,indice:k===jpKata(k)?'En katakana':'En hiragana',bon:k,choix:[k,...jpcVoisins(k)]})})));
+  exLancer({titre:'Contrôle des kana',items,reprend:true,seance:true,async fin(r){ const p=r.bons/r.total, vues=(+(m&&m.vues)||0)+(p>=0.95&&!(m&&m.derniere===td()&&+m.vues)?1:0), acquis=vues>=3, reste=[...rates.filter(k=>!r.res.some(y=>y.x.ref==='k:'+k&&y.ok)),...r.rates.map(y=>y.x.ref.slice(2))];
       await JP_MEM.mettre({id:'kana',date:m?m.date:td(),langue:jpLg,titre:[...new Set(reste)].join(' '),niveau:'N5',stabilite:'',difficulte:'',prochaine:plusDays(1),derniere:td(),vues:String(vues),oublis:'',statut:acquis?'acquis':'actif'}); await jpFait('kana',r.minutes);
-      return exBilan(r)+`<div class="clo-p">${acquis?'Trois contrôles tenus : les kana sont acquis, cette étape disparaît.':p>=0.95?`Contrôle tenu : encore ${3-vues} et l'étape disparaît.`:'Les kana ratés reviennent demain, en premier.'}</div>`; }}); }
+      return exBilan(r)+`<div class="clo-p">${acquis?'Trois contrôles tenus : les kana sont acquis, cette étape disparaît.':p>=0.95?`Contrôle tenu : encore ${3-vues} et l'étape disparaît.`:'Les kana ratés reviennent demain, en premier, à taper.'}</div>`; }}); }
 
 // ── Le programme ──
 function jpcProgramme(niv){ const P=jpProg(), sv=jpCoursSuivante(), N=Object.keys(JP_SOMMAIRE), nv=niv||(sv?sv.niv:N[N.length-1]); const E=P.E.filter(e=>e.niv===nv), ch=E.filter(e=>e.bilan);
@@ -222,7 +232,7 @@ function jpcPlusListe(){ const l=[], pl=(n,s)=>`${n} ${s}${n>1?'s':''}`, dus=jpD
   if(ec)l.push(['Une leçon d\'écoute',`La ${ec.n} sur ${JP_EC.length}, par de vraies voix`,5,"jpVers('jpeQuestions')"]);
   l.push(['En voiture','La leçon d\'écoute, puis les phrases de tes leçons',15,"jpVers('jpeVoiture')"]);
   if(su)l.push(['Du vocabulaire','Dix mots à écrire ici, ou plus de cartes dans Anki',4,"jpVers('jpcPlusMots')"]);
-  if((JP_MEM.trouver('kana')||{}).statut!=='acquis')l.push(['Les kana','Vingt, les ratés d\'abord',2,"jpVers('jpcKana')"]);
+  if((JP_MEM.trouver('kana')||{}).statut!=='acquis')l.push(['Les kana','Dix à lire, dix à retrouver, les ratés d\'abord',3,"jpVers('jpcKana')"]);
   if(av)l.push(['Réviser d\'avance',`${pl(av,'point')} qui reviendrai${av>1?'en':''}t d'ici trois jours`,Math.max(2,Math.round(av*0.9)),"jpVers('jpcReviser',jpcAvance().map(m=>m.id))"]);
   l.push([`Dix questions ${jpNivCible()}`,'Au hasard, comme à l\'examen',4,'jpEntrainer()']); return l; }
 function jpcPlus(){ document.getElementById('leTitre').textContent='En faire plus';

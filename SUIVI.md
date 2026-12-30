@@ -519,3 +519,9 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Pour Anki : dix mots à écrire dans l'appli, ou quinze minutes de plus à noter.
 - « En faire plus » est toujours visible, avec en plus la voiture, le vocabulaire, les kana et une autre pratique. Les examens blancs n'y sont pas : leurs textes ne servent qu'une fois.
 - Refaire les kana le même jour ne compte plus comme deux contrôles tenus.
+
+**v2.45.2** (30/12/2026), serveur inchangé (version 20).
+- Kana : plus de choix en lettres latines. Dix kana se lisent en tapant (les ratés de la veille d'abord), dix se retrouvent en japonais parmi des sosies de la même écriture. Le champ n'affiche pas le kana pendant la saisie ; si, tu, hu, wo, nn sont acceptés.
+- Après chaque réponse, la phrase entière en kana, espacée par groupes, sous la version avec kanji. Pareil en touchant une phrase d'une leçon ou d'un texte.
+- Anki (modèle 2) : la phrase en kana au dos des cartes, par le style seul, donc sans synchronisation complète. Une lecture avec des espaces s'affichait brute (« 学生[ がくせい] ») : corrigé, et les cartes déjà parties sont reprises à la prochaine lecture d'Anki.
+- Anki muet sur PC : ses voix sont celles de Windows. Sans voix japonaise, Progrès dit quoi installer.
