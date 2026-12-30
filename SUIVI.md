@@ -507,3 +507,9 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **v2.44.1** (30/12/2026), serveur 20, à recoller (à la place du 19).
 - Les 45 minutes ne sont plus coupées en deux : le cours d'abord, Anki pour finir, à toute heure si l'occasion se présente plus tôt. La fin de séance rappelle Anki s'il reste à faire.
 - Le message du matin dit le programme de japonais, sans horaire.
+
+**v2.45.0 : écrire, parler, en faire plus** (30/12/2026), serveur inchangé (version 20).
+- **Écrire.** Dans une leçon, 8 exercices sur 12 se font en écrivant (5 sur 13 avant) ; en révision, presque tous. Une phrase dite autrement est acceptée (ordre des groupes, 私は sous-entendu, même négation), le modèle s'affiche à côté. « Un coup de pouce » donne les mots. Une question ratée sur deux ne remet plus un point à zéro.
+- **Parler.** Une conversation deux fois par semaine dès la moitié du N5 (le dimanche avant), dans les 30 minutes. 24 scènes par niveau, consigne bornée à la grammaire vue, huit échanges. Elle a sa fenêtre ; l'onglet Professeur n'a plus qu'un bouton.
+- **En faire plus.** Un bouton ouvre tout : révisions qui attendent, leçon suivante, conversation, texte, écoute, révisions d'avance. Le rythme se compte en jours de leçon, plus en leçons : une journée généreuse ne ferme pas les suivantes.
+- Les révisions du jour s'arrêtent à douze points ; le reste passe au lendemain, ou dans « En faire plus ».

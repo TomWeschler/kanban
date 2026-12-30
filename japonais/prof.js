@@ -54,18 +54,35 @@ function jpcFaire(o){ const e=jpcDe(o.id), base={ref:'c:'+o.id,niv:e.niv,comp:'g
   ordre:P.map(p=>({type:'ordre',q:p.fr,mots:jpcMorceaux(p.src),bon:jpcNet(p.src),...base})).filter(x=>x.mots.length>2&&x.mots.length<9),
   sens:P.map(p=>({type:voix?'ecoute':'qcm',ja:voix?jpcNet(p.src):'',q:voix?'Que dit la phrase ?':jpcNet(p.src),bon:p.fr,choix:[p.fr,...jpcAutres(fr,p.fr,3)],...base})),
   dictee:voix?P.filter(p=>jpNu(jpcNet(p.src)).length<22).map(p=>({type:'dictee',ja:jpcNet(p.src),q:'Écris ce que tu entends.',bon:jpcNet(p.src),pourquoi:p.fr,...base})):[],
-  dire:o.e.filter(p=>jpNu(jpcNet(p.src)).length<24).map(p=>({type:'trou',dire:true,q:p.fr,bon:jpcNet(p.src),accepte:p.alt.map(a=>jpcNet(p.src.replace(/\{[^}]*\}/,a))),...base})),
+  dire:o.e.filter(p=>jpNu(jpcNet(p.src)).length<24).map(p=>({type:'trou',dire:jpcPoli(p.src)?'forme polie':'forme neutre',src:p.src,q:p.fr,bon:jpcNet(p.src),aide:jpcGloses(p.src).map(jpcAide),accepte:p.alt.map(a=>jpcNet(p.src.replace(/\{[^}]*\}/,a))),...base})),
+  motEcrit:o.m.map(m=>JPC.mots.get(m)).filter(x=>x&&x.lu.length>1&&/^[ぁ-ゖァ-ヺー\u3400-\u9fff々]+$/.test(x.mot)).map(x=>({type:'trou',mot:x.mot,dire:'un mot',q:x.sens,indice:`Commence par ${(x.lu.match(/^.[ゃゅょャュョ]?/)||[''])[0]}`,bon:x.mot===x.lu?x.mot:jpAnnote(x.mot,x.lu),...base})),
   mot:o.m.map(m=>JPC.mots.get(m)).filter(Boolean).map((x,i,l)=>({type:'qcm',mot:x.mot,q:x.mot===x.lu?x.mot:jpAnnote(x.mot,x.lu),bon:x.sens,choix:[x.sens,...jpcAutres((l.length>3?l:[...l,...[...JPC.mots.values()].filter(y=>y.niv===x.niv)]).map(y=>y.sens),x.sens,3)],pourquoi:'',...base}))};
   return F; }
 const jpcTire=(l,n)=>exMelange(l||[]).slice(0,n);
 // Une phrase ne sert qu'une fois par série : elle ne se devine pas d'une question à l'autre.
 function jpcPrendre(l,n,vus){ const o=[]; for(const x of exMelange(l||[])){ if(o.length>=n)break; const k=jpNu(x.type==='trou'&&!x.dire?x.q.replace('＿',x.bon):x.type==='qcm'?x.q:x.ja||x.bon); if(vus.has(k))continue; vus.add(k); o.push(x); } return o; }
-// La leçon : reconnaître, puis compléter, puis produire.
-function jpcExos(o){ const F=jpcFaire(o), n=jpcDe(o.id).n||1, tard=jpcDe(o.id).niv!=='N5', vus=new Set(), pris=(l,k)=>jpcPrendre(l,k,vus);
-  const dire=n>5||tard?pris(F.dire,1):[], dictee=n>2||tard?pris(F.dictee,1):[], ordre=pris(F.ordre,1), trou=pris(F.trou,2), sens=pris(F.sens,2);
-  return [...exMelange([...jpcTire(F.mot,2),...sens]),...exMelange([...jpcTire(F.qcm,4),...trou]),...exMelange([...ordre,...dictee]),...dire]; }
-// Une révision : deux questions par point, de plus en plus actives à mesure qu'il tient.
-function jpcRevue(o,m){ const F=jpcFaire(o), vus=new Set(), un=l=>jpcPrendre(l,1,vus)[0], a=un([...F.qcm,...F.trou]); return [a,un(m&&+m.stabilite>=7?[...F.ordre,...F.dictee,...F.dire]:[...F.sens,...F.ordre])||un(F.trou)].filter(Boolean); }
+// Le japonais dit la même chose de plusieurs façons. Une phrase à soi compte si elle ne change que ce qui
+// est libre : l'ordre des groupes avant le verbe, « 私は » dit ou tu, un ね final, じゃないです pour ではありません.
+const jpcPoli=src=>/(です|ます|ません|ました|でした|ましょう|でしょう|ください|なさい)[かねよな]*$/.test(jpNu(jpcNet(src)).replace(/[。、？！「」]/g,''));
+const jpcAide=x=>x.mot===x.lu?`${x.mot} : ${x.sens}`:`${x.mot}（${x.lu}） : ${x.sens}`;
+const jpcMemeTour=s=>s.replace(/では(?=ありません|ない|なか)/g,'じゃ').replace(/(じゃ|く)ありませんでした/g,'$1なかったです').replace(/(じゃ|く)ありません/g,'$1ないです').replace(/けれども?/g,'けど');
+const JPC_FERME=new Set('は が を に で と へ も から まで'.split(' ')), JPC_QUAND=/^(今日|明日|昨日|毎日|毎朝|毎晩|毎週|今週|来週|先週|週末|来年|去年|今年|今|いつも|時々|よく|たいてい|もう|まだ)$/, JPC_MOI=/^(私|僕|わたし|ぼく)は$/;
+function jpcTours(src,fr){ const nu=src.replace(/[{}]/g,'').split(' ').map(x=>x.replace(/[、。？！「」]/g,'')).filter(Boolean), G=[]; let g='';
+  nu.forEach(m=>{ g+=m; if(JPC_FERME.has(m)||JPC_QUAND.test(jpNu(g))){ G.push(g); g=''; } }); if(!g)g=G.pop()||'';           // des groupes qui bougent, et la fin, qui ne bouge pas
+  const point=(src.match(/\{[^}]*\}/g)||[]).join(''), fins=[g,...(/[ねよ]$/.test(g)&&!/[ねよ]/.test(point)?[g.replace(/(よね|ね|よ)$/,'')]:[])];
+  const melange=l=>l.length<2||l.length>4?[l]:l.flatMap((x,i)=>melange([...l.slice(0,i),...l.slice(i+1)]).map(q=>[x,...q])), moi=G.findIndex(x=>JPC_MOI.test(jpNu(x)));
+  const tetes=[G,...(moi>=0?[G.filter((_,i)=>i!==moi)]:/^(Je |J')/.test(fr||'')?[['私[わたし]は',...G]]:[])];
+  return tetes.flatMap(melange).flatMap(l=>fins.map(f=>l.join('')+f)); }
+const jpcDit=(x,v)=>!!v&&[...jpcTours(x.src,x.q),...x.accepte].some(t=>jpMemeRep(jpcMemeTour(t),jpcMemeTour(v)));
+
+// La leçon : reconnaître un peu, puis compléter, puis dire. Les toutes premières ménagent la saisie.
+function jpcExos(o){ const F=jpcFaire(o), e=jpcDe(o.id), n=e.niv==='N5'?e.n||1:99, vus=new Set(), pris=(l,k)=>jpcPrendre(l,k,vus);
+  const dire=pris(F.dire,n>5?2:n>2?1:0), trou=pris(F.trou,3), dictee=n>2?pris(F.dictee,1):[], ordre=pris(F.ordre,n>2?1:2), sens=pris(F.sens,n>2?1:2), ecrit=n>2?jpcTire(F.motEcrit,1):[], mot=jpcTire(F.mot.filter(x=>!ecrit.some(y=>y.mot===x.mot)),n>2?1:2);
+  return [...exMelange([...mot,...sens]),...exMelange([...jpcTire(F.qcm,n>2?2:3),...trou]),...exMelange([...ecrit,...ordre,...dictee]),...dire]; }
+// Une révision : deux questions par point. Il faut écrire, sauf la première quand le point est tout frais ou vient d'être raté.
+function jpcRevue(o,m){ const F=jpcFaire(o), vus=new Set(), un=l=>jpcPrendre(l,1,vus)[0], s=m?+m.stabilite||0:0, a=un(s<3?[...F.qcm,...F.trou]:F.trou)||un(F.qcm); return [a,un(s>=7?[...F.dire,...F.dire,...F.dictee]:[...F.ordre,...F.dire])||un(F.trou)||un(F.qcm)].filter(Boolean); }
+// Deux questions sur un point : une seule réussie, c'est un souvenir difficile, pas un oubli.
+const jpcNoteDuo=l=>l.every(Boolean)?3:l.some(Boolean)?2:1;
 
 // ── Ce qui mérite une carte Anki ──
 // Après une leçon tenue : les mots cochés ou ratés, complétés jusqu'à cinq, chacun
@@ -103,19 +120,19 @@ async function jpcLecon(id){ const e=jpProg().par.get(id); await jpcNiveaux([id]
 async function jpcReviser(ids){ const pts=(ids?ids.map(jpMem).filter(Boolean):jpDus()).slice(0,jpRevueMax()), er=ids?[]:jpErrDues().slice(0,JP_ERR_MAX); if(!pts.length&&!er.length){ toast('Rien à revoir aujourd\'hui','ok'); return; }
   if(pts.length)await jpcNiveaux(pts.map(m=>m.id)); const duo=exMelange(pts.filter(m=>JPC.L.has(m.id))).map(m=>jpcRevue(JPC.L.get(m.id),m));
   // Les points s'entremêlent : le deuxième passage vient après tous les premiers.
-  const mots=exMelange(pts.filter(m=>JPC.L.has(m.id))).slice(0,4).flatMap(m=>jpcTire(jpcFaire(JPC.L.get(m.id)).mot,1)), rap=er.map(jpErrItem), l1=duo.map(d=>d[0]), l2=exMelange(duo.map(d=>d[1]).filter(Boolean));
+  const mots=exMelange(pts.filter(m=>JPC.L.has(m.id))).slice(0,4).flatMap(m=>{ const F=jpcFaire(JPC.L.get(m.id)); return jpcTire(F.motEcrit.length?F.motEcrit:F.mot,1); }), rap=er.map(jpErrItem), l1=duo.map(d=>d[0]), l2=exMelange(duo.map(d=>d[1]).filter(Boolean));
   exLancer({titre:'Révisions',reprend:true,partiel:true,seance:!ids,items:[...l1,...mots,...l2,...exMelange(rap)],async fin(r){ const g=new Map(), dits=[];
       r.res.forEach(y=>{ const k=y.x.ref; if(y.x.mot||y.x.type==='rappel'||!k.startsWith('c:'))return; const id=k.slice(2), l=g.get(id)||[]; l.push(y.ok); g.set(id,l); });
-      (await jpMemNoter([...g].map(([id,l])=>[id,jpNoteDe(l.filter(Boolean).length/l.length),true]))).forEach(m=>dits.push([m.id,g.get(m.id).every(Boolean),m]));
+      (await jpMemNoter([...g].map(([id,l])=>[id,jpcNoteDuo(l),true]))).forEach(m=>dits.push([m.id,g.get(m.id).every(Boolean),m]));
       const av=jpAttente().length, ac=await jpErrNoter(r.res), rechutes=dits.filter(([,ok,m])=>!ok&&+m.oublis>1); if(rechutes.length)await jpCartesAjouter(rechutes.flatMap(([id])=>jpcCartePhrase(JPC.L.get(id)))); const nc=jpAttente().length-av; ankiAuto(); await jpNoter('revision','Révisions',r,{id:'rev-'+td()+(ids?'-'+uid():'')}); await jpFait('erreurs',r.minutes);
       return `${exBilan(r)}${dits.length?`<div class="mh-sec">Tes points</div>${dits.sort((a,b)=>a[1]-b[1]).map(([id,ok,m])=>`<div class="jp-rv${ok?' ok':''}"><b>${jpT(jpcDe(id).t)}</b><span>revient ${jpQuand(m)}</span>${ok?'':`<button class="clo-b" onclick="exFermer();jpCoursOuvrir('${id}')">Relire</button>`}</div>`).join('')}`:''}${ac?`<div class="clo-p">${ac} erreur${ac>1?'s':''} acquise${ac>1?'s':''} pour de bon.</div>`:''}${nc>0?`<div class="clo-p">${nc} carte${nc>1?'s':''} pour Anki, sur ce qui t'échappe encore.</div>`:''}`; }}); }
 
 // ── Le bilan d'un chapitre : deux questions par leçon, un peu de ce qui précède, et un texte ──
 // avance : passé avant d'avoir lu les leçons. Tenu à 85 %, il les valide toutes.
-async function jpcBilan(id,avance){ const b=jpProg().par.get(id); await jpcNiveaux([id]); const o=JPC.L.get(id), E=jpProg().E, i=E.indexOf(b), ch=E.slice(0,i).filter(e=>e.niv===b.niv&&e.k===b.bilan&&!e.bilan), av=E.slice(0,i).filter(e=>!e.bilan&&e.niv===b.niv&&e.k<b.bilan&&jpCoursSu(e)), deux=e=>{ const F=jpcFaire(JPC.L.get(e.id)); return [jpcTire([...F.qcm,...F.trou],1)[0],jpcTire([...F.sens,...F.ordre,...F.dictee],1)[0]].filter(Boolean); };
+async function jpcBilan(id,avance){ const b=jpProg().par.get(id); await jpcNiveaux([id]); const o=JPC.L.get(id), E=jpProg().E, i=E.indexOf(b), ch=E.slice(0,i).filter(e=>e.niv===b.niv&&e.k===b.bilan&&!e.bilan), av=E.slice(0,i).filter(e=>!e.bilan&&e.niv===b.niv&&e.k<b.bilan&&jpCoursSu(e)), deux=e=>{ const F=jpcFaire(JPC.L.get(e.id)); return (avance?[jpcTire([...F.qcm,...F.trou],1)[0],jpcTire([...F.sens,...F.ordre,...F.dictee],1)[0]]:jpcRevue(JPC.L.get(e.id),{stabilite:7})).filter(Boolean); };
   const texte=o.r.map(p=>jpcNet(p.src)).join(''), items=[...exMelange([...ch.flatMap(deux),...jpcTire(av,2).map(e=>deux(e)[0])]),...o.c.map(c=>({...c,type:'qcm',texte,ref:'t:'+id,niv:b.niv,comp:'lecture',point:o.t?o.t[0]:''}))];
   exLancer({titre:`${b.t} · ${b.f}`,items,seance:!avance,reprend:!avance,async fin(r){ const p=r.bons/r.total, ok=avance?p>=0.85:p>=0.6; const g=new Map(); r.res.forEach(y=>{ if(y.x.ref.startsWith('c:')){ const k=y.x.ref.slice(2), l=g.get(k)||[]; l.push(y.ok); g.set(k,l); } });
-      if(!avance||ok){ await jpMemNoter([...g].filter(([k])=>avance||jpMem(k)).map(([k,l])=>[k,jpNoteDe(l.filter(Boolean).length/l.length),!avance])); await jpNoter('cours',`${b.niv} bilan ${b.bilan} · ${b.f}`,r,{id,niveau:b.niv,section:'grammaire'}); if(avance)await JP_LEC.mettre(...ch.filter(e=>!jpCoursSu(e)).map(e=>({id:e.id,date:td(),langue:jpLg,type:'cours',titre:`${e.niv} ${e.n} · ${e.t} (${e.f})`,section:'acquis',niveau:e.niv,bons:'1',total:'1',minutes:'0',statut:'fait'})));
+      if(!avance||ok){ await jpMemNoter([...g].filter(([k])=>avance||jpMem(k)).map(([k,l])=>[k,jpcNoteDuo(l),!avance])); await jpNoter('cours',`${b.niv} bilan ${b.bilan} · ${b.f}`,r,{id,niveau:b.niv,section:'grammaire'}); if(avance)await JP_LEC.mettre(...ch.filter(e=>!jpCoursSu(e)).map(e=>({id:e.id,date:td(),langue:jpLg,type:'cours',titre:`${e.niv} ${e.n} · ${e.t} (${e.f})`,section:'acquis',niveau:e.niv,bons:'1',total:'1',minutes:'0',statut:'fait'})));
         await jpFait('lecon',r.minutes); }
       return exBilan(r)+`<div class="clo-p">${avance?ok?`Chapitre acquis : ses ${ch.length} leçons sont validées. Elles reviendront en révision, pour vérifier.`:'Il faut 85 % pour sauter un chapitre. Rien n\'est perdu : ses leçons t\'attendent dans l\'ordre.':ok?'Chapitre tenu.':'Relis les leçons ratées, puis refais ce bilan.'}</div>${o.r.length?`<details class="jp-co-m"><summary>Le texte, phrase par phrase</summary>${jpPhrases(o.r.map(p=>({ja:jpcNet(p.src),html:jpcHtml(p.src),fr:p.fr,gloses:jpcGloses(p.src)})),'texte')}</details>`:''}`; }}); }
 
@@ -159,3 +176,49 @@ function jpcProgramme(niv){ const P=jpProg(), sv=jpCoursSuivante(), N=Object.key
 
 // Les phrases des dernières leçons tenues, pour l'écoute en voiture.
 async function jpcPhrases(){ const su=jpProg().L.filter(jpCoursSu).slice(-15); if(!su.length)return []; await jpcNiveaux(su.map(e=>e.id)); return su.map(e=>JPC.L.get(e.id)).filter(Boolean).flatMap(o=>[...o.e,...o.d]).map(p=>({ja:jpcNet(p.src),fr:p.fr})); }
+
+// ── La conversation ──
+// Une vraie discussion demande des réponses immédiates : elle se tient dans l'appli Claude, à l'écrit ou à
+// la voix. Ici, on prépare la consigne, bornée à ce qui est appris, et on récupère le bilan.
+const JPC_SECOURS=[['もう一度[いちど]お願[ねが]いします。','Encore une fois, s\'il vous plaît.'],['ゆっくり話[はな]してください。','Parlez lentement, s\'il vous plaît.'],['日本語[にほんご]で何[なん]ですか。','Comment dit-on en japonais ?']];
+const JPC_TON={N5:'Phrases de cinq à huit mots, en です・ます. Mots très courants. Donne la lecture des kanji entre parenthèses.',N4:'Phrases courtes, en です・ます. Donne la lecture des kanji peu courants entre parenthèses.',N3:'Parle naturellement, phrases de longueur normale. Donne la lecture des seuls kanji rares.'};
+function jpcConsigne(scene){ const niv=jpNivCible(), su=jpProg().L.filter(jpCoursSu), avant=['N5','N4','N3'].filter(n=>n>niv).reverse(), l=su.filter(e=>e.niv===niv).map(e=>jpNu(e.t)), pts=[...new Set(jpDe(JP_ERR).filter(x=>x.statut==='ouverte').map(x=>jpNu(x.point)).filter(Boolean))].slice(0,8);
+  return `Tu es mon professeur de japonais. On joue une scène : « ${scene} ». Je suis au niveau ${niv}, j'ai vu ${su.length} leçons.
+Règles :
+- Parle uniquement en japonais, une ou deux phrases à la fois. ${JPC_TON[niv]}
+- Reste dans la grammaire que je connais${avant.length?` : tout le ${avant.join(' et le ')}`:''}${l.length?`${avant.length?', et':' :'} ${l.join(' ; ')}`:''}.
+- Pose-moi une question à chaque tour : c'est moi qui dois parler le plus. Si je bloque, donne un indice, pas la réponse.
+- Corrige seulement ce qui gêne la compréhension, en reformulant naturellement.
+${pts.length?`- Glisse des occasions d'utiliser ces points, que je rate souvent : ${pts.join(' ; ')}.\n`:''}- Au bout de huit échanges, ou quand je dis « おわり », arrête la scène et donne le bilan en français, exactement sous cette forme, une ligne par élément, cinq lignes au plus :
+ERREUR | ce que j'ai dit | la forme juste | pourquoi
+CARTE | mot ou phrase en japonais | lecture et sens
+Commence la scène.`; }
+async function jpcParler(){ await jpcCharger('mots'); const S=jpScenes(), ici=jpSceneDue();
+  document.getElementById('leTitre').innerHTML='Conversation';
+  document.getElementById('leCorps').innerHTML=`<div class="clo-p">Huit échanges dans Claude, à l'écrit ou à la voix, avec ce que tu as appris. Colle la consigne : il commence.</div>
+    <div class="clo-h"><select id="jpScene" class="fi-q" aria-label="La scène">${S.map(x=>`<option${x===ici?' selected':''}>${tdEsc(x)}</option>`).join('')}</select><button class="btn-nav" onclick="jpcConverser()">Copier la consigne et ouvrir Claude</button></div><textarea id="jpConsigne" class="clo-in" rows="4" readonly style="display:none"></textarea>
+    <div class="mh-sec">Si tu bloques</div>${jpPhrases(JPC_SECOURS.map(([ja,fr])=>({ja,fr})),'secours')}
+    <div class="mh-sec">Au retour</div><textarea id="jpBilan" class="clo-in" rows="3" placeholder="Colle ici le bilan : lignes ERREUR | … et CARTE | …"></textarea>
+    <div class="modal-footer"><button class="btn-secondary" onclick="jpcParlerFini()">C'est fait, sans bilan</button><button class="btn-primary" onclick="jpcBilanGarder()">Garder le bilan</button></div>`; leMontrer(); }
+async function jpcConverser(){ const t=jpcConsigne(document.getElementById('jpScene').value); let ok=false; try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){}
+  const z=document.getElementById('jpConsigne'); z.value=t; z.style.display=ok?'none':''; if(!ok)z.select(); toast(ok?'Consigne copiée : colle-la dans Claude':'Copie la consigne ci-dessous','info'); window.open('https://claude.ai/new','_blank','noopener'); }
+function jpcBilanLire(txt){ const er=[], ca=[]; String(txt||'').split('\n').forEach(l=>{ const p=l.replace(/^[\s\-*•|]+/,'').split('|').map(x=>x.replace(/\*\*/g,'').trim()); if(/^ERREUR$/i.test(p[0])&&p[2])er.push({faux:p[1],juste:p[2],pourquoi:p[3]||'',point:'Conversation',question:''}); if(/^CARTE$/i.test(p[0])&&p[2])ca.push({recto:p[1],verso:p[2],note:'Conversation'}); }); return {er,ca}; }
+async function jpcParlerFini(dit){ await jpFait('parler',jpBloc('parler').min); modalFerme('leModal'); toast(dit||'Conversation notée','ok'); renderJp(); }
+async function jpcBilanGarder(){ const b=jpcBilanLire(document.getElementById('jpBilan').value); if(!b.er.length&&!b.ca.length){ toast('Je ne trouve ni ligne ERREUR ni ligne CARTE','err'); return; }
+  await jpErreursAjouter(b.er.map(x=>({...x,question:x.faux})),'conversation'); const n=await jpCartesAjouter(b.ca); ankiAuto(); await jpcParlerFini(`Conversation notée : ${b.er.length} au carnet, ${n} carte${n>1?'s':''}`); }
+
+// ── En faire plus ──
+// La séance est un plancher, pas un plafond. Tout reste ouvert, le plus utile d'abord ; rien n'est exigé.
+const jpcAvance=()=>jpVus().filter(m=>m.derniere<td()&&m.prochaine>td()&&m.prochaine<=plusDays(3)).sort((a,b)=>jpChance(a)-jpChance(b)).slice(0,8);
+function jpcPlusListe(){ const l=[], pl=(n,s)=>`${n} ${s}${n>1?'s':''}`, dus=jpDus().length, er=jpErrDues().length, sv=jpCoursSuivante(), hui=jpCoursDuJour().length, su=jpProg().L.filter(jpCoursSu).length, tx=jpTexteSuivant(), ec=jpEcSuivante(), av=jpcAvance().length, at=jpSuivante('jp_lecon');
+  if(dus||er)l.push(['Les révisions qui attendent',[dus&&pl(dus,'point'),er&&pl(er,'erreur')].filter(Boolean).join(', ')+(dus>jpRevueMax()?`, ${jpRevueMax()} à la fois`:''),Math.max(2,Math.round(Math.min(dus,jpRevueMax())*0.9+Math.min(er,JP_ERR_MAX)*0.3)),"jpVers('jpcReviser')"]);
+  if(sv)l.push([sv.bilan?sv.t:`Leçon ${sv.n} : ${sv.t}`,hui>1?`Ce sera la ${hui+1}e aujourd'hui : ses révisions et ses cartes s'ajouteront dans la semaine`:sv.f,12,'jpCoursOuvrir()']);
+  if(su>2)l.push(['Une conversation',jpSceneDue(),8,"jpVers('jpcParler')"]);
+  if(at)l.push(['Atelier',jpContenu(at).titre||'Préparé par ton professeur',8,'jpLecon()']);
+  if(su>2)l.push(['Dis-le en japonais','Six phrases à écrire, du français vers le japonais',6,"jpVers('jpcPratique','dire')"]);
+  if(tx)l.push(['Un texte',tx.detail,8,tx.lance]);
+  if(ec)l.push(['Une leçon d\'écoute',`La ${ec.n} sur ${JP_EC.length}, par de vraies voix`,5,"jpVers('jpeQuestions')"]);
+  if(av)l.push(['Réviser d\'avance',`${pl(av,'point')} qui reviendrai${av>1?'en':''}t d'ici trois jours`,Math.max(2,Math.round(av*0.9)),"jpVers('jpcReviser',jpcAvance().map(m=>m.id))"]);
+  l.push([`Dix questions ${jpNivCible()}`,'Au hasard, comme à l\'examen',4,'jpEntrainer()']); return l; }
+function jpcPlus(){ document.getElementById('leTitre').textContent='En faire plus';
+  document.getElementById('leCorps').innerHTML=`<div class="clo-p">Autant que tu veux, dans l'ordre que tu veux. Le plus utile est en haut.</div>${jpcPlusListe().map(([t,d,m,f])=>`<button class="jp-co-l" onclick="modalFerme('leModal');${tdEsc(f)}"><span>＋</span><b>${jpT(t)}</b><em>${jpT(d)}</em><i>${m} min</i></button>`).join('')}`; leMontrer(); }

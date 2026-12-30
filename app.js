@@ -15036,8 +15036,8 @@ const JP_BLOCS=[
   titre:'Compréhension',        detail:'Une leçon d\'écoute par de vraies voix, et quatre questions.'},
  {code:'pratique',pilier:'lecture', ou:'soir',   min:6,  essentiel:false,
   titre:'Pratique',             detail:'Ce que tu as vu, remis en situation : dialogue, dictée, phrases à dire.'},
- {code:'parler', pilier:'ecoute',   ou:'soir',   min:10, essentiel:false, lance:"jpAller('prof')",
-  titre:'Conversation',         detail:'Une scène dans Claude, à l\'écrit ou à la voix.'},
+ {code:'parler', pilier:'ecoute',   ou:'soir',   min:8,  essentiel:false, lance:"jpVers('jpcParler')",
+  titre:'Conversation',         detail:'Huit échanges dans Claude, à l\'écrit ou à la voix.'},
  {code:'anki_v', pilier:'vocab',    ou:'libre',  min:15, essentiel:true,
   titre:'Anki, quand tu veux',         detail:'Le paquet du professeur d\'abord, puis Kaishi : audio natif, phrase, lecture.'},
  {code:'anki_k', pilier:'vocab',    ou:'libre',  min:5,  essentiel:false,
@@ -15099,7 +15099,8 @@ function jpJoursSansRien(){
 //   2. une leçon neuve, UNE seule — sauf si les révisions débordent, si elles
 //      tournent mal, ou si le rythme de la semaine est tenu : on consolide ;
 //   3. de la pratique, les jours sans leçon ou quand il reste du temps ;
-//   4. un contrôle d'écoute et un texte, chacun à son rythme, quand la soirée le permet.
+//   4. une conversation, un contrôle d'écoute et un texte, chacun à son rythme, quand la soirée le permet.
+// C'est un plancher : « En faire plus » (jpcPlus, dans prof.js) laisse tout le reste ouvert.
 // Trois budgets : Anki, à toute heure, sinon pour finir la soirée ; le soir, actif et
 // court ; le trajet, passif et long. Un dimanche d'examen blanc, le
 // neuf s'efface. Une journée ne change pas d'avis en cours de route : ce qui
@@ -15118,13 +15119,23 @@ const JP_EC_PAS=4, JP_LIRE_PAS={N5:7,N4:4,N3:3};           // jours entre deux c
 const jpEcSuivante=()=>JP_EC.find(e=>!jpCoursSu(e))||null;
 const jpDerniere=type=>jpDe(JP_LEC).reduce((m,x)=>x.type===type&&x.date>m?x.date:m,'');
 const jpVenu=(type,pas,j)=>{ const d=jpDerniere(type); return !d||jvEcart(d,j)>=pas; };
+const jpRetard=(d,pas,j)=>d?jvEcart(d,j)/pas:2;               // 1 : c'est le jour ; plus haut, ça attend
 function jpEcDu(j){ if(jpFaits(j).includes('oreille'))return {fait:true,detail:(jpDe(JP_LEC).filter(x=>x.type==='ecoute'&&x.date===j).pop()||{}).titre||''};
-  const e=jpEcSuivante(); return e&&jpVenu('ecoute',jpCoursNote(e)||jpFaible()==='ecoute'?2:JP_EC_PAS,j)?{detail:`Leçon d'écoute ${e.n} sur ${JP_EC.length}, par de vraies voix : quatre questions`}:null; }
+  const e=jpEcSuivante(), pas=e&&(jpCoursNote(e)||jpFaible()==='ecoute')?2:JP_EC_PAS; return e&&jpVenu('ecoute',pas,j)?{retard:jpRetard(jpDerniere('ecoute'),pas,j),detail:`Leçon d'écoute ${e.n} sur ${JP_EC.length}, par de vraies voix : quatre questions`}:null; }
 // Un texte par chapitre tenu ; ensuite, ceux que l'assistant écrit, commandés d'avance (jpLireAvance).
 function jpTexteSuivant(){ const b=jpProg().E.find(e=>e.bilan&&jpCoursSu(e)&&!JP_LEC.trouver('l-'+e.id)); if(b)return {detail:`Un texte sur « ${b.f} », et ses questions`,lance:`jpVers('jpcTexte','l-${b.id}')`};
   const x=jpSuivante('jp_lecture'); return x?{detail:jpContenu(x).titre||'Un texte à ton niveau',lance:'jpLecture()'}:null; }
 function jpLireDu(j){ if(jpFaits(j).includes('lecture'))return {fait:true,detail:(jpDe(JP_LEC).filter(x=>x.type==='lecture'&&x.date===j).pop()||{}).titre||'Lu'};
-  const n=jpNivCible(); if(!jpVenu('lecture',jpFaible()==='lecture'?2:JP_LIRE_PAS[n]||3,j))return null; return jpTexteSuivant()||(n==='N5'?null:{detail:'Un article facile sur Todaii, à ton choix. Coche quand il est lu.'}); }
+  const n=jpNivCible(), pas=jpFaible()==='lecture'?2:JP_LIRE_PAS[n]||3; if(!jpVenu('lecture',pas,j))return null; const t=jpTexteSuivant()||(n==='N5'?null:{detail:'Un article facile sur Todaii, à ton choix. Coche quand il est lu.'}); return t&&{retard:jpRetard(jpDerniere('lecture'),pas,j),...t}; }
+// La conversation : le dimanche au début ; deux fois par semaine dès la moitié du N5, quand il y a de quoi parler.
+const JP_PARLER_PAS=3;
+const JP_SCENES={N5:['Se présenter à un voisin','Commander au café','Parler de sa journée','Demander un prix au marché','Demander son chemin à la gare','Parler de sa famille','Inviter un ami au cinéma','Parler de ce qu\'on aime manger'],
+  N4:['Chez le médecin','À l\'hôtel, un problème dans la chambre','Raconter son week-end','Demander un service à un collègue','Expliquer un retard','Comparer deux restaurants','Préparer un voyage à deux','Rendre un article au magasin'],
+  N3:['Donner son avis sur un film','Refuser poliment une invitation','Un entretien d\'embauche','Se plaindre d\'une livraison','Raconter un souvenir d\'enfance','Débattre : la ville ou la campagne','Conseiller un ami qui hésite','Expliquer une actualité']};
+const jpScenes=()=>JP_SCENES[jpNivCible()]||JP_SCENES.N3, jpParles=()=>jpJournal.filter(x=>String(x.blocs||'').split(',').includes('parler')).map(x=>x.date).sort();
+const jpSceneDue=()=>{ const S=jpScenes(); return S[jpParles().filter(d=>d<td()).length%S.length]; };
+function jpParlerDu(j){ if(jpFaits(j).includes('parler'))return {fait:true,detail:'Fait'}; const L=jpProg().L.filter(e=>e.niv==='N5'), su=L.filter(jpCoursSu).length, mi=su>=L.length/2, pas=mi?JP_PARLER_PAS:7, d=jpParles().filter(x=>x<j).pop()||'';
+  return su<3||!mi&&!jpJourLong(j)||d&&jvEcart(d,j)<pas||mi&&jpParles().filter(x=>x<j&&x>=jvPlus(j,-6)).length>1?null:{detail:`${jpSceneDue()} : huit échanges dans Claude`,retard:jpRetard(d,pas,j)}; }
 const JP_SUJETS=['une annonce affichée dans un immeuble','un message à un ami','une page de journal intime','un petit article sur une habitude au Japon','un mode d\'emploi','un courriel au travail','le récit d\'un voyage','un avis de client sur un magasin','une lettre à une famille d\'accueil','un texte d\'opinion sur la vie en ville'];
 function jpLireAvance(){ const n=jpNivCible(); if(n==='N5'||!jvBranche()||!accessToken||!navigator.onLine||jpTexteSuivant()||jvEnAttente('jp_lecture')||!jpVenu('lecture',(JP_LIRE_PAS[n]||3)-1,td()))return; const k=jpRecues('jp_lecture').length%JP_SUJETS.length; jvDemander('jp_lecture','Sujet : '+JP_SUJETS[k],true); }
 // Les examens blancs (japonais/examen.js) : deux avant le JLPT N4 de décembre, puis un par mois jusqu'au N3.
@@ -15154,27 +15165,30 @@ function jpSeance(jour){
   // Les kana, tant qu'ils hésitent
   const kana=JP_MEM.trouver('kana'); if(permis.has('kana')&&(!kana||kana.statut!=='acquis'||fait('kana')))met('kana');
   // Les révisions : dues, plus celles déjà faites aujourd'hui
-  const dus=jpDus(j).length, revus=jpVus().filter(m=>m.derniere===j&&+m.vues>1).length, er=jpErrDues().length, n=Math.min(dus,reprise?8:JP_REVUE_MAX), e=Math.min(er,JP_ERR_MAX);
-  if(n||e||fait('erreurs')){ const reste=n||e, dit=[n&&pl(n,'point')+' à rafraîchir',e&&pl(e,'erreur')].filter(Boolean).join(', '); met('erreurs',reste?{detail:dit+(dus>n?`. Les ${dus-n} autres suivront`:''),min:Math.max(2,Math.round(n*0.75+e*0.3)),fait:false}:{detail:pl(revus,'point')+` revu${revus>1?'s':''}, le reste tient encore`,min:4,fait:true}); }
+  const dus=jpDus(j).length, revus=jpVus().filter(m=>m.derniere===j&&+m.vues>1).length, er=jpErrDues().length, place=(reprise?8:JP_REVUE_MAX)-revus, n=Math.max(0,Math.min(dus,place)), e=place>0||!fait('erreurs')?Math.min(er,JP_ERR_MAX):0;
+  if(n||e||fait('erreurs')){ const reste=n||e, dit=[n&&pl(n,'point')+' à rafraîchir',e&&pl(e,'erreur')].filter(Boolean).join(', '); met('erreurs',reste?{detail:dit+(dus>n?`. Les ${dus-n} autres suivront`:''),min:Math.max(2,Math.round(n*0.9+e*0.3)),fait:false}:{detail:pl(revus,'point')+` revu${revus>1?'s':''}, ${dus?`${dus} autre${dus>1?'s':''} demain`:'le reste tient encore'}`,min:4,fait:true}); }
   // La leçon neuve, ou la raison de s'en passer
   const sv=jpCoursSuivante(), hui=jpCoursDuJour(j); let pause='';
   if(bl&&!hui.length){ met('mock',{titre:`Examen blanc ${bl.niv}`,detail:'Trois sections au chronomètre, puis tes erreurs. Sans aide, comme le jour J.',fait:jpBlancFini(bl)}); pause='Jour d\'examen blanc : rien de neuf.'; }
   else if(permis.has('lecon')&&(sv||hui.length)){
-    const charge=dus+revus, sem=jpDe(JP_LEC).filter(x=>x.type==='cours'&&x.section!=='acquis'&&x.date<j&&x.date>=jvPlus(j,-6)).length, rv=jpDe(JP_LEC).filter(x=>x.type==='revision'&&x.date<j&&x.date>=jvPlus(j,-7)&&+x.total>5).slice(-3), taux=rv.length?rv.reduce((s,x)=>s+ +x.bons,0)/rv.reduce((s,x)=>s+ +x.total,0):1, reprend=sv&&!!jpCoursNote(sv);
+    const charge=dus+revus, sem=new Set(jpDe(JP_LEC).filter(x=>x.type==='cours'&&x.section!=='acquis'&&x.date<j&&x.date>=jvPlus(j,-6)).map(x=>x.date)).size,      // des jours, pas des leçons : en faire plus un samedi ne freine pas la suite
+      rv=jpDe(JP_LEC).filter(x=>x.type==='revision'&&x.date<j&&x.date>=jvPlus(j,-7)&&+x.total>5).slice(-3), taux=rv.length?rv.reduce((s,x)=>s+ +x.bons,0)/rv.reduce((s,x)=>s+ +x.total,0):1, reprend=sv&&!!jpCoursNote(sv);
     if(hui.length){ const x=jpProg().par.get(hui[hui.length-1].id)||{}; met('lecon',{titre:hui.length>1?hui.length+' leçons':x.bilan?x.t:'Leçon '+(x.n||''),detail:hui.map(h=>(jpProg().par.get(h.id)||{}).t).filter(Boolean).join(', '),fait:true,lance:x.id&&!x.bilan?`jpCoursOuvrir('${x.id}')`:''}); }
     else if(reprise&&charge)pause='Reprise en douceur : on retrouve d\'abord ce que tu savais, la leçon neuve attendra.';
     else if(charge>JP_REVUE_MAX)pause=`Jour de consolidation : ${charge} points à revoir, rien de neuf aujourd'hui.`;
-    else if(taux<0.7)pause=`Tes révisions sont à ${Math.round(100*taux)} % : on consolide avant d'avancer.`;
-    else if(sem>=JP_RYTHME[sv.niv]&&!reprend)pause=`${sem} leçons en une semaine : on laisse reposer, on s'en sert.`;
+    else if(taux<0.6)pause=`Tes révisions sont à ${Math.round(100*taux)} % : on consolide avant d'avancer.`;
+    else if(sem>=JP_RYTHME[sv.niv]&&!reprend)pause=`${sem} jours de leçon d'affilée ou presque : on laisse reposer, on s'en sert.`;
     else met('lecon',{titre:sv.bilan?sv.t:'Leçon '+sv.n,detail:`${sv.t===('Bilan '+sv.bilan)?'':sv.t+' — '}${sv.f}`,encore:!!reprend}); }
-  // Le contrôle d'écoute et le texte, à leur rythme. Une soirée pleine les repousse au lendemain.
+  // L'atelier s'il est prêt, la conversation, le contrôle d'écoute et le texte, à leur rythme : ce qui attend depuis le plus longtemps d'abord.
+  // Une soirée pleine les repousse au lendemain.
   const tient=b=>!reprise&&!bl&&soir()+b.min<=budget+4;
-  [['oreille',jpEcDu],['lecture',jpLireDu]].forEach(([c,f])=>{ const x=permis.has(c)?f(j):null; if(x&&(x.fait||tient(jpBloc(c))))met(c,x); });
+  const pr=jpPratiqueDu(j), atelier=pr&&!fait('pratique')&&jpSuivante('jp_lecon')?{...pr,retard:jpRetard(jpDerniere('lecon'),JP_PARLER_PAS,j)}:null;
+  [['pratique',()=>atelier],['parler',jpParlerDu,'pratique'],['oreille',jpEcDu],['lecture',jpLireDu]].map(([c,f,p])=>[c,permis.has(p||c)?f(j):null]).filter(([,x])=>x).sort((a,b)=>(b[1].fait?99:b[1].retard)-(a[1].fait?99:a[1].retard))
+    .forEach(([c,x])=>{ if(x.fait||tient({min:x.min||jpBloc(c).min}))met(c,x); });
   // La pratique : les jours sans leçon, ou s'il reste du temps
-  const pr=jpPratiqueDu(j);
   if(permis.has('annales')&&!bl&&(jpRangJour(j)%2===0||fait('annales')))met('annales');
-  else if(pr&&!reprise&&!bl&&(fait('pratique')||soir()+pr.min<=budget))met('pratique',pr);
-  if(long&&!reprise&&!bl)['parler','serie'].forEach(c=>{ if((permis.has(c)||c==='parler'&&permis.has('lecon')&&pr)&&soir()+jpBloc(c).min<=budget)met(c); });
+  else if(pr&&!atelier&&!reprise&&!bl&&(fait('pratique')||soir()+pr.min<=budget))met('pratique',pr);
+  if(long&&!reprise&&!bl&&permis.has('serie')&&soir()+jpBloc('serie').min<=budget)met('serie');
   // Anki ferme la marche : le cours d'abord, tant que la tête est fraîche. Fait plus tôt dans la journée, il est déjà coché.
   if(permis.has('anki_v'))met('anki_v',reprise?{min:8}:{});
   const minutes=blocs.reduce((s,b)=>s+b.min,0); blocs.push(...jpBlocsDe(p).filter(b=>b.ou==='trajet').map(b=>({...b,fait:fait(b.code)})));
@@ -15501,7 +15515,7 @@ const exMelange=l=>{ const a=l.slice(); for(let i=a.length-1;i>0;i--){ const j=M
 // Ce que l'assistant envoie est relu avant d'être montré : une question sans bonne réponse ne passe pas.
 function exPropre(x){
   if(!x||typeof x!=='object')return null; const t=EX_TYPES.includes(x.type)?x.type:'qcm', s=v=>String(v==null?'':v).trim();
-  const o={type:t,q:s(x.q),texte:s(x.texte),ja:s(x.ja),bon:s(x.bon),point:s(x.point),pourquoi:s(x.pourquoi),accepte:(Array.isArray(x.accepte)?x.accepte:[]).map(s).filter(Boolean),comp:x.comp||'',niv:x.niv||'',ref:x.ref||'',faux:s(x.faux),indice:s(x.indice),mot:x.mot||'',dire:!!x.dire,piste:String(x.piste||'').startsWith(JP_IRODORI)?x.piste:''};
+  const o={type:t,q:s(x.q),texte:s(x.texte),ja:s(x.ja),bon:s(x.bon),point:s(x.point),pourquoi:s(x.pourquoi),accepte:(Array.isArray(x.accepte)?x.accepte:[]).map(s).filter(Boolean),comp:x.comp||'',niv:x.niv||'',ref:x.ref||'',faux:s(x.faux),indice:s(x.indice),mot:x.mot||'',dire:x.dire===true?'une phrase':s(x.dire),src:s(x.src),aide:Array.isArray(x.aide)?x.aide.map(s).filter(Boolean):[],piste:String(x.piste||'').startsWith(JP_IRODORI)?x.piste:''};
   if(!o.bon||(!o.q&&!o.texte&&!o.ja))return null;
   if((t==='ecoute'||t==='dictee')&&!o.piste&&(!o.ja||!jpVoix()))return null;
   if(t==='qcm'||t==='ecoute'){ const c=[...new Set((Array.isArray(x.choix)?x.choix:[]).map(s).filter(Boolean))]; if(!c.includes(o.bon)||c.length<2)return null; o.choix=exMelange(c.slice(0,6)); }
@@ -15529,13 +15543,13 @@ function exDessiner(){
   b.innerHTML=`${ex.suite?'':`<div class="ex-bar"><i style="width:${Math.round(100*ex.i/ex.items.length)}%"></i></div>`}
     ${x.texte?`<div class="ex-texte" lang="ja">${K(x.texte).replace(/\n/g,'<br>')}</div>`:''}
     ${x.bis?'<div class="ex-bis">Encore une fois</div>':''}${son?`<button class="clo-b" onclick="exSon()">🔊 ${x.ja||x.piste?'Réécouter':'Écouter'}</button>${x.ja||x.piste?' <button class="clo-b" onclick="exSon(0.6)">Lentement</button>':''}`:''}
-    ${x.dire?'<div class="ex-ind">En japonais</div>':''}<div class="ex-q">${T(x.q)}</div>${x.indice?`<div class="ex-ind">${E(x.indice)}</div>`:''}
+    ${x.dire?`<div class="ex-ind">En japonais, ${E(x.dire)}</div>`:''}<div class="ex-q">${T(x.q)}</div>${x.indice?`<div class="ex-ind">${T(x.indice)}</div>`:''}${x.aide.length&&!vu?`<details class="jp-co-m"><summary>Un coup de pouce : les mots</summary>${x.aide.map(a=>`<div>${T(a)}</div>`).join('')}</details>`:''}
     ${x.type==='qcm'||x.type==='ecoute'?`<div class="ex-cs">${x.choix.map(bouton).join('')}</div>`:''}
-    ${ecrit?(vu?`<div class="jp-io-v on" lang="ja">${E(r&&r.v||'—')}</div>`:jpSaisie('exIn',{valider:'exRepondre',ex:x.dire||x.ja?'Ta phrase : watashi wa…':'Ta réponse : tabete'})):''}
+    ${ecrit?(vu?`<div class="jp-io-v on" lang="ja">${E(r&&r.v||'—')}</div>`:jpSaisie('exIn',{valider:'exRepondre',ex:!x.mot&&(x.dire||x.ja)?'Ta phrase : watashi wa…':'Ta réponse : tabete'})):''}
     ${x.type==='ordre'?`<div class="ex-ph" lang="ja">${ex.choisis.map((k,i)=>`<button class="clo-b"${vu?' disabled':''} onclick="exMot(${i},1)">${K(x.mots[k])}</button>`).join('')||'<span>Touche les mots dans l\'ordre</span>'}</div>
       <div class="ex-ph libre" lang="ja">${x.mots.map((m,k)=>ex.choisis.includes(k)?'':`<button class="clo-b" onclick="exMot(${k})">${K(m)}</button>`).join('')}</div>`:''}
     ${x.type==='rappel'?(vu?'':`<div class="clo-p">Tu avais répondu : <s>${E(x.faux||'—')}</s></div>`):''}
-    ${vu?`<div class="ex-r ${r&&r.ok?'ok':'ko'}">${x.type==='rappel'?'':r&&r.ok?'<b>Juste.</b> ':'<b>Non.</b> '}${r&&r.ok&&x.type!=='rappel'?'':`<b class="ex-bon">${T(x.bon)}</b>`}${x.type==='ecoute'&&x.ja?`<div class="ex-ja" lang="ja">${K(x.ja)}</div>`:''}${x.pourquoi?`<div>${jpT(x.pourquoi)}</div>`:''}</div>`:''}
+    ${vu?`<div class="ex-r ${r&&r.ok?'ok':'ko'}">${x.type==='rappel'?'':r&&r.ok?'<b>Juste.</b> ':'<b>Non.</b> '}${r&&r.ok&&x.type!=='rappel'?x.src&&!jpMemeRep(x.bon,r.v)?`Le modèle : <b class="ex-bon">${T(x.bon)}</b>`:'':`<b class="ex-bon">${T(x.bon)}</b>`}${x.type==='ecoute'&&x.ja?`<div class="ex-ja" lang="ja">${K(x.ja)}</div>`:''}${x.pourquoi?`<div>${jpT(x.pourquoi)}</div>`:''}</div>`:''}
     <div class="ex-pied">${x.type==='rappel'?(vu?'<button class="clo-b" onclick="exRappel(false)">Pas encore</button><button class="btn-nav" onclick="exRappel(true)">Je le savais</button>':'<button class="btn-nav" onclick="exVoir()">Voir la réponse</button>')
       :vu?`${/trou|ordre|dictee/.test(x.type)&&r&&r.v&&!r.ok?'<button class="clo-b" onclick="exJuste()">C\'était juste</button>':''}<button class="btn-nav" id="exSuiv" onclick="exSuivant()">Suivant</button>`
       :`${ecrit?'<button class="btn-nav" onclick="exRepondre(jpLireChamp(\'exIn\'))">Valider</button>':x.type==='ordre'&&ex.choisis.length===x.mots.length?'<button class="btn-nav" onclick="exRepondre(exPhrase())">Valider</button>':''}<button class="clo-b" onclick="exRepondre('')">Je ne sais pas</button>`}</div>`;
@@ -15549,7 +15563,7 @@ function exSon(v){ const x=ex.items[ex.i]; if(x.piste)return void jpPiste(x.pist
 function exVoir(){ ex.etat='corrige'; exDessiner(); }
 function exRepondre(v){
   if(!ex||ex.etat!=='question')return; const x=ex.items[ex.i]; v=String(v==null?'':v).trim();
-  ex.rep[ex.i]={v,ok:!!v&&[x.bon,...x.accepte].some(b=>exNorm(b)===exNorm(v)||/trou|dictee/.test(x.type)&&jpMemeRep(b,v))};
+  ex.rep[ex.i]={v,ok:!!v&&[x.bon,...x.accepte].some(b=>exNorm(b)===exNorm(v)||/trou|dictee/.test(x.type)&&jpMemeRep(b,v))||!!x.src&&jpcDit(x,v)};
   if(!ex.rep[ex.i].ok&&ex.reprend&&!(x.bis>1)){ ex.revient=x; ex.items.push({...x,bis:(x.bis||0)+1,choix:x.choix&&exMelange(x.choix),mots:x.mots&&exMelange(x.mots)}); }
   if(ex.aveugle)return exSuivant(); ex.etat='corrige'; exDessiner(); }
 // Une réponse juste que l'appli n'a pas su reconnaître (un kanji qu'elle ne sait pas lire, un synonyme).
@@ -15567,7 +15581,7 @@ async function exFinir(){
   document.getElementById('exCorps').innerHTML=(html||'')+(rates.length&&!e.muet?`<div class="mh-sec">À revoir</div>${rates.map(r=>`<div class="ex-rate"><span>${jpT((r.x.texte||r.x.type==='dictee'?'':r.x.ja)||r.x.q)}</span><b>${jpT(r.x.bon)}</b>${r.x.pourquoi?`<em>${jpT(r.x.pourquoi)}</em>`:''}</div>`).join('')}`:'')
     +exSuite(e); }
 // La fin d'une étape de la séance mène à la suivante.
-function exSuite(e){ const s=e.seance?jpSeance():null, b=s?jpPas():null, a=s&&s.blocs.find(x=>x.code==='anki_v'&&!x.fait); return `<div class="ex-pied">${b?`<button class="clo-b" onclick="exFermer()">M'arrêter là</button><button class="btn-nav" id="exSuiv" onclick="exFermer();${tdEsc(b.lance)}">La suite : ${jpT(b.titre)}</button>`:`<button class="btn-nav" onclick="exFermer()">${a?`Il reste Anki · ${a.min} min`:s&&s.minutes?'Séance terminée':'Terminer'}</button>`}</div>`; }
+function exSuite(e){ const s=e.seance?jpSeance():null, b=s?jpPas():null, a=s&&s.blocs.find(x=>x.code==='anki_v'&&!x.fait); return `<div class="ex-pied">${b?`<button class="clo-b" onclick="exFermer()">M'arrêter là</button><button class="btn-nav" id="exSuiv" onclick="exFermer();${tdEsc(b.lance)}">La suite : ${jpT(b.titre)}</button>`:`${s?`<button class="clo-b" onclick="exFermer();jpVers('jpcPlus')">En faire plus</button>`:''}<button class="btn-nav" onclick="exFermer()">${a?`Il reste Anki · ${a.min} min`:s&&s.minutes?'Séance terminée':'Terminer'}</button>`}</div>`; }
 function exFermer(){ const e=ex; if(e&&e.etat!=='fin'&&e.partiel){ const res=exResultats(e,true), bons=res.filter(r=>r.ok).length; if(res.length)Promise.resolve(e.fin({res,bons,total:res.length,minutes:Math.max(1,Math.round((Date.now()-e.debut)/60000)),rates:res.filter(r=>!r.ok)})).then(()=>renderCurrentPage()); }
   else if(ex&&ex.etat!=='fin'&&ex.rep.length>2&&!confirm('Arrêter maintenant ? Les réponses déjà données ne seront pas gardées.'))return; clearInterval(exMinuteur); jpTaire(); ex=null; modalFerme('exModal'); renderCurrentPage(); }
 document.addEventListener('keydown',e=>{ if(!ex||ex.etat!=='question'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return; const x=ex.items[ex.i], n=toucheChiffre(e); if(x&&x.choix&&n>=1&&n<=x.choix.length){ e.preventDefault(); e.stopPropagation(); exRepondre(x.choix[n-1]); } },true);
@@ -15928,27 +15942,6 @@ function jpExamen(){ const x=jpSuivante('jp_examen'); if(!x)return; const c=jpCo
   exLancer({titre:c.titre||'Examen blanc',aveugle:true,minutes:Math.min(70,Math.max(5,+c.minutes||15)),items:c.exercices,async fin(r){ const e=await exErreurs(r.rates,'examen'); await jpNoter('examen',c.titre||'Examen',r,{id:x.id,niveau:c.niveau,section:c.section}); await jpFait('annales',r.minutes);
     return exBilan(r,e.length)+`<div class="clo-p">${r.bons/r.total>=0.6?'Section tenue à ce niveau.':'Section fragile : la prochaine leçon en tiendra compte.'}</div>`; }}); }
 
-// ── La conversation ──
-// Une vraie discussion demande des réponses immédiates : elle se tient dans
-// l'appli Claude, à l'écrit ou à la voix. Ici, on prépare la consigne et on
-// récupère le bilan.
-const JP_SCENES=['Au restaurant','À la gare','À l\'hôtel','Chez le médecin','Parler de sa journée','Se présenter à un collègue','Donner son avis sur un film'];
-function jpConsigne(scene){ const n=jpNiv(), pts=[...new Set(jpDe(JP_ERR).filter(x=>x.statut==='ouverte').map(x=>x.point).filter(Boolean))].slice(0,8);
-  return `Tu es mon professeur de japonais. On joue une scène : « ${scene} ». Mon niveau : ${n?jpNivTxt(+n.global):'débutant, N5'}.
-Règles :
-- Parle uniquement en japonais simple, une ou deux phrases à la fois, avec les kana entre parenthèses pour les kanji difficiles.
-- Laisse-moi parler. Si je bloque, donne un indice, pas la réponse.
-- Corrige seulement ce qui gêne la compréhension, en reformulant naturellement.
-${pts.length?`- Glisse des occasions d'utiliser ces points, que je rate souvent : ${pts.join(' ; ')}.\n`:''}- Quand je dis « おわり », arrête la scène et donne le bilan en français, exactement sous cette forme, une ligne par élément :
-ERREUR | ce que j'ai dit | la forme juste | pourquoi
-CARTE | mot ou phrase en japonais | lecture et sens
-Commence la scène.`; }
-async function jpConverser(){ const t=jpConsigne(document.getElementById('jpScene').value); let ok=false; try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){}
-  const z=document.getElementById('jpConsigne'); z.value=t; z.style.display=ok?'none':''; if(!ok)z.select(); toast(ok?'Consigne copiée : colle-la dans Claude':'Copie la consigne ci-dessous','info'); window.open('https://claude.ai/new','_blank','noopener'); }
-function jpBilanLire(txt){ const er=[], ca=[]; String(txt||'').split('\n').forEach(l=>{ const p=l.replace(/^[\s\-*•|]+/,'').split('|').map(x=>x.replace(/\*\*/g,'').trim()); if(/^ERREUR$/i.test(p[0])&&p[2])er.push({faux:p[1],juste:p[2],pourquoi:p[3]||'',point:'Conversation',question:''}); if(/^CARTE$/i.test(p[0])&&p[2])ca.push({recto:p[1],verso:p[2],note:'Conversation'}); }); return {er,ca}; }
-async function jpBilanGarder(){ const e=document.getElementById('jpBilan'), b=jpBilanLire(e.value); if(!b.er.length&&!b.ca.length){ toast('Je ne trouve ni ligne ERREUR ni ligne CARTE','err'); return; }
-  await jpErreursAjouter(b.er.map(x=>({...x,question:x.faux})),'conversation'); const n=await jpCartesAjouter(b.ca); await jpFait('parler',10); e.value=''; toast(`Conversation notée : ${b.er.length} au carnet, ${n} carte${n>1?'s':''}`,'ok'); renderJp(); }
-
 // ── Anki ──
 // Les cartes se préparent ici, sur n'importe quel appareil ; elles partent de
 // l'ordinateur où Anki est ouvert (japonais/anki.js, chargé à la demande).
@@ -15972,7 +15965,7 @@ const JP_VUES=[['jour','今日','Aujourd\'hui'],['prof','先生','Professeur'],[
 let jpVue='jour';
 function jpAller(v){ jpVue=v; renderJp(); }
 function renderJpProf(){
-  const E=tdEsc, garde={}; ['jpEcrit','jpSujet','jpBilan','jpScene','jpSec'].forEach(i=>{ const e=document.getElementById(i); if(e)garde[i]=e.value; }); const foc=document.activeElement&&document.activeElement.id;
+  const E=tdEsc, garde={}; ['jpEcrit','jpSujet','jpSec'].forEach(i=>{ const e=document.getElementById(i); if(e)garde[i]=e.value; }); const foc=document.activeElement&&document.activeElement.id;
   const pts=jpVus(), dus=jpDus().length, erd=jpErrDues().length, dues=dus+erd, n=jpNiv();
   document.getElementById('jpTabs').innerHTML=JP_VUES.map(([v,j,l])=>`<button class="gl-pill${jpVue===v?' active':''}" onclick="jpAller('${v}')" aria-pressed="${jpVue===v}"><span lang="ja">${j}</span> ${l}${v==='erreurs'&&dues?` · ${dues}`:''}</button>`).join('');
   document.querySelectorAll('#pagejp [data-jv]').forEach(e=>{ e.style.display=e.dataset.jv===jpVue?'':'none'; });
@@ -15982,9 +15975,7 @@ function renderJpProf(){
     <section><div class="jp-sec">添削 · Faire corriger une phrase</div>${jpSaisie('jpEcrit',{lignes:3,ex:'kinou tomodachi to eiga wo mimashita.'})}<div class="clo-h"><button class="btn-nav"${br?'':' disabled'} onclick="jpCorriger('jpEcrit')">Corriger</button></div>
       ${jvEnAttente('jp_correction')?'<div class="clo-p">Correction en cours…</div>':''}${cor.map(x=>{ const ac=jvActions(x); return `<article class="jv-x"><div class="jv-xq" lang="ja">${E(x.texte)}<span>${jvDateFr(x.date,td())}</span></div><div class="jv-xr md">${mdRender(x.reponse.replace(/!\[/g,'['))}</div>${x.etat==='a_valider'&&ac.length?`<div class="clo-g"><button class="btn-nav" onclick="jvTrancher('${E(x.id)}',true)">Garder : ${ac.map(a=>JV_DIRE[a.type](a.d)).join(', ')}</button><button class="clo-b" onclick="jvTrancher('${E(x.id)}',false)">Non merci</button></div>`:''}</article>`; }).join('')}</section>
     <section><div class="jp-sec">読解 · Lecture guidée</div>${li?`<div class="jp-lec"><div><b>${E(jpContenu(li).titre||'Lecture')}</b><span>un texte court, à ton niveau</span></div><button class="btn-nav" onclick="jpLecture()">Lire</button></div>`:`<div class="clo-l"><input type="text" id="jpSujet" class="clo-in" placeholder="Un sujet (facultatif) : le basket, les trains…">${dem('jp_lecture',"jvDemander('jp_lecture','Sujet : '+(document.getElementById('jpSujet').value.trim()||'au choix'))")}</div>`}</section>
-    <section><div class="jp-sec">会話 · Conversation</div><div class="clo-p">Elle se tient dans Claude, à l'écrit ou à la voix. Choisis une scène, colle la consigne, et dis « おわり » pour finir. Rapporte ensuite le bilan ici.</div>
-      <div class="clo-h"><select id="jpScene" class="fi-q">${JP_SCENES.map(s=>`<option>${E(s)}</option>`).join('')}</select><button class="btn-nav" onclick="jpConverser()">Copier la consigne et ouvrir Claude</button></div><textarea id="jpConsigne" class="clo-in" rows="4" readonly style="display:none"></textarea>
-      <textarea id="jpBilan" class="clo-in" rows="3" placeholder="Colle ici le bilan : lignes ERREUR | … et CARTE | …"></textarea><div class="clo-h"><button class="clo-b" onclick="jpBilanGarder()">Garder le bilan</button></div></section>
+    <section><div class="jp-sec">会話 · Conversation</div><div class="clo-h"><button class="btn-nav" onclick="jpVers('jpcParler')">Parler avec Claude</button></div></section>
     <section><div class="jp-sec">模試 · Examen blanc</div><div class="clo-h"><button class="clo-b" onclick="jpVers('jpxOuvrir')">Les examens blancs N4 et N3</button></div><div class="clo-p">Ou une seule section, écrite pour toi :</div>${exa?`<div class="jp-lec"><div><b>${E(jpContenu(exa).titre||'Examen blanc')}</b><span>${+jpContenu(exa).minutes||15} minutes, sans correction avant la fin</span></div><button class="btn-nav" onclick="jpExamen()">Commencer</button></div>`:`<div class="clo-l"><select id="jpSec" class="fi-q">${JP_COMP.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>${dem('jp_examen',"jvDemander('jp_examen','Section : '+document.getElementById('jpSec').value)")}</div>`}</section>
     <section><div class="jp-sec">聴解 · Écoute</div><div class="clo-p">${(e=>e?`Leçon ${e.n} sur ${JP_EC.length}. En voiture : ses dialogues par de vraies voix, puis les phrases de tes leçons.`:'Les 72 leçons d\'écoute sont tenues. En voiture : les phrases de tes leçons.')(jpEcSuivante())} En plus, si tu veux : <a href="${JP_PODCASTS[jpNivCible()][1]}" target="_blank" rel="noopener">${E(JP_PODCASTS[jpNivCible()][0])} ↗</a>.</div><div class="clo-h"><button class="btn-nav" onclick="jpVers('jpeVoiture')">En voiture</button><button class="clo-b" onclick="jpVers('jpeListe')">Toutes les leçons</button></div></section>`;
   Object.entries(garde).forEach(([i,v])=>{ const e=document.getElementById(i); if(e&&v)e.value=v; }); jpVoir('jpEcrit'); if(foc&&foc in garde){ const e=document.getElementById(foc); if(e)e.focus(); }
@@ -16072,7 +16063,7 @@ function renderJpSeance(){
       <div class="jp-blocs">${soir.map(ligne).join('')}</div>
       ${s.pause?`<div class="jp-ses-p">${E(s.pause)}</div>`:''}
       ${pas?`<button class="btn-nav jp-go" onclick="${E(pas.lance)}">${faits?'Continuer':'Commencer'}</button>`
-        :`<div class="clo-h">${jpCoursSuivante()&&jpCoursDuJour().length?'<button class="clo-b" onclick="jpCoursOuvrir()">Encore une leçon</button>':jpCoursSuivante()&&s.pause?'<button class="clo-b" onclick="jpCoursOuvrir()">La leçon suivante quand même</button>':''}<button class="clo-b" onclick="jpEntrainer()">Dix questions ${jpNivCible()}</button></div>`}
+        :''}${!pas||faits||s.pause?`<div class="clo-h"><button class="clo-b" onclick="jpVers('jpcPlus')">En faire plus</button></div>`:''}
     </div>
     ${trajet.length?`<div class="jp-sec petit">車 · En trajet</div><div class="jp-blocs">${trajet.map(ligne).join('')}</div>${trajet.some(b=>!b.fait)?`<div class="jp-ses-p"><button class="clo-b" onclick="jpBasculer('ecoute')">J'ai écouté autre chose</button></div>`:''}`:''}
     ${faits?`<div class="jp-pied"><span class="jp-ressenti">Ressenti ${[1,2,3,4,5].map(v=>`<button class="jp-r${(jpJour(td())||{}).ressenti>=v?' on':''}" onclick="jpRessenti(${v})" title="${v}/5">●</button>`).join('')}</span></div>`:''}`;
@@ -27745,7 +27736,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.44.1';
+const APP_VERSION='v2.45.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

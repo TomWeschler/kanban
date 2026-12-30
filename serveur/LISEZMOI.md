@@ -332,10 +332,18 @@ quarante-cinq minutes environ, d'une traite le soir ou en deux fois.
 
 1. **Ce que tu allais oublier.** Chaque leçon tenue garde sa propre date de retour, calculée sur tes réponses. Tes fautes reviennent aussi.
 2. **Une leçon neuve, une seule**, du N5 au N3, dans l'ordre. Trop de révisions, ou trop de fautes : il n'en donne pas ce jour-là, et dit pourquoi.
-3. **Une écoute** tous les quatre jours : quatre questions sur des dialogues par de vraies voix.
-4. **Un texte** : un par semaine en N5, tous les quatre jours en N4, tous les trois jours en N3. D'abord ceux du cours, un par chapitre ; ensuite ceux que Claude écrit pour toi, préparés d'avance.
-5. **De la pratique**, quand il reste du temps : dialogues, dictée, mots en phrase, du français vers le japonais, ou un atelier écrit par Claude.
-6. **Anki**, quinze minutes, quand tu veux dans la journée. Pas encore fait le soir : il ferme la séance.
+3. **Une conversation** dans Claude, à l'écrit ou à la voix : le dimanche au début, puis deux fois par semaine dès la moitié du N5. Huit échanges, avec la grammaire que tu connais. L'appli prépare la consigne ; au retour, colle le bilan, et tes fautes rejoignent les révisions.
+4. **Une écoute** tous les quatre jours : quatre questions sur des dialogues par de vraies voix.
+5. **Un texte** : un par semaine en N5, tous les quatre jours en N4, tous les trois jours en N3. D'abord ceux du cours, un par chapitre ; ensuite ceux que Claude écrit pour toi, préparés d'avance.
+6. **De la pratique**, quand il reste du temps : dialogues, dictée, mots en phrase, du français vers le japonais, ou un atelier écrit par Claude.
+7. **Anki**, quinze minutes, quand tu veux dans la journée. Pas encore fait le soir : il ferme la séance.
+
+**Tu écris plus que tu ne choisis** : deux exercices sur trois dans une leçon, presque tous en révision. Une phrase juste dite autrement compte :
+groupes dans un autre ordre, 私は sous-entendu, じゃないです pour ではありません. Bloqué ? « Un coup de pouce » donne les mots, pas la phrase.
+L'appli se trompe encore parfois : **C'était juste** rend le point.
+
+**En faire plus** : le bouton sous la séance ouvre tout le reste, le plus utile d'abord. Une autre leçon, une conversation, un texte, des révisions
+d'avance, autant que tu veux. Rien ne se paie le lendemain, sauf les révisions que chaque leçon ajoute.
 
 **En voiture** : bouton **En voiture**, réseau nécessaire. La leçon d'écoute du moment, quelques phrases de tes leçons, la leçon encore, puis les
 deux précédentes. Les boutons du volant et du casque marchent. Les questions arrivent dans la séance du soir. Les voix viennent
@@ -355,7 +363,7 @@ le vrai barème tient compte de la difficulté. La section la plus faible revien
 - Un mot déjà dans ton grand paquet n'est pas recréé. S'il y dormait, sa carte passe dans celui du professeur.
 - Quand ton grand paquet n'a plus rien de neuf, il prend le relais : 1 406 mots courants, chacun dans une phrase, du plus simple au niveau N3.
 - Il garde un paquet de mots (Kaishi s'il est là) et un de kanji (RTK), et met les autres en pause. Rien n'est supprimé.
-- Gros retard : 60 révisions par jour, les mieux sues d'abord, et rien de neuf hors de tes leçons jusqu'à ce qu'il soit résorbé.
+- Gros retard : 90 révisions par jour, les mieux sues d'abord, et rien de neuf hors de tes leçons jusqu'à ce qu'il soit résorbé.
 - **Rendre mes réglages** remet tes limites d'avant.
 - Fait sur le téléphone, tout attend l'ordinateur : les cartes partent quand tu ouvres la page, Anki lancé.
 
