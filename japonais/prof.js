@@ -119,10 +119,9 @@ async function jpcKana(){ const m=JP_MEM.trouver('kana'), rates=[...String(m&&m.
       return exBilan(r)+`<div class="clo-p">${acquis?'Trois contrôles tenus : les kana sont acquis, cette étape disparaît.':p>=0.95?`Contrôle tenu : encore ${3-vues} et l'étape disparaît.`:'Les kana ratés reviennent demain, en premier.'}</div>`; }}); }
 
 // ── Le programme ──
-let jpcNiv='';
-function jpcProgramme(niv){ const P=jpProg(), sv=jpCoursSuivante(), N=Object.keys(JP_SOMMAIRE); jpcNiv=niv||jpcNiv||(sv?sv.niv:N[N.length-1]); const E=P.E.filter(e=>e.niv===jpcNiv), ch=E.filter(e=>e.bilan);
+function jpcProgramme(niv){ const P=jpProg(), sv=jpCoursSuivante(), N=Object.keys(JP_SOMMAIRE), nv=niv||(sv?sv.niv:N[N.length-1]); const E=P.E.filter(e=>e.niv===nv), ch=E.filter(e=>e.bilan);
   document.getElementById('leTitre').textContent='Le programme';
-  document.getElementById('leCorps').innerHTML=`${N.length>1?`<div class="jp-tabs">${N.map(n=>{ const l=P.L.filter(e=>e.niv===n), s=l.filter(jpCoursSu).length; return `<button class="gl-pill${n===jpcNiv?' active':''}" onclick="jpcProgramme('${n}')">${n} · ${s}/${l.length}</button>`; }).join('')}</div>`:''}
+  document.getElementById('leCorps').innerHTML=`${N.length>1?`<div class="jp-tabs">${N.map(n=>{ const l=P.L.filter(e=>e.niv===n), s=l.filter(jpCoursSu).length; return `<button class="gl-pill${n===nv?' active':''}" onclick="jpcProgramme('${n}')">${n} · ${s}/${l.length}</button>`; }).join('')}</div>`:''}
     ${ch.map(b=>{ const l=E.filter(e=>e.k===b.bilan||e===b), neuf=l.every(e=>!jpCoursNote(e)); return `<div class="mh-sec">${b.bilan} · ${jpT(b.f)}${neuf?` <button class="clo-b" title="Passe le bilan tout de suite : à 85 %, le chapitre est validé" onclick="modalFerme('leModal');jpVers('jpcBilan','${b.id}',true)">Je connais déjà</button>`:''}</div>${l.map(e=>{ const n=jpCoursNote(e), su=jpCoursSu(e); return `<button class="jp-co-l${su?' su':''}${e===sv?' ici':''}" onclick="jpCoursOuvrir('${e.id}')"><span>${su?'✓':e.bilan?'◆':e.n}</span><b>${jpT(e.t)}</b><em>${e.bilan?'un texte et des questions':tdEsc(e.f)}</em>${n&&+n.total>1?`<i>${n.bons}/${n.total}</i>`:''}</button>`; }).join('')}`; }).join('')}`;
   leMontrer(); const i=document.querySelector('#leCorps .ici'); if(i)i.scrollIntoView({block:'center'}); }
 

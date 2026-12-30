@@ -12,7 +12,7 @@ e 友[とも]だち {は} 日本人[にほんじん] です。|Mon ami est japon
 d A|はじめまして。 田中[たなか] です。|Enchanté. Je suis Tanaka.
 d B|はじめまして。 トム です。 フランス人[じん] です。|Enchanté. Je suis Tom. Je suis français.
 d A|私[わたし] は 会社員[かいしゃいん] です。|Je suis employé.
-d B|私[わたし] は 学生[がくせい] です。 よろしく お願[ねが]い します。|Je suis étudiant. Ravi de faire ta connaissance.
+d B|私[わたし] は 学生[がくせい] です。 よろしく お願[ねが]いします。|Je suis étudiant. Ravi de faire ta connaissance.
 c 私[わたし]＿会社員[かいしゃいん]です。|は|を|に|の|は annonce de quoi on parle
 c « Je suis Tanaka », dit par Tanaka|田中[たなか]です。|田中[たなか]さんです。|田中[たなか]は。|私[わたし]さん田中[たなか]です。|Jamais さん pour soi-même
 c Comme particule, は se prononce|wa|ha|ba|a|Elle s'écrit « ha » et se dit « wa »
@@ -105,7 +105,7 @@ r フランス人[じん] です。 学生[がくせい] じゃないです。 �
 r 私[わたし] の 会社[かいしゃ] は 日本[にほん] の 会社[かいしゃ] です。|Mon entreprise est une entreprise japonaise.
 r これ は 会社[かいしゃ] の 写真[しゃしん] です。|Ceci est une photo de l'entreprise.
 r この 人[ひと] は 友[とも]だち の 山田[やまだ]さん です。 山田[やまだ]さん は 英語[えいご] の 先生[せんせい] です。|Cette personne est mon ami Yamada. Il est professeur d'anglais.
-r 会社[かいしゃ] は ここ です。 駅[えき] は あそこ です。 よろしく お願[ねが]い します。|L'entreprise est ici. La gare est là-bas. Au plaisir.
+r 会社[かいしゃ] は ここ です。 駅[えき] は あそこ です。 よろしく お願[ねが]いします。|L'entreprise est ici. La gare est là-bas. Au plaisir.
 c トムさんは学生[がくせい]ですか。|いいえ、会社員[かいしゃいん]です。|はい、学生[がくせい]です。|いいえ、先生[せんせい]です。|はい、会社員[かいしゃいん]です。|学生[がくせい]じゃないです。会社員[かいしゃいん]です。
 c 山田[やまだ]さんは＿です。|英語[えいご]の先生[せんせい]|日本語[にほんご]の先生[せんせい]|会社[かいしゃ]の社長[しゃちょう]|フランス人[じん]|山田[やまだ]さんは英語[えいご]の先生[せんせい]です。
 c トムさんの会社[かいしゃ]は|日本[にほん]の会社[かいしゃ]です|フランスの会社[かいしゃ]です|山田[やまだ]さんの会社[かいしゃ]です|銀行[ぎんこう]です|私[わたし]の会社[かいしゃ]は日本[にほん]の会社[かいしゃ]です。
@@ -445,7 +445,7 @@ c この人[ひと]の家[いえ]はどこにありますか。|駅[えき]の�
 c 田中[たなか]さんはだれですか。|隣[となり]の人[ひと]です|会社[かいしゃ]の社長[しゃちょう]です|学校[がっこう]の先生[せんせい]です|家族[かぞく]です|田中[たなか]さんは隣[となり]の人[ひと]です。
 c この人[ひと]はもう町[まち]を見[み]ましたか。|いいえ、まだです|はい、見[み]ました|はい、昨日[きのう]見[み]ました|いいえ、見[み]ません|「いいえ、まだです。」
 # n5-17
-x Ils finissent par い et **se conjuguent eux-mêmes**. Pour nier, い devient **くない** : 高[たか]い → 高[こう]**くない**です. です ne fait que rendre poli.
+x Ils finissent par い et **se conjuguent eux-mêmes**. Pour nier, い devient **くない** : 高[たか]い → 高[たか]**くない**です. です ne fait que rendre poli.
 x L'exception : **いい** (bien) → **よくない**.
 p L'adjectif japonais n'a pas besoin d'être : 高[たか]い suffit pour « c'est cher ». Surtout pas 高[たか]いじゃないです.
 m 高い;安い;大きい;小さい;古い;忙しい;面白い;難しい
@@ -485,7 +485,7 @@ c Lequel est un adjectif en い ?|忙[いそが]しい|きれい|有名[ゆう�
 c « Tu es libre demain ? »|明日[あした]、暇[ひま]ですか。|明日[あした]、暇[ひま]いですか。|明日[あした]、暇[ひま]なか。|明日[あした]は暇[ひま]くですか。|暇[ひま] + です, comme un nom
 # n5-19
 x Devant un nom : い reste, な apparaît. 高[たか]い車[くるま], 静[しず]か**な**町[まち].
-x Pour relier deux adjectifs : い devient **くて** (安[あん]**くて**おいしい), な devient **で** (静[しず]か**で**きれい). いい devient **よくて**.
+x Pour relier deux adjectifs : い devient **くて** (安[やす]**くて**おいしい), な devient **で** (静[しず]か**で**きれい). いい devient **よくて**.
 p Pas de と entre deux adjectifs. Et on ne relie ainsi que deux qualités **du même côté** : pour « bon mais cher », on dit おいしいですが、高[たか]いです.
 m おいしい;楽しい;広い;狭い;明るい;暗い;若い;優しい
 e 静[しず]か {な} 町[まち] です。|C'est une ville calme.
@@ -493,7 +493,7 @@ e 安[やす]{くて} おいしい レストラン です。|C'est un restaurant
 e この 部屋[へや] は 静[しず]か {で} きれい です。|Cette chambre est calme et jolie.
 e 面白[おもしろ]い {映画[えいが]} を 見[み]ました。|J'ai vu un film intéressant.
 e 山田[やまだ]さん は 若[わか]{くて} 優[やさ]しい 先生[せんせい] です。|Yamada est un professeur jeune et gentil.
-e 有名[ゆうめい] {な} 人[ひと] に 会[あ]いました。|J'ai rencontré quelqu'un de célèbre.
+e 有名[ゆうめい]{な} 人[ひと] に 会[あ]いました。|J'ai rencontré quelqu'un de célèbre.
 d A|どんな 部屋[へや] です か。|C'est quel genre d'appartement ?
 d B|広[ひろ]くて 明[あか]るい です。 駅[えき] も 近[ちか]い です。|Vaste et lumineux. La gare est proche aussi.
 d A|いい です ね。 高[たか]い です か。|C'est bien. C'est cher ?
@@ -504,7 +504,7 @@ c Laquelle est juste ?|古[ふる]い本[ほん]|古[ふる]いな本[ほん]|�
 c きれい＿部屋[へや]です。|な|い|くて|に|きれい est en な
 c 静[しず]か＿広[ひろ]い公園[こうえん]です。(calme et vaste)|で|くて|な|と|な → で pour relier
 # n5-20
-x En い : い devient **かった** : 高[こう]**かった**です ; négation **くなかった**です. いい → **よかった**.
+x En い : い devient **かった** : 高[たか]**かった**です ; négation **くなかった**です. いい → **よかった**.
 x En な, comme un nom : 静[しず]か**でした**, 静[しず]か**じゃなかった**です.
 p Le piège : jamais 高[たか]い**でした**. C'est l'adjectif qui porte le passé, です n'est là que pour la politesse.
 m 旅行;料理;試験;ホテル;人が多い;遠い;問題;夏
@@ -524,8 +524,8 @@ c 先生[せんせい]は元気[げんき]＿。|でした|かったです|く�
 c 料理[りょうり]はおいし＿。(ce n'était pas bon)|くなかったです|じゃなかったです|くないでした|かったないです|い → くなかった
 c 駅[えき]は遠[えん]＿。(c'était loin)|かったです|でした|いでした|なでした|遠[とお]い est en い
 # n5-45
-x Degré : **とても** très, **ちょっと** un peu, **あまり** + négation pas tellement, **全然[ぜんぜん]**<ぜんぜん> + négation pas du tout.
-x Fréquence : **いつも** toujours, **よく** souvent, **時々[ときどき]**<ときどき> parfois, **あまり** + négation rarement, **全然[ぜんぜん]** + négation jamais.
+x Degré : **とても** très, **ちょっと** un peu, **あまり** + négation pas tellement, **全然[ぜんぜん]** + négation pas du tout.
+x Fréquence : **いつも** toujours, **よく** souvent, **時々[ときどき]** parfois, **あまり** + négation rarement, **全然[ぜんぜん]** + négation jamais.
 p あまり et 全然[ぜんぜん] **exigent la négation** à la fin : あまり食[た]べ**ません**. La phrase bascule au dernier mot : il faut écouter jusqu'au bout.
 m いつも;よく;時々;全然;お酒;運動します;走ります;だいたい
 e {よく} 日本[にほん] の 音楽[おんがく] を 聞[き]きます。|J'écoute souvent de la musique japonaise.
@@ -609,7 +609,7 @@ e 週末[しゅうまつ]、 {どこ} {か} へ 行[い]きます か。|Tu vas 
 d A|冷蔵庫[れいぞうこ] に 何[なに]か あります か。|Il y a quelque chose dans le réfrigérateur ?
 d B|果物[くだもの] が あります。 で も、 飲[の]み物[もの] は 何[なに]も ありません。|Il y a des fruits. Mais rien à boire.
 d A|じゃあ、 スーパー で 何[なに]か 買[か]います。|Alors j'achète quelque chose au supermarché.
-d B|お茶[ちゃ] を お願[ねが]い します。|Du thé, s'il te plaît.
+d B|お茶[ちゃ] を お願[ねが]いします。|Du thé, s'il te plaît.
 c 部屋[へや]に＿いません。|だれも|だれか|だれが|だれを|Négation : だれも
 c 「何[なに]か食[た]べますか。」 demande|si l'on veut manger|ce qu'on mange|où l'on mange|qui mange|何[なに]か : quelque chose ; 何[なに]を : quoi
 c 昨日[きのう]はどこ＿行[い]きませんでした。|へも|もへ|かへ|をも|La particule passe avant も
@@ -675,13 +675,13 @@ m りんご;一つ;二つ;三つ;枚;回;歳;ビール;切手
 e コーヒー を {二[ふた]つ} ください。|Deux cafés, s'il vous plaît.
 e 子[こ]ども が {三人[さんにん]} います。|J'ai trois enfants.
 e 切符[きっぷ] を {二枚[にまい]} 買[か]いました。|J'ai acheté deux billets.
-e ビール を {三本[さんぼん]} お願[ねが]い します。|Trois bières, s'il vous plaît.
+e ビール を {三本[さんぼん]} お願[ねが]いします。|Trois bières, s'il vous plaît.
 e 一週間[いっしゅうかん] に 二[に]{回[かい]} 泳[およ]ぎます。|Je nage deux fois par semaine.
 e 兄[あに] は 三十[さんじゅう]{歳[さい]} です。|Mon grand frère a trente ans.
 d A|いらっしゃいませ。|Bienvenue.
 d B|りんご を 五[いつ]つ と、 水[みず] を 二本[にほん] ください。|Cinq pommes et deux bouteilles d'eau, s'il vous plaît.
 d A|はい。 全部[ぜんぶ]で 九百[きゅうひゃく]円[えん] です。|Bien. Cela fait 900 yens.
-d B|あ、 この 切手[きって] も 三[さん]枚[まい] お願[ねが]い します。|Ah, trois de ces timbres aussi, s'il vous plaît.
+d B|あ、 この 切手[きって] も 三[さん]枚[まい] お願[ねが]いします。|Ah, trois de ces timbres aussi, s'il vous plaît.
 c 切符[きっぷ]を二[に]＿ください。|枚[ばい]|人[ひと]|本[ほん]|歳[とし]|Un billet est plat : 枚[ばい]
 c Deux personnes|二人[ふたり] (ふたり)|二人[ふたり] (ににん)|二[ふた]つ|二本[にほん]|一人[ひとり] et 二人[ふたり] ont leur lecture à part
 c 三本[さんぼん] se lit|さんぼん|さんほん|さんぽん|みほん|さん + ほん → ぼん
@@ -731,7 +731,7 @@ c と et や : « du pain et du lait, c'est tout »|パンと牛乳[ぎゅうに
 x Le verbe tel qu'on le cherche dans le dictionnaire.
 x **Groupe 2** : ます → **る** (食[た]べます → 食[た]べる, 見[み]ます → 見[み]る).
 x **Groupe 1** : la voyelle passe de i à **u** (飲[の]みます → 飲[の]む, 行[い]きます → 行[い]く, 話[はな]します → 話[はな]す, 買[か]います → 買[か]う).
-x **Irréguliers** : します → **する**, 来[き]ます<きます> → **来[く]る**<くる>.
+x **Irréguliers** : します → **する**, 来[き]ます<きます> → **来[く]る<くる>**.
 x Premier emploi : 〜**ことができます**, « savoir faire, pouvoir » : 泳[およ]ぐことができます.
 p Un verbe en る n'est pas toujours du groupe 2 : 帰[かえ]る, 入[はい]る, 走[はし]る, 切[き]る, 知[し]る sont du groupe 1 (帰[かえ]ります, pas 帰[帰]ます). Il y en a peu : on les apprend un par un.
 m 話す;読む;行く;食べる;する;来る;趣味;漢字;ピアノ;弾く
@@ -739,21 +739,21 @@ e 日本語[にほんご] を {話[はな]す} こと が できます。|Je sai
 e 漢字[かんじ] を 読[よ]む {こと} {が} できません。|Je ne sais pas lire les kanji.
 e 私[わたし] の 趣味[しゅみ] は 本[ほん] を {読[よ]む} こと です。|Mon loisir, c'est la lecture.
 e ピアノ を {弾[ひ]く} こと が できます か。|Tu sais jouer du piano ?
-e ここ で 写真[しゃしん] を {撮[と]る} こと が できます。|On peut prendre des photos ici.
+e ここ で 写真[しゃしん]を{撮[と]る} こと が できます。|On peut prendre des photos ici.
 e 母[はは] は 車[くるま] を 運転[うんてん]{する} こと が できません。|Ma mère ne sait pas conduire.
 d A|趣味[しゅみ] は 何[なん] です か。|Quels sont tes loisirs ?
-d B|写真[しゃしん] を 撮[と]る こと と、 山[やま] に 登[のぼ]る こと です。|Prendre des photos et faire de la montagne.
+d B|写真[しゃしん]を撮[と]る こと と、 山[やま] に 登[のぼ]る こと です。|Prendre des photos et faire de la montagne.
 d A|いい です ね。 泳[およ]ぐ こと も できます か。|C'est bien. Tu sais nager aussi ?
 d B|少[すこ]し できます が、 あまり 上手[じょうず] じゃないです。|Un peu, mais pas très bien.
 c 飲[の]みます → dictionnaire|飲[の]む|飲[の]みる|飲[や]る|飲[いん]う|Groupe 1 : i → u
 c 食[た]べます → dictionnaire|食[た]べる|食[た]べう|食[た]ぶ|食[た]べむ|Groupe 2 : ます → る
 c 来[き]ます (きます) → dictionnaire|来[く]る (くる)|来[く]る (きる)|来[らい]ぶ|来[きた]す|Irrégulier : くる
-c 帰[かえ]ります → dictionnaire|帰[かえ]る|帰[かえ]りる|帰[帰]う|帰[き]す|帰[かえ]る est du groupe 1 : 帰[帰]**り**ます
+c 帰[かえ]ります → dictionnaire|帰[かえ]る|帰[かえ]りる|帰[かえ]う|帰[かえ]す|帰[かえ]る est du groupe 1 : 帰[かえ]**り**ます
 c 漢字[かんじ]を＿ことができます。|書[か]く|書[か]き|書[か]きます|書[か]いて|ことができます veut la forme du dictionnaire
 # n5-48
 x Pour dire qu'on aime **faire** quelque chose, on change le verbe en nom avec **の** : 読[よ]む**のが**好[す]きです.
 x On s'en sert avec 好[す]き, 嫌[きら]い, 上手[じょうず], 下手[へた], 早[はや]い (rapide), 楽[たの]しい.
-x **Verbe sans ます + 方[ほう]**<かた> : la manière de faire. 読[よ]み**方[ほう]**, « la lecture, comment ça se lit » ; 使[つか]い**方[ほう]**, « le mode d'emploi ».
+x **Verbe sans ます + 方[かた]** : la manière de faire. 読[よ]み**方[かた]**, « la lecture, comment ça se lit » ; 使[つか]い**方[かた]**, « le mode d'emploi ».
 p の et こと nomment tous deux une action. Avec 好[す]き et 上手[じょうず], on préfère **の** ; dans 趣味[しゅみ]は〜**こと**です et 〜**こと**ができます, seul こと convient.
 m 使う;作る;早い;読み方;使い方;教える;歌う
 e 本[ほん] を {読[よ]む} {の} が 好[す]き です。|J'aime lire.
@@ -816,7 +816,7 @@ e 窓[まど] を {開[あ]けて} ください。|Ouvrez la fenêtre, s'il vous
 e パスポート を 見[み]{せて} ください。|Montrez-moi votre passeport.
 e 電気[でんき] を {消[け]して} ください。|Éteignez la lumière, s'il vous plaît.
 e 写真[しゃしん] を 撮[と]って {くださいません} {か}。|Pourriez-vous prendre une photo ?
-d A|すみません、 空港[くうこう] まで お願[ねが]い します。|Bonjour, à l'aéroport s'il vous plaît.
+d A|すみません、 空港[くうこう] まで お願[ねが]いします。|Bonjour, à l'aéroport s'il vous plaît.
 d B|はい。 急[いそ]ぎます か。|Bien. Vous êtes pressé ?
 d A|ええ、 ちょっと 急[いそ]いで ください。 次[つぎ] の 角[かど] を 右[みぎ] に 曲[ま]がって くださいません か。|Oui, dépêchez-vous un peu. Pourriez-vous tourner à droite au prochain coin ?
 d B|分[わ]かりました。|Entendu.
@@ -862,7 +862,7 @@ e ここ に 車[くるま] を {止[と]めて} は いけません。|Il est i
 d A|すみません、 ここ で 写真[しゃしん] を 撮[と]って も いい です か。|Excusez-moi, je peux prendre des photos ici ?
 d B|写真[しゃしん] は いい です が、 触[さわ]って は いけません。|Les photos, oui, mais il ne faut pas toucher.
 d A|分[わ]かりました。 飲[の]み物[もの] を 飲[の]んで も いい です か。|Compris. On peut boire ?
-d B|すみません、 中[なか] で は ちょっと…。 外[そと] で お願[ねが]い します。|Désolé, pas à l'intérieur… Dehors, s'il vous plaît.
+d B|すみません、 中[なか] で は ちょっと…。 外[そと] で お願[ねが]いします。|Désolé, pas à l'intérieur… Dehors, s'il vous plaît.
 c ここに座[すわ]っ＿いいですか。|ても|ては|てか|たも|て + もいい : la permission
 c 図書館[としょかん]で話[はな]し＿。(interdit)|てはいけません|てもいいです|てください|ています|てはいけません : l'interdiction
 c 「入[はい]ってもいいですか。」 Pour accepter :|はい、どうぞ。|はい、いけません。|いいえ、どうも。|はい、入[はい]ってはいけません。|どうぞ : je vous en prie
@@ -894,14 +894,14 @@ r 今[いま]、 友[とも]だち と 美術館[びじゅつかん] に 来[き
 r 家[いえ] を 出[で]て、 電車[でんしゃ] に 乗[の]って、 上野[うえの] 駅[えき] で 降[お]りました。|Nous sommes partis de la maison, avons pris le train et sommes descendus à la gare d'Ueno.
 r 入[はい]る 前[まえ] に、 かばん を 受付[うけつけ] に 出[だ]して ください、 と 言[い]われました。|Avant d'entrer, on nous a demandé de laisser nos sacs à l'accueil.
 r 中[なか] で は 静[しず]か に 話[はな]して ください。 写真[しゃしん] を 撮[と]って も いい です が、 絵[え] に 触[さわ]って は いけません。|À l'intérieur, parlez doucement. On peut prendre des photos, mais il ne faut pas toucher les tableaux.
-r 友[とも]だち は 有名[ゆうめい] な 絵[え] の 前[まえ] に 座[すわ]って、 ゆっくり 見[み]て います。|Mon ami est assis devant un tableau célèbre et le regarde tranquillement.
+r 友[とも]だち は 有名[ゆうめい]な 絵[え] の 前[まえ] に 座[すわ]って、 ゆっくり 見[み]て います。|Mon ami est assis devant un tableau célèbre et le regarde tranquillement.
 r 全部[ぜんぶ] 見[み]て から、 近[ちか]く の 店[みせ] で コーヒー を 飲[の]みます。|Une fois tout vu, nous boirons un café dans un magasin tout près.
 c 今[いま]、天気[てんき]はどうですか。|雨[あめ]が降[ふ]っています|雪[ゆき]が降[ふ]っています|いい天気[てんき]です|暑[あつ]いです|外[そと]は雨[あめ]が降[ふ]っています。
 c 美術館[びじゅつかん]でしてはいけないことは何[なん]ですか。|絵[え]に触[さわ]ること|写真[しゃしん]を撮[と]ること|話[はな]すこと|座[すわ]ること|絵[え]に触[さわ]ってはいけません。
 c コーヒーはいつ飲[の]みますか。|全部[ぜんぶ]見[み]てから|美術館[びじゅつかん]に入[はい]ってから|電車[でんしゃ]に乗[の]ってから|絵[え]の前[まえ]で|全部[ぜんぶ]見[み]てから、近[ちか]くの店[みせ]で飲[の]みます。
 # n5-33
 x **Groupe 2** : る → **ない** (食[た]べない, 見[み]ない).
-x **Groupe 1** : u → **a** + ない (飲[の]む → 飲[いん]**ま**ない, 行[い]く → 行[い]**か**ない) ; mais う → **わ** (買[か]う → 買[かい]**わ**ない).
+x **Groupe 1** : u → **a** + ない (飲[の]む → 飲[の]**ま**ない, 行[い]く → 行[い]**か**ない) ; mais う → **わ** (買[か]う → 買[か]**わ**ない).
 x **Irréguliers** : しない, 来[こ]ない<こない>. Et ある → **ない**, tout court.
 x Demander de **ne pas** faire : **〜ないでください**.
 p C'est la négation de tous les jours, entre proches. あらない n'existe pas : ある devient simplement ない. Et la forme en ない se conjugue comme un adjectif en い : 食[た]べな**かった**.
@@ -913,7 +913,7 @@ e この ボタン を 押[お]さ{ないで} ください。|N'appuyez pas sur 
 e 昨日[きのう] は 何[なに]も 食[た]べ{なかった}。|Hier, je n'ai rien mangé. (familier)
 e 明日[あした] の 会議[かいぎ] に 遅[おく]れ{ないで} ください。|Ne soyez pas en retard à la réunion de demain.
 d A|明日[あした]、 パーティー に 来[く]る？|Tu viens à la fête demain ?
-d B|ううん、 行[い]かない。 用事[ようじ] が ある から。|Non, je n'y vais pas. J'ai quelque chose à faire.
+d B|ううん、 行[い]かない。 用事[ようじ]がある から。|Non, je n'y vais pas. J'ai quelque chose à faire.
 d A|そう か。 じゃあ、 無理[むり] を しないで。|Ah bon. Alors ne te force pas.
 d B|うん、 ありがとう。|Oui, merci.
 c 飲[の]む → négation|飲[の]まない|飲[の]みない|飲[の]むない|飲[の]めない|u → a + ない
@@ -992,7 +992,7 @@ p Sans raison apparente, んです sonne insistant ou plaintif. Face à quelqu'u
 m 頭;痛い;熱;風邪をひく;具合が悪い;教える;実は
 e どう した {んです} {か}。|Qu'est-ce qui t'arrive ?
 e 頭[あたま] が 痛[いた]い {んです}。|C'est que j'ai mal à la tête.
-e 明日[あした] は 用事[ようじ] が ある {んです}。|C'est que j'ai quelque chose à faire demain.
+e 明日[あした] は 用事[ようじ]がある {んです}。|C'est que j'ai quelque chose à faire demain.
 e 昨日[きのう] から 病気[びょうき] {な} {んです}。|Je suis malade depuis hier, en fait.
 e どう して 来[こ]なかった {んです} {か}。|Pourquoi donc n'es-tu pas venu ?
 e すみません、 駅[えき] へ 行[い]きたい {んです} {が}…。|Excusez-moi, je voudrais aller à la gare…
@@ -1062,7 +1062,7 @@ c Au début d'une phrase : « mais »|でも|が|から|まで|でも ouvre la p
 # n5-39
 x Entre amis, on emploie les formes simples : 行[い]く, 行[い]かない, 行[い]った, 行[い]かなかった ; 高[たか]い ; 学生[がくせい]**だ**.
 x Ce sont aussi elles qu'on place devant **と思[おも]います** (« je pense que ») et **と言[い]いました** (« a dit que »). Un nom ou un adjectif en な garde だ : 静[しず]か**だと**思[おも]います.
-p « Je ne pense pas qu'il vienne » se dit en niant le **premier** verbe : 来[き]**ない**と思[おも]います. Et le contenu garde son propre temps : 来[き]た と思[おも]います, « je pense qu'il est venu ».
+p « Je ne pense pas qu'il vienne » se dit en niant le **premier** verbe : 来[こ]**ない**と思[おも]います. Et le contenu garde son propre temps : 来[き]た と思[おも]います, « je pense qu'il est venu ».
 m 思う;きっと;たぶん;意見;必要;正しい;役に立つ
 e 明日[あした] は 雨[あめ] {だ} {と} 思[おも]います。|Je pense qu'il pleuvra demain.
 e 田中[たなか]さん は 来[こ]ない {と} {思[おも]います}。|Je pense que Tanaka ne viendra pas.
@@ -1080,7 +1080,7 @@ c 先生[せんせい]は「座[すわ]ってください」＿言[い]いまし
 c 学生[がくせい]です, entre amis|学生[がくせい]だ|学生[がくせい]い|学生[がくせい]な|学生[がくせい]ます|です → だ
 c この料理[りょうり]は＿と思[おも]います。|おいしい|おいしいだ|おいしいです|おいしくて|Adjectif en い : pas de だ
 # n5-40
-x **Devenir** : い → **く**なります (寒[かん]**く**なりました), な et noms → **に**なります (先生[せんせい]**に**なりました).
+x **Devenir** : い → **く**なります (寒[さむ]**く**なりました), な et noms → **に**なります (先生[せんせい]**に**なりました).
 x **Rendre** : 〜く/に**する** (静[しず]か**に**してください, « faites le silence »).
 x **Avoir l'intention** : forme du dictionnaire + **つもりです** ; pour nier : 行[い]か**ない**つもりです.
 p なる constate un changement, する le provoque. つもり est une intention déjà arrêtée ; à un supérieur, on ne demande pas …つもりですか (« vous comptez… ? », presque un reproche).

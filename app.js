@@ -15457,7 +15457,7 @@ const jpRuby=t=>tdEsc(t).replace(JP_FURI,'<ruby>$1<rt>$2</rt></ruby>');
 // 食べ物 + たべもの → 食[た]べ物[もの]
 function jpAnnote(mot,lu){ const P=mot.match(/[\u3400-\u9fff々〆ヶ]+|[^\u3400-\u9fff々〆ヶ]+/g)||[], k=x=>/[\u3400-\u9fff]/.test(x), m=new RegExp('^'+P.map(x=>k(x)?'(.+?)':jpHira(x).replace(/[^ぁ-ゖー]/g,'.')).join('')+'$').exec(jpHira(lu)); let i=0; return m?P.map(x=>k(x)?`${x}[${m[++i]}]`:x).join(''):mot; }
 // Dans une phrase en français, chaque morceau de japonais est balisé (avec ses chiffres : 7時) : c'est ce qui l'affiche en grand.
-const jpT=t=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:\[[ぁ-ヿ]+\]|(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${jpRuby(x)}</span>`:tdEsc(x)).join('');
+const jpT=t=>String(t||'').split(/([0-9…〜]*[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f](?:\[[ぁ-ヿ]+\]|(?: … |[0-9A-Za-z…〜\/]*)[\u3001-\u30ff\u3400-\u9fff\uff01-\uff9f])*)/).map((x,i)=>i%2?`<span lang="ja">${jpRuby(x).replace(/〜(?=[\u3040-\u9fff])/g,'〜\u2060')}</span>`:tdEsc(x)).join('');
 // La même chose dans une page déjà mise en forme.
 function jpMarquer(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), l=[]; while(w.nextNode()){ const n=w.currentNode; if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(n.data)&&!n.parentElement.closest('[lang="ja"],textarea,option'))l.push(n); } l.forEach(n=>{ const s=document.createElement('span'); s.innerHTML=jpT(n.data); n.replaceWith(...s.childNodes); }); }
 // Avec ou sans les lectures : un bouton, retenu sur l'appareil.
@@ -15730,7 +15730,67 @@ n5-37|より・のほうが・いちばん|Comparer
 n5-38|から・が・でも|Parce que, mais
 n5-39|La forme neutre・と思います|Parler avec ses amis, dire ce qu'on pense
 n5-40|〜く/になります・つもりです|Devenir, avoir l'intention
-n5-50|でしょう・だろう|Probablement, n'est-ce pas ?`};
+n5-50|でしょう・だろう|Probablement, n'est-ce pas ?`,
+N4:`## Une phrase dans la phrase
+n4-1|Verbe + nom|L'homme qui lit, le livre que j'ai lu
+n4-2|〜のが・〜のを・〜のは|Voir quelqu'un faire, oublier de faire
+n4-3|〜と言っていました・〜そうです|Rapporter ce qu'on a entendu
+n4-4|〜かどうか・何時か|Je ne sais pas si…, je sais quand…
+n4-5|〜という|Qui s'appelle, le fait que
+## Pouvoir et décider
+n4-6|La forme potentielle|Je peux, je sais faire
+n4-7|見える・聞こえる|Ça se voit, ça s'entend
+n4-8|〜(よ)う・〜(よ)うと思う|Je pense faire, faisons
+n4-9|〜ことにする・〜ことになる|J'ai décidé, il a été décidé
+n4-10|〜ようになる・〜なくなる|En arriver à, ne plus
+## Donner, recevoir, conseiller
+n4-11|あげる・くれる・もらう|Donner, me donner, recevoir
+n4-12|〜てあげる・〜てくれる・〜てもらう|Rendre service
+n4-13|〜てもらえませんか・〜ていただけませんか|Demander poliment
+n4-14|〜ほうがいい・〜たらどうですか|Conseiller
+n4-15|〜なさい・命令形・〜な|Donner un ordre, interdire
+## Les conditions
+n4-16|〜と|Quand on fait ceci, cela arrive
+n4-17|〜たら|Si, quand, une fois que
+n4-18|〜ば|Si (et seulement si)
+n4-19|〜なら|S'il s'agit de, si c'est ce que tu dis
+n4-20|〜ても・いくら〜ても|Même si
+## Causes, buts et manières
+n4-21|〜ので・〜し|Parce que (poli), et puis
+n4-22|〜のに|Bien que, alors que
+n4-23|〜ために・〜のに使う|Pour, dans le but de
+n4-24|〜ように・〜ようにする|Pour que, faire en sorte de
+n4-25|〜ながら・〜ないで|En faisant, sans faire
+## États et préparations
+n4-26|開く・開ける|Ça s'ouvre, je l'ouvre
+n4-27|〜てある・〜ておく|C'est fait, faire d'avance
+n4-28|〜てしまう|Finir complètement, malheureusement
+n4-29|〜てみる|Essayer pour voir
+n4-30|〜ていく・〜てくる|S'éloigner, venir, évoluer
+## Le déroulement
+n4-31|〜はじめる・〜つづける・〜おわる|Commencer, continuer, finir de
+n4-32|〜るところ・〜ているところ・〜たところ|Sur le point de, en plein, à l'instant
+n4-33|〜すぎる・〜やすい・〜にくい|Trop, facile à, difficile à
+n4-34|〜たばかり・〜まま|Il y a peu, en restant ainsi
+n4-35|〜間に・〜までに|Pendant que, avant (la limite)
+## Impressions et suppositions
+n4-36|〜そうだ : 見た目|On dirait que, à voir
+n4-37|〜ようだ・〜みたいだ|Il semble que, comme
+n4-38|〜らしい|Il paraît, digne de
+n4-39|〜はずだ・〜はずがない|Ça doit être, c'est impossible
+n4-40|〜がる・〜たがる|Les sentiments des autres
+## Passif, causatif, politesse
+n4-41|La forme passive|Être félicité, se faire voler
+n4-42|La forme causative|Faire faire, laisser faire
+n4-43|〜(さ)せてください・〜させられる|Laissez-moi faire, on m'oblige
+n4-44|尊敬語|Élever l'autre
+n4-45|謙譲語|S'abaisser
+## Mesurer et nuancer
+n4-46|〜ばかり・〜だけで|Rien que, rien qu'en
+n4-47|〜場合は・〜とき|En cas de, au moment où
+n4-48|〜ほど〜ない・〜と同じくらい|Moins que, autant que
+n4-49|三つも・千円しか・お茶でも|Autant que ça, seulement ça, un thé par exemple
+n4-50|〜さ・〜とか・〜こと|La grandeur, entre autres, consignes`};
 let jpProgFait=null;
 function jpProg(){ if(jpProgFait)return jpProgFait; const E=[]; Object.entries(JP_SOMMAIRE).forEach(([niv,txt])=>{ let ch='', k=0, n=0; const fin=()=>{ if(ch)E.push({id:`${niv.toLowerCase()}-b${k}`,bilan:k,niv,t:'Bilan '+k,f:ch}); };
   txt.split('\n').forEach(l=>{ if(l[0]==='#'){ fin(); ch=l.slice(3); k++; return; } const [id,t,f]=l.split('|'); E.push({id,t,f,niv,ch,k,n:++n}); }); fin(); });
@@ -27630,7 +27690,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.39.0';
+const APP_VERSION='v2.40.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

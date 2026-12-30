@@ -95,7 +95,7 @@ Demande : le cours le plus complet possible, une seule séance par jour (deux le
 
 - [x] Cours N5 réécrit : 50 leçons, 10 bilans, dans `japonais/n5.txt` (chargé à la demande) et `japonais/mots.txt`
 - [x] Moteur : mémoire par point (`jp_memoire`, FSRS-6), séance unique, consolidation, onglet « Révisions », plan recalculé (v2.39)
-- [ ] Cours N4 : 50 leçons, 10 bilans
+- [x] Cours N4 : 50 leçons, 10 bilans (v2.40)
 - [ ] Cours N3 : 55 leçons, 11 bilans
 - [ ] Anki piloté : cartes des leçons et des erreurs, rôles des paquets, retard absorbé
 - [ ] Assistant : un « atelier » sur les points déjà vus, jamais une leçon neuve (serveur 18, un seul collage à la fin)
@@ -469,3 +469,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Cours N5 : 50 leçons (explication, piège, six exemples avec leurs mots, dialogue, accent de hauteur) et 10 bilans avec un texte. Une question ratée revient en fin de série. Dictée, phrases à dire, dialogues à compléter.
 - « Je connais déjà » : un chapitre su d'avance se valide par son bilan, à 85 %.
 - Le code du professeur est dans `japonais/prof.js`, chargé à la première leçon ; l'ancien cours de 40 leçons est retiré de `app.js`. Le plan se recalcule seul, une fois, avec annulation.
+
+**v2.40.0 : le cours N4** (30/12/2026), serveur inchangé (version 17).
+- 50 leçons et 10 bilans, au même format que le N5, dans `japonais/n4.txt` : phrase dans la phrase, volonté et projet, donner et recevoir, conditions, cause et but, états et essais, déroulement, impressions, passif et causatif, politesse, nuances. Elles s'enchaînent après le dernier bilan N5.
+- Le programme s'ouvre toujours au niveau en cours ; l'autre niveau est à un clic.
+- Lectures relues mot par mot. Un mot coupé par du gras garde sa bonne lecture (N5 corrigé aussi).
