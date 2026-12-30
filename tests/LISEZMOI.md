@@ -25,6 +25,7 @@ node tests/bourse.js
 node tests/chat.js
 node tests/assistant.js
 node tests/japonais.js
+node tests/japonaisn3.js
 node tests/confort.js
 node tests/coach.js
 node tests/lienweb.js
@@ -50,7 +51,8 @@ node tests/financesformat.js
 | `confort.js` | L'accueil, les cinq espaces du menu, les pages masquées (ADP, Décisions), le mode discret, le focus, les parades, la prévision de fin de mois, Google Health (imité), les raccourcis sur clavier français, l'écran du téléphone. |
 | `epure.js` | L'interface épurée, sur téléphone : seize pages sans rien hors de l'écran ni rangée écrasée, la liste des notes, les menus « ⋯ », les volets des fenêtres de saisie. Et ce qui se lit : étiquettes du Board, tailles et contraste dans les onze thèmes, tâches à côté de la quête sur PC. |
 | `coach.js` | Le coach : le moteur (charges, forme, semaine, besoins, repas), la page Séance (proposée, cochée, reprise après fermeture, corrigée), le coach et ses quatre vues, la séance guidée, l'assiette, l'assistant (imité). Données inventées. |
-| `japonais.js` | L'écriture en lettres latines, le cours N5, le plan jusqu'à l'examen. Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, écoute, Anki (imité). |
+| `japonais.js` | L'écriture en lettres latines, le cours N5, le plan jusqu'à l'examen. Le professeur : banque de questions, test de niveau, plan, leçon, carnet d'erreurs, lecture, examen, conversation, Anki (imité) et le relais de ses mots. |
+| `japonaisn3.js` | Jusqu'au N3 : les 1 406 mots, les leçons d'écoute et la voiture (lecteur imité), les textes, les huit examens blancs, 45 minutes par jour. Le japonais assez grand sur téléphone et ordinateur. |
 | `assistant.js` | Page Jarvis : questions, propositions à valider, annulation, fiche, revue de semaine rangée dans sa note. |
 | `quotidien.js` | Trois priorités du jour, clôture du soir, papiers, proches, décisions, objectifs qui suivent une donnée. |
 | `sante.js` | Google Health imité : ce qui est lu, les vues Aujourd'hui, Hier et Semaine, les signes de fatigue, le cap. |

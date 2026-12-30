@@ -8723,7 +8723,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=18;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=19;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -16430,7 +16430,7 @@ function jpMdProjet(){
 - Plafond de cartes de la phase : **${s.cartes}/jour**, tous decks confondus
 ${s.reprise?`- ⚠️ En reprise : ${s.doux?'mise en route':s.absent+' jours sans rien'}, dose réduite en cours.\n`:''}
 ## Contraintes qui dictent le design
-- ~20-30 min le soir en actif, ~1 h de trajet en passif.
+- 15 min le matin pour Anki, ~30 min le soir en actif, ~1 h de trajet en passif. Fatigue le soir : le plus dur d'abord, et court.
 - **Le décrochage arrive vers deux semaines** : c'est le risque numéro un.
 - Répond mieux aux échéances externes qu'à celles qu'il s'impose.
 - Préfère greffer sur l'existant que créer une routine de plus.
@@ -27744,7 +27744,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.43.1';
+const APP_VERSION='v2.44.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

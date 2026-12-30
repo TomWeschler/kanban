@@ -328,11 +328,22 @@ saute ce qui n'a pas lieu d'être. Chaque réponse coche l'habitude qui va avec.
 ## Le japonais
 
 Tout se joue dans l'appli : **Savoir → 日本語**, bouton **Commencer**. Une seule séance par jour, que le professeur compose :
+quinze minutes d'Anki le matin, une trentaine de minutes le soir.
 
-1. **Ce que tu allais oublier.** Chaque leçon tenue garde sa propre date de retour, calculée sur tes réponses. Tes fautes reviennent aussi.
-2. **Une leçon neuve, une seule**, du N5 au N3, dans l'ordre. Trop de révisions, ou trop de fautes : il n'en donne pas ce jour-là, et dit pourquoi.
-3. **De la pratique**, les autres jours : dialogues, dictée, du français vers le japonais, ou un atelier écrit par Claude.
-4. **Anki**, pour les mots.
+1. **Anki, le matin.** Le paquet du professeur d'abord.
+2. **Ce que tu allais oublier.** Chaque leçon tenue garde sa propre date de retour, calculée sur tes réponses. Tes fautes reviennent aussi.
+3. **Une leçon neuve, une seule**, du N5 au N3, dans l'ordre. Trop de révisions, ou trop de fautes : il n'en donne pas ce jour-là, et dit pourquoi.
+4. **Une écoute** tous les quatre jours : quatre questions sur des dialogues par de vraies voix.
+5. **Un texte** : un par semaine en N5, tous les quatre jours en N4, tous les trois jours en N3. D'abord ceux du cours, un par chapitre ; ensuite ceux que Claude écrit pour toi, préparés d'avance.
+6. **De la pratique**, quand il reste du temps : dialogues, dictée, mots en phrase, du français vers le japonais, ou un atelier écrit par Claude.
+
+**En voiture** : bouton **En voiture**, réseau nécessaire. La leçon d'écoute du moment, quelques phrases de tes leçons, la leçon encore, puis les
+deux précédentes. Les boutons du volant et du casque marchent. Les questions arrivent dans la séance du soir. Les voix viennent
+d'[Irodori](https://www.irodori.jpf.go.jp/), © The Japan Foundation : 72 leçons, de débutant à pré-intermédiaire.
+
+**Les examens blancs** (**日本語 → Professeur → Examen blanc**) : deux avant le JLPT N4 de décembre 2027, puis un par mois de janvier à juin 2028,
+un dimanche. Une heure environ, en trois sections au chronomètre, qui peuvent se faire à des moments différents. La note sur 180 est une estimation :
+le vrai barème tient compte de la difficulté. La section la plus faible revient ensuite plus souvent dans tes séances.
 
 **L'atelier** ne travaille que ce que tu as déjà vu. Un nouveau se prépare le matin, une fois le précédent fait, à partir de cinq leçons.
 `un atelier de japonais` en demande un tout de suite. Le message du matin dit combien de points sont à rafraîchir.
@@ -342,6 +353,7 @@ Tout se joue dans l'appli : **Savoir → 日本語**, bouton **Commencer**. Une 
 
 - Ses cartes vont dans le paquet « 日本語 · Professeur », à ouvrir en premier : cinq mots et une phrase par leçon tenue, plus les fautes qui reviennent.
 - Un mot déjà dans ton grand paquet n'est pas recréé. S'il y dormait, sa carte passe dans celui du professeur.
+- Quand ton grand paquet n'a plus rien de neuf, il prend le relais : 1 406 mots courants, chacun dans une phrase, du plus simple au niveau N3.
 - Il garde un paquet de mots (Kaishi s'il est là) et un de kanji (RTK), et met les autres en pause. Rien n'est supprimé.
 - Gros retard : 60 révisions par jour, les mieux sues d'abord, et rien de neuf hors de tes leçons jusqu'à ce qu'il soit résorbé.
 - **Rendre mes réglages** remet tes limites d'avant.

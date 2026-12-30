@@ -495,3 +495,11 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 **v2.43.1** (30/12/2026), serveur inchangé (version 18).
 - Un paquet nommé « Hiragana » n'était pas reconnu comme du japonais : il échappait au tri. Corrigé, avec d'autres noms courants.
 - Dans la séance, un nom de paquet à rallonge se dit court.
+
+**v2.44.0 : viser le N3** (30/12/2026), serveur 19, à recoller.
+- **Les mots.** `japonais/vocab.txt` : 1 406 mots courants (146 N5, 240 N4, 1 020 N3), chacun dans une phrase écrite pour ici, avec sa lecture et son accent. Quand Kaishi n'a plus rien de neuf, le professeur sert les siens, deux semaines d'avance dans Anki, derrière ceux des leçons.
+- **De vraies voix.** `japonais/ecoute.txt` et `ecoute.js` : les 72 leçons d'Irodori (Japan Foundation), quatre questions chacune, écrites pour ici. Les pistes se lisent sur leur site, rien n'est recopié. Le mode voiture les enchaîne avec les phrases des leçons ; sans réseau, les phrases seules.
+- **La lecture.** `japonais/textes.txt` : 31 textes, un par chapitre. Un par semaine en N5, tous les quatre jours en N4, tous les trois en N3. Ensuite, Claude en écrit un d'avance, plus long selon le niveau.
+- **Les examens blancs.** `japonais/examen.txt` et `examen.js` : 31 octobre et 21 novembre 2027 (N4), puis un par mois du 30 janvier au 18 juin 2028 (N3). Trois sections, textes et pistes qui ne servent qu'une fois, note estimée sur 180, minimum par section. La section faible revient plus souvent.
+- **45 minutes.** Anki le matin (15), le reste le soir (30), une heure le dimanche. Gros retard d'Anki : 90 révisions par jour au lieu de 60. Le message du matin le dit.
+- À confirmer : les dates de décembre 2027 (Inalco). Bloqué : `www.nhk.or.jp`. En maintenance le 30/12/2026 : jlpt.jp, donc aucun exemple officiel repris.
