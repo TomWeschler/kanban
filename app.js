@@ -8723,7 +8723,7 @@ async function jvAppliquer(rows,premier){
 }
 // La version qui répond vraiment. Coller le code ne suffit pas : l'application web
 // garde l'ancien tant qu'on ne la redéploie pas, et le serveur dit ce qu'elle sert.
-const JV_SERVEUR=17;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
+const JV_SERVEUR=18;                                   // celle de serveur/Code.gs, vérifiée par tests/serveur.js
 const jvWebVieux=()=>{ const b=jvEtat.battement||{}; return !!b.web&&b.web!=='?'&&b.web!==b.version; };
 const jvVersion=()=>{ const b=jvEtat.battement||{}, v=Number(b.version)||0; return jvWebVieux()?Math.min(v,Number(b.web)||2):v; };
 // Un serveur d'avant la version 4 ne connaît que la liste des projets : on lui
@@ -8833,13 +8833,13 @@ async function capValider(e){ if(e)e.preventDefault(); const i=document.getEleme
 // ── Le panneau de réglages ──
 const JV_ENVOIS=[['matin','Brief du matin','trois priorités, la journée, ce qui approche'],['midi','Point de midi','seulement s\'il y a du neuf'],['soir','Clôture du soir','ce qui est fait, ce qui reste, les trois de demain'],['dimanche','Point du dimanche','une question à la fois : retards, compta, pesée, séances, menu, un proche']];
 const JV_RAPPELS=[['0','à l\'heure dite'],['10','10 min avant'],['30','30 min avant'],['60','1 h avant'],['-1','jamais']];
-const JV_PREPARE=[['mot','Mot du matin','chaque matin, deux phrases écrites pour toi dans le message ; il compte pour une demande'],['revue','Revue de la semaine','le dimanche à 17 h, un brouillon dans la note de la semaine'],['coach','Semaine du coach','le dimanche à 18 h, tes séances à valider'],['menu','Menu de la semaine','le dimanche à 18 h, avec la liste de courses'],['lecon','Leçon de japonais','chaque matin, dix minutes'],['bilan','Bilan du professeur','le 1er du mois']];
+const JV_PREPARE=[['mot','Mot du matin','chaque matin, deux phrases écrites pour toi dans le message ; il compte pour une demande'],['revue','Revue de la semaine','le dimanche à 17 h, un brouillon dans la note de la semaine'],['coach','Semaine du coach','le dimanche à 18 h, tes séances à valider'],['menu','Menu de la semaine','le dimanche à 18 h, avec la liste de courses'],['lecon','Atelier de japonais','le matin, quand le précédent est fait : dix minutes de pratique sur ce que tu as vu'],['bilan','Bilan du professeur','le 1er du mois']];
 const JV_GUIDE='https://github.com/TomWeschler/kanban/blob/main/serveur/LISEZMOI.md';
 function jvEtatLignes(){
   const b=jvEtat.battement, s=jvEtat.sauvegarde, er=jvEtat.erreur, L=[];
   if(!b)return [['','Serveur','pas encore installé']];
   const age=(Date.now()-new Date(String(b.le).replace(' ','T')))/60000, v=Number(b.version)||1;
-  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli',v<13&&'changer objectifs et habitudes d\'une phrase, les signaux de bourse',v<14&&'les alertes de stop, le bilan du portefeuille',v<15&&'les moments difficiles, la lecture, la leçon du jour et la petite journée',v<16&&'la mise en route en douceur',v<17&&'le message du matin sans bruit'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
+  L.push([age<90?'ok':'ko','Serveur',age<90?`en marche, version ${b.version||1}${Number(b.version)>=JV_SERVEUR?'':`, à mettre à jour pour ${[v<2&&'le coach',v<3&&'le conseiller financier',v<5&&'les rappels à l\'heure',v<6&&'les carnets',v<8&&'un bot qui comprend sans commande',v<9&&'la séance guidée, les photos',v<10&&'des messages qui changent chaque jour',v<11&&'les cours de bourse',v<12&&'le chat dans l\'appli',v<13&&'changer objectifs et habitudes d\'une phrase, les signaux de bourse',v<14&&'les alertes de stop, le bilan du portefeuille',v<15&&'les moments difficiles, la lecture, la leçon du jour et la petite journée',v<16&&'la mise en route en douceur',v<17&&'le message du matin sans bruit',v<18&&'les ateliers de japonais sur ce que tu as vu'].filter(Boolean).join(', ')} : voir la fin du guide`}`:`silencieux depuis le ${b.le}`]);
   if(jvWebVieux())L.push(['ko','Une étape manque','le nouveau code est collé, mais l\'application web sert encore l\'ancien. Dans Apps Script : Déployer → Gérer les déploiements → crayon → Nouvelle version']);
   L.push([b.telegram?'ok':'','Telegram',b.telegram?(b.mode==='instantane'?'relié, réponses immédiates':'relié, relevé chaque minute'):'pas encore relié']);
   L.push([b.assistant?'ok':'','Assistant',b.assistant?'branché sur ton abonnement Claude':'pas encore branché (étape 2 du guide)']);
@@ -27712,7 +27712,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.42.0';
+const APP_VERSION='v2.43.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

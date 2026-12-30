@@ -98,8 +98,8 @@ Demande : le cours le plus complet possible, une seule séance par jour (deux le
 - [x] Cours N4 : 50 leçons, 10 bilans (v2.40)
 - [x] Cours N3 : 55 leçons, 11 bilans (v2.41)
 - [x] Anki piloté : cartes des leçons et des erreurs, rôles des paquets, retard absorbé (v2.42)
-- [ ] Assistant : un « atelier » sur les points déjà vus, jamais une leçon neuve (serveur 18, un seul collage à la fin)
-- [ ] Épreuves, écrans, guide, passe complète, publication
+- [x] Assistant : un « atelier » sur les points déjà vus, jamais une leçon neuve (serveur 18, un seul collage à la fin) (v2.43, serveur 18)
+- [x] Épreuves, écrans, guide, passe complète (33 suites, 3 579 vérifications), publication (v2.43)
 
 Règles du lot : explications et exemples écrits ici, jamais recopiés d'un manuel. Lectures et accents : UniDic (NINJAL, licence BSD). Les listes de points de grammaire ne servent que de repère d'ordre et de niveau. Les identifiants `n5-1` à `n5-40` gardent leur sens d'avant : une leçon déjà faite le reste.
 
@@ -485,3 +485,9 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Un mot déjà dans le grand paquet de vocabulaire n'est pas recréé ; s'il y dormait, sa carte change de paquet.
 - Il trie les paquets : un seul de mots, un seul de kanji, le reste en pause. Gros retard : 60 révisions par jour, les mieux sues d'abord, rien de neuf hors des leçons. Rien ne change sans un oui, et un bouton rend les réglages d'avant.
 - Les cartes partent toutes seules dès qu'Anki est ouvert sur l'ordinateur relié. Le code d'Anki se charge à la demande (`japonais/anki.js`).
+
+**v2.43.0 : l'assistant suit le cours** (30/12/2026), serveur 18, à recoller.
+- La « leçon » préparée le matin devient un atelier : de la pratique sur deux ou trois points déjà vus, jamais une leçon neuve. Il faut cinq points vus, et le suivant attend que le précédent soit fait.
+- Claude reçoit les points vus, les fragiles, les ateliers passés et l'avancement. Un atelier incomplet est refusé, avec la raison.
+- Le message du matin dit combien de points de japonais sont à rafraîchir, et si un atelier est prêt.
+- Guide : une partie « Le japonais » (la séance, l'atelier, Anki).

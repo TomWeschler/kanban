@@ -9,7 +9,7 @@ Il fait ce que l'appli ne peut pas faire quand elle est fermée :
 - **rappeler** une tâche du jour à son heure (« payer la cantine vendredi 18h ») ;
 - **sauvegarder** chaque nuit les deux classeurs (Kanban et Finances) ;
 - **interroger l'assistant**, sur ton abonnement Claude (étape 2, facultative) ;
-- **préparer** la revue de la semaine, tes séances, le menu, une leçon de japonais.
+- **préparer** la revue de la semaine, tes séances, le menu, un atelier de japonais.
 
 ## Parler au bot
 
@@ -32,7 +32,7 @@ personne à désigner. `aide` rappelle tout ce qui suit.
 | **Quand rien ne va** | `petite journée` | tout de suite, trois gestes |
 | **Reprendre après une pause** | `je reprends en douceur lundi` · `je commence le 28 décembre, à fond le 4 janvier, au retour des congés` · `mise en route` | le programme, à confirmer d'un doigt |
 | **Demander** | `par quoi je commence ?` · `je peux me permettre 300 € ?` · `explique-moi は et が` · une phrase en japonais, qu'il corrige | une à trois minutes |
-| **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `une leçon de japonais` | une à cinq minutes |
+| **Faire préparer** | `prépare ma semaine de sport` · `fais-moi un menu` · `fais le point sur ma semaine` · `un atelier de japonais` | une à cinq minutes |
 | **À la salle** | `je commence ma séance` · `séance à 18h30` | tout de suite, un mouvement à la fois |
 | **Acheter une carte** | `la cote de Dracaufeu 151` · `Dracaufeu 199 à 45 €, bon prix ?` | tout de suite |
 | **Le dimanche** | `point du dimanche`, ou attends 17 h 30 | une question à la fois |
@@ -280,7 +280,7 @@ fiche, ce que le bot a retenu et vos derniers échanges, que le serveur lui reme
 | ta journée, tes objectifs, un peu de tout | tâches, habitudes, objectifs, mesures (90 jours), séances, papiers (titre et date), proches (nom, anniversaire, dernière nouvelle) |
 | ton sport, ton corps, tes repas | ton profil, tes séances, tes repas, ta ligne directrice, tes pesées, pas et sommeil |
 | ton argent | tes finances, seulement si tu les as ouvertes (voir plus bas), et tes tâches |
-| le japonais | tes leçons, tes erreurs, Anki |
+| le japonais | les points vus et ceux qui t'échappent, tes erreurs, tes scores, ton relevé d'Anki |
 
 Ta fiche part toujours. Une question qui touche plusieurs sujets part avec chacun d'eux. S'il manque
 quand même quelque chose, le serveur renvoie la même question avec le reste, une fois, sans rien te
@@ -324,6 +324,28 @@ deux semaines de repas et de pesées. Ce sont des repères, pas un avis médical
 À 17 h 30 (à régler dans ⋯ → **Jarvis**), il te propose dix minutes, une question à la fois : les retards, la
 compta, la pesée, les séances de la semaine, le menu, un proche dont tu n'as plus de nouvelles, puis lundi. Il
 saute ce qui n'a pas lieu d'être. Chaque réponse coche l'habitude qui va avec. « Suite » passe, « Arrêter » arrête.
+
+## Le japonais
+
+Tout se joue dans l'appli : **Savoir → 日本語**, bouton **Commencer**. Une seule séance par jour, que le professeur compose :
+
+1. **Ce que tu allais oublier.** Chaque leçon tenue garde sa propre date de retour, calculée sur tes réponses. Tes fautes reviennent aussi.
+2. **Une leçon neuve, une seule**, du N5 au N3, dans l'ordre. Trop de révisions, ou trop de fautes : il n'en donne pas ce jour-là, et dit pourquoi.
+3. **De la pratique**, les autres jours : dialogues, dictée, du français vers le japonais, ou un atelier écrit par Claude.
+4. **Anki**, pour les mots.
+
+**L'atelier** ne travaille que ce que tu as déjà vu. Un nouveau se prépare le matin, une fois le précédent fait, à partir de cinq leçons.
+`un atelier de japonais` en demande un tout de suite. Le message du matin dit combien de points sont à rafraîchir.
+
+**Anki** se règle une fois, sur l'ordinateur, Anki ouvert avec l'extension AnkiConnect (code 2055492159) :
+**日本語 → Progrès → Relier Anki**, puis **Laisser le professeur régler Anki**.
+
+- Ses cartes vont dans le paquet « 日本語 · Professeur », à ouvrir en premier : cinq mots et une phrase par leçon tenue, plus les fautes qui reviennent.
+- Un mot déjà dans ton grand paquet n'est pas recréé. S'il y dormait, sa carte passe dans celui du professeur.
+- Il garde un paquet de mots (Kaishi s'il est là) et un de kanji (RTK), et met les autres en pause. Rien n'est supprimé.
+- Gros retard : 60 révisions par jour, les mieux sues d'abord, et rien de neuf hors de tes leçons jusqu'à ce qu'il soit résorbé.
+- **Rendre mes réglages** remet tes limites d'avant.
+- Fait sur le téléphone, tout attend l'ordinateur : les cartes partent quand tu ouvres la page, Anki lancé.
 
 ## Tes cartes Pokémon
 
