@@ -90,6 +90,19 @@ Refusé, à ne pas reproposer : un budget lissé au mois ou à la semaine. Les r
 
 Règles du lot : tout écart est noté sans reproche ; un signe de trouble alimentaire renvoie vers un médecin et une ligne d'écoute, rien d'autre. Les quatre onglets (`moments`, `livres`, `lectures`, `revisions`) appartiennent à l'appli ; le serveur passe par l'opération `tenir`.
 
+## J. Le professeur de japonais, refait (demandé le 30/12/2026)
+Demande : le cours le plus complet possible, une seule séance par jour (deux leçons semblables se croisaient), des révisions décidées par le professeur, et les cartes Anki gérées par lui.
+
+- [x] Cours N5 réécrit : 50 leçons, 10 bilans, dans `japonais/n5.txt` (chargé à la demande) et `japonais/mots.txt`
+- [ ] Moteur : mémoire par point (`jp_memoire`, FSRS-6), séance unique, consolidation, onglet « Révisions », plan recalculé (v2.39)
+- [ ] Cours N4 : 50 leçons, 10 bilans
+- [ ] Cours N3 : 55 leçons, 11 bilans
+- [ ] Anki piloté : cartes des leçons et des erreurs, rôles des paquets, retard absorbé
+- [ ] Assistant : un « atelier » sur les points déjà vus, jamais une leçon neuve (serveur 18, un seul collage à la fin)
+- [ ] Épreuves, écrans, guide, passe complète, publication
+
+Règles du lot : explications et exemples écrits ici, jamais recopiés d'un manuel. Lectures et accents : UniDic (NINJAL, licence BSD). Les listes de points de grammaire ne servent que de repère d'ordre et de niveau. Les identifiants `n5-1` à `n5-40` gardent leur sens d'avant : une leçon déjà faite le reste.
+
 ## Reprise
 Les étapes en cours sont poussées sur la branche au fur et à mesure ; `main` (le site) ne reçoit que les étapes finies.
 

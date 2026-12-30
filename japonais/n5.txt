@@ -1,0 +1,1134 @@
+# n5-1
+x **A は B です** : « A est B ». は annonce **de quoi on parle**, です ferme la phrase et la rend polie. Rien ne s'accorde : ni genre, ni pluriel, ni personne.
+x Mot à mot, 私[わたし]は学生[がくせい]です dit « pour ce qui est de moi, étudiant ». Dès que c'est clair, on laisse tomber le sujet : 学生[がくせい]です suffit.
+p Comme particule, は s'écrit « ha » mais se prononce **wa**. Et on ne met jamais さん après son propre nom.
+m 私;学生;先生;会社員;フランス人;日本人;医者;名前
+e 私[わたし] は 学生[がくせい] {です}。|Je suis étudiant.
+e 田中[たなか]さん {は} 先生[せんせい] です。|Tanaka est professeur.
+e 私[わたし] {は} フランス人[じん] です。|Je suis français.
+e 名前[なまえ] は トム {です}。|Je m'appelle Tom.
+e 山田[やまだ]さん {は} 医者[いしゃ] です。|Yamada est médecin.
+e 友[とも]だち {は} 日本人[にほんじん] です。|Mon ami est japonais.
+d A|はじめまして。 田中[たなか] です。|Enchanté. Je suis Tanaka.
+d B|はじめまして。 トム です。 フランス人[じん] です。|Enchanté. Je suis Tom. Je suis français.
+d A|私[わたし] は 会社員[かいしゃいん] です。|Je suis employé.
+d B|私[わたし] は 学生[がくせい] です。 よろしく お願[ねが]い します。|Je suis étudiant. Ravi de faire ta connaissance.
+c 私[わたし]＿会社員[かいしゃいん]です。|は|を|に|の|は annonce de quoi on parle
+c « Je suis Tanaka », dit par Tanaka|田中[たなか]です。|田中[たなか]さんです。|田中[たなか]は。|私[わたし]さん田中[たなか]です。|Jamais さん pour soi-même
+c Comme particule, は se prononce|wa|ha|ba|a|Elle s'écrit « ha » et se dit « wa »
+c 「医者[いしゃ]です。」 peut vouloir dire|Je suis médecin|Le médecin arrive|Est-ce un médecin ?|Il n'est pas médecin|Le sujet se devine : il n'est pas dit
+c « Yamada est japonais »|山田[やまだ]さんは日本人[にほんじん]です。|日本人[にほんじん]は山田[やまだ]さんです。|山田[やまだ]さんです日本人[にほんじん]は。|山田[やまだ]さんの日本人[にほんじん]です。|A は B です : l'ordre compte
+# n5-2
+x La négation de です est **じゃないです**. À l'écrit ou en réunion, on dit ではありません : même sens, plus formel.
+x Pour poser une question, on ajoute **か** à la fin, et rien d'autre ne bouge : 学生[がくせい]です**か**。 La voix monte un peu. Pour répondre : **はい** (oui), **いいえ** (non).
+p Pas d'inversion comme en français : seule la fin change. Le point d'interrogation est facultatif, か le remplace.
+m 銀行員;社長;パン;コーヒー;はい;いいえ;ちょっと;本当
+e 学生[がくせい] {じゃないです}。|Je ne suis pas étudiant.
+e 田中[たなか]さん は 先生[せんせい] です {か}。|Tanaka est professeur ?
+e いいえ、 先生[せんせい] {じゃないです}。 会社員[かいしゃいん] です。|Non, il n'est pas professeur. Il est employé.
+e これ は コーヒー {です} {か}。|C'est du café ?
+e 私[わたし] は 社長[しゃちょう] {じゃないです}。|Je ne suis pas le patron.|ではありません
+e 日本人[にほんじん] です {か}。 はい、 日本人[にほんじん] です。|Vous êtes japonais ? Oui, je suis japonais.
+d A|すみません、 日本人[にほんじん] です か。|Excusez-moi, vous êtes japonais ?
+d B|いいえ、 日本人[にほんじん] じゃないです。 フランス人[じん] です。|Non, je ne suis pas japonais. Je suis français.
+d A|学生[がくせい] です か。|Vous êtes étudiant ?
+d B|はい、 学生[がくせい] です。|Oui, je suis étudiant.
+c 私[わたし]は医者[いしゃ]＿。(je ne le suis pas)|じゃないです|です|ですか|はないです|La négation de です
+c 山田[やまだ]さんは銀行員[ぎんこういん]です＿。(question)|か|は|の|を|か ferme la question
+c Plus formel que じゃないです|ではありません|ないです|じゃない|ですない|Même sens, registre écrit ou professionnel
+c 「学生[がくせい]ですか。」— 「いいえ、＿。」|学生[がくせい]じゃないです|学生[がくせい]です|学生[がくせい]ですか|はい、学生[がくせい]です|いいえ appelle la négation
+c Où se place か ?|À la fin de la phrase|Au début|Après le sujet|Avant です|Rien ne bouge, sauf la fin
+# n5-3
+x **A の B** : « le B de A ». Le possesseur, l'origine ou la matière vient **avant** : 私[わたし]**の**本[ほん], « mon livre » ; 日本[にほん]**の**車[くるま], « une voiture japonaise ».
+x Quand c'est clair, le second nom tombe : 私[わたし]**の**です, « c'est le mien ».
+p L'ordre est l'inverse du français : on lit à l'envers. 友[とも]だちの先生[せんせい] est « le professeur de mon ami », pas « mon ami professeur ».
+m 本;車;会社;電話;傘;大学;英語;かばん
+e 私[わたし] {の} 本[ほん] です。|C'est mon livre.
+e 田中[たなか]さん は 日本語[にほんご] {の} 先生[せんせい] です。|Tanaka est professeur de japonais.
+e 日本[にほん] {の} 車[くるま] です。|C'est une voiture japonaise.
+e この 傘[かさ] は 友[とも]だち {の} です。|Ce parapluie est à mon ami.
+e 会社[かいしゃ] {の} 電話[でんわ] じゃないです。|Ce n'est pas le téléphone de l'entreprise.
+e 山田[やまだ]さん は 大学[だいがく] {の} 友[とも]だち です。|Yamada est un ami de l'université.
+d A|これ は 山田[やまだ]さん の かばん です か。|C'est le sac de Yamada ?
+d B|いいえ、 山田[やまだ]さん の じゃないです。|Non, ce n'est pas le sien.
+d A|じゃあ、 田中[たなか]さん の です か。|Alors, c'est celui de Tanaka ?
+d B|はい、 田中[たなか]さん の です。|Oui, c'est le sien.
+c 「友[とも]だちの先生[せんせい]」 veut dire|le professeur de mon ami|mon ami professeur|les amis du professeur|mon ami est professeur|Le second nom est le principal
+c « Un professeur d'anglais »|英語[えいご]の先生[せんせい]|先生[せんせい]の英語[えいご]|英語[えいご]は先生[せんせい]|先生[せんせい]は英語[えいご]の|Ce qui précise vient avant
+c この本[ほん]は私[わたし]＿です。(à moi)|の|は|が|を|私[わたし]の : le mien
+c フランス＿車[くるま]です。|の|は|か|と|L'origine se relie par の
+c « La voiture de l'entreprise de mon ami »|友[とも]だちの会社[かいしゃ]の車[くるま]|車[くるま]の会社[かいしゃ]の友[とも]だち|会社[かいしゃ]の友[とも]だちの車[くるま]|友[とも]だちの車[くるま]の会社[かいしゃ]|On enchaîne du plus large au plus précis
+# n5-4
+x Trois distances : **これ** près de moi, **それ** près de toi, **あれ** loin de nous deux. Pour demander lequel : **どれ**. Seuls, ils remplacent la chose : これは本[ほん]です.
+x Devant un nom, ils deviennent **この**・**その**・**あの**・**どの** : この本[ほん], « ce livre-ci ».
+p これ本[ほん] n'existe pas : これ ne se colle jamais à un nom, この ne s'emploie jamais seul. Pour une personne présente, on dit この人[ひと] ou こちら, pas これ.
+m 何;鍵;写真;財布;人;机;椅子;新聞
+e {これ} は 何[なん] です か。|Qu'est-ce que c'est ? (près de moi)
+e {それ} は 私[わたし] の 鍵[かぎ] です。|C'est ma clé, que tu as là.
+e {この} 本[ほん] は 先生[せんせい] の です。|Ce livre-ci est au professeur.
+e {あの} 人[ひと] は 田中[たなか]さん です。|Cette personne là-bas, c'est Tanaka.
+e {あれ} は 会社[かいしゃ] の 車[くるま] です か。|Cette voiture là-bas, c'est celle de l'entreprise ?
+e 田中[たなか]さん の かばん は {どれ} です か。|Lequel est le sac de Tanaka ?
+d A|すみません、 それ は 何[なん] です か。|Excusez-moi, qu'est-ce que c'est, ce que vous avez là ?
+d B|これ です か。 日本[にほん] の 新聞[しんぶん] です。|Ça ? C'est un journal japonais.
+d A|その 写真[しゃしん] の 人[ひと] は だれ です か。|Qui est la personne sur cette photo ?
+d B|私[わたし] の 友[とも]だち です。|C'est mon ami.
+c ＿本[ほん]は私[わたし]のです。(près de moi)|この|これ|ここ|どれ|Devant un nom : この
+c ＿は何[なん]ですか。(loin de nous deux)|あれ|あの|その|どの|Seul, sans nom : あれ
+c « Ce sac-là, près de toi »|そのかばん|それかばん|あのかばん|かばんその|その + nom, près de l'autre
+c 「どれですか。」 demande|Lequel ?|Où ?|Qui ?|Quand ?|どれ : lequel, parmi plusieurs
+c On te tend un objet et tu demandes ce que c'est. Il est dans la main de l'autre.|それは何[なん]ですか。|これは何[なん]ですか。|あれは何[なん]ですか。|その何[なん]ですか。|Près de celui à qui tu parles : それ
+# n5-5
+x Même logique pour les lieux : **ここ** ici, **そこ** là près de toi, **あそこ** là-bas, **どこ** où. Pour rester courtois avec un client ou un inconnu : **こちら**, **そちら**, **あちら**, **どちら**.
+x 銀行[ぎんこう]は**どこ**ですか。 — **あそこ**です. Le lieu prend simplement la place de la réponse.
+p « Où habitez-vous / d'où venez-vous ? » se dit お国[くに]はどちらですか : avec どちら, plus poli que どこ.
+m 銀行;駅;トイレ;学校;病院;国;受付;店
+e トイレ は {どこ} です か。|Où sont les toilettes ?
+e {ここ} は 病院[びょういん] です。|Ici, c'est un hôpital.
+e 駅[えき] は {あそこ} です。|La gare est là-bas.
+e お国[くに] は {どちら} です か。|De quel pays venez-vous ?
+e 受付[うけつけ] は {こちら} です。|L'accueil est par ici.
+e 私[わたし] の 傘[かさ] は {どこ} です か。|Où est mon parapluie ?
+d A|すみません、 銀行[ぎんこう] は どこ です か。|Excusez-moi, où est la banque ?
+d B|銀行[ぎんこう] です か。 あそこ です。|La banque ? Elle est là-bas.
+d A|あの 病院[びょういん] の 横[よこ] です か。|À côté de cet hôpital ?
+d B|はい、 そう です。|Oui, c'est ça.
+c すみません、駅[えき]は＿ですか。|どこ|だれ|どれ|なに|どこ demande le lieu
+c Dans un hôtel, le personnel montre l'accueil : 受付[うけつけ]は＿です。|こちら|これ|この|どちら|Plus courtois que ここ
+c « Là, à côté de toi »|そこ|ここ|あそこ|どこ|そ… : près de celui à qui l'on parle
+c 「学校[がっこう]はあそこです。」|L'école est là-bas.|L'école est ici.|Où est l'école ?|Ce n'est pas l'école.|あそこ : loin de nous deux
+c ＿は銀行[ぎんこう]じゃないです。(ici)|ここ|この|これの|こち|ここ : le lieu où je suis
+# n5-b1
+t 自己紹介[じこしょうかい]|Se présenter
+r はじめまして。 私[わたし] の 名前[なまえ] は トム です。|Enchanté. Je m'appelle Tom.
+r フランス人[じん] です。 学生[がくせい] じゃないです。 会社員[かいしゃいん] です。|Je suis français. Je ne suis pas étudiant, je suis employé.
+r 私[わたし] の 会社[かいしゃ] は 日本[にほん] の 会社[かいしゃ] です。|Mon entreprise est une entreprise japonaise.
+r これ は 会社[かいしゃ] の 写真[しゃしん] です。|Ceci est une photo de l'entreprise.
+r この 人[ひと] は 友[とも]だち の 山田[やまだ]さん です。 山田[やまだ]さん は 英語[えいご] の 先生[せんせい] です。|Cette personne est mon ami Yamada. Il est professeur d'anglais.
+r 会社[かいしゃ] は ここ です。 駅[えき] は あそこ です。 よろしく お願[ねが]い します。|L'entreprise est ici. La gare est là-bas. Au plaisir.
+c トムさんは学生[がくせい]ですか。|いいえ、会社員[かいしゃいん]です。|はい、学生[がくせい]です。|いいえ、先生[せんせい]です。|はい、会社員[かいしゃいん]です。|学生[がくせい]じゃないです。会社員[かいしゃいん]です。
+c 山田[やまだ]さんは＿です。|英語[えいご]の先生[せんせい]|日本語[にほんご]の先生[せんせい]|会社[かいしゃ]の社長[しゃちょう]|フランス人[じん]|山田[やまだ]さんは英語[えいご]の先生[せんせい]です。
+c トムさんの会社[かいしゃ]は|日本[にほん]の会社[かいしゃ]です|フランスの会社[かいしゃ]です|山田[やまだ]さんの会社[かいしゃ]です|銀行[ぎんこう]です|私[わたし]の会社[かいしゃ]は日本[にほん]の会社[かいしゃ]です。
+# n5-6
+x **も** remplace は (et が, et を) : 私[わたし]**も**学生[がくせい]です, « moi **aussi** ». À la forme négative, il veut dire « non plus » : 私[わたし]**も**学生[がくせい]じゃないです.
+x **と** relie deux noms : 本[ほん]**と**ペン, « un livre **et** un stylo ». A も B も : « A comme B, tous les deux ».
+p と ne relie **que des noms**. Pour relier deux phrases ou deux adjectifs, il faudra la forme en て. Et jamais はも : も prend la place de は.
+m 水;お茶;犬;猫;ペン;肉;魚;ください
+e 私[わたし] {も} 学生[がくせい] です。|Moi aussi, je suis étudiant.
+e 水[みず] {と} お茶[ちゃ] を ください。|De l'eau et du thé, s'il vous plaît.
+e 田中[たなか]さん {も} 山田[やまだ]さん も 先生[せんせい] です。|Tanaka et Yamada sont tous deux professeurs.
+e これ {も} 私[わたし] の 本[ほん] です。|Ça aussi, c'est mon livre.
+e 私[わたし] {も} 日本人[にほんじん] じゃないです。|Moi non plus, je ne suis pas japonais.
+e 犬[いぬ] {と} 猫[ねこ] の 写真[しゃしん] です。|C'est une photo d'un chien et d'un chat.
+d A|肉[にく] と 魚[さかな] を ください。|De la viande et du poisson, s'il vous plaît.
+d B|はい。 お茶[ちゃ] も です か。|Bien. Du thé aussi ?
+d A|はい、 お茶[ちゃ] も ください。|Oui, du thé aussi, s'il vous plaît.
+d B|パン は こちら です。|Le pain est par ici.
+c 田中[たなか]さんは学生[がくせい]です。私[わたし]＿学生[がくせい]です。|も|と|の|を|Moi aussi : も
+c 犬[いぬ]＿猫[ねこ]|と|も|は|か|と relie deux noms
+c 「これも私[わたし]のです。」|Ça aussi, c'est à moi.|C'est à moi.|Ça et moi.|Est-ce à moi ?|も remplace は
+c « Moi non plus, je ne suis pas médecin »|私[わたし]も医者[いしゃ]じゃないです。|私[わたし]は医者[いしゃ]も。|私[わたし]もは医者[いしゃ]じゃないです。|私[わたし]と医者[いしゃ]じゃないです。|も + négation : non plus
+c Qu'est-ce que と peut relier ?|Deux noms|Deux phrases|Deux adjectifs|Deux verbes|と ne relie que des noms
+# n5-41
+x De 1 à 10 : 一[いち], 二[に], 三[さん], 四[よん], 五[ご], 六[ろく], 七[なな], 八[はち], 九[きゅう], 十[じゅう]. Ensuite on assemble : 二十三[にじゅうさん] = 2-10-3.
+x **百[ひゃく]** cent, **千[せん]** mille, **万[まん]** dix mille. Trois irrégularités par ligne : 三百[さんびゃく], 六百[ろっぴゃく], 八百[はっぴゃく] ; 三千[さんぜん], 八千[はっせん].
+x Un prix : nombre + **円[えん]**. On demande **いくらですか**.
+p Le japonais compte par paquets de **dix mille** : 10 000 est 一万[いちまん] (toujours avec 一[いち]), 100 000 est 十[じゅう]万[まん], un million est 百[ひゃく]万[まん].
+m 円;百;千;万;いくら;切符;卵;全部で
+e これ は {いくら} です か。|Combien ça coûte ?
+e 切符[きっぷ] は 三百[さんびゃく]{円[えん]} です。|Le billet coûte 300 yens.
+e コーヒー は {六百[ろっぴゃく]}円[えん] です。|Le café coûte 600 yens.
+e この 傘[かさ] は {千[せん]}円[えん] です。|Ce parapluie coûte 1 000 yens.
+e 全部[ぜんぶ]で {一万[いちまん]} 円[えん] です。|Cela fait 10 000 yens en tout.
+e 卵[たまご] は {二百[にひゃく]}円[えん] です か。|Les œufs sont à 200 yens ?
+d A|すみません、 この かばん は いくら です か。|Excusez-moi, combien coûte ce sac ?
+d B|八千[はっせん]円[えん] です。|8 000 yens.
+d A|あの 財布[さいふ] は？|Et ce portefeuille, là-bas ?
+d B|三千[さんぜん]円[えん] です。 全部[ぜんぶ]で 一万[いちまん] 千[せん]円[えん] です。|3 000 yens. Cela fait 11 000 yens en tout.
+c 三百[さんびゃく] se lit|さんびゃく|さんひゃく|さんぴゃく|みひゃく|さん + ひゃく devient びゃく
+c 八百[はっぴゃく] se lit|はっぴゃく|はちひゃく|はちびゃく|はっひゃく|はち + ひゃく devient はっぴゃく
+c 10 000 yens|一万[いちまん]円[えん]|十[じゅう]千[せん]円[えん]|万[まん]円[えん]|百[ひゃく]百[ひゃく]円[えん]|万[まん] veut toujours son 一[いち]
+c 四十[よんじゅう]七[なな]|47|407|74|417|4-10-7
+c ＿ですか。— 五百[ごひゃく]円[えん]です。|いくら|なに|だれ|どこ|いくら demande un prix
+# n5-7
+x L'heure : chiffre + **時[じ]**. Trois lectures à retenir : 四時[よじ] **よじ**, 七時[しちじ] **しちじ**, 九時[くじ] **くじ**. La demie : **半[はん]**. Les minutes : 五分[ごふん], 十分[じゅっぷん].
+x **から** : à partir de. **まで** : jusqu'à. Ils suivent aussi un lieu : 駅[えき]**から**学校[がっこう]**まで**.
+p から et まで se placent **après** le mot, pas avant : « de 9 h à 17 h » se dit 九時[くじ]から五[ご]時[じ]まで.
+m 今;何時;半;午前;午後;会議;時間;図書館
+e 今[いま]、 {何時[なんじ]} です か。|Quelle heure est-il ?
+e 七時[しちじ] {半[はん]} です。|Il est sept heures et demie.
+e 会議[かいぎ] は 三[さん]時[じ] {から} 五[ご]時[じ] まで です。|La réunion va de trois heures à cinq heures.
+e 図書館[としょかん] は 九時[くじ] から 八時[はちじ] {まで} です。|La bibliothèque est ouverte de neuf heures à vingt heures.
+e {午後[ごご]} 一時[いちじ] から 会議[かいぎ] です。|Il y a réunion à partir de treize heures.
+e 銀行[ぎんこう] は 三[さん]時[じ] {まで} です か。|La banque est ouverte jusqu'à trois heures ?
+d A|すみません、 今[いま]、 何時[なんじ] です か。|Excusez-moi, quelle heure est-il ?
+d B|四時[よじ] 半[はん] です。|Quatre heures et demie.
+d A|銀行[ぎんこう] は 何時[なんじ] まで です か。|La banque est ouverte jusqu'à quelle heure ?
+d B|三[さん]時[じ] まで です。|Jusqu'à trois heures.
+c 四時[よじ] se lit…|よじ|よんじ|しじ|ようじ|Une des trois exceptions
+c 九時[くじ] se lit…|くじ|きゅうじ|ここのじ|きゅじ|Une des trois exceptions
+c 学校[がっこう]は九時[くじ]＿三[さん]時[じ]までです。|から|まで|に|と|から : à partir de
+c 「会議[かいぎ]は何時[なんじ]からですか。」|À quelle heure commence la réunion ?|Quand finit la réunion ?|Où est la réunion ?|Combien dure la réunion ?|何時[なんじ]から : à partir de quelle heure
+c « De la gare à l'école »|駅[えき]から学校[がっこう]まで|駅[えき]まで学校[がっこう]から|から駅[えき]まで学校[がっこう]|駅[えき]と学校[がっこう]まで|から et まで suivent le mot
+# n5-42
+x Les jours finissent par 曜日[ようび] : 月[つき] lundi, 火[ひ] mardi, 水[みず] mercredi, 木[き] jeudi, 金[かね] vendredi, 土[つち] samedi, 日[ひ] dimanche. Ce sont la lune, le feu, l'eau, l'arbre, l'or, la terre et le soleil.
+x Les mois : chiffre + **月[つき]**, avec 四月[しがつ], 七月[しちがつ], 九月[くがつ]. Les jours du mois 1 à 10 ont leur lecture à part : 一日[ついたち], 二日[ふつか], 三日[みっか], 四日[よっか], 五日[いつか], 六日[むいか], 七日[なのか], 八日[ようか], 九日[ここのか], 十日[とおか], puis 二十日[はつか].
+p On va du grand au petit : 2027年[とし]1月[つき]4日[ひ]月曜日[げつようび]. Et 一日[いちにち] se lit ついたち pour « le premier », いちにち pour « une journée ».
+m 月曜日;火曜日;水曜日;木曜日;金曜日;土曜日;日曜日;誕生日;休み
+e 今日[きょう] は {何曜日[なんようび]} です か。|Quel jour sommes-nous ?
+e 明日[あした] は {土曜日[どようび]} です。|Demain, c'est samedi.
+e 誕生日[たんじょうび] は {いつ} です か。|C'est quand, ton anniversaire ?
+e 私[わたし] の 誕生日[たんじょうび] は {四月[しがつ]} {十日[とおか]} です。|Mon anniversaire est le 10 avril.
+e 休[やす]み は {水曜日[すいようび]} と 日曜日[にちようび] です。|Les jours de repos sont le mercredi et le dimanche.
+e 会議[かいぎ] は {金曜日[きんようび]} の 午後[ごご] です。|La réunion est vendredi après-midi.
+d A|山田[やまだ]さん、 誕生日[たんじょうび] は いつ です か。|Yamada, c'est quand, ton anniversaire ?
+d B|九月[くがつ] 二十日[はつか] です。|Le 20 septembre.
+d A|今日[きょう] です か。 おめでとう ございます！|C'est aujourd'hui ? Joyeux anniversaire !
+d B|ありがとう ございます。|Merci beaucoup.
+c 水曜日[すいようび] est|mercredi|mardi|jeudi|lundi|水[みず], l'eau
+c Le jour de l'arbre, 木曜日[もくようび]|jeudi|mercredi|vendredi|samedi|木[き] : l'arbre
+c « Le 4 du mois » se lit|よっか|ようか|よんにち|しにち|四日[よっか] : よっか ; 八日[ようか] : ようか
+c 九月[くがつ] se lit|くがつ|きゅうがつ|ここのつき|くげつ|Comme 九時[くじ] くじ
+c ＿は何曜日[なんようび]ですか。— 金曜日[きんようび]です。|会議[かいぎ]|だれ|どこ|いくら|On demande le jour de quelque chose
+# n5-8
+x Les verbes polis finissent par **ます**. La même forme sert au présent et au futur : 食[た]べます, « je mange » ou « je mangerai ». Pour nier : ます → **ません**.
+x Le verbe se place toujours **à la fin** : 毎日[まいにち]、七時[しちじ]に起[お]きます.
+p Il n'y a pas de conjugaison par personne : 食[た]べます vaut pour je, tu, il, nous. C'est le contexte, ou は, qui dit qui.
+m 食べます;飲みます;起きます;寝ます;働きます;勉強します;休みます;毎日
+e 毎日[まいにち]、 日本語[にほんご] を 勉強[べんきょう]し{ます}。|J'étudie le japonais chaque jour.
+e 明日[あした]、 働[はたら]き{ません}。|Demain, je ne travaille pas.
+e お茶[ちゃ] を 飲[の]み{ます} {か}。|Tu bois du thé ?
+e 私[わたし] は 肉[にく] を 食[た]べ{ません}。|Je ne mange pas de viande.
+e 日曜日[にちようび] は 休[やす]み{ます}。|Le dimanche, je me repose.
+e 田中[たなか]さん は 毎日[まいにち] 六[ろく]時[じ] に 起[お]き{ます}。|Tanaka se lève tous les jours à six heures.
+d A|山田[やまだ]さん は 土曜日[どようび] も 働[はたら]きます か。|Yamada, tu travailles aussi le samedi ?
+d B|いいえ、 土曜日[どようび] は 働[はたら]きません。|Non, le samedi, je ne travaille pas.
+d A|日本語[にほんご] を 勉強[べんきょう]します か。|Tu étudies le japonais ?
+d B|はい、 毎日[まいにち] 勉強[べんきょう]します。|Oui, j'étudie tous les jours.
+c 私[わたし]は肉[にく]を食[た]べ＿。(je n'en mange pas)|ません|ます|です|じゃない|ます → ません
+c 「明日[あした]、起[お]きます。」 parle…|du futur|du passé|d'hier|d'une habitude finie|ます : présent ou futur
+c Où se place le verbe ?|À la fin|Au début|Après le sujet|Où on veut|Le verbe ferme la phrase
+c 田中[たなか]さんは日曜日[にちようび]も働[はたら]き＿か。|ます|です|は|ますの|Question : …ますか
+c « Je ne me repose pas demain »|明日[あした]は休[やす]みません。|明日[あした]は休[やす]みじゃます。|明日[あした]は休[やす]みますない。|休[やす]みません明日[あした]は。|ません, à la fin
+# n5-b2
+t 私[わたし]の一週間[いっしゅうかん]|Ma semaine
+r 私[わたし] は 会社員[かいしゃいん] です。 月曜日[げつようび] から 金曜日[きんようび] まで 働[はたら]きます。|Je suis employé. Je travaille du lundi au vendredi.
+r 会社[かいしゃ] は 九時[くじ] から 六[ろく]時[じ] まで です。|L'entreprise est ouverte de neuf à dix-huit heures.
+r 毎日[まいにち]、 六[ろく]時[じ] 半[はん] に 起[お]きます。|Je me lève tous les jours à six heures et demie.
+r 土曜日[どようび] は 日本語[にほんご] を 勉強[べんきょう]します。 友[とも]だち も 勉強[べんきょう]します。|Le samedi, j'étudie le japonais. Mon ami aussi.
+r 日曜日[にちようび] は 休[やす]み です。 勉強[べんきょう]しません。|Le dimanche, c'est repos. Je n'étudie pas.
+r 私[わたし] の 誕生日[たんじょうび] は 三月[さんがつ] 五日[いつか] です。 今年[ことし] は 金曜日[きんようび] です。|Mon anniversaire est le 5 mars. Cette année, c'est un vendredi.
+c この人[ひと]は何曜日[なんようび]に日本語[にほんご]を勉強[べんきょう]しますか。|土曜日[どようび]|日曜日[にちようび]|月曜日[げつようび]|金曜日[きんようび]|土曜日[どようび]は日本語[にほんご]を勉強[べんきょう]します。
+c 会社[かいしゃ]は何時[なんじ]までですか。|六[ろく]時[じ]|九時[くじ]|六[ろく]時[じ]半[はん]|三[さん]時[じ]|九時[くじ]から六[ろく]時[じ]まで
+c 日曜日[にちようび]は|休[やす]みます|働[はたら]きます|日本語[にほんご]を勉強[べんきょう]します|会議[かいぎ]です|日曜日[にちようび]は休[やす]みです。
+# n5-9
+x **を** (prononcé **o**) suit ce sur quoi porte l'action : パン**を**食[た]べます, « je mange du pain ».
+x L'ordre de base : qui **は**, quoi **を**, verbe. 私[わたし]はパンを食[た]べます.
+p を n'est pas « du » ou « le » : c'est une étiquette posée **après** le mot. Au clavier latin, on tape « wo ».
+m 読みます;買います;書きます;聞きます;見ます;手紙;音楽;映画
+e パン {を} 食[た]べます。|Je mange du pain.
+e 毎日[まいにち]、 新聞[しんぶん] {を} 読[よ]みます。|Je lis le journal chaque jour.
+e 何[なに] {を} 買[か]います か。|Qu'est-ce que tu achètes ?
+e 友[とも]だち は 手紙[てがみ] {を} 書[か]きます。|Mon ami écrit une lettre.
+e 音楽[おんがく] {を} 聞[き]きます。 テレビ は 見[み]ません。|J'écoute de la musique. Je ne regarde pas la télé.
+e 日曜日[にちようび] は 映画[えいが] {を} 見[み]ます。|Le dimanche, je regarde un film.
+d A|何[なに] を 飲[の]みます か。|Qu'est-ce que tu bois ?
+d B|お茶[ちゃ] を 飲[の]みます。 田中[たなか]さん は？|Je prends du thé. Et toi, Tanaka ?
+d A|私[わたし] は コーヒー を 飲[の]みます。 パン も 食[た]べます。|Moi, un café. Je mange aussi du pain.
+d B|私[わたし] は 何[なに]も 食[た]べません。|Moi, je ne mange rien.
+c 音楽[おんがく]＿聞[き]きます。|を|は|に|の|Ce qu'on écoute : を
+c 手紙[てがみ]を＿。|書[か]きます|飲[の]みます|食[た]べます|起[お]きます|書[か]きます : écrire
+c 「何[なに]を飲[の]みますか。」|Qu'est-ce que tu bois ?|Tu bois ?|Où bois-tu ?|Qui boit ?|何[なに]を : quoi
+c « Je lis un livre »|本[ほん]を読[よ]みます。|読[よ]みます本[ほん]を。|本[ほん]は読[よ]みますを。|を本[ほん]読[よ]みます。|Le mot, son étiquette, puis le verbe
+c Comment se prononce la particule を ?|o|ho|wa|e|Écrite « wo », dite « o »
+# n5-10
+x Avec 行[い]きます (aller), 来[き]ます (venir) et 帰[かえ]ります (rentrer), la destination prend **に** ou **へ** (prononcé **e**). に vise le point d'arrivée, へ la direction : dans la pratique, les deux sont justes.
+p 帰[かえ]ります, c'est rentrer **chez soi** ou dans son pays, pas simplement « revenir ». Et 来[き]ます se dit de celui qui vient **vers moi** : à « tu viens ? » on répond 行[い]きます.
+m 行きます;来ます;帰ります;家;海;町;外国;一緒に
+e 明日[あした]、 日本[にほん] {へ} 行[い]きます。|Je vais au Japon demain.|に
+e 六[ろく]時[じ] に 家[いえ] {に} 帰[かえ]ります。|Je rentre à la maison à six heures.|へ
+e 友[とも]だち が 家[いえ] {に} 来[き]ます。|Un ami vient à la maison.|へ
+e どこ {へ} 行[い]きます か。|Où vas-tu ?|に
+e 土曜日[どようび] は 会社[かいしゃ] {に} 行[い]きません。|Le samedi, je ne vais pas au travail.|へ
+e 日曜日[にちようび]、 一緒[いっしょ]に 海[うみ] {へ} 行[い]きます。|Dimanche, nous allons ensemble à la mer.|に
+d A|今日[きょう]、 どこ へ 行[い]きます か。|Où vas-tu aujourd'hui ?
+d B|図書館[としょかん] に 行[い]きます。 田中[たなか]さん も 来[き]ます か。|Je vais à la bibliothèque. Tu viens aussi, Tanaka ?
+d A|いいえ、 行[い]きません。 家[いえ] に 帰[かえ]ります。|Non, je ne viens pas. Je rentre à la maison.
+d B|そう です か。 じゃあ、 また 明日[あした]。|Ah bon. Alors, à demain.
+c 会社[かいしゃ]＿行[い]きます。|に|を|で|の|La destination : に ou へ
+c Rentrer chez soi se dit…|帰[かえ]ります|行[い]きます|来[き]ます|起[お]きます|帰[かえ]ります : revenir à son point d'attache
+c へ, comme particule, se prononce…|e|he|be|o|Comme は se dit wa
+c Ton ami t'appelle : « Tu viens chez moi ? » Tu réponds :|はい、行[い]きます。|はい、来[き]ます。|はい、帰[かえ]ります。|はい、起[お]きます。|Vu de moi, je « vais » chez lui
+c « Je ne vais pas à la mer »|海[うみ]に行[い]きません。|海[うみ]を行[い]きません。|海[うみ]で行[い]きません。|海[うみ]は行[い]きじゃないです。|Destination に, verbe en ません
+# n5-11
+x Un moment **précis**, avec un chiffre ou un jour de la semaine, prend **に** : 七時[しちじ]**に**, 月曜日[げつようび]**に**, 四月[しがつ]**に**.
+x Les moments **relatifs** n'en prennent pas : 今日[きょう], 明日[あした], 昨日[きのう], 毎日[まいにち], 今[いま], 来週[らいしゅう]. Ils dépendent du jour où l'on parle.
+p Le repère : si la date reste vraie quel que soit le jour où on la dit (« le 4 avril »), に. Si elle change (« demain »), rien.
+m 朝;昼;夜;昨日;来週;来年;ごろ;始まります;終わります
+e 七時[しちじ] {に} 起[お]きます。|Je me lève à sept heures.
+e 日曜日[にちようび] {に} 映画[えいが] を 見[み]ます。|Je regarde un film dimanche.
+e 今日[きょう]、 友[とも]だち が 来[き]ます。 八時[はちじ] {に} 来[き]ます。|Un ami vient aujourd'hui. Il vient à huit heures.
+e 四月[しがつ] {に} 日本[にほん] へ 行[い]きます。|Je vais au Japon en avril.
+e 会議[かいぎ] は 九時[くじ] {に} 始[はじ]まります。|La réunion commence à neuf heures.
+e 夜[よる]、 十一時[じゅういちじ] {ごろ} 寝[ね]ます。|Le soir, je me couche vers onze heures.
+d A|会議[かいぎ] は 何時[なんじ] に 終[お]わります か。|À quelle heure finit la réunion ?
+d B|五[ご]時[じ] ごろ 終[お]わります。|Elle finit vers cinq heures.
+d A|じゃあ、 六[ろく]時[じ] に 駅[えき] へ 行[い]きます。|Alors j'irai à la gare à six heures.
+d B|はい。 来週[らいしゅう] の 月曜日[げつようび] も 会議[かいぎ] です。|D'accord. Il y a aussi réunion lundi prochain.
+c 月曜日[げつようび]＿学校[がっこう]へ行[い]きます。|に|を|で|へ|Un jour de la semaine : に
+c Laquelle est juste ?|明日[あした]、行[い]きます。|明日[あした]に、行[い]きます。|明日[あした]を、行[い]きます。|明日[あした]で、行[い]きます。|明日[あした] est relatif : pas de に
+c 九時[くじ]＿寝[ね]ます。|に|を|は|と|Une heure précise : に
+c Quel mot se passe de に ?|来週[らいしゅう]|七時[しちじ]|月曜日[げつようび]|四月[しがつ]|来週[らいしゅう] dépend du jour où l'on parle
+c « Vers huit heures »|八時[はちじ]ごろ|八時[はちじ]から|八時[はちじ]まで|ごろ八時[はちじ]|ごろ suit l'heure
+# n5-12
+x **で** suit le lieu où se passe une **action** : 家[いえ]**で**食[た]べます, « je mange à la maison ».
+x À ne pas confondre avec **に** : destination (学校[がっこう]**に**行[い]きます) ou endroit où l'on **est** (います, bientôt).
+p En français, « à » dit les deux. Demande-toi : est-ce qu'on y **fait** quelque chose (で), ou est-ce qu'on y **va** (に) ? 図書館[としょかん]に行[い]きます。図書館[としょかん]で勉強[べんきょう]します。
+m 部屋;レストラン;公園;スーパー;野菜;晩ご飯;朝ご飯;散歩します
+e 家[いえ] {で} 食[た]べます。|Je mange à la maison.
+e 図書館[としょかん] {で} 本[ほん] を 読[よ]みます。|Je lis à la bibliothèque.
+e どこ {で} 日本語[にほんご] を 勉強[べんきょう]します か。|Où étudies-tu le japonais ?
+e スーパー {で} 野菜[やさい] を 買[か]います。|J'achète des légumes au supermarché.
+e 毎朝[まいあさ]、 公園[こうえん] {で} 散歩[さんぽ]します。|Chaque matin, je me promène au parc.
+e レストラン {で} 晩[ばん]ご飯[はん] を 食[た]べます。|Je dîne au restaurant.
+d A|今日[きょう] は どこ で 晩[ばん]ご飯[はん] を 食[た]べます か。|Où dînes-tu aujourd'hui ?
+d B|家[いえ] で 食[た]べます。 スーパー で 魚[さかな] を 買[か]います。|À la maison. J'achète du poisson au supermarché.
+d A|明日[あした] は？|Et demain ?
+d B|明日[あした] は 友[とも]だち と レストラン に 行[い]きます。|Demain, je vais au restaurant avec un ami.
+c 部屋[へや]＿音楽[おんがく]を聞[き]きます。|で|に|を|へ|Une action dans un lieu : で
+c 図書館[としょかん]＿行[い]きます。|に|で|を|と|Une destination : に
+c レストラン＿晩[ばん]ご飯[はん]を食[た]べます。|で|に|へ|の|On y fait une action
+c 公園[こうえん]＿行[い]きます。公園[こうえん]＿散歩[さんぽ]します。|に・で|で・に|に・に|で・で|On y va (に), puis on y fait quelque chose (で)
+c 「どこで買[か]いますか。」|Où est-ce que tu l'achètes ?|Qu'est-ce que tu achètes ?|Où vas-tu ?|Quand achètes-tu ?|どこで : dans quel lieu on agit
+# n5-13
+x **で** marque aussi le **moyen** : 電車[でんしゃ]**で**行[い]きます, « j'y vais **en** train » ; 箸[はし]**で**食[た]べます, « avec des baguettes » ; 日本語[にほんご]**で**話[はな]します, « en japonais ».
+x Avec **quelqu'un** : **と**. 友[とも]だち**と**行[い]きます. Seul : 一人[ひとり]**で**.
+p « Avec » en français couvre les deux. Une chose : で. Une personne : と. Et à pied se dit 歩[ある]いて, sans で.
+m 電車;バス;自転車;歩いて;家族;箸;話します;一人で
+e 電車[でんしゃ] {で} 会社[かいしゃ] に 行[い]きます。|Je vais au travail en train.
+e 友[とも]だち {と} 映画[えいが] を 見[み]ます。|Je regarde un film avec un ami.
+e 駅[えき] まで {歩[ある]いて} 行[い]きます。|Je vais à pied jusqu'à la gare.
+e 箸[はし] {で} 食[た]べます か。|Tu manges avec des baguettes ?
+e 日本語[にほんご] {で} 話[はな]します。|Je parle en japonais.
+e {一人[ひとり]で} 旅行[りょこう]します。|Je voyage seul.
+d A|毎日[まいにち]、 何[なん] で 会社[かいしゃ] に 来[き]ます か。|Comment viens-tu au travail tous les jours ?
+d B|自転車[じてんしゃ] で 来[き]ます。 田中[たなか]さん は？|À vélo. Et toi, Tanaka ?
+d A|私[わたし] は バス で 来[き]ます。 日曜日[にちようび] は 何[なに] を します か。|Moi, en bus. Que fais-tu dimanche ?
+d B|家族[かぞく] と 公園[こうえん] へ 行[い]きます。|Je vais au parc avec ma famille.
+c バス＿帰[かえ]ります。|で|と|を|に|Le moyen de transport : で
+c 先生[せんせい]＿話[はな]します。(avec le professeur)|と|で|を|へ|Avec quelqu'un : と
+c « En japonais, s'il vous plaît » : 日本語[にほんご]＿お願[ねが]いします。|で|と|を|は|La langue est un moyen : で
+c « J'y vais à pied »|歩[ある]いて行[い]きます。|歩[ある]いてで行[い]きます。|歩[ある]いて乗[の]ります。|足[あし]と行[い]きます。|歩[ある]いて se passe de で
+c 「一人[ひとり]で食[た]べます。」|Je mange seul.|Je mange avec quelqu'un.|Une personne mange.|Je mange une portion.|一人[ひとり]で : seul
+# n5-b3
+t 日曜日[にちようび]の計画[けいかく]|Le programme du dimanche
+r 日曜日[にちようび] は 休[やす]み です。 八時[はちじ] ごろ 起[お]きます。|Dimanche, je ne travaille pas. Je me lève vers huit heures.
+r 朝[あさ]、 家[いえ] で パン を 食[た]べます。 コーヒー も 飲[の]みます。|Le matin, je mange du pain à la maison. Je bois aussi un café.
+r 十時[じゅうじ] に 友[とも]だち が 来[き]ます。 一緒[いっしょ]に 町[まち] へ 行[い]きます。|À dix heures, un ami vient. Nous allons en ville ensemble.
+r 電車[でんしゃ] で 行[い]きます。 デパート で 傘[かさ] を 買[か]います。|Nous y allons en train. J'achète un parapluie au grand magasin.
+r それ から、 友[とも]だち と 映画[えいが] を 見[み]ます。|Ensuite, je regarde un film avec mon ami.
+r 映画[えいが] は 四時[よじ] に 終[お]わります。 六[ろく]時[じ] に 家[いえ] に 帰[かえ]ります。|Le film finit à quatre heures. Je rentre à six heures.
+r 夜[よる] は 一人[ひとり]で 日本語[にほんご] を 勉強[べんきょう]します。|Le soir, j'étudie le japonais seul.
+c 何[なん]で町[まち]へ行[い]きますか。|電車[でんしゃ]で|バスで|自転車[じてんしゃ]で|歩[ある]いて|電車[でんしゃ]で行[い]きます。
+c デパートで何[なに]をしますか。|傘[かさ]を買[か]います|映画[えいが]を見[み]ます|パンを食[た]べます|友[とも]だちに会[あ]います|デパートで傘[かさ]を買[か]います。
+c 夜[よる]は何[なに]をしますか。|日本語[にほんご]を勉強[べんきょう]します|映画[えいが]を見[み]ます|友[とも]だちと話[はな]します|すぐ寝[ね]ます|夜[よる]は一人[ひとり]で日本語[にほんご]を勉強[べんきょう]します。
+# n5-14
+x ます devient **ました** : 食[た]べました, « j'ai mangé ». ません devient **ませんでした** : 食[た]べませんでした, « je n'ai pas mangé ».
+x Pour です : **でした**, et じゃなかったです à la forme négative. Aucun verbe n'échappe à la règle.
+p Le japonais n'a qu'un passé : 食[た]べました couvre « j'ai mangé », « je mangeai » et parfois « j'avais mangé ».
+m 先週;昼ご飯;去年;天気;雨;会います;作ります;撮ります
+e 昨日[きのう]、 映画[えいが] を 見[み]{ました}。|Hier, j'ai regardé un film.
+e 昼[ひる]ご飯[はん] を 食[た]べ{ませんでした}。|Je n'ai pas déjeuné.
+e 昨日[きのう] は 日曜日[にちようび] {でした}。|Hier, c'était dimanche.
+e 去年[きょねん]、 日本[にほん] へ 行[い]き{ました}。|Je suis allé au Japon l'année dernière.
+e 先週[せんしゅう] は 雨[あめ] {でした}。|La semaine dernière, il a plu.
+e 朝[あさ]ご飯[はん] は {作[つく]りました} か。|Tu as préparé le petit déjeuner ?
+d A|日曜日[にちようび]、 何[なに] を しました か。|Qu'est-ce que tu as fait dimanche ?
+d B|友[とも]だち に 会[あ]いました。 一緒[いっしょ]に 昼[ひる]ご飯[はん] を 食[た]べました。|J'ai vu un ami. Nous avons déjeuné ensemble.
+d A|写真[しゃしん] を 撮[と]りました か。|Tu as pris des photos ?
+d B|いいえ、 撮[と]りませんでした。|Non, je n'en ai pas pris.
+c 先週[せんしゅう]、日本[にほん]に＿。|行[い]きました|行[い]きます|行[い]きません|行[い]きますか|La semaine dernière : passé
+c La négation passée de 飲[の]みます|飲[の]みませんでした|飲[の]みません|飲[の]みました|飲[の]みないでした|ません + でした
+c 昨日[きのう]は月曜日[げつようび]＿。|でした|です|ました|ます|です au passé : でした
+c 友[とも]だち＿会[あ]いました。|に|を|で|へ|会[あ]います prend に : la personne rencontrée
+c « Je n'ai pas acheté de billet »|切符[きっぷ]を買[か]いませんでした。|切符[きっぷ]を買[か]いましたない。|切符[きっぷ]を買[か]いません。|切符[きっぷ]は買[か]いじゃなかった。|ませんでした
+# n5-15
+x **あります** pour les objets, les plantes et les évènements ; **います** pour les personnes et les animaux.
+x Ce qui existe prend **が**, le lieu prend **に** : 部屋[へや]**に**犬[いぬ]**が**います, « il y a un chien dans la chambre ». Ces verbes disent aussi « avoir » : 時間[じかん]がありません, « je n'ai pas le temps ».
+p Le verbe dépend de ce qui existe, pas du lieu. Et le lieu prend に, jamais で : on n'y fait rien, on y **est**. Exception : un évènement « a lieu » : ここ**で**会議[かいぎ]があります.
+m 時間;お金;兄弟;子ども;木;約束;用事;たくさん
+e 部屋[へや] に 犬[いぬ] が {います}。|Il y a un chien dans la chambre.
+e 時間[じかん] が {ありません}。|Je n'ai pas le temps.
+e 駅[えき] {に} 銀行[ぎんこう] が あります。|Il y a une banque à la gare.
+e 公園[こうえん] に 木[き] が たくさん {あります}。|Il y a beaucoup d'arbres dans le parc.
+e 兄弟[きょうだい] が {います} か。|Tu as des frères et sœurs ?
+e 田中[たなか]さん は 今[いま]、 会社[かいしゃ] {に} います。|Tanaka est au bureau en ce moment.
+d A|明日[あした]、 時間[じかん] が あります か。|Tu as du temps demain ?
+d B|すみません、 明日[あした] は 用事[ようじ] が あります。|Désolé, demain j'ai quelque chose à faire.
+d A|日曜日[にちようび] は？|Et dimanche ?
+d B|日曜日[にちようび] は 家[いえ] に います。 大丈夫[だいじょうぶ] です。|Dimanche je suis à la maison. Pas de problème.
+c 部屋[へや]に猫[ねこ]が＿。|います|あります|です|します|Un animal : います
+c 机[つくえ]に本[ほん]＿あります。|が|を|で|へ|Ce qui existe : が
+c お金[かね]が＿。(je n'en ai pas)|ありません|いません|じゃないです|ないます|Un objet : あります → ありません
+c 山田[やまだ]さんは図書館[としょかん]＿います。|に|で|を|が|L'endroit où l'on est : に
+c 「約束[やくそく]があります。」|J'ai un rendez-vous.|Il y a un problème.|Quelqu'un est là.|Je promets.|Un évènement : あります
+# n5-16
+x En japonais, la position est un **nom**, relié par の : 机[つくえ]**の上[うえ]**に, mot à mot « au dessus du bureau ».
+x 上[うえ] sur, 下[した] sous, 中[なか] dans, 前[まえ] devant, 後[うし]ろ derrière, 横[よこ] ou 隣[となり] à côté, 近[ちか]く près, 間[あいだ] entre.
+p L'ordre est l'inverse du français : d'abord le repère, puis la position. 銀行[ぎんこう]の前[まえ] = « devant la banque ». 隣[となり] se dit pour deux choses du même genre (deux maisons, deux personnes), 横[よこ] pour n'importe quoi.
+m 上;下;中;前;後ろ;隣;近く;間;箱
+e 机[つくえ] の {上[うえ]} に 本[ほん] が あります。|Il y a un livre sur le bureau.
+e 猫[ねこ] は 車[くるま] の {下[した]} に います。|Le chat est sous la voiture.
+e 駅[えき] の {前[まえ]} で 友[とも]だち に 会[あ]います。|Je retrouve un ami devant la gare.
+e 銀行[ぎんこう] は 病院[びょういん] の {隣[となり]} です。|La banque est à côté de l'hôpital.|横
+e 箱[はこ] の {中[なか]} に 何[なに] が あります か。|Qu'est-ce qu'il y a dans la boîte ?
+e 学校[がっこう] と 駅[えき] の {間[あいだ]} に 公園[こうえん] が あります。|Il y a un parc entre l'école et la gare.
+d A|すみません、 この 近[ちか]く に 銀行[ぎんこう] が あります か。|Excusez-moi, y a-t-il une banque près d'ici ?
+d B|はい。 駅[えき] の 前[まえ] に あります。|Oui, devant la gare.
+d A|駅[えき] は どこ です か。|Où est la gare ?
+d B|あの 大学[だいがく] の 後[うし]ろ です。|Derrière cette université.
+c 机[つくえ]の＿にかばんがあります。(sous)|下[した]|上[うえ]|中[なか]|前[まえ]|下[した] : した
+c かばん＿中[なか]に本[ほん]があります。|の|に|が|は|La position est un nom : の
+c 「銀行[ぎんこう]の横[よこ]」|à côté de la banque|devant la banque|dans la banque|derrière la banque|横[よこ] : よこ
+c « Devant l'école »|学校[がっこう]の前[まえ]|前[まえ]の学校[がっこう]|学校[がっこう]前[まえ]の|前[まえ]は学校[がっこう]|Le repère d'abord
+c 私[わたし]は田中[たなか]さん＿山田[やまだ]さんの間[あいだ]にいます。|と|も|に|から|A と B の間[あいだ] : entre A et B
+# n5-43
+x **もう** + passé : c'est **déjà** fait. もう食[た]べました. **まだ** + です ou négation : **pas encore**. まだです ; まだ食[た]べていません.
+x Au présent, まだ veut dire « encore, toujours » : まだ寝[ね]ています. Et もう + négation : « ne… plus » : もう飲[の]みません.
+p À « tu as déjà mangé ? » on ne répond pas いいえ、食[た]べませんでした (« je n'ai pas mangé, et c'est fini ») mais いいえ、**まだです** : c'est encore à venir.
+m 宿題;準備;朝;送ります;出します;メール;決めます
+e {もう} 昼[ひる]ご飯[はん] を 食[た]べました か。|Tu as déjà déjeuné ?
+e いいえ、 {まだ} です。|Non, pas encore.
+e 宿題[しゅくだい] は {もう} 出[だ]しました。|J'ai déjà rendu mes devoirs.
+e 田中[たなか]さん は {まだ} 来[き]ません。|Tanaka n'arrive toujours pas.
+e {もう} コーヒー は 飲[の]みません。|Je ne bois plus de café.
+e {まだ} 時間[じかん] が あります。|Il y a encore du temps.
+d A|会議[かいぎ] の 準備[じゅんび] は もう しました か。|Tu as déjà préparé la réunion ?
+d B|すみません、 まだ です。 今[いま]します。|Désolé, pas encore. Je le fais tout de suite.
+d A|メール は 送[おく]りました か。|Tu as envoyé l'e-mail ?
+d B|はい、 もう 送[おく]りました。|Oui, je l'ai déjà envoyé.
+c 「もう宿題[しゅくだい]をしましたか。」— 「いいえ、＿。」|まだです|もうです|しませんでした|まだしました|Ce n'est pas encore fait : まだです
+c ＿帰[かえ]りました。(il est déjà rentré)|もう|まだ|また|では|もう + passé : déjà
+c 「もうお金[かね]がありません。」|Je n'ai plus d'argent.|Je n'ai pas encore d'argent.|J'ai déjà de l'argent.|J'ai encore de l'argent.|もう + négation : ne… plus
+c ＿雨[あめ]です。(il pleut toujours)|まだ|もう|また|ごろ|まだ : encore, toujours
+c また et まだ : 「＿明日[あした]！」 (à demain)|また|まだ|もう|まで|また : à nouveau ; まだ : encore
+# n5-44
+x **ね** cherche l'accord : « n'est-ce pas ? », « hein ». いい天気[てんき]です**ね**.
+x **よ** apporte quelque chose que l'autre ne sait pas : « tu sais », « je te signale ». 会議[かいぎ]は三[さん]時[じ]です**よ**.
+x **よね** vérifie ce qu'on croit savoir : 明日[あした]は休[やす]みです**よね**.
+p Une phrase sans rien peut sonner sèche entre amis, mais よ à chaque phrase sonne donneur de leçons. Et jamais よ pour répondre à un supérieur sur un fait qu'il connaît.
+m いい;暑い;寒い;きれい;大変;気をつけて;危ない
+e いい 天気[てんき] です {ね}。|Il fait beau, hein.
+e 会議[かいぎ] は 三[さん]時[じ] から です {よ}。|La réunion est à partir de trois heures, tu sais.
+e 今日[きょう] は 寒[さむ]い です {ね}。|Il fait froid aujourd'hui, n'est-ce pas ?
+e 危[あぶ]ない です {よ}！|C'est dangereux, attention !
+e 明日[あした] は 休[やす]み です {よ} {ね}。|Demain c'est bien férié, non ?
+e この 店[みせ] の パン は おいしい です {よ}。|Le pain de ce magasin est bon, je te le dis.
+d A|暑[あつ]い です ね。|Il fait chaud, hein ?
+d B|そう です ね。 田中[たなか]さん、 財布[さいふ] が あります よ、 ここ に。|C'est vrai. Tanaka, ton portefeuille est là, tu sais.
+d A|あ、 私[わたし] の です。 ありがとう ございます。|Ah, c'est le mien. Merci beaucoup.
+d B|気[き]をつけて ください ね。|Faites attention, hein.
+c おいしいです＿。(tu partages le même plat)|ね|よ|か|の|On cherche l'accord : ね
+c 「あ、財布[さいふ]がないです＿。」 (l'autre n'a rien vu)|よ|ね|か|の|Une information nouvelle : よ
+c 「そうですね。」 sert à|se dire d'accord|poser une question|refuser|s'excuser|ね partage l'avis de l'autre
+c Pour vérifier ce qu'on croit savoir|よね|よ|か|を|明日[あした]ですよね : c'est bien demain ?
+c Ton directeur annonce l'heure de la réunion. Tu réponds :|はい、三[さん]時[じ]ですね。|はい、三[さん]時[じ]ですよ。|三[さん]時[じ]ですか、よ。|三[さん]時[じ]だよ。|よ lui apprendrait ce qu'il vient de dire
+# n5-b4
+t 新[あたら]しい町[あたらしい]|Une nouvelle ville
+r 先月[せんげつ]、 この 町[まち] に 来[き]ました。 まだ 友[とも]だち は いません。|Je suis arrivé dans cette ville le mois dernier. Je n'ai pas encore d'amis.
+r 私[わたし] の 家[いえ] は 駅[えき] の 近[ちか]く に あります。 隣[となり] は 小[ちい]さい 公園[こうえん] です。|Ma maison est près de la gare. À côté, il y a un petit parc.
+r 公園[こうえん] に は 木[き] が たくさん あります。 猫[ねこ] も います。|Dans le parc, il y a beaucoup d'arbres. Il y a aussi des chats.
+r 昨日[きのう] の 朝[あさ]、 公園[こうえん] で 田中[たなか]さん に 会[あ]いました。 田中[たなか]さん は 隣[となり] の 人[ひと] です。|Hier matin, j'ai rencontré Tanaka au parc. C'est mon voisin.
+r 「もう 町[まち] を 見[み]ました か。」「いいえ、 まだ です。」|« Vous avez déjà vu la ville ? » « Non, pas encore. »
+r 日曜日[にちようび] に 田中[たなか]さん と 一緒[いっしょ]に 散歩[さんぽ]します。|Dimanche, je me promène avec Tanaka.
+c この人[ひと]の家[いえ]はどこにありますか。|駅[えき]の近[ちか]く|公園[こうえん]の中[なか]|大学[だいがく]の隣[となり]|会社[かいしゃ]の前[まえ]|駅[えき]の近[ちか]くにあります。
+c 田中[たなか]さんはだれですか。|隣[となり]の人[ひと]です|会社[かいしゃ]の社長[しゃちょう]です|学校[がっこう]の先生[せんせい]です|家族[かぞく]です|田中[たなか]さんは隣[となり]の人[ひと]です。
+c この人[ひと]はもう町[まち]を見[み]ましたか。|いいえ、まだです|はい、見[み]ました|はい、昨日[きのう]見[み]ました|いいえ、見[み]ません|「いいえ、まだです。」
+# n5-17
+x Ils finissent par い et **se conjuguent eux-mêmes**. Pour nier, い devient **くない** : 高[たか]い → 高[こう]**くない**です. です ne fait que rendre poli.
+x L'exception : **いい** (bien) → **よくない**.
+p L'adjectif japonais n'a pas besoin d'être : 高[たか]い suffit pour « c'est cher ». Surtout pas 高[たか]いじゃないです.
+m 高い;安い;大きい;小さい;古い;忙しい;面白い;難しい
+e この 車[くるま] は {高[たか]い} です。|Cette voiture est chère.
+e 今日[きょう] は 忙[いそが]し{く} {ない} です。|Je ne suis pas occupé aujourd'hui.
+e 天気[てんき] が {よく} {ない} です。|Il ne fait pas beau.
+e この 本[ほん] は {面白[おもしろ]い} です ね。|Ce livre est intéressant, hein.
+e 日本語[にほんご] は 難[むずか]し{く} {ない} です よ。|Le japonais n'est pas difficile, tu sais.
+e 私[わたし] の 部屋[へや] は 大[おお]き{く} {ない} です。|Ma chambre n'est pas grande.
+d A|その かばん、 高[たか]い です か。|Ce sac est cher ?
+d B|いいえ、 高[たか]く ない です。 三千[さんぜん]円[えん] です。|Non, pas cher. 3 000 yens.
+d A|安[やす]い です ね。 どこ の 店[みせ] です か。|C'est donné ! C'est quel magasin ?
+d B|駅[えき] の 前[まえ] の 店[みせ] です。 小[ちい]さい です が、 いい です よ。|Celui devant la gare. C'est petit, mais bien.
+c このかばんは高[こう]＿。(il n'est pas cher)|くないです|じゃないです|いじゃないです|ないです|い → くない
+c La négation de いいです|よくないです|いくないです|いいじゃないです|よいないです|La seule exception
+c 「この部屋[へや]は小[ちい]さいです。」|Cette pièce est petite.|Cette pièce est grande.|Cette pièce est neuve.|Cette pièce est chère.|小[ちい]さい : ちいさい
+c Le contraire de 安[やす]い|高[たか]い|小[ちい]さい|古[ふる]い|忙[いそが]しい|高[たか]い : cher, ou haut
+c « Le film n'est pas intéressant »|映画[えいが]は面白[おもしろ]くないです。|映画[えいが]は面白[おもしろ]いじゃないです。|映画[えいが]は面白[おもしろ]いくないです。|映画[えいが]は面白[おもしろ]ないです。|Le い tombe : 面白[おもしろ]くない
+# n5-18
+x Ils se comportent comme des noms : 静[しず]か**です**, 静[しず]か**じゃないです**. Le な n'apparaît que **devant un nom** (leçon suivante).
+p Les faux amis : **きれい** (joli, propre) et **嫌[きら]い** finissent par le son « i » mais sont en な : きれい**じゃない**, jamais きれくない.
+m 静か;有名;元気;便利;簡単;暇;親切;にぎやか
+e この 町[まち] は {静[しず]か} {です}。|Cette ville est calme.
+e 部屋[へや] は きれい {じゃないです}。|La chambre n'est pas propre.
+e お{元気[げんき]} です か。|Comment allez-vous ?
+e 電車[でんしゃ] は {便利[べんり]} です ね。|Le train, c'est pratique, hein.
+e 明日[あした] は 暇[ひま] {じゃないです}。|Demain, je ne suis pas libre.
+e 店[みせ] の 人[ひと] は とても {親切[しんせつ]} です。|Les gens du magasin sont très gentils.
+d A|田中[たなか]さん の 町[まち] は どう です か。|Comment est ta ville, Tanaka ?
+d B|にぎやか です。 駅[えき] が 近[ちか]い です から、 便利[べんり] です よ。|Animée. La gare est proche, alors c'est pratique.
+d A|私[わたし] の 町[まち] は 静[しず]か です。 で も、 便利[べんり] じゃないです。|La mienne est calme. Mais elle n'est pas pratique.
+d B|静[しず]か な 町[まち] も いい です ね。|Une ville calme, c'est bien aussi.
+c この町[まち]は便利[べんり]＿。(négation)|じゃないです|くないです|ないです|くじゃないです|Comme un nom : じゃないです
+c La négation de きれいです|きれいじゃないです|きれくないです|きれいくないです|きれないです|きれい est un adjectif en な
+c 「この人[ひと]は有名[ゆうめい]です。」|Cette personne est célèbre.|Cette personne est calme.|Cette personne va bien.|Cette ville est célèbre.|有名[ゆうめい] : ゆうめい
+c Lequel est un adjectif en い ?|忙[いそが]しい|きれい|有名[ゆうめい]|元気[げんき]|忙[いそが]しい se conjugue : 忙[いそが]しくない
+c « Tu es libre demain ? »|明日[あした]、暇[ひま]ですか。|明日[あした]、暇[ひま]いですか。|明日[あした]、暇[ひま]なか。|明日[あした]は暇[ひま]くですか。|暇[ひま] + です, comme un nom
+# n5-19
+x Devant un nom : い reste, な apparaît. 高[たか]い車[くるま], 静[しず]か**な**町[まち].
+x Pour relier deux adjectifs : い devient **くて** (安[あん]**くて**おいしい), な devient **で** (静[しず]か**で**きれい). いい devient **よくて**.
+p Pas de と entre deux adjectifs. Et on ne relie ainsi que deux qualités **du même côté** : pour « bon mais cher », on dit おいしいですが、高[たか]いです.
+m おいしい;楽しい;広い;狭い;明るい;暗い;若い;優しい
+e 静[しず]か {な} 町[まち] です。|C'est une ville calme.
+e 安[やす]{くて} おいしい レストラン です。|C'est un restaurant bon marché et bon.
+e この 部屋[へや] は 静[しず]か {で} きれい です。|Cette chambre est calme et jolie.
+e 面白[おもしろ]い {映画[えいが]} を 見[み]ました。|J'ai vu un film intéressant.
+e 山田[やまだ]さん は 若[わか]{くて} 優[やさ]しい 先生[せんせい] です。|Yamada est un professeur jeune et gentil.
+e 有名[ゆうめい] {な} 人[ひと] に 会[あ]いました。|J'ai rencontré quelqu'un de célèbre.
+d A|どんな 部屋[へや] です か。|C'est quel genre d'appartement ?
+d B|広[ひろ]くて 明[あか]るい です。 駅[えき] も 近[ちか]い です。|Vaste et lumineux. La gare est proche aussi.
+d A|いい です ね。 高[たか]い です か。|C'est bien. C'est cher ?
+d B|ちょっと 高[たか]い です が、 きれい な 部屋[へや] です よ。|Un peu, mais c'est un bel appartement.
+c 有名[ゆうめい]＿人[ひと]です。|な|の|い|で|Adjectif en な devant un nom
+c この車[くるま]は＿、高[たか]いです。(neuve et…)|新[あたら]しくて|新[あたら]しいで|新[あたら]しで|新[あたら]しな|い → くて
+c Laquelle est juste ?|古[ふる]い本[ほん]|古[ふる]いな本[ほん]|古[ふる]いの本[ほん]|古[ふる]くて本[ほん]|い reste devant un nom
+c きれい＿部屋[へや]です。|な|い|くて|に|きれい est en な
+c 静[しず]か＿広[ひろ]い公園[こうえん]です。(calme et vaste)|で|くて|な|と|な → で pour relier
+# n5-20
+x En い : い devient **かった** : 高[こう]**かった**です ; négation **くなかった**です. いい → **よかった**.
+x En な, comme un nom : 静[しず]か**でした**, 静[しず]か**じゃなかった**です.
+p Le piège : jamais 高[たか]い**でした**. C'est l'adjectif qui porte le passé, です n'est là que pour la politesse.
+m 旅行;料理;試験;ホテル;人が多い;遠い;問題;夏
+e 昨日[きのう] は 寒[さむ]{かった}です。|Il a fait froid hier.
+e 映画[えいが] は 面白[おもしろ]{く} {なかった}です。|Le film n'était pas intéressant.
+e 町[まち] は 静[しず]か {でした}。|La ville était calme.
+e 旅行[りょこう] は 楽[たの]し{かった}です か。|Le voyage était agréable ?
+e 試験[しけん] は 簡単[かんたん] {じゃなかった}です。|L'examen n'était pas facile.
+e ホテル は とても {よかった}です。|L'hôtel était très bien.
+d A|日本[にほん] の 旅行[りょこう] は どう でした か。|Comment était ton voyage au Japon ?
+d B|とても 楽[たの]しかったです。 料理[りょうり] も おいしかったです。|Très agréable. La cuisine était bonne aussi.
+d A|暑[あつ]かったです か。|Il faisait chaud ?
+d B|いいえ、 あまり 暑[あつ]く なかったです。 で も、 人[ひと] が 多[おお]かったです。|Non, pas tellement. Mais il y avait du monde.
+c 昨日[きのう]は暑[しょ]＿。|かったです|いでした|でした|くでした|い → かった
+c いいです au passé|よかったです|いかったです|いいでした|よいでした|いい suit よい
+c 先生[せんせい]は元気[げんき]＿。|でした|かったです|くなかったです|いでした|En な : でした
+c 料理[りょうり]はおいし＿。(ce n'était pas bon)|くなかったです|じゃなかったです|くないでした|かったないです|い → くなかった
+c 駅[えき]は遠[えん]＿。(c'était loin)|かったです|でした|いでした|なでした|遠[とお]い est en い
+# n5-45
+x Degré : **とても** très, **ちょっと** un peu, **あまり** + négation pas tellement, **全然[ぜんぜん]**<ぜんぜん> + négation pas du tout.
+x Fréquence : **いつも** toujours, **よく** souvent, **時々[ときどき]**<ときどき> parfois, **あまり** + négation rarement, **全然[ぜんぜん]** + négation jamais.
+p あまり et 全然[ぜんぜん] **exigent la négation** à la fin : あまり食[た]べ**ません**. La phrase bascule au dernier mot : il faut écouter jusqu'au bout.
+m いつも;よく;時々;全然;お酒;運動します;走ります;だいたい
+e {よく} 日本[にほん] の 音楽[おんがく] を 聞[き]きます。|J'écoute souvent de la musique japonaise.
+e お酒[さけ] は {あまり} 飲[の]みません。|Je ne bois pas beaucoup d'alcool.
+e {時々[ときどき]} 一人[ひとり]で 映画[えいが] を 見[み]ます。|Je vois parfois un film seul.
+e この 本[ほん] は {全然[ぜんぜん]} 面白[おもしろ]く ない です。|Ce livre n'est pas du tout intéressant.
+e 朝[あさ] は {いつ} {も} 公園[こうえん] を 走[はし]ります。|Le matin, je cours toujours dans le parc.
+e 今日[きょう] は {とても} 忙[いそが]しい です。|Aujourd'hui, je suis très occupé.
+d A|よく 運動[うんどう]します か。|Tu fais souvent du sport ?
+d B|はい、 いつ も 朝[あさ] 走[はし]ります。 田中[たなか]さん は？|Oui, je cours toujours le matin. Et toi, Tanaka ?
+d A|私[わたし] は 全然[ぜんぜん] しません。 時々[ときどき] 散歩[さんぽ]します。|Moi, pas du tout. Je me promène parfois.
+d B|散歩[さんぽ] も いい です よ。|Se promener, c'est bien aussi.
+c 肉[にく]は＿食[た]べません。(pas beaucoup)|あまり|とても|よく|いつも|あまり + négation
+c 全然[ぜんぜん]＿。|分[わ]かりません|分[わ]かります|分[わ]かりました|とても分[わ]かります|全然[ぜんぜん] appelle la négation
+c Du plus fréquent au plus rare|いつも・よく・時々[じじ]|よく・いつも・時々[じじ]|時々[じじ]・よく・いつも|いつも・時々[じじ]・よく|Toujours, souvent, parfois
+c この料理[りょうり]は＿おいしいです。|とても|あまり|全然[ぜんぜん]|まだ|Phrase positive : とても
+c 「あまり高[たか]くないです。」|Ce n'est pas très cher.|C'est très cher.|Ce n'est jamais cher.|C'est trop cher.|あまり…ない : pas tellement
+# n5-b5
+t 小[ちい]さい旅行[りょこう]|Un petit voyage
+r 先週[せんしゅう] の 土曜日[どようび]、 友[とも]だち と 京都[きょうと] へ 行[い]きました。|Samedi dernier, je suis allé à Kyoto avec un ami.
+r 京都[きょうと] は 古[ふる]くて きれい な 町[まち] です。 とても 有名[ゆうめい] です。|Kyoto est une ville ancienne et belle. Elle est très célèbre.
+r 天気[てんき] が よかったです が、 ちょっと 寒[さむ]かったです。|Il faisait beau, mais un peu froid.
+r 静[しず]か な お寺[てら] を 見[み]ました。 人[ひと] は あまり 多[おお]く なかったです。|Nous avons vu un temple calme. Il n'y avait pas tellement de monde.
+r 昼[ひる]ご飯[はん] は 小[ちい]さい レストラン で 食[た]べました。 安[やす]くて おいしかったです。|Nous avons déjeuné dans un petit restaurant. C'était bon marché et bon.
+r ホテル は 広[ひろ]くて 明[あか]るかったです が、 駅[えき] から 遠[とお]かったです。|L'hôtel était vaste et lumineux, mais loin de la gare.
+r とても 楽[たの]しい 旅行[りょこう] でした。|C'était un voyage très agréable.
+c 天気[てんき]はどうでしたか。|よかったですが、寒[さむ]かったです|暑[あつ]かったです|雨[あめ]でした|よくなかったです|天気[てんき]がよかったですが、ちょっと寒[さむ]かったです。
+c レストランは|安[やす]くておいしかったです|高[たか]かったです|広[ひろ]かったです|駅[えき]から遠[とお]かったです|安[やす]くておいしかったです。
+c ホテルのよくないところは|駅[えき]から遠[とお]かったこと|暗[くら]かったこと|狭[せま]かったこと|高[たか]かったこと|駅[えき]から遠[とお]かったです。
+# n5-21
+x Ces mots prennent **が**, pas を : 寿司[すし]**が**好[す]きです, « j'aime les sushis ».
+x Même chose pour 嫌[きら]い (détester), 上手[じょうず] (doué), 下手[へた] (pas doué), 欲[ほ]しい (vouloir un objet), 分[わ]かります (comprendre), できます (savoir faire).
+p En français, « j'aime **les sushis** » a un complément d'objet. En japonais, 好[す]き est un adjectif en な : « les sushis sont aimés ». D'où が, et la négation 好[す]き**じゃない**です. 上手[じょうず] ne se dit pas de soi : on dit 好[す]きです ou 少[すこ]しできます.
+m 好き;嫌い;上手;下手;欲しい;できます;母;少し
+e 音楽[おんがく] {が} 好[す]き です。|J'aime la musique.
+e 日本語[にほんご] {が} 分[わ]かります か。|Tu comprends le japonais ?
+e 新[あたら]しい 車[くるま] が {欲[ほ]しい} です。|Je veux une nouvelle voiture.
+e 母[はは] は 料理[りょうり] が {上手[じょうず]} です。|Ma mère cuisine bien.
+e 私[わたし] は 魚[さかな] が 好[す]き {じゃないです}。|Je n'aime pas le poisson.
+e 兄[あに] は 英語[えいご] が {できます}。|Mon grand frère parle anglais.
+d A|どんな 音楽[おんがく] が 好[す]き です か。|Quel genre de musique aimes-tu ?
+d B|古[ふる]い 音楽[おんがく] が 好[す]き です。 山田[やまだ]さん は 歌[うた] が 上手[じょうず] です ね。|J'aime la musique ancienne. Tu chantes bien, Yamada.
+d A|いいえ、 まだまだ です。 で も、 歌[うた] は 大好[だいす]き です。|Non, j'en suis loin. Mais j'adore chanter.
+d B|私[わたし] は 下手[へた] です が、 好[す]き です よ。|Moi je chante mal, mais j'aime ça.
+c 私[わたし]は犬[いぬ]＿好[す]きです。|が|を|に|で|好[す]き prend が
+c 日本語[にほんご]＿分[わ]かりません。|が|を|に|と|分[わ]かります prend が
+c 「肉[にく]が好[す]きじゃないです。」|Je n'aime pas la viande.|J'aime la viande.|Je déteste cuisiner.|Il n'y a pas de viande.|好[す]き se nie comme un nom
+c 新[あたら]しい電話[でんわ]が＿。(j'en veux un)|欲[ほ]しいです|好[す]きます|できます|分[わ]かります|欲[ほ]しい + が, pour un objet
+c On te complimente : 「日本語[にほんご]が上手[じょうず]ですね。」 Tu réponds :|いいえ、まだまだです。|はい、上手[じょうず]です。|はい、私[わたし]は上手[じょうず]ですよ。|いいえ、嫌[きら]いです。|La modestie est la réponse attendue
+# n5-22
+x Le mot de question prend la place de la réponse : rien d'autre ne bouge. だれ qui, いつ quand, どこ où, 何[なに] quoi, いくら combien (prix), どう comment, どれ lequel.
+x **どんな** + nom : quel genre de. **どうして** ou なぜ : pourquoi. **どのくらい** : combien de temps, quelle distance.
+p Quand le mot de question est le sujet, il prend **が**, jamais は : だれ**が**来[き]ますか。 La réponse garde が : 田中[たなか]さん**が**来[き]ます。
+m どうして;どのくらい;かかります;人気;仕事;週末;いろいろ
+e {だれ} が 来[き]ます か。|Qui vient ?
+e 旅行[りょこう] は {どう} でした か。|Comment était le voyage ?
+e {どんな} 仕事[しごと] です か。|C'est quel genre de travail ?
+e {どう} {して} 行[い]きません か。|Pourquoi n'y vas-tu pas ?
+e 駅[えき] まで {どの} {くらい} かかります か。|Combien de temps faut-il jusqu'à la gare ?
+e この 写真[しゃしん] は {いつ} 撮[と]りました か。|Quand as-tu pris cette photo ?
+d A|週末[しゅうまつ] は 何[なに] を しました か。|Qu'as-tu fait ce week-end ?
+d B|友[とも]だち の 家[いえ] へ 行[い]きました。|Je suis allé chez un ami.
+d A|どの くらい かかりました か。|Combien de temps as-tu mis ?
+d B|電車[でんしゃ] で 一時間[いちじかん] かかりました。|Une heure en train.
+c あの人[ひと]は＿ですか。— 田中[たなか]さんです。|だれ|いつ|どこ|いくら|だれ : qui
+c 旅行[りょこう]は＿でしたか。— 楽[たの]しかったです。|どう|だれ|いくら|どれ|どう : comment
+c だれ＿行[い]きますか。|が|は|を|の|Mot de question sujet : が
+c ＿映画[えいが]が好[す]きですか。(quel genre)|どんな|どう|どれ|どこ|どんな + nom
+c 家[いえ]から会社[かいしゃ]まで＿かかりますか。|どのくらい|いくつ|どんな|どこ|かかります : la durée se demande avec どのくらい
+# n5-46
+x Mot de question + **か** : indéfini. 何[なに]か quelque chose, だれか quelqu'un, どこか quelque part, いつか un jour.
+x Mot de question + **も** + négation : le vide. 何[なに]も rien, だれも personne, どこも nulle part.
+p が et を tombent souvent après か et も : 何[なに]か食[た]べますか. Mais に, で, へ, と restent, **avant** も : どこ**へも**行[い]きません, だれ**とも**話[はな]しません.
+m 何か;だれか;どこか;だれも;冷蔵庫;果物;困ります;忘れます
+e {何[なに]か} 飲[の]みます か。|Tu bois quelque chose ?
+e 冷蔵庫[れいぞうこ] に {何[なに]も} ありません。|Il n'y a rien dans le réfrigérateur.
+e 部屋[へや] に {だれ} {か} います か。|Il y a quelqu'un dans la pièce ?
+e いいえ、 {だれ} {も} いません。|Non, il n'y a personne.
+e 日曜日[にちようび] は {どこ} {へ} {も} 行[い]きませんでした。|Dimanche, je ne suis allé nulle part.|どこにも
+e 週末[しゅうまつ]、 {どこ} {か} へ 行[い]きます か。|Tu vas quelque part ce week-end ?
+d A|冷蔵庫[れいぞうこ] に 何[なに]か あります か。|Il y a quelque chose dans le réfrigérateur ?
+d B|果物[くだもの] が あります。 で も、 飲[の]み物[もの] は 何[なに]も ありません。|Il y a des fruits. Mais rien à boire.
+d A|じゃあ、 スーパー で 何[なに]か 買[か]います。|Alors j'achète quelque chose au supermarché.
+d B|お茶[ちゃ] を お願[ねが]い します。|Du thé, s'il te plaît.
+c 部屋[へや]に＿いません。|だれも|だれか|だれが|だれを|Négation : だれも
+c 「何[なに]か食[た]べますか。」 demande|si l'on veut manger|ce qu'on mange|où l'on mange|qui mange|何[なに]か : quelque chose ; 何[なに]を : quoi
+c 昨日[きのう]はどこ＿行[い]きませんでした。|へも|もへ|かへ|をも|La particule passe avant も
+c ＿、日本[にほん]へ行[い]きます。(un jour)|いつか|いつも|いつ|いつが|いつか : un jour ; いつも : toujours
+c 「何[なに]を買[か]いましたか。」— 「＿。」|何[なに]も買[か]いませんでした|何[なに]か買[か]いませんでした|何[なに]も買[か]いました|何[なに]が買[か]いません|Rien : 何[なに]も + négation
+# n5-23
+x **〜ませんか** invite : 行[い]き**ませんか**, « ça te dit d'y aller ? ». Il laisse le choix.
+x **〜ましょう** entraîne, quand on est déjà d'accord : 行[い]き**ましょう**, « allons-y ». **〜ましょうか** propose son aide : 持[も]ちましょうか, « je te le porte ? ».
+p Pour refuser avec tact : すみません、**ちょっと**…, sans finir la phrase. Un いいえ、行[い]きません tout net est brutal.
+m 今晩;持ちます;手伝います;食事;窓;開けます;閉めます
+e 一緒[いっしょ]に 映画[えいが] を 見[み]{ません} {か}。|Tu veux voir un film avec moi ?
+e はい、 行[い]き{ましょう}。|Oui, allons-y.
+e 窓[まど] を 開[あ]け{ましょう} {か}。|J'ouvre la fenêtre ?
+e 今晩[こんばん] は {ちょっと}…。|Ce soir, c'est un peu…
+e その かばん、 持[も]ち{ましょう} {か}。|Je te porte ce sac ?
+e 駅[えき] の 前[まえ] で 会[あ]い{ましょう}。|Retrouvons-nous devant la gare.
+d A|今晩[こんばん]、 一緒[いっしょ]に 食事[しょくじ] を しません か。|On dîne ensemble ce soir ?
+d B|今晩[こんばん] は ちょっと…。 明日[あした] は どう です か。|Ce soir, c'est un peu compliqué… Et demain ?
+d A|いい です ね。 何時[なんじ] に 会[あ]いましょう か。|Bonne idée. On se voit à quelle heure ?
+d B|七時[しちじ] に 駅[えき] で 会[あ]いましょう。|À sept heures à la gare.
+c 一緒[いっしょ]に昼[ひる]ご飯[はん]を食[た]べ＿。(invitation)|ませんか|ません|ました|ませんでした|ませんか invite, ce n'est pas une négation
+c 時間[じかん]です。帰[かえ]り＿。(allons)|ましょう|ました|ません|ますか|ましょう : allons
+c « 日曜日[にちようび]はちょっと… » veut dire|Non, avec tact|Oui, un peu|Peut-être dimanche|C'est dimanche|Le refus poli à la japonaise
+c Proposer son aide : 手伝[てつだ]い＿。|ましょうか|ませんか|ました|ません|ましょうか : veux-tu que je…
+c On te propose : 「行[い]きませんか。」 Tu acceptes :|ええ、行[い]きましょう。|いいえ、行[い]きます。|はい、行[い]きません。|行[い]きましょうか、ちょっと。|ましょう scelle l'accord
+# n5-24
+x On enlève ます et on ajoute **たい** : 行[い]き**ます** → 行[い]き**たい**です.
+x Le résultat est un adjectif en い : 行[い]きた**くない**です, 行[い]きた**かった**です. L'objet prend を ou が : 水[みず]{を/が}飲[の]みたい.
+p On l'emploie pour soi, ou pour questionner un proche ; **pas** pour dire l'envie d'un autre (« Tanaka veut… » demandera une autre forme). Et à un supérieur ou un client, 食[た]べたいですか est indiscret : on propose, 食[た]べませんか.
+m 泳ぎます;住みます;将来;有名人;ゆっくり;痩せます;習います
+e 日本[にほん] に 行[い]き{たい}です。|Je veux aller au Japon.
+e 何[なに] が 食[た]べ{たい}です か。|Qu'est-ce que tu veux manger ?
+e 今日[きょう] は 勉強[べんきょう]し{たくない} です。|Je n'ai pas envie d'étudier aujourd'hui.
+e 海[うみ] で 泳[およ]ぎ{たかった}です。|J'aurais voulu nager dans la mer.
+e 将来[しょうらい]、 日本[にほん] に 住[す]み{たい}です。|Plus tard, je veux habiter au Japon.
+e 家[いえ] で ゆっくり 休[やす]み{たい}です。|J'ai envie de me reposer tranquillement à la maison.
+d A|夏休[なつやす]み に 何[なに] が したいです か。|Que veux-tu faire pendant les vacances d'été ?
+d B|北海道[ほっかいどう] に 行[い]きたいです。 田中[たなか]さん は？|Je veux aller à Hokkaido. Et toi, Tanaka ?
+d A|私[わたし] は どこ へ も 行[い]きたくない です。 家[いえ] で 寝[ね]たいです。|Moi, je ne veux aller nulle part. Je veux dormir à la maison.
+d B|それ も いい です ね。|Pas mal non plus.
+c 日本語[にほんご]を話[はな]し＿。(je veux)|たいです|ましょう|ませんか|ました|たい : l'envie
+c La négation de 飲[の]みたいです|飲[の]みたくないです|飲[の]みたいじゃないです|飲[の]まないたいです|飲[の]みたいません|たい se conjugue comme un adjectif en い
+c 行[い]きたい au passé|行[い]きたかったです|行[い]きたいでした|行[い]きましたいです|行[い]ったいです|い → かった
+c Vouloir **un objet** : 車[くるま]＿。|が欲[ほ]しいです|を欲[ほ]しいます|がたいです|を好[す]きです|欲[ほ]しい pour une chose, たい pour une action
+c Proposer un café à ton directeur|コーヒー、飲[の]みませんか。|コーヒー、飲[の]みたいですか。|コーヒーが欲[ほ]しいですか。|コーヒーを飲[の]みましょうよね。|たいですか serait indiscret
+# n5-b6
+t 金曜日[きんようび]の夜[よる]|Vendredi soir
+r 「田中[たなか]さん、 今晩[こんばん]、 一緒[いっしょ]に 食事[しょくじ] を しません か。」|« Tanaka, on dîne ensemble ce soir ? »
+r 「いい です ね。 何[なに] が 食[た]べたいです か。」|« Bonne idée. Qu'est-ce que tu veux manger ? »
+r 「寿司[すし] が 食[た]べたいです。 駅[えき] の 前[まえ] に いい 店[みせ] が あります よ。」|« Des sushis. Il y a un bon endroit devant la gare, tu sais. »
+r 「山田[やまだ]さん も 来[き]ます か。」「山田[やまだ]さん は 魚[さかな] が 好[す]き じゃないです。」|« Yamada vient aussi ? » « Yamada n'aime pas le poisson. »
+r 「じゃあ、 ほか の 店[みせ] に 行[い]きましょう。 何[なに]か 安[やす]くて おいしい 店[みせ] が あります か。」|« Alors allons ailleurs. Tu connais quelque chose de bon marché et de bon ? »
+r 「大学[だいがく] の 隣[となり] の レストラン は どう です か。 いつ も 人[ひと]が多[おお]い です が、 おいしい です。」|« Que dirais-tu du restaurant à côté de l'université ? Il y a toujours du monde, mais c'est bon. »
+r 「そこ に しましょう。 七時[しちじ] に 会[あ]いましょう。」|« Allons là. On se voit à sept heures. »
+c どうして寿司[すし]の店[みせ]に行[い]きませんか。|山田[やまだ]さんは魚[さかな]が好[す]きじゃないですから|寿司[すし]は高[たか]いですから|店[みせ]が遠[とお]いですから|時間[じかん]がありませんから|山田[やまだ]さんは魚[さかな]が好[す]きじゃないです。
+c 二人[ふたり]はどこで食[た]べますか。|大学[だいがく]の隣[となり]のレストラン|駅[えき]の前[まえ]の寿司[すし]の店[みせ]|田中[たなか]さんの家[いえ]|会社[かいしゃ]|大学[だいがく]の隣[となり]のレストランにします。
+c レストランはどうですか。|人[ひと]が多[おお]いですが、おいしいです|静[しず]かですが、高[たか]いです|安[やす]いですが、おいしくないです|人[ひと]が少[すく]ないです|いつも人[ひと]が多[おお]いですが、おいしいです。
+# n5-25
+x On compte avec un **classificateur**, placé après を ou が, sans particule : りんごを**三[みっ]つ**ください.
+x **つ** pour les objets (一[ひと]つ, 二[ふた]つ, 三[みっ]つ, 四[よっ]つ, 五[いつ]つ…), **人[ひと]** pour les gens (一人[ひとり], 二人[ふたり], puis 三人[さんにん]), **枚[ばい]** pour le plat, **本[ほん]** pour le long, **回[かい]** pour les fois, **歳[とし]** pour l'âge.
+p Le nombre ne se met pas devant le nom comme en français. « Deux cafés » : コーヒーを**二[ふた]つ**. Et 本[ほん] change de son : 一本[いっぽん], 二本[にほん], 三本[さんぼん].
+m りんご;一つ;二つ;三つ;枚;回;歳;ビール;切手
+e コーヒー を {二[ふた]つ} ください。|Deux cafés, s'il vous plaît.
+e 子[こ]ども が {三人[さんにん]} います。|J'ai trois enfants.
+e 切符[きっぷ] を {二枚[にまい]} 買[か]いました。|J'ai acheté deux billets.
+e ビール を {三本[さんぼん]} お願[ねが]い します。|Trois bières, s'il vous plaît.
+e 一週間[いっしゅうかん] に 二[に]{回[かい]} 泳[およ]ぎます。|Je nage deux fois par semaine.
+e 兄[あに] は 三十[さんじゅう]{歳[さい]} です。|Mon grand frère a trente ans.
+d A|いらっしゃいませ。|Bienvenue.
+d B|りんご を 五[いつ]つ と、 水[みず] を 二本[にほん] ください。|Cinq pommes et deux bouteilles d'eau, s'il vous plaît.
+d A|はい。 全部[ぜんぶ]で 九百[きゅうひゃく]円[えん] です。|Bien. Cela fait 900 yens.
+d B|あ、 この 切手[きって] も 三[さん]枚[まい] お願[ねが]い します。|Ah, trois de ces timbres aussi, s'il vous plaît.
+c 切符[きっぷ]を二[に]＿ください。|枚[ばい]|人[ひと]|本[ほん]|歳[とし]|Un billet est plat : 枚[ばい]
+c Deux personnes|二人[ふたり] (ふたり)|二人[ふたり] (ににん)|二[ふた]つ|二本[にほん]|一人[ひとり] et 二人[ふたり] ont leur lecture à part
+c 三本[さんぼん] se lit|さんぼん|さんほん|さんぽん|みほん|さん + ほん → ぼん
+c Laquelle est juste ?|りんごを三[みっ]つ買[か]いました。|三[みっ]つりんごを買[か]いました。|りんごの三[みっ]つ買[か]いました。|りんごを買[か]いました三[みっ]つ。|Le nombre suit を
+c 「一週間[いっしゅうかん]に三回[さんかい]」|trois fois par semaine|une fois par semaine|trois semaines|la troisième semaine|Durée + に + fois
+# n5-26
+x Verbe sans ます + **に行[い]きます** : 食[た]べ**に行[い]きます**, « je vais manger ». Marche aussi avec 来[き]ます et 帰[かえ]ります.
+x Avec un nom d'activité : 買[か]い物[もの]**に**行[い]きます, « je vais faire des courses ». La destination garde へ ou に : 京都[きょうと]**へ**遊[あそ]び**に**行[い]きます.
+p Ce に dit le **but** du déplacement. Il faut un verbe de mouvement après : pour « j'étudie pour… », ce sera une autre forme.
+m 買い物;遊びます;花見;迎えます;空港;デパート;泊まります
+e 映画[えいが] を 見[み] {に} 行[い]きます。|Je vais voir un film.
+e 友[とも]だち が 遊[あそ]び {に} 来[き]ました。|Un ami est venu passer un moment.
+e 日本[にほん] へ 日本語[にほんご] を 勉強[べんきょう]し {に} 行[い]きます。|Je vais au Japon étudier le japonais.
+e デパート へ 買[か]い物[もの] {に} 行[い]きません か。|On va faire des courses au grand magasin ?
+e 空港[くうこう] へ 友[とも]だち を 迎[むか]え {に} 行[い]きました。|Je suis allé chercher un ami à l'aéroport.
+e 昼[ひる]ご飯[はん] を 食[た]べ {に} 帰[かえ]ります。|Je rentre déjeuner.
+d A|どこ へ 行[い]きます か。|Où vas-tu ?
+d B|空港[くうこう] へ 母[はは] を 迎[むか]え に 行[い]きます。|Je vais chercher ma mère à l'aéroport.
+d A|そう です か。 今晩[こんばん]、 家[いえ] に 遊[あそ]び に 来[き]ません か。 お母[かあ]さん も 一緒[いっしょ]に。|Ah bon. Vous venez à la maison ce soir ? Avec ta mère.
+d B|ありがとう ございます。|Merci beaucoup.
+c 本[ほん]を買[か]い＿行[い]きます。|に|を|へ|で|Le but : に
+c 京都[きょうと]へ遊[あそ]び＿。|に行[い]きます|を行[い]きます|で行[い]きます|と行[い]きます|遊[あそ]びます → 遊[あそ]びに
+c « Je vais boire un café »|コーヒーを飲[の]みに行[い]きます。|コーヒーに飲[の]み行[い]きます。|コーヒーを飲[の]みますに行[い]きます。|コーヒーを飲[の]んで行[い]きに。|Sans ます, puis に行[い]きます
+c 買[か]い物[もの]＿行[い]きましょう。|に|を|しに|の|Un nom d'activité suffit
+c 「手伝[てつだ]いに来[き]ました。」|Je suis venu aider.|On m'a aidé.|Aide-moi à venir.|Je vais aider demain.|手伝[てつだ]います → 手伝[てつだ]いに
+# n5-47
+x **だけ** : seulement, neutre. 水[みず]**だけ**飲[の]みます. **しか** + négation : « ne… que », avec l'idée que c'est peu : 百[ひゃく]円[えん]**しか**ありません.
+x **や** : liste ouverte, « et entre autres ». パン**や**卵[たまご]. **など** ferme la liste : « etc. » パンや卵[たまご]**など**. と, lui, donne la liste complète.
+p しか exige la négation mais le sens est positif : 一人[ひとり]**しか**来[き]ませんでした = une personne est bel et bien venue.
+m だけ;牛乳;お菓子;雑誌;服;靴;引き出し
+e 今日[きょう] は 水[みず] {だけ} 飲[の]みます。|Aujourd'hui, je ne bois que de l'eau.
+e 財布[さいふ] に 百[ひゃく]円[えん] {しか} ありません。|Je n'ai que 100 yens dans mon portefeuille.
+e スーパー で パン {や} 牛乳[ぎゅうにゅう] を 買[か]いました。|J'ai acheté du pain, du lait et d'autres choses au supermarché.
+e かばん の 中[なか] に 本[ほん] や 傘[かさ] {など} が あります。|Dans mon sac, il y a des livres, un parapluie, etc.
+e 田中[たなか]さん {だけ} 来[き]ました。|Seul Tanaka est venu.
+e 日本語[にほんご] は 少[すこ]し {しか} 分[わ]かりません。|Je ne comprends qu'un peu le japonais.
+d A|昨日[きのう]、 何[なに] を 買[か]いました か。|Qu'as-tu acheté hier ?
+d B|服[ふく] や 靴[くつ] など を 買[か]いました。|Des vêtements, des chaussures, etc.
+d A|お菓子[かし] は？|Et des gâteaux ?
+d B|お菓子[かし] は 一[ひと]つ しか 買[か]いませんでした。 高[たか]かったです。|Je n'en ai acheté qu'un. C'était cher.
+c 時間[じかん]が十分[じゅうぶん]＿ありません。|しか|だけ|も|や|しか + négation : ne… que
+c 机[つくえ]の上[うえ]に本[ほん]＿ペンなどがあります。|や|と|も|しか|など va avec や
+c 「二人[ふたり]しか来[き]ませんでした。」|Deux personnes seulement sont venues.|Deux personnes ne sont pas venues.|Personne n'est venu.|Plus de deux personnes sont venues.|Le sens est positif : deux, et c'est peu
+c 水[みず]＿飲[の]みます。(rien d'autre)|だけ|しか|や|など|Phrase positive : だけ
+c と et や : « du pain et du lait, c'est tout »|パンと牛乳[ぎゅうにゅう]|パンや牛乳[ぎゅうにゅう]|パンも牛乳[ぎゅうにゅう]だけ|パンなど牛乳[ぎゅうにゅう]|と donne la liste complète
+# n5-27
+x Le verbe tel qu'on le cherche dans le dictionnaire.
+x **Groupe 2** : ます → **る** (食[た]べます → 食[た]べる, 見[み]ます → 見[み]る).
+x **Groupe 1** : la voyelle passe de i à **u** (飲[の]みます → 飲[の]む, 行[い]きます → 行[い]く, 話[はな]します → 話[はな]す, 買[か]います → 買[か]う).
+x **Irréguliers** : します → **する**, 来[き]ます<きます> → **来[く]る**<くる>.
+x Premier emploi : 〜**ことができます**, « savoir faire, pouvoir » : 泳[およ]ぐことができます.
+p Un verbe en る n'est pas toujours du groupe 2 : 帰[かえ]る, 入[はい]る, 走[はし]る, 切[き]る, 知[し]る sont du groupe 1 (帰[かえ]ります, pas 帰[帰]ます). Il y en a peu : on les apprend un par un.
+m 話す;読む;行く;食べる;する;来る;趣味;漢字;ピアノ;弾く
+e 日本語[にほんご] を {話[はな]す} こと が できます。|Je sais parler japonais.
+e 漢字[かんじ] を 読[よ]む {こと} {が} できません。|Je ne sais pas lire les kanji.
+e 私[わたし] の 趣味[しゅみ] は 本[ほん] を {読[よ]む} こと です。|Mon loisir, c'est la lecture.
+e ピアノ を {弾[ひ]く} こと が できます か。|Tu sais jouer du piano ?
+e ここ で 写真[しゃしん] を {撮[と]る} こと が できます。|On peut prendre des photos ici.
+e 母[はは] は 車[くるま] を 運転[うんてん]{する} こと が できません。|Ma mère ne sait pas conduire.
+d A|趣味[しゅみ] は 何[なん] です か。|Quels sont tes loisirs ?
+d B|写真[しゃしん] を 撮[と]る こと と、 山[やま] に 登[のぼ]る こと です。|Prendre des photos et faire de la montagne.
+d A|いい です ね。 泳[およ]ぐ こと も できます か。|C'est bien. Tu sais nager aussi ?
+d B|少[すこ]し できます が、 あまり 上手[じょうず] じゃないです。|Un peu, mais pas très bien.
+c 飲[の]みます → dictionnaire|飲[の]む|飲[の]みる|飲[や]る|飲[いん]う|Groupe 1 : i → u
+c 食[た]べます → dictionnaire|食[た]べる|食[た]べう|食[た]ぶ|食[た]べむ|Groupe 2 : ます → る
+c 来[き]ます (きます) → dictionnaire|来[く]る (くる)|来[く]る (きる)|来[らい]ぶ|来[きた]す|Irrégulier : くる
+c 帰[かえ]ります → dictionnaire|帰[かえ]る|帰[かえ]りる|帰[帰]う|帰[き]す|帰[かえ]る est du groupe 1 : 帰[帰]**り**ます
+c 漢字[かんじ]を＿ことができます。|書[か]く|書[か]き|書[か]きます|書[か]いて|ことができます veut la forme du dictionnaire
+# n5-48
+x Pour dire qu'on aime **faire** quelque chose, on change le verbe en nom avec **の** : 読[よ]む**のが**好[す]きです.
+x On s'en sert avec 好[す]き, 嫌[きら]い, 上手[じょうず], 下手[へた], 早[はや]い (rapide), 楽[たの]しい.
+x **Verbe sans ます + 方[ほう]**<かた> : la manière de faire. 読[よ]み**方[ほう]**, « la lecture, comment ça se lit » ; 使[つか]い**方[ほう]**, « le mode d'emploi ».
+p の et こと nomment tous deux une action. Avec 好[す]き et 上手[じょうず], on préfère **の** ; dans 趣味[しゅみ]は〜**こと**です et 〜**こと**ができます, seul こと convient.
+m 使う;作る;早い;読み方;使い方;教える;歌う
+e 本[ほん] を {読[よ]む} {の} が 好[す]き です。|J'aime lire.
+e 兄[あに] は 料理[りょうり] を 作[つく]る {の} が 上手[じょうず] です。|Mon grand frère cuisine bien.
+e この 漢字[かんじ] の {読[よ]み方[かた]} は 何[なん] です か。|Comment se lit ce kanji ?
+e 朝[あさ]、 早[はや]く 起[お]きる {の} が 嫌[きら]い です。|Je déteste me lever tôt le matin.
+e 箸[はし] の {使[つか]い方[かた]} を 習[なら]いました。|J'ai appris à me servir de baguettes.
+e 田中[たなか]さん は 歩[ある]く {の} が 早[はや]い です ね。|Tanaka marche vite, hein.
+d A|すみません、 この 漢字[かんじ] の 読[よ]み方[かた] が 分[わ]かりません。|Excusez-moi, je ne sais pas comment se lit ce kanji.
+d B|これ は「やま」 です。 漢字[かんじ] を 書[か]く の は 好[す]き です か。|C'est « yama ». Tu aimes écrire les kanji ?
+d A|書[か]く の は 好[す]き です が、 読[よ]む の は 難[むずか]しい です。|J'aime les écrire, mais les lire est difficile.
+d B|大丈夫[だいじょうぶ]、 すぐ 上手[じょうず] に なります よ。|Ça va aller, tu progresseras vite.
+c 走[はし]る＿が好[す]きです。|の|ことを|と|に|Verbe + の + が好[す]き
+c 「使[つか]い方[かた]」|la manière d'utiliser|celui qui utilise|un outil|l'utilité|方[ほう] : la manière
+c この名前[なまえ]の＿は何[なん]ですか。(comment ça se lit)|読[よ]み方[かた]|読[よ]む方[ほう]|読[よ]むの|読[よ]んで方[ほう]|Sans ます, puis 方[ほう]
+c 趣味[しゅみ]は写真[しゃしん]を撮[と]る＿です。|こと|の|方[ほう]|とき|Après は…です : こと
+c « Yamada chante mal »|山田[やまだ]さんは歌[うた]うのが下手[へた]です。|山田[やまだ]さんは歌[うた]うを下手[へた]です。|山田[やまだ]さんは歌[うた]いのが下手[へた]です。|山田[やまだ]さんは下手[へた]の歌[うた]うです。|Dictionnaire + のが下手[へた]
+# n5-b7
+t 私[わたし]の趣味[しゅみ]|Mes loisirs
+r 私[わたし] の 趣味[しゅみ] は 料理[りょうり] を 作[つく]る こと です。 毎週[まいしゅう]、 日曜日[にちようび] に 何[なに]か 新[あたら]しい 料理[りょうり] を 作[つく]ります。|Mon loisir, c'est cuisiner. Chaque semaine, le dimanche, je fais un plat nouveau.
+r 朝[あさ]、 スーパー へ 野菜[やさい] や 魚[さかな] など を 買[か]い に 行[い]きます。|Le matin, je vais au supermarché acheter des légumes, du poisson, etc.
+r 先週[せんしゅう] は 日本[にほん] の 料理[りょうり] を 作[つく]りました。 りんご を 二[ふた]つ と 卵[たまご] を 三[みっ]つ 使[つか]いました。|La semaine dernière, j'ai fait un plat japonais. J'ai utilisé deux pommes et trois œufs.
+r 友[とも]だち が 四人[よにん]、 食[た]べ に 来[き]ました。「おいしい！」 と 言[い]いました。|Quatre amis sont venus manger. Ils ont dit : « C'est bon ! »
+r 私[わたし] は 作[つく]る の が 好[す]き です が、 食[た]べる の は もっと 好[す]き です。|J'aime cuisiner, mais manger, encore plus.
+r で も、 ケーキ は まだ 作[つく]る こと が できません。 いつ か 習[なら]いたいです。|Mais je ne sais pas encore faire de gâteau. J'aimerais apprendre un jour.
+c 日曜日[にちようび]の朝[あさ]、何[なに]をしますか。|スーパーへ買[か]い物[もの]に行[い]きます|友[とも]だちの家[いえ]に行[い]きます|ケーキを作[つく]ります|山[やま]に登[のぼ]ります|スーパーへ野菜[やさい]や魚[さかな]などを買[か]いに行[い]きます。
+c 何人[なんにん]が食[た]べに来[き]ましたか。|四人[よにん]|二人[ふたり]|三人[さんにん]|一人[ひとり]|友[とも]だちが四人[よにん]、食[た]べに来[き]ました。
+c できないことは何[なん]ですか。|ケーキを作[つく]ること|日本[にほん]の料理[りょうり]を作[つく]ること|魚[さかな]を食[た]べること|買[か]い物[もの]をすること|ケーキはまだ作[つく]ることができません。
+# n5-28
+x **Groupe 2** : る → **て** (食[た]べる → 食[た]べて, 見[み]る → 見[み]て).
+x **Groupe 1** : う・つ・る → **って** (買[か]って, 待[ま]って, 帰[かえ]って) ; む・ぶ・ぬ → **んで** (飲[の]んで, 遊[あそ]んで) ; く → **いて** (書[か]いて), ぐ → **いで** (泳[およ]いで) ; す → **して** (話[はな]して).
+x **Irréguliers** : する → して, 来[く]る → 来[き]て<きて>, et **行[い]く → 行[い]って**.
+x Seule, à la fin, la forme en て est une demande familière : ちょっと待[ま]って！
+p Un moyen de s'en souvenir : « う-つ-る って ・ む-ぶ-ぬ んで ・ く いて ・ ぐ いで ・ す して », à chanter. Elle ne porte **aucun temps** : c'est la fin de la phrase qui le donne.
+m 待つ;書く;急ぐ;呼ぶ;座る;立つ;もう一度;貸す
+e ちょっと {待[ま]って} ください。|Attends un peu, s'il te plaît.
+e 名前[なまえ] を {書[か]いて} ください。|Écrivez votre nom.
+e こちら に {来[き]て} ください。|Venez par ici.
+e ここ に {座[すわ]って} ください。|Asseyez-vous ici.
+e もう一度[いちど] {読[よ]んで} ください。|Relis encore une fois, s'il te plaît.
+e 時間[じかん] が ありません。 {急[いそ]いで} ください。|On n'a pas le temps. Dépêchez-vous.
+d A|すみません、 ペン を 貸[か]して ください。|Excuse-moi, prête-moi un stylo, s'il te plaît.
+d B|はい、 どうぞ。 ここ に 名前[なまえ] を 書[か]いて ください。|Tiens. Écris ton nom ici.
+d A|これ で いい です か。|Comme ça, c'est bon ?
+d B|はい。 じゃあ、 座[すわ]って 待[ま]って ください。|Oui. Alors asseyez-vous et attendez.
+c 飲[の]む → forme en て|飲[の]んで|飲[の]みて|飲[や]って|飲[いん]いて|む → んで
+c 書[か]く → forme en て|書[か]いて|書[しょ]って|書[か]きて|書[しょ]んで|く → いて
+c 行[い]く → forme en て|行[い]って|行[おこな]いて|行[い]きて|行[い]んで|L'exception de く
+c 買[か]う → forme en て|買[か]って|買[か]いて|買[かい]んで|買[こ]うて|う → って
+c 話[はな]す → forme en て|話[はな]して|話[はなし]って|話[はなし]いて|話[はな]すて|す → して
+# n5-29
+x Forme en て + **ください** : « s'il vous plaît, faites… ». 見[み]**てください**, « regardez ».
+x Plus doux : **〜てくださいませんか**, ou **〜てもらえますか**. Entre amis : la forme en て seule, ou 〜て**くれる**？
+x Pour demander un **objet** : 水[みず]**を**ください.
+p 〜てください reste une consigne. Pour un service qui coûte à l'autre, passe à 〜てくださいませんか. Pour une invitation (« goûtez donc »), il est parfait : どうぞ、食[た]べて**ください**.
+m 言う;見せる;消す;電気;右;左;曲がる;入る
+e もう一度[いちど] 言[い]って {ください}。|Répétez, s'il vous plaît.
+e ゆっくり 話[はな]し{て} ください。|Parlez lentement, s'il vous plaît.
+e 窓[まど] を {開[あ]けて} ください。|Ouvrez la fenêtre, s'il vous plaît.
+e パスポート を 見[み]{せて} ください。|Montrez-moi votre passeport.
+e 電気[でんき] を {消[け]して} ください。|Éteignez la lumière, s'il vous plaît.
+e 写真[しゃしん] を 撮[と]って {くださいません} {か}。|Pourriez-vous prendre une photo ?
+d A|すみません、 空港[くうこう] まで お願[ねが]い します。|Bonjour, à l'aéroport s'il vous plaît.
+d B|はい。 急[いそ]ぎます か。|Bien. Vous êtes pressé ?
+d A|ええ、 ちょっと 急[いそ]いで ください。 次[つぎ] の 角[かど] を 右[みぎ] に 曲[ま]がって くださいません か。|Oui, dépêchez-vous un peu. Pourriez-vous tourner à droite au prochain coin ?
+d B|分[わ]かりました。|Entendu.
+c ゆっくり話[はな]し＿ください。|て|で|た|に|話[はな]す → 話[はな]して
+c Demander un verre d'eau|水[みず]をください。|水[みず]てください。|水[みず]をしてください。|水[みず]にください。|Un objet : をください
+c Le plus poli des quatre|手伝[てつだ]ってくださいませんか。|手伝[てつだ]って。|手伝[てつだ]ってください。|手伝[てつだ]ってくれる？|ませんか laisse le choix
+c 次[つぎ]の角[かど]を左[ひだり]＿曲[ま]がってください。|に|を|で|が|曲[ま]がる : le coin prend を, la direction prend に
+c « Éteins, s'il te plaît »|消[け]してください。|消[しょう]いてください。|消[しょう]ってください。|消[け]すください。|す → して
+# n5-30
+x Forme en て + **います** :
+x 1. Action **en cours** : 食[た]べ**ています**, « je suis en train de manger ».
+x 2. **Habitude** ou métier : 銀行[ぎんこう]で働[はたら]い**ています**.
+x 3. **État** qui dure après un changement : 結婚[けっこん]し**ています**, « je suis marié » ; 住[す]ん**でいます**, « j'habite » ; 知[し]っ**ています**, « je sais ».
+p Avec un verbe de changement, ce n'est **pas** « en train de » : 来[き]ています = « il est venu, il est là », 死[し]んでいます = « il est mort ». Et la négation de 知[し]っています est **知[し]りません**, sans ている.
+m 知る;結婚する;働く;住む;着る;外;雪;降る
+e 今[いま]、 ご飯[はん] を 食[た]べ{て} {います}。|Je suis en train de manger.
+e 会社[かいしゃ] で 働[はたら]い{て} {います}。|Je travaille dans une entreprise.
+e パリ に {住[す]んで} {います}。|J'habite à Paris.
+e 外[そと] は 雪[ゆき] が 降[ふ]っ{て} {います}。|Dehors, il neige.
+e 田中[たなか]さん を {知[し]って} います か。|Vous connaissez Tanaka ?
+e 兄[あに] は 結婚[けっこん]し{て} {います}。|Mon grand frère est marié.
+d A|もしもし、 今[いま]、 何[なに] を して います か。|Allô, qu'est-ce que tu fais, là ?
+d B|家[いえ] で テレビ を 見[み]て います。 雨[あめ] が 降[ふ]って います から。|Je regarde la télé à la maison. Comme il pleut…
+d A|山田[やまだ]さん の 電話番号[でんわばんごう] を 知[し]って います か。|Tu connais le numéro de Yamada ?
+d B|いいえ、 知[し]りません。|Non, je ne le connais pas.
+c 今[いま]、本[ほん]を＿います。|読[よ]んで|読[よ]みて|読[よ]む|読[よみ]って|読[よ]む → 読[よ]んで
+c La négation de 知[し]っています|知[し]りません|知[し]っていません|知[し]らないています|知[し]りていません|L'exception à retenir
+c 「田中[たなか]さんは結婚[けっこん]しています。」|Tanaka est marié.|Tanaka est en train de se marier.|Tanaka va se marier.|Tanaka n'est pas marié.|Un état qui dure
+c 東京[とうきょう]に＿います。(j'habite)|住[す]んで|住[す]みて|住[すま]って|住[す]む|住[す]む → 住[す]んで, avec に
+c 「電車[でんしゃ]が来[き]ています。」|Le train est là.|Le train arrive demain.|Le train n'est pas venu.|Le train venait.|来[く]る est un changement : le résultat dure
+# n5-31
+x Forme en て + **もいいです(か)** : « on peut… », « est-ce que je peux… ? ».
+x Forme en て + **はいけません** : « il ne faut pas… ». Ici は se prononce **wa**. À l'oral : 〜**ちゃだめ**.
+x Pour répondre oui : はい、どうぞ. Pour refuser : すみません、ちょっと….
+p Répondre いいえ、いけません à un collègue est très dur. 〜てはいけません est réservé aux règles, aux parents, aux professeurs.
+m 吸う;たばこ;触る;止める;借りる;教室;美術館
+e 写真[しゃしん] を 撮[と]っ{て} {も} {いい} です か。|Je peux prendre une photo ?
+e ここ に 入[はい]っ{て} {は} {いけません}。|Il ne faut pas entrer ici.
+e もう 帰[かえ]っ{て} {も} {いい} です。|Tu peux rentrer maintenant.
+e 美術館[びじゅつかん] で たばこ を 吸[す]っ{て} {は} {いけません}。|Il est interdit de fumer dans le musée.
+e この ペン を 借[か]り{て} {も} {いい} です か。|Je peux emprunter ce stylo ?
+e ここ に 車[くるま] を {止[と]めて} は いけません。|Il est interdit de se garer ici.
+d A|すみません、 ここ で 写真[しゃしん] を 撮[と]って も いい です か。|Excusez-moi, je peux prendre des photos ici ?
+d B|写真[しゃしん] は いい です が、 触[さわ]って は いけません。|Les photos, oui, mais il ne faut pas toucher.
+d A|分[わ]かりました。 飲[の]み物[もの] を 飲[の]んで も いい です か。|Compris. On peut boire ?
+d B|すみません、 中[なか] で は ちょっと…。 外[そと] で お願[ねが]い します。|Désolé, pas à l'intérieur… Dehors, s'il vous plaît.
+c ここに座[すわ]っ＿いいですか。|ても|ては|てか|たも|て + もいい : la permission
+c 図書館[としょかん]で話[はな]し＿。(interdit)|てはいけません|てもいいです|てください|ています|てはいけません : l'interdiction
+c 「入[はい]ってもいいですか。」 Pour accepter :|はい、どうぞ。|はい、いけません。|いいえ、どうも。|はい、入[はい]ってはいけません。|どうぞ : je vous en prie
+c Dans 〜てはいけません, は se lit|wa|ha|a|ba|C'est la particule は
+c « On peut boire cette eau »|この水[みず]は飲[の]んでもいいです。|この水[みず]は飲[の]んではいけません。|この水[みず]は飲[の]みてもいいです。|この水[みず]は飲[の]んでもありません。|飲[の]む → 飲[の]んで + もいい
+# n5-32
+x La forme en て relie les actions **dans l'ordre** : 起[お]き**て**、食[た]べ**て**、行[い]きます. Seul le dernier verbe porte le temps.
+x **〜てから** insiste sur l'ordre : « **après** avoir… », « une fois que ».
+p Au passé, on ne met le passé qu'à la fin : 買[か]って、帰[かえ]り**ました**, jamais 買[か]いましたて. Et と ne relie toujours pas deux verbes.
+m 顔;洗う;シャワーを浴びる;磨く;歯;乗る;降りる;乗り換える
+e 朝[あさ] 起[お]き{て}、 顔[かお] を 洗[あら]います。|Le matin, je me lève et je me lave le visage.
+e ご飯[はん] を 食[た]べ{て} {から}、 勉強[べんきょう]します。|J'étudie après avoir mangé.
+e 駅[えき] へ {行[い]って}、 電車[でんしゃ] に 乗[の]りました。|Je suis allé à la gare et j'ai pris le train.
+e 手[て] を 洗[あら]っ{て} {から} 食[た]べて ください。|Lave-toi les mains avant de manger.
+e シャワー を {浴[あ]びて}、 寝[ね]ます。|Je prends une douche et je me couche.
+e 新宿[しんじゅく] で 電車[でんしゃ] を {降[お]りて}、 バス に 乗[の]り換[か]えます。|Je descends du train à Shinjuku et je prends le bus.
+d A|毎朝[まいあさ]、 何[なに] を します か。|Que fais-tu chaque matin ?
+d B|六[ろく]時[じ] に 起[お]きて、 走[はし]って、 シャワー を 浴[あ]びます。|Je me lève à six heures, je cours et je prends une douche.
+d A|朝[あさ]ご飯[はん] は？|Et le petit déjeuner ?
+d B|シャワー を 浴[あ]びて から 食[た]べます。|Je le prends après la douche.
+c 朝[あさ]＿、コーヒーを飲[の]みます。|起[お]きて|起[お]きました|起[お]きてと|起[お]きる|て relie dans l'ordre
+c 仕事[しごと]が終[お]わっ＿、飲[の]みに行[い]きましょう。(après)|てから|から|たて|てまで|てから : une fois que
+c 駅[えき]で電車[でんしゃ]＿乗[の]ります。|に|を|で|が|On monte に, on descend を
+c Où se met le passé ?|Au dernier verbe|À chaque verbe|Au premier verbe|Nulle part|買[か]って、帰[かえ]りました
+c Laquelle est juste ?|歯[は]を磨[みが]いて、寝[ね]ました。|歯[は]を磨[みが]きましたて、寝[ね]ました。|歯[は]を磨[みが]くと、寝[ね]ました。|歯[は]を磨[みが]いて、寝[ね]てから。|磨[みが]く → 磨[みが]いて
+# n5-b8
+t 美術館[びじゅつかん]で|Au musée
+r 今[いま]、 友[とも]だち と 美術館[びじゅつかん] に 来[き]て います。 外[そと] は 雨[あめ] が 降[ふ]って います。|En ce moment, je suis au musée avec un ami. Dehors, il pleut.
+r 家[いえ] を 出[で]て、 電車[でんしゃ] に 乗[の]って、 上野[うえの] 駅[えき] で 降[お]りました。|Nous sommes partis de la maison, avons pris le train et sommes descendus à la gare d'Ueno.
+r 入[はい]る 前[まえ] に、 かばん を 受付[うけつけ] に 出[だ]して ください、 と 言[い]われました。|Avant d'entrer, on nous a demandé de laisser nos sacs à l'accueil.
+r 中[なか] で は 静[しず]か に 話[はな]して ください。 写真[しゃしん] を 撮[と]って も いい です が、 絵[え] に 触[さわ]って は いけません。|À l'intérieur, parlez doucement. On peut prendre des photos, mais il ne faut pas toucher les tableaux.
+r 友[とも]だち は 有名[ゆうめい] な 絵[え] の 前[まえ] に 座[すわ]って、 ゆっくり 見[み]て います。|Mon ami est assis devant un tableau célèbre et le regarde tranquillement.
+r 全部[ぜんぶ] 見[み]て から、 近[ちか]く の 店[みせ] で コーヒー を 飲[の]みます。|Une fois tout vu, nous boirons un café dans un magasin tout près.
+c 今[いま]、天気[てんき]はどうですか。|雨[あめ]が降[ふ]っています|雪[ゆき]が降[ふ]っています|いい天気[てんき]です|暑[あつ]いです|外[そと]は雨[あめ]が降[ふ]っています。
+c 美術館[びじゅつかん]でしてはいけないことは何[なん]ですか。|絵[え]に触[さわ]ること|写真[しゃしん]を撮[と]ること|話[はな]すこと|座[すわ]ること|絵[え]に触[さわ]ってはいけません。
+c コーヒーはいつ飲[の]みますか。|全部[ぜんぶ]見[み]てから|美術館[びじゅつかん]に入[はい]ってから|電車[でんしゃ]に乗[の]ってから|絵[え]の前[まえ]で|全部[ぜんぶ]見[み]てから、近[ちか]くの店[みせ]で飲[の]みます。
+# n5-33
+x **Groupe 2** : る → **ない** (食[た]べない, 見[み]ない).
+x **Groupe 1** : u → **a** + ない (飲[の]む → 飲[いん]**ま**ない, 行[い]く → 行[い]**か**ない) ; mais う → **わ** (買[か]う → 買[かい]**わ**ない).
+x **Irréguliers** : しない, 来[こ]ない<こない>. Et ある → **ない**, tout court.
+x Demander de **ne pas** faire : **〜ないでください**.
+p C'est la négation de tous les jours, entre proches. あらない n'existe pas : ある devient simplement ない. Et la forme en ない se conjugue comme un adjectif en い : 食[た]べな**かった**.
+m 心配する;忘れる;入れる;押す;遅れる;無理をする;ボタン
+e ここ で 写真[しゃしん] を 撮[と]ら{ないで} ください。|Ne prenez pas de photo ici.
+e 心配[しんぱい]し{ないで} ください。|Ne vous inquiétez pas.
+e 今日[きょう] は 学校[がっこう] に 行[い]か{ない}。|Je ne vais pas à l'école aujourd'hui. (familier)
+e この ボタン を 押[お]さ{ないで} ください。|N'appuyez pas sur ce bouton.
+e 昨日[きのう] は 何[なに]も 食[た]べ{なかった}。|Hier, je n'ai rien mangé. (familier)
+e 明日[あした] の 会議[かいぎ] に 遅[おく]れ{ないで} ください。|Ne soyez pas en retard à la réunion de demain.
+d A|明日[あした]、 パーティー に 来[く]る？|Tu viens à la fête demain ?
+d B|ううん、 行[い]かない。 用事[ようじ] が ある から。|Non, je n'y vais pas. J'ai quelque chose à faire.
+d A|そう か。 じゃあ、 無理[むり] を しないで。|Ah bon. Alors ne te force pas.
+d B|うん、 ありがとう。|Oui, merci.
+c 飲[の]む → négation|飲[の]まない|飲[の]みない|飲[の]むない|飲[の]めない|u → a + ない
+c 買[か]う → négation|買[か]わない|買[かい]あない|買[か]いない|買[か]うない|う → わ
+c ある → négation|ない|あらない|あない|ありない|Toute seule : ない
+c 来[く]る → négation|来[こ]ない (こない)|来[こ]ない (きない)|来[きた]らない|来[く]るない|Irrégulier : こない
+c ここに入[はい]ら＿ください。(n'entrez pas)|ないで|なくて|ない|ません|ないでください
+# n5-34
+x On part de la forme en ない et on remplace い.
+x **〜なければなりません** : « il faut ». Mot à mot : si on ne fait pas, ça ne va pas. À l'oral : 〜**なきゃ**, 〜**ないと**.
+x **〜なくてもいいです** : « ce n'est pas la peine », le contraire de l'obligation.
+p « Il ne faut pas » n'est **pas** 〜なければ… mais 〜**てはいけません** (interdiction). Trois phrases à distinguer : il faut, il n'est pas nécessaire, il est interdit.
+m 薬;払う;早く;返す;残業する;靴を脱ぐ;予約する
+e 薬[くすり] を 飲[の]ま{なければ} {なりません}。|Il faut que je prenne mon médicament.
+e 明日[あした] は 早[はや]く 起[お]き{なければ} {なりません}。|Demain, je dois me lever tôt.
+e 今日[きょう] は 来[こ]{なくて} {も} {いい} です。|Ce n'est pas la peine de venir aujourd'hui.
+e ここ で 靴[くつ] を 脱[ぬ]が{なければ} {なりません}。|Il faut enlever ses chaussures ici.
+e 今[いま]、 お金[かね] を 払[はら]わ{なくて} {も} {いい} です。|Vous n'avez pas besoin de payer maintenant.
+e 本[ほん] を 返[かえ]さ{なければ} なりません。|Je dois rendre le livre.
+d A|レストラン は 予約[よやく]しなければ なりません か。|Il faut réserver le restaurant ?
+d B|平日[へいじつ] は 予約[よやく]しなくて も いい です。 で も、 土曜日[どようび] は しなければ なりません。|En semaine, ce n'est pas la peine. Mais le samedi, il faut.
+d A|じゃあ、 今日[きょう] 電話[でんわ]します。|Alors j'appelle aujourd'hui.
+d B|あ、 もう 六[ろく]時[じ] だ。 帰[かえ]らなきゃ。|Ah, déjà six heures. Il faut que je rentre.
+c 早[はや]く寝[ね]＿。(il faut)|なければなりません|なくてもいいです|てはいけません|ないでください|なければなりません : l'obligation
+c 急[いそ]が＿いいです。(pas la peine)|なくても|なければ|ないでも|なくては|なくてもいい
+c « Il est interdit d'entrer »|入[はい]ってはいけません。|入[はい]らなければなりません。|入[はい]らなくてもいいです。|入[はい]らないです。|L'interdiction : てはいけません
+c 行[い]かなきゃ équivaut à|行[い]かなければなりません|行[い]かなくてもいいです|行[い]ってもいいです|行[い]かないでください|La forme parlée de l'obligation
+c 払[はら]う → « devoir payer »|払[はら]わなければなりません|払[はらい]あなければなりません|払[はら]いなければなりません|払[はら]うなければなりません|う → わ
+# n5-35
+x Même construction que la forme en て, avec **た / だ** : 食[た]べた, 飲[の]んだ, 行[い]った, 書[か]いた. C'est le passé familier.
+x **〜たことがあります** : « avoir déjà fait » dans sa vie, une expérience.
+x **〜たり〜たりします** : « faire des choses comme… », sans ordre, une liste ouverte d'actions.
+p 食[た]べた**こと**があります parle d'une expérience, sans date. Avec une date, c'est le simple passé : 去年[きょねん]、食[た]べました. À la question d'expérience, on répond はい、**あります**.
+m 富士山;温泉;相撲;掃除する;洗濯する;一度;一度も
+e 日本[にほん] に 行[い]っ{た} {こと} {が} {あります}。|Je suis déjà allé au Japon.
+e 寿司[すし] を 食[た]べた {こと} {が} {ありません}。|Je n'ai jamais mangé de sushi.
+e 日曜日[にちようび] は 本[ほん] を 読[よ]ん{だり}、 映画[えいが] を 見[み]たり します。|Le dimanche, je lis, je regarde des films…
+e 富士山[ふじさん] に 登[のぼ]っ{た} こと が あります か。|Tu as déjà gravi le mont Fuji ?
+e 週末[しゅうまつ] は 掃除[そうじ]したり、 洗濯[せんたく]し{たり} しました。|Ce week-end, j'ai fait le ménage, la lessive, etc.
+e 相撲[すもう] を 見[み]た こと は 一度[いちど]も {ありません}。|Je n'ai jamais vu de sumo.
+d A|温泉[おんせん] に 入[はい]った こと が あります か。|Tu es déjà allé aux sources chaudes ?
+d B|はい、 一度[いちど] あります。 去年[きょねん]、 箱根[はこね] で 入[はい]りました。|Oui, une fois. L'an dernier, à Hakone.
+d A|旅行[りょこう] で は 何[なに] を しました か。|Qu'as-tu fait pendant le voyage ?
+d B|山[やま] を 歩[ある]いたり、 おいしい もの を 食[た]べたり しました。|J'ai marché en montagne, mangé de bonnes choses…
+c 日本[にほん]に行[い]っ＿ことがあります。|た|て|たり|る|た + ことがあります
+c 飲[の]む → forme en た|飲[の]んだ|飲[の]みた|飲[や]った|飲[の]むた|Comme 飲[の]んで
+c 日曜日[にちようび]は泳[およ]い＿、走[はし]ったりします。|だり|たり|で|だ|泳[およ]ぐ → 泳[およ]いだり
+c 「京都[きょうと]へ行[い]ったことがありますか。」— 「はい、＿。」|あります|います|行[い]きます|ことです|On répond avec あります
+c Avec une date précise : 去年[きょねん]、京都[きょうと]へ＿。|行[い]きました|行[い]ったことがあります|行[い]くことがあります|行[い]ったりします|Une date : le passé simple
+# n5-36
+x **Avant** : forme du dictionnaire + **前[まえ]に** (寝[ね]る前[まえ]に). **Après** : forme en た + **後[あと]で** (食[た]べた後[あと]で).
+x Avec un nom : の (仕事[しごと]の前[まえ]に, 仕事[しごと]の後[あと]で). Avec une durée : rien (三年前[さんねんまえ]に, « il y a trois ans »).
+x **Quand** : verbe + **とき**, nom + **のとき**, adjectif en な + **なとき**.
+p Avant 前[まえ]に, le verbe est **toujours** à la forme du dictionnaire, même au passé : 寝[ね]る前[まえ]に読[よ]み**ました**. Avant 後[あと]で, toujours la forme en た, même au futur. Avec とき, 行[い]く**とき** = en y allant, 行[い]った**とき** = une fois là-bas.
+m とき;子どものとき;病気;三年前;道;渡る;電話をかける
+e 寝[ね]る {前[まえ]} {に} 本[ほん] を 読[よ]みます。|Je lis avant de dormir.
+e 仕事[しごと] の {後[あと]} {で}、 ビール を 飲[の]みます。|Je bois une bière après le travail.
+e 子[こ]ども{のとき}、 海[うみ] の 近[ちか]く に 住[す]んで いました。|Enfant, j'habitais près de la mer.
+e 食[た]べ{た} 後[あと] で、 薬[くすり] を 飲[の]んで ください。|Prenez ce médicament après avoir mangé.
+e 暇[ひま] {な} {とき}、 何[なに] を します か。|Que fais-tu quand tu es libre ?
+e {三年前[さんねんまえ]} {に} 日本[にほん] へ 来[き]ました。|Je suis venu au Japon il y a trois ans.
+d A|暇[ひま] な とき、 よく 何[なに] を します か。|Que fais-tu souvent quand tu es libre ?
+d B|音楽[おんがく] を 聞[き]きます。 寝[ね]る 前[まえ] に も 聞[き]きます。|J'écoute de la musique. Avant de dormir aussi.
+d A|仕事[しごと] の 後[あと] で、 一緒[いっしょ]に コンサート に 行[い]きません か。|On va à un concert ensemble après le travail ?
+d B|いい です ね。 行[い]く 前[まえ] に 電話[でんわ] を かけます。|Bonne idée. Je t'appelle avant d'y aller.
+c 食[た]べる＿、手[て]を洗[あら]います。|前[まえ]に|後[あと]で|の前[まえ]に|ときに後[あと]|Dictionnaire + 前[まえ]に
+c 映画[えいが]を＿後[あと]で、食事[しょくじ]をしました。|見[み]た|見[み]る|見[み]て|見[み]の|後[あと]で veut la forme en た
+c 会議[かいぎ]＿前[まえ]に、コーヒーを飲[の]みます。|の|な|た|に|Nom + の + 前[まえ]に
+c 病気[びょうき]＿とき、薬[くすり]を飲[の]みます。|の|な|だ|に|Nom + のとき
+c 「日本[にほん]へ行[い]ったとき、買[か]いました。」 L'achat a eu lieu|au Japon|avant de partir|dans l'avion de l'aller|jamais|行[い]ったとき : une fois sur place
+# n5-49
+x **〜んです** (écrit : 〜のです) donne une **explication** ou en demande une : « c'est que… », « en fait… ».
+x On le place après la forme simple : 行[い]く**んです**, 高[たか]い**んです**. Après un nom ou un adjectif en な : **なんです** (病気[びょうき]**なんです**).
+x どうしたんですか : « qu'est-ce qui t'arrive ? ». Pour introduire une demande : すみません、道[みち]が分[わ]からない**んですが**….
+p Sans raison apparente, んです sonne insistant ou plaintif. Face à quelqu'un de mouillé, 雨[あめ]が降[ふ]っている**んですか** (« ah, il pleut ? ») est naturel : on a vu un indice. 雨[あめ]が降[ふ]っていますか est une question à froid.
+m 頭;痛い;熱;風邪をひく;具合が悪い;教える;実は
+e どう した {んです} {か}。|Qu'est-ce qui t'arrive ?
+e 頭[あたま] が 痛[いた]い {んです}。|C'est que j'ai mal à la tête.
+e 明日[あした] は 用事[ようじ] が ある {んです}。|C'est que j'ai quelque chose à faire demain.
+e 昨日[きのう] から 病気[びょうき] {な} {んです}。|Je suis malade depuis hier, en fait.
+e どう して 来[こ]なかった {んです} {か}。|Pourquoi donc n'es-tu pas venu ?
+e すみません、 駅[えき] へ 行[い]きたい {んです} {が}…。|Excusez-moi, je voudrais aller à la gare…
+d A|元気[げんき] が ない です ね。 どう した んです か。|Tu n'as pas l'air en forme. Que se passe-t-il ?
+d B|実[じつ]は、 風邪[かぜ] を ひいた んです。 熱[ねつ] も ある んです。|En fait, j'ai attrapé froid. J'ai aussi de la fièvre.
+d A|大変[たいへん] です ね。 早[はや]く 帰[かえ]って 寝[ね]て ください。|Pas de chance. Rentre vite te coucher.
+d B|で も、 会議[かいぎ] が ある んです よ。|Mais c'est que j'ai une réunion.
+c 頭[あたま]が痛[いた]い＿。(explication)|んです|なんです|だんです|のんです|Adjectif en い + んです
+c 今日[きょう]は休[やす]み＿。(explication)|なんです|んです|だんです|いんです|Nom + なんです
+c Tu vois un ami avec une valise|旅行[りょこう]に行[い]くんですか。|旅行[りょこう]に行[い]きませんか。|旅行[りょこう]に行[い]きましょう。|旅行[りょこう]に行[い]きたいです。|L'indice appelle んですか
+c どうして遅[おく]れた＿。|んですか|なんですか|ですんか|んますか|Forme simple + んですか
+c 「すみません、使[つか]い方[かた]が分[わ]からないんですが…」 est|une demande d'aide discrète|un reproche|un refus|une excuse pour partir|んですが prépare la demande
+# n5-b9
+t 病気[びょうき]の一日[いちにち]|Une journée malade
+r 昨日[きのう] の 朝[あさ]、 起[お]きた とき、 頭[あたま] が 痛[いた]かった。|Hier matin, en me levant, j'avais mal à la tête.
+r 熱[ねつ] も あった の で、 会社[かいしゃ] に 行[い]かなかった。|Comme j'avais aussi de la fièvre, je ne suis pas allé au travail.
+r 病院[びょういん] へ 行[い]く 前[まえ] に、 会社[かいしゃ] に 電話[でんわ] を かけなければ ならなかった。|Avant d'aller à l'hôpital, j'ai dû appeler le bureau.
+r 「実[じつ]は、 風邪[かぜ] を ひいた んです。」「無理[むり] を しないで ください。 今日[きょう] は 来[こ]なくて も いい です よ。」|« En fait, j'ai pris froid. » « Ne forcez pas. Ce n'est pas la peine de venir aujourd'hui. »
+r 病院[びょういん] で 薬[くすり] を もらった。 食[た]べた 後[あと] で 飲[の]まなければ ならない 薬[くすり] だ。|À l'hôpital, on m'a donné un médicament. C'est un médicament à prendre après manger.
+r 家[いえ] に 帰[かえ]って、 寝[ね]たり、 本[ほん] を 読[よ]んだり した。|Je suis rentré, j'ai dormi, j'ai lu un peu…
+r 夜[よる] は もう 大丈夫[だいじょうぶ] だった。 明日[あした] は 仕事[しごと] に 行[い]く こと が できる。|Le soir, ça allait déjà. Demain, je pourrai aller travailler.
+c この人[ひと]は昨日[きのう]どうして会社[かいしゃ]に行[い]きませんでしたか。|頭[あたま]が痛[いた]くて、熱[ねつ]があったから|休[やす]みだったから|旅行[りょこう]に行[い]ったから|仕事[しごと]が嫌[きら]いだから|頭[あたま]が痛[いた]かった。熱[ねつ]もあった。
+c 薬[くすり]はいつ飲[の]みますか。|食[た]べた後[あと]で|食[た]べる前[まえ]に|寝[ね]る前[まえ]に|起[お]きたとき|食[た]べた後[あと]で飲[の]まなければならない薬[くすり]だ。
+c 会社[かいしゃ]の人[ひと]は何[なん]と言[い]いましたか。|来[こ]なくてもいい|来[こ]なければならない|病院[びょういん]へ行[い]ってはいけない|早[はや]く来[き]てください|今日[きょう]は来[こ]なくてもいいですよ。
+# n5-37
+x **A は B より**… : « A est plus… **que** B ». L'adjectif ne change pas.
+x **A のほうが**… : « c'est A le plus… des deux ». Question à deux : A と B と**どちらが**…ですか.
+x Le plus de tous : **一番[いちばん]**. À partir de trois : **の中[なか]で**…が一番[いちばん]. « Aussi que » : A も B も. « Pas autant que » : A は B **ほど**…ない.
+p より marque le **perdant** de la comparaison : 日本[にほん]**より**大[おお]きい = « plus grand que le Japon ». Au début on l'attribue souvent au mauvais mot.
+m 一番;冬;春;秋;世界;季節;背が高い;ほう
+e 日本[にほん] は フランス {より} 小[ちい]さい です。|Le Japon est plus petit que la France.
+e 冬[ふゆ] より 夏[なつ] の {ほう} {が} 好[す]き です。|Je préfère l'été à l'hiver.
+e 季節[きせつ] の 中[なか] で、 何[なに] が {一番[いちばん]} 好[す]き です か。|Quelle saison préfères-tu ?
+e 電車[でんしゃ] と バス と、 {どちら} {が} 早[はや]い です か。|Lequel est le plus rapide, le train ou le bus ?
+e 電車[でんしゃ] の {ほう} {が} 早[はや]い です。|Le train est plus rapide.
+e 今日[きょう] は 昨日[きのう] {ほど} 寒[さむ]く ない です。|Il ne fait pas aussi froid qu'hier.
+d A|犬[いぬ] と 猫[ねこ] と、 どちら が 好[す]き です か。|Tu préfères les chiens ou les chats ?
+d B|犬[いぬ] の ほう が 好[す]き です。 猫[ねこ] も 好[す]き です が。|Les chiens. Même si j'aime aussi les chats.
+d A|私[わたし] は 動物[どうぶつ] の 中[なか] で、 猫[ねこ] が 一番[いちばん] 好[す]き です。|Moi, de tous les animaux, c'est le chat que je préfère.
+d B|猫[ねこ] は 犬[いぬ] より 静[しず]か です から ね。|C'est vrai qu'un chat est plus calme qu'un chien.
+c 富士山[ふじさん]は東京[とうきょう]タワー＿高[たか]いです。|より|ほう|ほど|まで|より : que
+c 夏[なつ]と冬[ふゆ]と、＿が好[す]きですか。|どちら|どれ|なに|だれ|Entre deux : どちら
+c 果物[くだもの]の中[なか]で、りんごが＿好[す]きです。|一番[いちばん]|より|ほうが|もっと|Parmi plusieurs : 一番[いちばん]
+c 「田中[たなか]さんは山田[やまだ]さんより背[せ]が高[たか]い。」 Le plus grand est|Tanaka|Yamada|ni l'un ni l'autre|on ne sait pas|より suit le perdant
+c 今日[きょう]は昨日[きのう]＿暑[あつ]くないです。|ほど|より|のほう|ぐらいに|ほど + négation : pas autant que
+# n5-38
+x **から** suit la **cause**, qui vient d'abord : 寒[さむ]い**から**、行[い]きません, « je n'y vais pas **parce qu'**il fait froid ».
+x **が** relie deux phrases qui s'opposent : 高[たか]いです**が**、おいしいです. À l'oral entre amis : **けど**. **でも** commence une nouvelle phrase.
+x Pour répondre à どうして : …**からです**.
+p L'ordre est l'inverse du français : **cause から résultat**. 疲[つか]れたから寝[ね]る = « je suis fatigué, donc je dors ». Après un nom ou un adjectif en な, il faut だ ou です : 休[やす]み**だから**.
+m 疲れる;眠い;お腹がすく;だから;けど;うるさい;間に合う
+e 疲[つか]れました {から}、 もう 寝[ね]ます。|Je suis fatigué, alors je vais me coucher.
+e この レストラン は 高[たか]い です {が}、 おいしい です。|Ce restaurant est cher, mais bon.
+e どう して 行[い]きません か。 忙[いそが]しい {から} {です}。|Pourquoi n'y vas-tu pas ? Parce que je suis occupé.
+e 今日[きょう] は 休[やす]み {だ} {から}、 家[いえ] に います。|C'est repos aujourd'hui, alors je suis à la maison.
+e お腹[なか] が すいた {から}、 何[なに]か 食[た]べましょう。|J'ai faim, mangeons quelque chose.
+e 日本語[にほんご] は 難[むずか]しい。 {で} {も}、 面白[おもしろ]い。|Le japonais est difficile. Mais intéressant.
+d A|どう して 昨日[きのう] の パーティー に 来[こ]なかった んです か。|Pourquoi n'es-tu pas venu à la fête hier ?
+d B|行[い]きたかったです が、 仕事[しごと] が 終[お]わらなかった んです。|Je voulais, mais je n'avais pas fini mon travail.
+d A|じゃあ、 今晩[こんばん] は どう です か。 私[わたし] は 暇[ひま] だ から。|Et ce soir ? Moi, je suis libre.
+d B|いい です ね。 お腹[なか] が すいた から、 早[はや]く 行[い]きましょう。|Super. J'ai faim, allons-y vite.
+c 雨[あめ]が降[ふ]っています＿、タクシーで行[い]きましょう。|から|が|でも|より|La cause, puis から
+c 部屋[へや]は狭[せま]いです＿、安[やす]いです。|が|から|でも|まで|Deux faits qui s'opposent : が
+c 日曜日[にちようび]＿から、人[ひと]が多[おお]いです。|だ|な|の|い|Nom + だから
+c 「うるさいから、勉強[べんきょう]できない。」|Il y a du bruit, donc je ne peux pas étudier.|J'étudie parce qu'il y a du bruit.|Il y a du bruit, mais j'étudie.|Je fais du bruit pour étudier.|Cause から résultat
+c Au début d'une phrase : « mais »|でも|が|から|まで|でも ouvre la phrase
+# n5-39
+x Entre amis, on emploie les formes simples : 行[い]く, 行[い]かない, 行[い]った, 行[い]かなかった ; 高[たか]い ; 学生[がくせい]**だ**.
+x Ce sont aussi elles qu'on place devant **と思[おも]います** (« je pense que ») et **と言[い]いました** (« a dit que »). Un nom ou un adjectif en な garde だ : 静[しず]か**だと**思[おも]います.
+p « Je ne pense pas qu'il vienne » se dit en niant le **premier** verbe : 来[き]**ない**と思[おも]います. Et le contenu garde son propre temps : 来[き]た と思[おも]います, « je pense qu'il est venu ».
+m 思う;きっと;たぶん;意見;必要;正しい;役に立つ
+e 明日[あした] は 雨[あめ] {だ} {と} 思[おも]います。|Je pense qu'il pleuvra demain.
+e 田中[たなか]さん は 来[こ]ない {と} {思[おも]います}。|Je pense que Tanaka ne viendra pas.
+e 友[とも]だち は「行[い]きたい」 {と} 言[い]いました。|Mon ami a dit qu'il voulait y aller.
+e この 本[ほん] は 役[やく]に立[た]つ {と} {思[おも]います}。|Je pense que ce livre est utile.
+e 京都[きょうと] は 静[しず]か {だ} {と} 思[おも]いました か。|Tu as trouvé Kyoto calme ?
+e 山田[やまだ]さん は もう {帰[かえ]った} と 思[おも]います。|Je pense que Yamada est déjà rentré.
+d A|この 映画[えいが]、 どう 思[おも]う？|Tu en penses quoi, de ce film ?
+d B|面白[おもしろ]い と 思[おも]う。 で も、 ちょっと 長[なが]い ね。|Je le trouve intéressant. Mais un peu long.
+d A|田中[たなか]さん は 何[なん] と 言[い]った？|Tanaka a dit quoi ?
+d B|「もう一度[いちど] 見[み]たい」 と 言[い]った よ。|Il a dit qu'il voulait le revoir.
+c 明日[あした]は休[やす]み＿と思[おも]います。|だ|な|です|の|Nom + だと思[おも]います
+c 彼[かれ]は来[き]＿と思[おも]います。(je ne pense pas qu'il vienne)|ない|ません|なかった|ないだ|La négation va dans le contenu
+c 先生[せんせい]は「座[すわ]ってください」＿言[い]いました。|と|を|が|に|と marque ce qui est dit
+c 学生[がくせい]です, entre amis|学生[がくせい]だ|学生[がくせい]い|学生[がくせい]な|学生[がくせい]ます|です → だ
+c この料理[りょうり]は＿と思[おも]います。|おいしい|おいしいだ|おいしいです|おいしくて|Adjectif en い : pas de だ
+# n5-40
+x **Devenir** : い → **く**なります (寒[かん]**く**なりました), な et noms → **に**なります (先生[せんせい]**に**なりました).
+x **Rendre** : 〜く/に**する** (静[しず]か**に**してください, « faites le silence »).
+x **Avoir l'intention** : forme du dictionnaire + **つもりです** ; pour nier : 行[い]か**ない**つもりです.
+p なる constate un changement, する le provoque. つもり est une intention déjà arrêtée ; à un supérieur, on ne demande pas …つもりですか (« vous comptez… ? », presque un reproche).
+m なる;暖かい;涼しい;医者になる;続ける;卒業する;留学する
+e 日本語[にほんご] が 上手[じょうず] {に} なりました ね。|Tu as fait des progrès en japonais.
+e 春[はる] です。 暖[あたた]か{く} なりました。|C'est le printemps. Il fait plus doux.
+e 来年[らいねん]、 日本[にほん] へ 行[い]く {つもり} {です}。|J'ai l'intention d'aller au Japon l'année prochaine.
+e 将来[しょうらい]、 医者[いしゃ] {に} なりたいです。|Plus tard, je veux devenir médecin.
+e 静[しず]か {に} して ください。|Silence, s'il vous plaît.
+e お酒[さけ] は もう 飲[の]まない {つもり} {です}。|J'ai l'intention de ne plus boire.
+d A|寒[さむ]く なりました ね。|Le froid s'est installé, hein.
+d B|ええ、 もう 冬[ふゆ] です ね。 冬休[ふゆやす]み は 何[なに] を する つもり です か。|Oui, c'est déjà l'hiver. Que comptes-tu faire pendant les vacances ?
+d A|北海道[ほっかいどう] へ 行[い]く つもり です。 スキー が 上手[じょうず] に なりたい んです。|Aller à Hokkaido. Je veux progresser en ski.
+d B|いい です ね。 私[わたし] は どこ へ も 行[い]かない つもり です。|Super. Moi, je n'ai pas l'intention de bouger.
+c 夜[よる]は寒[かん]＿なります。|く|に|くに|い|い → く
+c 部屋[へや]がきれい＿なりました。|に|く|な|で|きれい est en な : に
+c 来年[らいねん]、結婚[けっこん]する＿です。|つもり|こと|の|とき|Dictionnaire + つもり
+c テレビの音[おと]を小[ちいさ]さ＿してください。|く|に|い|な|小[ちい]さい → 小[ちい]さく + する
+c « Je ne compte pas y aller »|行[い]かないつもりです。|行[い]くつもりますん。|行[い]きませんつもりです。|行[い]くないつもりです。|Forme en ない + つもり
+# n5-50
+x **でしょう** (familier : **だろう**) après une forme simple : « sans doute », une supposition. 明日[あした]は雨[あめ]が降[ふ]る**でしょう**.
+x Avec la voix qui monte, il cherche l'accord : おいしい**でしょう**？, « c'est bon, hein ? ».
+x **かもしれません** : « peut-être que », une chance sur deux. たぶん accompagne でしょう.
+p Après un nom ou un adjectif en な, **pas de だ** : 雨[あめ]**でしょう**, 雨[あめ]**かもしれません**. Du plus sûr au moins sûr : 〜です, 〜と思[おも]います, 〜でしょう, 〜かもしれません.
+m 天気予報;晴れ;曇り;たぶん;風;強い;傘を持っていく
+e 明日[あした] は 晴[は]れる {でしょう}。|Il fera sans doute beau demain.
+e 午後[ごご] から 雨[あめ] {か} {も} {しれません}。|Il pleuvra peut-être à partir de cet après-midi.
+e 田中[たなか]さん は たぶん 来[こ]ない{でしょう}。|Tanaka ne viendra probablement pas.
+e この 店[みせ]、 おいしい {でしょう}？|C'est bon ici, hein ?
+e 道[みち] が 分[わ]からない {か} {も} {しれません}。|Il se peut qu'il ne trouve pas le chemin.
+e 試験[しけん] は 難[むずか]しかった{でしょう}。|L'examen a dû être difficile.
+d A|明日[あした] の 天気[てんき] は どう でしょう か。|Quel temps fera-t-il demain ?
+d B|天気予報[てんきよほう] で は、 曇[くも]り です。 雨[あめ] が 降[ふ]る か も しれません。|D'après la météo, couvert. Il pleuvra peut-être.
+d A|じゃあ、 傘[かさ] を 持[も]って いきます。|Alors je prends un parapluie.
+d B|その ほう が いい でしょう。 風[かぜ] も 強[つよ]い です から。|Ça vaut sans doute mieux. Il y a du vent aussi.
+c 明日[あした]は雨[あめ]＿。(sans doute)|でしょう|だでしょう|なでしょう|いでしょう|Nom + でしょう, sans だ
+c Le moins sûr des quatre|来[く]るかもしれません。|来[き]ます。|来[く]ると思[おも]います。|来[く]るでしょう。|かもしれません : une chance sur deux
+c 「きれいでしょう？」 avec la voix qui monte|cherche ton accord|pose une vraie question|décrit le futur|refuse|でしょう ? : hein ?
+c 田中[たなか]さんはもう＿かもしれません。|帰[かえ]った|帰[かえ]って|帰[かえ]りました|帰[かえ]り|Forme simple + かもしれません
+c だろう est|la version familière de でしょう|le passé de でしょう|la négation de でしょう|plus poli que でしょう|だろう entre proches
+# n5-b10
+t 来年[らいねん]の計画[けいかく]|Projets pour l'année prochaine
+r 来年[らいねん] の 春[はる]、 大学[だいがく] を 卒業[そつぎょう]します。 卒業[そつぎょう]して から、 日本[にほん] に 留学[りゅうがく]する つもり です。|Au printemps prochain, je termine l'université. Ensuite, j'ai l'intention d'étudier au Japon.
+r 東京[とうきょう] と 京都[きょうと] と、 どちら が いい でしょう か。 友[とも]だち は「東京[とうきょう] の ほう が 便利[べんり] だ」 と 言[い]いました。|Tokyo ou Kyoto, lequel est le mieux ? Un ami m'a dit : « Tokyo est plus pratique. »
+r で も、 東京[とうきょう] は 京都[きょうと] より 高[たか]い と 思[おも]います。 私[わたし] は 静[しず]か な 町[まち] の ほう が 好[す]き だ から、 京都[きょうと] に 住[す]みたいです。|Mais je pense que Tokyo est plus cher que Kyoto. Comme je préfère les villes calmes, je veux habiter à Kyoto.
+r 日本語[にほんご] は まだ あまり 上手[じょうず] じゃないです が、 毎日[まいにち] 勉強[べんきょう]して います。|Mon japonais n'est pas encore très bon, mais j'étudie tous les jours.
+r 最初[さいしょ] は 大変[たいへん] か も しれません。 で も、 きっと 楽[たの]しい 一年[いちねん] に なる でしょう。|Au début, ce sera peut-être dur. Mais ce sera sûrement une belle année.
+r 将来[しょうらい] は、 日本語[にほんご] の 先生[せんせい] に なりたいです。|Plus tard, je veux devenir professeur de japonais.
+c この人[ひと]はどこに住[す]みたいですか。|京都[きょうと]|東京[とうきょう]|大阪[おおさか]|北海道[ほっかいどう]|静[しず]かな町[まち]のほうが好[す]きだから、京都[きょうと]に住[す]みたいです。
+c 友[とも]だちの意見[いけん]は何[なん]ですか。|東京[とうきょう]のほうが便利[べんり]だ|京都[きょうと]のほうが静[しず]かだ|留学[りゅうがく]は大変[たいへん]だ|日本語[にほんご]は難[むずか]しい|「東京[とうきょう]のほうが便利[べんり]だ」と言[い]いました。
+c この人[ひと]は将来[しょうらい]、何[なに]になりたいですか。|日本語[にほんご]の先生[せんせい]|医者[いしゃ]|会社員[かいしゃいん]|銀行員[ぎんこういん]|日本語[にほんご]の先生[せんせい]になりたいです。
