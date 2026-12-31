@@ -13,6 +13,7 @@ node tests/vitesse.js
 node tests/serveur.js
 node tests/jarvis.js
 node tests/quotidien.js
+node tests/taches.js
 node tests/vivant.js
 node tests/tenir.js
 node tests/sante.js
@@ -58,6 +59,7 @@ node tests/financesformat.js
 | `sante.js` | Google Health imité : ce qui est lu, les vues Aujourd'hui, Hier et Semaine, les signes de fatigue, le cap. |
 | `vivant.js` | Objectifs branchés sur les données, dates de poids, habitudes cochées par les pas, le japonais et Anki. |
 | `route.js` | La mise en route : la phrase, les étapes, le sport et l'assiette pendant la montée ; les messages du bot du 25 décembre au 4 janvier ; la ligne du Board, la fenêtre, les habitudes à venir, le travail à étaler. |
+| `taches.js` | Le gestionnaire de tâches : comprendre un titre, choisir selon le jour, tenir le plan, refuser avec une raison, tri éclair, « j'ai 20 minutes », demande du soir à Claude. Trois parties : le moteur, le bot, l'appli. |
 | `tenir.js` | Tenir l'année : verdict du poids et tour de taille, moments difficiles, lecture, questions qui reviennent, petite journée, silence. Trois parties : les calculs, les conversations avec le bot, l'appli. Contrôle aussi `donnees/culture.json` : trois questions par leçon, et chaque réponse attendue acceptée. |
 | `cartesconseil.js` | Onglet Conseil des cartes : bons achats (signes, filtres, prix en Europe, dossier d'une carte), budget et cartes manquantes, avis sur un prix, doubles à vendre, carte prise dans Telegram, tendances (époques, séries, mes cartes, palmarès, fiche) et contrôle des fichiers de `donnees/`. |
 | `boursemoteur.js` | Les calculs de la Bourse, sans navigateur : nettoyage, indicateurs, aucun regard vers l'avenir, frais et taxe, portefeuille simulé, compte réel (divisions, dividendes, rompus), stop d'une position, bilan du mois, paquets de cours. Cours inventés. |

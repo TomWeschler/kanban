@@ -46,7 +46,7 @@ Quelques réflexes :
 - **`annule`** défait ce qui vient d'être noté ou changé, et tout ce qu'un seul « oui » a validé.
   Supprimer demande toujours confirmation. Seule une séance déjà rangée se corrige dans l'appli.
 - **Une date ou une heure seule** (`plutôt mardi`, `18h`, `10h30, à la maison`) corrige la tâche dont
-  vous venez de parler, ou répond au « à quel moment, et où ? » du matin.
+  vous venez de parler, ou la première tâche du matin qui n'a pas d'heure.
 - **S'il te pose une question**, réponds simplement : il garde le fil. Pour revenir sur un ancien
   message, utilise « Répondre » de Telegram.
 - **S'il a mal compris** : `tâche : …` force une tâche, `? …` force une question, et le bouton « C'était une
@@ -77,8 +77,8 @@ ton attention. La phrase est écrite par Claude à partir de tes données. Elle 
 se coupe dans ⋯ → **Jarvis** (« Mot du matin »). Sans elle, ou s'il répond trop tard, le bot en tire une de ce
 qui s'est passé la veille, jamais la même deux jours de suite.
 
-**Le soir**, à 21 h : ce que la journée a été, tes habitudes et ton humeur à toucher du doigt, les priorités de
-demain, et une question qui change. Ta réponse va dans la note du jour, avec la question. Si rien n'est coché,
+**Le soir**, à 21 h : ce que la journée a été, tes habitudes et ton humeur à toucher du doigt, les trois tâches de
+demain (voir plus bas), et une question qui change. Ta réponse va dans la note du jour, avec la question. Si rien n'est coché,
 il te demande ce qui a pris la place, au plus une fois tous les trois jours :
 
 - *le temps* : une seule tâche pour demain ;
@@ -95,6 +95,34 @@ dit ce que tu as tenu et ce qui a bougé pendant ce temps : sommeil, pas, humeur
 Pour enlever d'un coup celles en pause : **Habitudes → Toute → Supprimer les … en pause**, en bas. Elles restent trente jours dans la corbeille.
 
 **Les objectifs.** Quand un délai arrive au bout, il demande une fois quoi en faire : atteint, trois mois de plus, ou en pause.
+
+## Tes tâches : comment il choisit
+
+Trois quarts d'heure avant le message du soir, il relit toute ta liste, essaie de comprendre chaque tâche et choisit
+au plus trois tâches pour demain. Il tient compte de ta fiche (horaires, énergie, priorités), de son carnet, de tes
+objectifs, du jour (travail, repos, magasins fermés) et de tes refus. Chaque proposition dit **quand**, **combien de
+temps** et **pourquoi**. Le matin, ce sont les mêmes ; elles ne changent plus de la journée, dans l'appli comme ici.
+Si Claude ne répond pas, un calcul fait le choix avec les mêmes règles.
+
+Un soir sur trois au plus, il peut proposer **une** tâche nouvelle, si un objectif n'en a aucune en cours.
+
+**Ce qui l'aide**, du plus utile au moins utile :
+
+1. **Trier une fois.** Écris `trie mes tâches` ici, ou « 🧹 tâches à préciser » dans Aujourd'hui. Une tâche à la fois,
+   déjà à moitié remplie : durée, nature, date, importance. Ce que tu dis là l'emporte toujours sur ce qu'il devine,
+   et sert aux tâches qui se ressemblent.
+2. **Un verbe et un objet.** « Appeler le garage » se comprend, « Garage » non.
+3. **La vraie nature de la date.** *D'ici là* : un souhait. *Ce jour-là* : il n'en parle pas avant. *Dernier délai* :
+   quelqu'un l'attend, il compte à rebours et ne le déplace jamais.
+4. **Dire pourquoi, en refusant.** « ↻ Pas aujourd'hui » demande une raison : *pas le temps* (elle change de jour),
+   *pas clair* (il cherche un premier geste), *j'attends quelqu'un* (il propose de relancer au bout d'une semaine),
+   *plus utile* (supprimée). Une autre prend la place.
+5. **Relier une tâche à un objectif** quand elle le fait avancer.
+
+**Sur le moment.** « J'ai 20 minutes », « que faire maintenant ? » : la réponse vient tout de suite, sans Claude, avec
+ce qui tient à cette heure-là.
+
+La préparation du soir compte pour une demande par jour. Elle se coupe dans ⋯ → **Jarvis** (« Les trois de demain »).
 
 ## La mise en route
 
@@ -162,7 +190,8 @@ tu demandes un `bilan sport` ou que tu lui parles de ton physique. Il faut la ve
 ## Ce qui sort, et ce qui ne sort pas
 
 Toutes tes tâches sont lues, celles des projets ADP comprises : titre, date, heure,
-lieu, importance, projet et reports. Leurs notes et leurs sous-tâches ne partent pas.
+lieu, importance, projet, reports, et ce qui est précisé de chacune (durée, nature, sorte de date, objectif,
+premier geste, raison d'un refus). Leurs notes, leurs sous-tâches et le nom de qui tu attends ne partent pas.
 Pour restreindre : ⋯ → **Jarvis** → décoche **Toutes mes tâches**, puis choisis les projets.
 
 L'onglet ADP, lui, n'est jamais lu : ni projets, ni contacts, ni jalons, ni budgets, ni

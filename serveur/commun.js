@@ -232,8 +232,8 @@ const TK_MOTS=[
   [/^(?:prendre |poser |fixer )(?:un )?(?:rdv|rendez-vous)\b/,'appel',10],[/^(?:rdv|rendez-vous|reunion|visio|entretien)\b/,'appel',60],[/^(?:appel\w*|rappel\w*|telephon\w*|contact\w*|joindre|relanc\w*|point)\b/,'appel',15],
   [/^(?:mails?|repon\w*|envo\w*|pay\w*|regler|command\w*|reserv\w*|rempl\w*|declar\w*|inscri\w*|resili\w*|recharg\w*|sign\w*|valid\w*|transm\w*|imprim\w*|scann\w*|post\w*|demand\w*|verif\w*|tickets?|virements?|renouvel\w*|rendre|remettre)\b/,'leger',15],
   [/^(?:vider|trier|tri|ranger|classer)\b.*\b(?:mails?|drive|boite|photos?|dossiers?|papiers?|notion|telephone)\b/,'leger',45],
-  [/\b(?:achat|achet\w*|courses|coiffeur|garage|controle technique|essui\w*|pneus?|vidange|decheter\w*|magasin|pharmacie|recuperer|deposer|pressing|veto\w*|veterinaire|medecin|dentiste|mairie|badge)\b/,'sortie',45],
   [/^(?:menage|aspir\w*|rang\w*|tri|trier|vider|nettoy\w*|lav\w*|linge|lessive|repass\w*|jardin\w*|tond\w*|arrach\w*|bricol\w*|accroch\w*|repar\w*|mont\w*|install\w*|(?:re)?peind\w*|peinture|aquarium|poubelles?|cuisin\w*)\b/,'maison',60],
+  [/\b(?:achat|achet\w*|courses|coiffeur|garage|controle technique|essui\w*|pneus?|vidange|decheter\w*|magasin|pharmacie|recuperer|deposer|pressing|veto\w*|veterinaire|medecin|dentiste|mairie|badge)\b/,'sortie',45],
   [/\b(?:prez|presentation\w*|prepar\w*|redig\w*|ecrire|cod(?:e|er)|devs?|develop\w*|specs?|specifi\w*|chiffr\w*|dossiers?|fiches?|cctp|analys\w*|rapports?|etudes?|audits?|export\w*|corrections?|corriger|vulnerabilites?|pv|compta\w*|bilans?|revue|budgets?|certif\w*|docs?|documentation|migr\w*|deploi\w*|deploy\w*|bdc|reflech\w*|apprendre|reviser|lire)\b/,'fond',90],
   [/\b(?:menage|aspir\w*|jardin\w*|voiture|meubles?|linge|cuisine|appart\w*)\b/,'maison',60],
   [/\b(?:mails?|formulaires?|factures?|tickets?|courriers?|papiers?|abonnements?)\b/,'leger',15]];
@@ -337,10 +337,10 @@ function tkDit(txt){ const p=jvPlat(txt).replace(/[\s.!?…]+$/,'').replace(/\s+
   return min||/^(?!.*\bj'ai\b)/.test(p)?{min:min?Math.min(480,min):0}:null; }
 function tkMaintenant(taches,j,c,o){ o=o||{}; c=c||{}; const min=o.min||0, h=o.heure==null?600:o.heure, travail=!jvRepos(j,c)&&!tkLibre(j,c)&&h>=480&&h<1110, midi=h>=720&&h<840, ouvert=!jvFerie(j)&&jvJourSem(j)!==0&&h>=540&&h<1110;
   const L=taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()).map(t=>{ const f=tkFiche(t,taches), pro=jvAuTravail(t,c), w=tkPoids(t,j,c,{f,buts:o.buts}); let s=w.s; if(f.x&&f.x.j>=j||pro&&jvRepos(j,c))return null; if(f.d==='p'&&t.due_date>j)s-=6; if(o.choix&&o.choix.indexOf(String(t.id))>=0)s+=12;
-    // Au bureau, le travail ; à la pause, un appel ou une petite chose à toi ; le soir et les jours libres, le reste.
+    // Ce qui tient d'abord, ce qui n'est pas clair en dernier. Au bureau, le travail ; à la pause, un appel ou une petite chose à toi ; le soir et les jours libres, le reste.
     if(pro)s-=travail?(midi?8:0):40; else if(travail){ if(f.n==='maison'||f.n==='sortie')return null; s-=midi&&f.m<=30?0:12; } if((f.n==='appel'||f.n==='sortie')&&!ouvert)return null; if(h>=1260&&(f.n==='fond'||f.n==='maison')&&f.m>30)s-=20; let entame=false;
     if(min){ if(f.m>min*1.5){ if(f.m>60&&min<15||f.m>min*8||(f.n==='maison'||f.n==='sortie'||f.n==='appel')&&f.m>min*2&&!f.p)return null; entame=true; s-=f.p?4:12; } else s+=6*Math.min(1,f.m/min); }
-    return s<-22?null:{t,f,s,pro,entame,r:w.r}; }).filter(Boolean).sort((a,b)=>a.entame-b.entame||b.s-a.s||String(a.t.id).localeCompare(String(b.t.id)));
+    return s<-22?null:{t,f,s,pro,entame,r:w.r}; }).filter(Boolean).sort((a,b)=>a.f.flou-b.f.flou||a.entame-b.entame||b.s-a.s||String(a.t.id).localeCompare(String(b.t.id)));
   return L.slice(0,o.n||3).map(x=>Object.assign(x,{dit:[x.entame?(x.f.p?`commence : ${x.f.p}`:x.f.flou?'':`${tkDuree(x.f.m)} en tout, avance-la`):x.f.flou?'':tkDuree(x.f.m),tkRaison(x)].filter(Boolean).join(' · ')})); }
 // Une tâche importante sans « quand » : c'est elle qu'on oublie.
 const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();

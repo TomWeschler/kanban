@@ -540,3 +540,12 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Habitudes : sur « Toute », un bouton supprime d'un coup celles en pause, coches comprises, après confirmation. Annulable, puis trente jours dans la corbeille (une seule écriture pour le lot).
 - « Leçon de culture » dans le titre : cochée seule quand une leçon est ouverte ou que des questions sont revues ce jour-là.
 - Vu et laissé tel quel (choix de l'utilisateur) : pendant les congés, Jarvis ne propose pas les tâches du travail, même datées exprès, et complète avec ce qui vient, quelle que soit la priorité. À revoir s'il se trompe les week-ends.
+
+**v2.49.0 : un vrai assistant pour les tâches** (31/12/2026), serveur 21, à recoller.
+- **Pourquoi c'était aléatoire.** L'ancien choix ne lisait que l'échéance et l'importance, presque toujours celles que le formulaire met d'office ; et chaque écran refaisait le calcul de son côté.
+- **Comprendre.** Colonne `infos` (P) de `tasks`, en JSON : sorte de date (d'ici là, ce jour-là, dernier délai), durée, nature, objectif, premier geste, ce que c'est, dernier refus. Devinée par le titre, complétée par Claude, corrigée par l'utilisateur ; ce qu'il a dit (`v`) n'est jamais écrasé. Un report garde le vrai délai (`l`).
+- **Choisir.** Moteur commun `tk*` (commun.js) : le moment possible ce jour-là, le poids, deux longues au plus un jour de travail, une place pour le personnel. Une raison par tâche. Le plan est figé (`jarvis_etat`, clé `plan`) et le même partout.
+- **Claude prépare demain.** Demande `plan`, de 45 à 3 minutes avant le message du soir ; réponse vérifiée par `planLu`. Trop tard, elle ne change plus ce qui est annoncé.
+- **Répondre.** « Pas aujourd'hui » et quatre raisons (`tkRefuser`), tri éclair (appli et `/tri`), « j'ai 20 minutes » (`tkMaintenant`), relance d'une tâche en attente depuis sept jours.
+- Gardé : les tâches du travail restent cachées les jours sans travail. Écarté : toute jauge de charge.
+- Épreuves : `tests/taches.js`.

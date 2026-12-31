@@ -11,7 +11,7 @@ const choix=(l,j,o)=>E.jvPriorites(l,j,null,C,o), noms=P=>P.liste.map(t=>t.title
 
 // 1. Comprendre
 { const f=(t,o)=>E.tkFiche(T(1,t,'2027-01-11',o),[]);
-  ok('le titre dit la nature et la durée',f('Appeler le garage').n==='appel'&&f('Appeler le garage').m===15&&f('Rédiger le rapport').n==='fond'&&f('Rédiger le rapport').m===90&&f('Acheter une étagère').n==='sortie'&&f('Aspirateur du salon').n==='maison');
+  ok('le titre dit la nature et la durée',f('Appeler le garage').n==='appel'&&f('Appeler le garage').m===15&&f('Rédiger le rapport').n==='fond'&&f('Rédiger le rapport').m===90&&f('Acheter une étagère').n==='sortie'&&f('Aspirateur du salon').n==='maison'&&f('Ranger le garage').n==='maison');
   ok('« 20 min » dans le titre l\'emporte',f('Trier les papiers 20 min').m===20); ok('un mot seul n\'est pas clair',f('Zorglub').flou&&!f('Appeler Zorglub').flou);
   ok('une date à une semaine pile est un souhait, une date proche un choix',f('Vélo').d==='a'&&f('Vélo',{cree:'2027-01-09'}).d==='p'&&f('Vélo',{quand:'18:00'}).d==='p'&&f('Vélo',{infos:{d:'f'}}).l==='2027-01-11');
   const ref=[T(1,'Zorglub du lundi','2027-01-11',{infos:{n:'fond',m:120,v:1}})]; ok('ce que tu as précisé une fois sert aux tâches semblables',E.tkDeviner('Zorglub du mardi',ref,'2').m===120,E.tkDeviner('Zorglub du mardi',ref,'2'));
@@ -39,7 +39,7 @@ const choix=(l,j,o)=>E.jvPriorites(l,j,null,C,o), noms=P=>P.liste.map(t=>t.title
 // 4. « J'ai vingt minutes »
 { const d=t=>{ const r=E.tkDit(t); return r&&r.min; }; ok('les phrases reconnues',d('j\'ai 20 minutes')===20&&d('J\'ai une heure devant moi')===60&&d('il me reste une demi-heure')===null&&d('j\'ai une demi-heure')===30&&d('que faire maintenant ?')===0&&d('un truc rapide')===15&&d('par quoi je commence ?')===0,[d('j\'ai une demi-heure')]);
   ok('... et pas les autres',['j\'ai faim','j\'ai 2 réunions demain','que faire pour mon dos ?','j\'ai couru 20 minutes'].every(t=>d(t)===null));
-  const l=[T(1,'Rédiger le rapport','2027-01-12',{proj:'DCB',imp:5}),T(2,'Appeler le garage','2027-01-14'),T(3,'Aspirateur du salon',LUN)]; let m=E.tkMaintenant(l,LUN,C,{min:20,heure:615}); ok('au bureau, vingt minutes : l\'appel d\'abord, jamais le ménage',m[0].t.id==='2'&&!m.some(x=>x.t.id==='3'),m.map(x=>[x.t.title,x.dit])); m=E.tkMaintenant(l,LUN,C,{min:0,heure:1230}); ok('le soir, le ménage peut venir',m.some(x=>x.t.id==='3'),m.map(x=>x.t.title)); }
+  const l=[T(1,'Rédiger le rapport','2027-01-12',{proj:'DCB',imp:5}),T(2,'Appeler le garage','2027-01-14'),T(3,'Aspirateur du salon',LUN)]; let m=E.tkMaintenant(l,LUN,C,{min:20,heure:615}); ok('au bureau, vingt minutes : l\'appel d\'abord, jamais le ménage',m[0].t.id==='2'&&!m.some(x=>x.t.id==='3'),m.map(x=>[x.t.title,x.dit])); ok('... une tâche pas claire vient en dernier',E.tkMaintenant(l.concat(T(4,'Zorglub',LUN,{imp:5})),LUN,C,{min:20,heure:615})[0].t.id==='2'); m=E.tkMaintenant(l,LUN,C,{min:0,heure:1230}); ok('le soir, le ménage peut venir',m.some(x=>x.t.id==='3'),m.map(x=>x.t.title)); }
 
 // 5. Le serveur : le soir, Claude prépare demain
 const CF=['cle','valeur','updated_at'], IA={CLAUDE_URL:'https://api.anthropic.com/v1/x/fire',CLAUDE_JETON:'t',URL:'https://script.google.com/macros/s/A/exec'}, GO=['id','parent_id','horizon','category','title','description','progress','reward','status','target_date'];
