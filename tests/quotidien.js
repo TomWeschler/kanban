@@ -4,7 +4,7 @@ const {classeur,NAVIGATEUR,bilan}=require('./classeur.js');
 const R=[];const chk=(n,ok,d='')=>R.push([n,!!ok,typeof d==='string'?d:JSON.stringify(d)]);
 const jour=n=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const T=['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by','quand','ou'];
-const t=(id,titre,due,imp=3,o={})=>[String(id),titre,'x',String(imp),due,jour(-9),o.fait||'','',o.proj||'Perso','','',String(o.rep||0),'',o.quand||'',''];
+const t=(id,titre,due,imp=3,o={})=>[String(id),titre,'x',String(imp),due,o.cree||jour(-9),o.fait||'','',o.proj||'Perso','','',String(o.rep||0),'',o.quand||'',''];
 (async()=>{
 const b=await chromium.launch({executablePath:NAVIGATEUR});
 const ctx=await b.newContext({viewport:{width:1400,height:950},locale:'fr-FR',timezoneId:'Europe/Paris'});
@@ -34,10 +34,10 @@ await attendre(900); await p.evaluate(()=>document.querySelectorAll('.modal-bg.o
 const lignes=()=>p.evaluate(()=>[...document.querySelectorAll('#tdTasks .td-row .td-lbl')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
 
 // 1. Les trois du jour
-let l=await lignes(); chk('trois lignes, la plus lourde d\'abord, le reste replié',l.length===3&&/Impôts/.test(l[0])&&/Cantine/.test(l[1]),l);
+let l=await lignes(); chk('trois lignes : ce qui a une heure aujourd\'hui, puis le retard important ; le reste replié',l.length===3&&/Cantine/.test(l[0])&&/Impôts/.test(l[1]),l);
 chk('le reste est annoncé',/autres? pour aujourd'hui/.test(await p.textContent('#tdTasks')));
 await p.evaluate(()=>tdToggleReste()); await attendre(100); l=await lignes(); chk('et se déplie',l.length>=5&&l.some(x=>/Pain/.test(x)),l);
-chk('une priorité importante sans moment pose la question',await p.evaluate(()=>/quand \?/.test(document.querySelector('#tdTasks .td-row').textContent)));
+chk('chaque proposition dit quand et pourquoi, ou demande ce que c\'est',await p.evaluate(()=>[...document.querySelectorAll('#tdTasks .td-row')].slice(0,3).every(x=>/c'est quoi, au juste \?| · /.test(x.textContent))));
 await p.evaluate(()=>prioBasculer(5)); await attendre(400); chk('l\'étoile choisit, trois au plus',cfgV('priorites').ids.length===3&&cfgV('priorites').ids.includes('5')&&cfgV('priorites').date===jour(0),cfgV('priorites'));
 await p.evaluate(()=>completeTask(5)); await attendre(900); chk('une priorité faite reste visible, barrée',await p.evaluate(()=>!!document.querySelector('#tdTasks .td-row.faite'))&&/1\/3/.test(await p.textContent('#tdTasks .td-prio')));
 
@@ -88,7 +88,7 @@ await p.fill('#gfSrcA','80,5'); await p.evaluate(()=>saveGoal()); await attendre
 for(const [n,w] of [['pc',1400],['tel',390]]){ await p.setViewportSize({width:w,height:900}); for(const pg of ['today','papiers']){ await p.evaluate(x=>switchPage(x),pg); await attendre(250); await p.evaluate(()=>document.querySelectorAll('.modal-bg.open').forEach(m=>modalFerme(m.id))); await attendre(150); if(w===390)chk(`${pg} tient sur un téléphone`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); if(process.env.CAPTURE)await p.screenshot({path:`${process.env.CAPTURE}${pg}_${n}.png`}); }
   await p.evaluate(()=>openCloture()); await attendre(300); if(process.env.CAPTURE)await p.screenshot({path:`${process.env.CAPTURE}clo_${n}.png`}); await p.evaluate(()=>closeCloture()); }
 // Un samedi : le travail attend lundi, ici comme sur Telegram
-{ const D=classeur({tasks:[T,t(1,'Relance fournisseur','2026-12-26',5,{proj:'GLD'}),t(2,'Audit','2026-12-24',5,{proj:'DCB'}),t(3,'Contrat','2026-12-28',5,{proj:'Airside'}),t(4,'Acheter le cadeau','2026-12-26',3),t(5,'Vélo','2026-12-27',4)],
+{ const D=classeur({tasks:[T,t(1,'Relance fournisseur','2026-12-26',5,{proj:'GLD'}),t(2,'Audit','2026-12-24',5,{proj:'DCB'}),t(3,'Contrat','2026-12-28',5,{proj:'Airside'}),t(4,'Acheter le cadeau','2026-12-26',3,{cree:'2026-12-01'}),t(5,'Vélo','2026-12-27',4,{cree:'2026-12-01'})],
     habits:[['id','title','frequency','reward_eur','category','active']],habits_log:[['id','habit_id','date','reward_eur','category','niveau']],jarvis_config:[['cle','valeur','updated_at']]}), c2=await b.newContext({viewport:{width:1400,height:950},locale:'fr-FR',timezoneId:'Europe/Paris'});
   await D.brancher(c2); const q=await c2.newPage(); q.on('pageerror',e=>errs.push(String(e).split('\n')[0])); await q.clock.setFixedTime(new Date('2026-12-26T10:00:00+01:00')); await q.goto('http://127.0.0.1:8899/index.html',{waitUntil:'domcontentloaded'}); await q.waitForFunction(()=>typeof openCloture==='function');
   await q.evaluate(async()=>{ window.sysRapportAuto=()=>{}; accessToken='T'; cfg.spreadsheetId='S'; try{ sysAnnonce=()=>{}; }catch(e){} await Promise.all([loadFromSheets(),loadHabits(),loadHabitsLog()]); await jvSync(true); switchPage('today'); }); await q.waitForTimeout(700); await q.evaluate(()=>document.querySelectorAll('.modal-bg.open').forEach(m=>modalFerme(m.id)));

@@ -2,7 +2,7 @@
 // Uniquement des fonctions pures : du texte et des dates « AAAA-MM-JJ » en
 // entrée, un résultat en sortie. Rien ici ne lit l'heure, le réseau ou l'écran.
 // Les réglages, tels que l'appli les écrit et que le serveur les lit.
-const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true,culture:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,change:null,petit:null,depart:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
+const JV_DEFAUTS={toutes:true,projets:['Perso'],sansProjet:false,envois:{matin:'07:30',midi:'12:30',soir:'21:00',dimanche:'17:30'},actifs:{matin:true,midi:true,soir:true,dimanche:true,seance:true,culture:true},demandesJour:15,fiche:'',priorites:null,coach:null,cloture:'',finances:'rien',rappel:0,repos:true,cartes:null,pro:['GLD','DCB','Airside'],preparer:{plan:true,mot:true,revue:true,lecon:true,bilan:true,coach:true,menu:false},cap:null,change:null,petit:null,depart:null,bourse:null,japonais:{langue:'japonais',cible:'N3',examen:'2028-07-02'}};
 // Les tâches que Jarvis voit : toutes, ou celles des projets choisis.
 const jvVisible=(t,c)=>!!c.toutes||(t.project?(c.projets||[]).indexOf(t.project)>=0:!!c.sansProjet);
 const JV_MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -166,6 +166,8 @@ function jvPhrase(texte,o){
   do{ p0=t; t=t.replace(/^(ajoute[rz]?|nouvelle t[âa]che|rappelle[- ]moi( de| d['’])?|fais[- ]moi penser( à| a| de| d['’])?|(?:il )?faut( que je(?![a-zà-ÿ])| que j['’]| penser à)?|n['’]oublie pas( de| d['’])?|je dois|pense[rz]? à)\s*[:,]?\s*/i,'').replace(/^[\s,;:.-]+/,''); }while(t!==p0);
   do{ p0=t; t=t.replace(/[\s,;:-]+$/,'').replace(/\s(le|la|à|a|pour|avant|de|du|au|vers|dès|et)$/i,''); }while(t!==p0);
   t=t.replace(/\s+([,.])/g,'$1').replace(/\s*,\s*,/g,',').trim();
+  // Un délai (« avant vendredi »), une période (« d'ici la fin du mois ») ou un jour choisi : ce n'est pas la même urgence.
+  const pd=jvPlat(dit); r.d=!r.due?'':/\b(?:avant|au plus tard|dernier delai|date limite|deadline|a rendre)\b/.test(pd)?'f':/\bd'ici\b|\bfin (?:du|de) mois\b|\bfin de(?: la)? semaine\b/.test(pd)?'a':'p';
   r.vide=!t; r.titre=t?t[0].toUpperCase()+t.slice(1):r.texte;      // rien qu'une date ou une heure : elle peut viser la tâche dont on parlait
   return r;
 }
@@ -218,20 +220,128 @@ function dpLit(txt,auj){ const p=jvPlat(txt).replace(/\s+/g,' ').trim(); if(p.le
   if(!/\b(?:je|on|j')\s?(?:vais |veux |voudrais )?(?:m'y |me )?(?:re)?(?:commence\w*|demarr\w*|repren\w*|repar\w*|mets|lance\w*)\b/.test(p)||!/\b(?:en douceur|doucement|progressi\w*|mise en route|mont\w+ en (?:charge|puissance|regime)|plein regime|a fond|petit a petit)\b/.test(p))return null;
   const l=dpDates(p,auj), du=l[0], plein=l[1]||du&&jvPlus(du,7); if(!du||du<auj||plein<=du||jvEcart(auj,du)>45||jvEcart(du,plein)>28||jvEcart(du,plein)<2)return null; return {quoi:'poser',du,plein,conges:/\b(?:conges?|vacances|reprise du (?:travail|boulot))\b/.test(p)?plein:''}; }
 
-// ── Les trois priorités du jour ──
-// Choisies la veille ou le matin ; sinon proposées. L'échéance dépassée pèse,
-// l'importance pèse plus, et ce qu'on repousse sans cesse remonte un peu.
-function jvScore(t,auj){ const imp=Number(t.importance)||3; let s=imp*10;
-  if(t.due_date){ const e=jvEcart(auj,t.due_date); if(e<0)s+=12+Math.min(8,-e/2); else if(e===0)s+=10; else if(e<=2)s+=4; else s-=Math.min(20,e); } else s-=12;
-  s+=Math.min(4,Number(t.snoozes)||0); if(t.quand)s+=2; return s; }
-// Un jour sans travail, les tâches des projets professionnels ne sont pas proposées ; choisies à la main, elles restent.
-function jvPriorites(taches,auj,choix,c){
-  const repos=!!c&&jvRepos(auj,c), ouvertes=taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&!(repos&&jvAuTravail(t,c)));
-  const ids=choix&&choix.date===auj&&Array.isArray(choix.ids)?choix.ids.map(String):[];
-  const choisies=ids.map(i=>taches.find(t=>String(t.id)===i)).filter(Boolean);
-  if(choisies.length)return {choisies:true,liste:choisies.slice(0,3)};
-  return {choisies:false,liste:ouvertes.filter(t=>t.due_date&&t.due_date<=jvPlus(auj,2)||Number(t.importance)>=5).sort((a,b)=>jvScore(b,auj)-jvScore(a,auj)||String(a.due_date).localeCompare(String(b.due_date))).slice(0,3)};
+// ── Comprendre une tâche ──
+// Une date posée par défaut et une importance jamais touchée ne disent rien. Ce qui aide à choisir tient dans
+// « infos » (colonne P, en JSON) : d la date (f dernier délai, p ce jour-là, a d'ici là), l le vrai délai d'une tâche avancée, m les minutes, n la nature,
+// g l'objectif servi, p le premier geste, s ce que c'est, v vérifié par toi, x le dernier refus {j,r,n}, q la question
+// de Jarvis, b en attente depuis, i l'importance qu'il suggère. Ce qui manque se devine d'après le titre.
+const TK_NATURES={fond:['🧠','Concentration'],leger:['✉️','Petite tâche'],appel:['📞','Appel, rendez-vous'],sortie:['🚗','À l\'extérieur'],maison:['🏠','À la maison']};
+const TK_DATES={a:'D\'ici là',p:'Ce jour-là',f:'Dernier délai'}, TK_DUREES=[5,15,30,60,90,120,240];
+const TK_REFUS={temps:['⏳','Pas le temps'],flou:['🌫','Pas clair'],attend:['⏸','J\'attends quelqu\'un'],inutile:['🗑','Plus utile']};
+const TK_MOTS=[
+  [/^(?:prendre |poser |fixer )(?:un )?(?:rdv|rendez-vous)\b/,'appel',10],[/^(?:rdv|rendez-vous|reunion|visio|entretien)\b/,'appel',60],[/^(?:appel\w*|rappel\w*|telephon\w*|contact\w*|joindre|relanc\w*|point)\b/,'appel',15],
+  [/^(?:mails?|repon\w*|envo\w*|pay\w*|regler|command\w*|reserv\w*|rempl\w*|declar\w*|inscri\w*|resili\w*|recharg\w*|sign\w*|valid\w*|transm\w*|imprim\w*|scann\w*|post\w*|demand\w*|verif\w*|tickets?|virements?|renouvel\w*|rendre|remettre)\b/,'leger',15],
+  [/^(?:vider|trier|tri|ranger|classer)\b.*\b(?:mails?|drive|boite|photos?|dossiers?|papiers?|notion|telephone)\b/,'leger',45],
+  [/\b(?:achat|achet\w*|courses|coiffeur|garage|controle technique|essui\w*|pneus?|vidange|decheter\w*|magasin|pharmacie|recuperer|deposer|pressing|veto\w*|veterinaire|medecin|dentiste|mairie|badge)\b/,'sortie',45],
+  [/^(?:menage|aspir\w*|rang\w*|tri|trier|vider|nettoy\w*|lav\w*|linge|lessive|repass\w*|jardin\w*|tond\w*|arrach\w*|bricol\w*|accroch\w*|repar\w*|mont\w*|install\w*|(?:re)?peind\w*|peinture|aquarium|poubelles?|cuisin\w*)\b/,'maison',60],
+  [/\b(?:prez|presentation\w*|prepar\w*|redig\w*|ecrire|cod(?:e|er)|devs?|develop\w*|specs?|specifi\w*|chiffr\w*|dossiers?|fiches?|cctp|analys\w*|rapports?|etudes?|audits?|export\w*|corrections?|corriger|vulnerabilites?|pv|compta\w*|bilans?|revue|budgets?|certif\w*|docs?|documentation|migr\w*|deploi\w*|deploy\w*|bdc|reflech\w*|apprendre|reviser|lire)\b/,'fond',90],
+  [/\b(?:menage|aspir\w*|jardin\w*|voiture|meubles?|linge|cuisine|appart\w*)\b/,'maison',60],
+  [/\b(?:mails?|formulaires?|factures?|tickets?|courriers?|papiers?|abonnements?)\b/,'leger',15]];
+const tkLues=t=>{ const v=t&&t.infos; if(!v)return {}; if(typeof v==='object')return v; try{ const o=JSON.parse(v); return o&&typeof o==='object'&&!Array.isArray(o)?o:{}; }catch(e){ return {}; } };
+const tkMin=m=>{ m=Math.round(+m); return m>0?Math.min(480,m):0; };
+// Ce que tu as corrigé une fois sert aux tâches qui lui ressemblent.
+function tkDeviner(titre,toutes,id){ const p=jvPlat(titre).trim(), w=jvMots(titre), d=/\b(\d{1,3}) ?(?:min|mn|minutes?)\b/.exec(p); let g=null, haut=0;
+  if(w.length)(toutes||[]).forEach(t=>{ if(String(t.id)===String(id))return; const i=tkLues(t); if(!i.v||!i.n)return; const k=jvMots(t.title), c=w.filter(x=>k.indexOf(x)>=0).length/Math.max(w.length,k.length||1); if(c>=0.5&&c>haut){ haut=c; g={n:i.n,m:i.m,sur:true}; } });
+  if(!g){ const r=TK_MOTS.filter(x=>x[0].test(p))[0]; g=r?{n:r[1],m:r[2],sur:true}:{n:'',m:30,sur:false}; }
+  return d?Object.assign({},g,{m:+d[1]}):g; }
+// La date, telle qu'elle a été voulue. Sans précision : une heure ou un jour tout proche est un choix, une semaine pile vient du formulaire.
+function tkDate(t,i){ if(!t.due_date)return ''; if(i.d)return i.d; if(t.recurrence||/^\d{1,2}\s*[h:]/.test(String(t.quand||'').trim()))return 'p'; const e=t.created_at?jvEcart(String(t.created_at).slice(0,10),t.due_date):0; return e<=6&&!(+t.snoozes>0)?'p':'a'; }
+function tkFiche(t,toutes){ const i=tkLues(t), g=i.n&&i.m?{n:i.n,m:i.m,sur:true}:tkDeviner(t.title,toutes,t.id);
+  const d=tkDate(t,i);
+  return {d,l:d==='f'?t.due_date:t.due_date&&i.l||'',m:tkMin(i.m)||g.m,n:TK_NATURES[i.n]?i.n:g.n,g:i.g?String(i.g):'',p:i.p||'',s:i.s||'',q:i.q||'',x:i.x||null,b:i.b||'',i:+i.i||0,v:!!i.v,flou:!i.v&&!i.s&&(!!i.q||!i.n&&!g.sur)}; }
+// Ajouter à la fiche sans effacer ce que tu as dit : Jarvis complète, il ne corrige pas.
+function tkMeler(infos,neuf,toi){ const a=tkLues({infos}), o=Object.assign({},a), court={p:140,s:200,q:140}; Object.keys(neuf||{}).forEach(k=>{ let v=neuf[k]; if(!toi&&a.v&&a[k]!==undefined&&!/^[pqi]$/.test(k))return; if(!toi&&k==='p'&&a.v&&a.p)return;
+    if(court[k])v=String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,court[k]); if(k==='m')v=tkMin(v); if(k==='n'&&!TK_NATURES[v]||k==='d'&&!TK_DATES[v])v=''; if(v===''||v===null||v===undefined||v===0)delete o[k]; else o[k]=v; });
+  return Object.keys(o).length?JSON.stringify(o):''; }
+// Changer le jour d'une tâche garde son vrai délai. Au-delà, c'est que le délai a changé.
+function tkBouger(t,due,genre,auj){ const i=tkLues(t), lim=i.l||(i.d==='f'?t.due_date:''), g=genre||(auj&&jvEcart(auj,due)>6?'a':'p'); return tkMeler(t.infos,!due?{d:'',l:''}:due===lim?{d:'f',l:''}:{d:g,l:lim&&due<lim?lim:''},true); }
+const tkDuree=m=>m>=240?'une demi-journée':m>=60?`${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`:`${m} min`;
+// Une date dite court : hier, jeudi, le 23 janvier ; une attente : 4 jours, 3 semaines, 7 mois.
+// « fixe » : une phrase écrite la veille se lira le lendemain, elle nomme donc le jour.
+const tkLe=(d,j,fixe)=>{ const e=jvEcart(j,d); return !fixe&&Math.abs(e)<2?e===0?"aujourd'hui":e===1?'demain':'hier':Math.abs(e)<7?JV_JOURS[jvJourSem(d)]:jvDateFr(d).replace(/^\S+ /,'le '); };
+const tkAttente=n=>n<14?`${n} jour${n>1?'s':''}`:n<61?`${Math.round(n/7)} semaines`:`${Math.round(n/30.4)} mois`;
+const tkAPreciser=(taches,j,c)=>taches.filter(t=>!t.completed_at&&!tkLues(t).v).map(t=>({t,f:tkFiche(t,taches),s:jvScore(t,j)})).sort((a,b)=>(b.f.flou?1:0)-(a.f.flou?1:0)||b.s-a.s).map(x=>x.t);
+
+// ── Choisir : ce qui compte, et ce qui est faisable ce jour-là ──
+// Une vraie échéance presse selon les jours utilisables qui restent, pas selon le calendrier. Une date « d'ici là »
+// pousse un peu. Ce qui est prévu un jour précis n'est pas proposé avant. Chaque point ajouté garde sa raison.
+function tkJours(de,a,pro,c){ let n=0, j=de; for(let k=0;k<12&&j<=a;k++,j=jvPlus(j,1))if(!pro||!jvRepos(j,c||{}))n++; return n; }
+function tkPoids(t,j,c,o){ o=o||{}; c=c||{}; const f=o.f||tkFiche(t,o.toutes), imp=(Number(t.importance)||3)-3, e=t.due_date?jvEcart(j,t.due_date):null, R=[]; let s=imp*9;
+  const plus=(n,txt)=>{ s+=n; if(txt)R.push([n,txt]); }; if(imp>0)R.push([imp*3,imp>1?'très importante':'importante']);
+  let v=null; const date=(n,txt)=>{ if(!v||n>v[0])v=[n,txt]; };
+  if(f.l){ const x=jvEcart(j,f.l), marge=tkJours(j,f.l,jvAuTravail(t,c),c)-Math.ceil(f.m/150);
+    if(x<0)date(42,`délai passé de ${tkAttente(-x)}`); else date(x===0?46:marge<=0?44:marge===1?36:marge<=3?24:marge<=6?12:2,`à rendre ${tkLe(f.l,j,o.fixe)}${f.m>=60&&x>0?`, il faut ${tkDuree(f.m)}`:''}`); }
+  if(f.d==='p')date(e===0?30:e<0?20:-20,e===0?'prévue ce jour-là':e<0?`prévue ${tkLe(t.due_date,j,o.fixe)}, pas encore faite`:'');
+  else if(f.d!=='f'&&e!==null)date(e<0?14+Math.min(6,-e/7):e===0?14:e<=2?10:e<=7?6:0,e<0?`en retard de ${tkAttente(-e)}`:e===0?`à finir ${o.fixe?'ce jour-là':'aujourd\'hui'}`:e<=7?`d'ici ${tkLe(t.due_date,j,o.fixe)}`:'');
+  if(v)plus(v[0],v[1]); else plus(-4);
+  const but=f.g&&(o.buts||[]).filter(g=>String(g.id)===f.g&&g.status!=='done'&&g.status!=='paused')[0]; if(but)plus(10,`sert « ${String(but.title).slice(0,40)} »`);
+  const age=t.created_at?jvEcart(String(t.created_at).slice(0,10),j)/30:0; if(age>=1)plus(Math.min(6,age),`attend depuis ${tkAttente(Math.round(age*30))}`);
+  // Personne ne fait bien une tâche dont on ne sait pas ce que c'est : d'abord la préciser.
+  if(f.flou)s-=4; if(f.x&&jvEcart(f.x.j,j)>0&&jvEcart(f.x.j,j)<=2)s-=8; if((+t.snoozes||0)>=3&&!f.p)s-=Math.min(8,+t.snoozes);
+  if(/^\d{1,2}\s*[h:]/.test(String(t.quand||'').trim()))s+=2;
+  return {s,r:R.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}; }
+const jvScore=(t,auj)=>tkPoids(t,auj).s;
+// À quel moment de ce jour-là ? Rien : ce n'est pas le bon jour.
+function tkMoment(t,f,j,c){ const pro=jvAuTravail(t,c), repos=jvRepos(j,c), libre=jvChome(j)||dpConge(c.depart,j), sem=jvJourSem(j), ferme=jvFerie(j)||sem===0, e=t.due_date?jvEcart(j,t.due_date):99, dit=String(t.quand||'').trim();
+  if(f.d==='p'&&e>0)return ''; if(f.x&&f.x.j>=j)return ''; if(f.x&&f.x.r==='flou'&&!f.p&&!f.s&&jvEcart(f.x.j,j)<4)return ''; if(pro&&repos)return '';
+  const voulu=e<=0&&(f.d==='p'||(+t.importance||3)>=4)||!!f.l&&f.l<=j; if(dit)return /^\d/.test(dit)?'à '+dit.replace(/^0?(\d+):00$/,'$1 h').replace(/^0?(\d+):(\d\d)$/,'$1 h $2'):dit;
+  if(pro)return f.n==='fond'?'le matin, au travail':f.n==='appel'?'au travail':'au travail, entre deux';
+  if(libre){ if((f.n==='sortie'||f.n==='appel')&&ferme&&!voulu)return ''; return f.n==='appel'?(sem===6?'le matin':'dans la journée'):f.n==='sortie'||f.m>=60?'le matin':'dans la journée'; }
+  // Un jour de travail, il ne reste au personnel que la pause de midi et un bout de soirée.
+  if(f.n==='appel')return f.m<=30||voulu?'à midi':''; if(f.m<=30&&f.n!=='sortie')return 'le soir'; if(voulu||f.n==='sortie'&&f.m<=30)return f.n==='sortie'?'en rentrant':'le soir';
+  if(f.l){ let k=j; while(k<f.l&&!(jvChome(k)||dpConge(c.depart,k)))k=jvPlus(k,1); if(!(jvChome(k)||dpConge(c.depart,k)))return 'le soir'; }      // pas de jour libre avant le délai
+  return ''; }
+const TK_SEUIL=3, tkLibre=(j,c)=>jvChome(j)||dpConge(c.depart,j);
+// Ce qui ne tient qu'un jour libre, quand c'est le dernier avant sa date : maintenant ou trop tard.
+function tkDernier(t,f,j,c){ if(!t.due_date||t.due_date<=j||jvAuTravail(t,c)||!tkLibre(j,c)||jvEcart(j,t.due_date)>14)return false; for(let k=jvPlus(j,1);k<=t.due_date;k=jvPlus(k,1))if(tkMoment(t,f,k,c))return false; return true; }
+function tkCandidates(taches,j,c,o){ return taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()).map(t=>{ const f=tkFiche(t,taches), mo=tkMoment(t,f,j,c); if(!mo)return null; const w=tkPoids(t,j,c,Object.assign({},o,{f})), der=tkDernier(t,f,j,c);
+    return {t,f,mo,s:w.s+(der?10:0),r:der?[`dernier jour libre avant ${tkLe(t.due_date,j,(o||{}).fixe)}`].concat(w.r):w.r,pro:jvAuTravail(t,c)}; })
+  .filter(x=>x&&x.s>=-1).sort((a,b)=>b.s-a.s||String(a.t.created_at).localeCompare(String(b.t.created_at))||String(a.t.id).localeCompare(String(b.t.id))); }
+// Rien ne tient vraiment dans la journée, mais des dates sont là : la plus pressante, pour au moins la commencer.
+function tkEntamer(taches,j,c,o){ const l=taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()&&t.due_date&&t.due_date<=j&&!(jvAuTravail(t,c)&&jvRepos(j,c))).map(t=>{ const f=tkFiche(t,taches), w=tkPoids(t,j,c,Object.assign({},o,{f})); return {t,f,mo:tkLibre(j,c)?'dans la journée':'le soir, juste commencer',s:w.s,r:w.r,pro:false}; })
+  .filter(x=>!(x.f.x&&x.f.x.j>=j)&&!((x.f.n==='sortie'||x.f.n==='appel')&&(jvFerie(j)||jvJourSem(j)===0))); return l.sort((a,b)=>b.s-a.s).slice(0,1); }
+// Trois au plus, qui tiennent ensemble : une seule longue un jour libre, deux un jour de travail, et une place pour le personnel.
+// Un jour creux, deux tâches qui ne pressent pas : autant prendre de l'avance. Une tâche secondaire n'est jamais mise là pour faire nombre.
+function tkChoisir(L,n,deja){ const la=deja||[], G=la.slice(), long=x=>x.f.m>=90, urgent=x=>x.s>=36, jour=G.concat(L).some(x=>x.pro), max=n||3; let k=G.filter(long).length;
+  L.filter(x=>x.s>=TK_SEUIL).forEach(x=>{ if(G.length>=max)return; if(!urgent(x)){ if(long(x)&&k>=(jour?2:1))return; if(jour&&x.pro&&max>2&&G.filter(y=>y.pro).length>=2&&L.some(y=>!y.pro&&y.s>=TK_SEUIL))return; } if(long(x))k+=x.f.m>=240?2:1; G.push(x); });
+  if(!deja)L.forEach(x=>{ if(G.length>=Math.min(2,max)||G.indexOf(x)>=0||(+x.t.importance||3)<3)return; if(long(x)&&k>=(jour?2:1))return; if(long(x))k++; G.push(x.r.length?x:Object.assign({},x,{r:['rien ne presse, autant avancer']})); });
+  // Deux fois « le matin » ne tient pas : la deuxième passe l'après-midi.
+  const vu={m:la.some(x=>x.f.m>=45)}; return G.filter(x=>la.indexOf(x)<0).sort((a,b)=>b.s-a.s).map(x=>{ if(/^le matin/.test(x.mo)&&x.f.m>=45){ if(vu.m)return Object.assign({},x,{mo:x.mo.replace('le matin','l\'après-midi')}); vu.m=1; } return x; }); }
+const tkRaison=x=>x.f.flou?x.f.q||'à préciser : c\'est quoi, au juste ?':x.r[0]||(x.f.m<=15?'vite faite':'');
+// Les trois du jour : choisies par toi, sinon celles du plan préparé la veille, sinon calculées. « m » dit le moment et la raison de chacune.
+function jvPriorites(taches,auj,choix,c,o){ o=o||{}; c=c||{}; const id=t=>String(t.id), ids=choix&&choix.date===auj&&Array.isArray(choix.ids)?choix.ids.map(String):[], par=i=>taches.filter(t=>id(t)===i)[0], m={}, P=o.plan&&o.plan.j===auj&&Array.isArray(o.plan.l)?o.plan.l:[];
+  const dire=(t,x)=>{ const f=tkFiche(t,taches), q=P.filter(y=>String(y.id)===id(t))[0], w=x||Object.assign({f},tkPoids(t,auj,c,{f,buts:o.buts,fixe:o.fixe})); m[id(t)]={mo:q&&q.mo||x&&x.mo||tkMoment(t,f,auj,c),po:q&&q.po||tkRaison(w),min:f.flou?0:f.m,p:f.p}; return t; };
+  const choisies=ids.map(par).filter(Boolean); if(choisies.length)return {choisies:true,liste:choisies.slice(0,3).map(t=>dire(t)),m};
+  // Le plan tient toute la journée : ce qui est fait y reste, ce que tu refuses est remplacé.
+  const tient=P.map(y=>par(String(y.id))).filter(t=>t&&(t.completed_at?t.completed_at===auj:!String(t.blocked_by||'').trim()&&(!(jvAuTravail(t,c)&&jvRepos(auj,c)))&&(f=>!(f.x&&f.x.j>=auj)&&!(f.d==='p'&&t.due_date>auj))(tkFiche(t,taches)))).slice(0,3);
+  const L=tkCandidates(taches,auj,c,o); if(!P.length){ const l=tkChoisir(L,o.n); return {choisies:false,liste:(l.length?l:tkEntamer(taches,auj,c,o)).map(x=>dire(x.t,x)),m}; }
+  const n=Math.min(3,o.plan.n||P.length), de=tient.map(t=>({t,f:tkFiche(t,taches),s:99,pro:jvAuTravail(t,c)}));
+  return {choisies:false,plan:true,liste:tient.map(t=>dire(t)).concat(tient.length<n?tkChoisir(L.filter(x=>tient.indexOf(x.t)<0),n,de).map(x=>dire(x.t,x)):[]),m};
 }
+// « Pas aujourd'hui », et pourquoi : la raison change ce qui suit. Rend ce qui change dans la tâche. Un vrai délai ne bouge pas.
+function tkProchain(t,f,j,c){ const u=Object.assign({},t,{due_date:''}), g=Object.assign({},f,{d:'a',x:null}); let k=jvPlus(j,1); for(let i=0;i<14;i++,k=jvPlus(k,1))if(tkMoment(u,g,k,c))return f.l&&f.l>j&&f.l<k?f.l:k; return jvPlus(j,7); }
+function tkRefuser(t,toutes,j,c,r,txt){ const f=tkFiche(t,toutes), dit=String(txt||'').trim(), x={j,r,n:(f.x&&+f.x.n||0)+1};
+  if(r==='attend')return {blocked_by:dit||'une réponse',infos:tkMeler(t.infos,{b:j,x:null},true)};
+  if(r==='flou')return {infos:tkMeler(t.infos,dit?{p:dit,q:'',x:null}:{x},true)};
+  const due=t.due_date&&t.due_date<=j&&t.due_date!==f.l&&!(f.l&&f.l<=j)?tkProchain(t,f,j,c):'', o={infos:tkMeler(due?tkBouger(t,due,f.d==='a'?'a':'p'):t.infos,{x},true),snoozes:(+t.snoozes||0)+1}; if(due)o.due_date=due; return o; }
+// Ce qui se retient du choix, pour qu'il soit le même partout.
+const tkPlan=(p,j)=>({j,n:3,l:p.liste.map(t=>{ const x=p.m[String(t.id)]||{}; return {id:String(t.id),mo:x.mo||'',po:x.po||''}; })});
+const tkSuite=x=>x?[x.mo,x.min?tkDuree(x.min):'',x.po].filter(Boolean).join(' · '):'';
+
+// ── « J'ai vingt minutes » : ce qui tient dans le temps qu'il reste, là, maintenant ──
+function tkDit(txt){ const p=jvPlat(txt).replace(/[\s.!?…]+$/,'').replace(/\s+/g,' ').trim(); if(p.length>90)return null; const N=Object.assign({un:1,une:1},JV_NOMBRES), nb=s=>+s||N[s]||0; let m, min=0;
+  if((m=/^(?:la )?(?:j'ai|il me reste|je dispose de|avec)(?: juste| encore| environ| a peu pres)? (\d{1,3}|[a-z]+) ?(minutes?|min|mn|heures?|h)(?: ?(\d{2}))?(?: (?:devant moi|de libre|libres?|a tuer|dispo\w*))?(?:[ ,:]+(?:je fais quoi|que faire|quoi faire|on fait quoi|qu'est-ce que je fais))?$/.exec(p)))min=nb(m[1])*(m[2][0]==='h'?60:1)+(+m[3]||0);
+  else if(/^(?:la )?j'ai (?:une )?demi[- ]heure(?: devant moi| de libre| libre)?$/.test(p))min=30;
+  else if(/^(?:un truc|une tache|quelque chose) (?:rapide|court|courte|vite fait|facile)$/.test(p))min=15;
+  else if(!/^(?:(?:et |bon |alors )?(?:la |maintenant )?(?:je fais quoi|que faire|quoi faire|on fait quoi|qu'est-ce que je (?:fais|peux faire))(?: maintenant| la| tout de suite)?|par quoi (?:je )?commence(?:r|-je)?(?: maintenant)?|(?:par quoi commencer|je commence par quoi)|une idee de tache)$/.test(p))return null;
+  return min||/^(?!.*\bj'ai\b)/.test(p)?{min:min?Math.min(480,min):0}:null; }
+function tkMaintenant(taches,j,c,o){ o=o||{}; c=c||{}; const min=o.min||0, h=o.heure==null?600:o.heure, travail=!jvRepos(j,c)&&!tkLibre(j,c)&&h>=480&&h<1110, midi=h>=720&&h<840, ouvert=!jvFerie(j)&&jvJourSem(j)!==0&&h>=540&&h<1110;
+  const L=taches.filter(t=>!t.completed_at&&!String(t.blocked_by||'').trim()).map(t=>{ const f=tkFiche(t,taches), pro=jvAuTravail(t,c), w=tkPoids(t,j,c,{f,buts:o.buts}); let s=w.s; if(f.x&&f.x.j>=j||pro&&jvRepos(j,c))return null; if(f.d==='p'&&t.due_date>j)s-=6; if(o.choix&&o.choix.indexOf(String(t.id))>=0)s+=12;
+    // Au bureau, le travail ; à la pause, un appel ou une petite chose à toi ; le soir et les jours libres, le reste.
+    if(pro)s-=travail?(midi?8:0):40; else if(travail){ if(f.n==='maison'||f.n==='sortie')return null; s-=midi&&f.m<=30?0:12; } if((f.n==='appel'||f.n==='sortie')&&!ouvert)return null; if(h>=1260&&(f.n==='fond'||f.n==='maison')&&f.m>30)s-=20; let entame=false;
+    if(min){ if(f.m>min*1.5){ if(f.m>60&&min<15||f.m>min*8||(f.n==='maison'||f.n==='sortie'||f.n==='appel')&&f.m>min*2&&!f.p)return null; entame=true; s-=f.p?4:12; } else s+=6*Math.min(1,f.m/min); }
+    return s<-22?null:{t,f,s,pro,entame,r:w.r}; }).filter(Boolean).sort((a,b)=>a.entame-b.entame||b.s-a.s||String(a.t.id).localeCompare(String(b.t.id)));
+  return L.slice(0,o.n||3).map(x=>Object.assign(x,{dit:[x.entame?(x.f.p?`commence : ${x.f.p}`:x.f.flou?'':`${tkDuree(x.f.m)} en tout, avance-la`):x.f.flou?'':tkDuree(x.f.m),tkRaison(x)].filter(Boolean).join(' · ')})); }
 // Une tâche importante sans « quand » : c'est elle qu'on oublie.
 const jvSansQuand=t=>Number(t.importance)>=4&&!String(t.quand||'').trim();
 // ════ Le coach : du calcul, rien d'autre ════
@@ -627,7 +737,7 @@ function capEtat(cap,habitudes,coches,auj,du){ if(!cap||!cap.de||!(cap.ids||[]).
 function capEffets(s,cap){ const par={}; (s.jours||[]).forEach(x=>{ par[x.date]=x; }); const S=Object.assign({},s,{par}), pr=(k,de,n)=>{ const l=[]; for(let i=0;i<n;i++){ const v=saValS(S,k,jvPlus(de,i)); if(v!==null)l.push(v); } return l; };
   return ['dodo','humeur','pas','vfc','pouls'].map(k=>{ const r=saEcart(pr(k,cap.de,CAP_JOURS),pr(k,jvPlus(cap.de,-28),28),8); return r&&Math.abs(r.d)>=0.5&&Math.abs(r.t)>=2?{k,texte:`${k==='humeur'?'Humeur':SA_INFO[k][0]} : ${k==='humeur'?coFr(Math.round(r.a*10)/10):saDit(k,r.a)} pendant, ${k==='humeur'?coFr(Math.round(r.b*10)/10):saDit(k,r.b)} avant`}:null; }).filter(Boolean); }
 // ── Le menu « / », le même dans Telegram et dans le chat de l'appli ──
-const JV_MENU=[['jour','Ma journée'],['taches','Mes tâches du jour'],['semaine','Ma semaine'],['seance','Ma séance'],['repas','Mon assiette'],['lecon','Ma leçon de cinq minutes'],['lecture','Mes livres'],['petite','Une petite journée'],['habitudes','Cocher mes habitudes'],['objectifs','Mes objectifs'],['carnet','Ce que tu as retenu de moi'],['aide','Ce que je peux te dire'],['etat','L\'état du serveur']];
+const JV_MENU=[['jour','Ma journée'],['taches','Mes tâches du jour'],['tri','Trier mes tâches'],['semaine','Ma semaine'],['seance','Ma séance'],['repas','Mon assiette'],['lecon','Ma leçon de cinq minutes'],['lecture','Mes livres'],['petite','Une petite journée'],['habitudes','Cocher mes habitudes'],['objectifs','Mes objectifs'],['carnet','Ce que tu as retenu de moi'],['aide','Ce que je peux te dire'],['etat','L\'état du serveur']];
 
 // ── Un jour écrit à la main : « hier », « 12/03/2026 », « 14 mars », « lundi » ──
 // Sans année, le plus récent déjà passé. Rien de reconnu : une chaîne vide.
@@ -799,7 +909,7 @@ function jmGestes(o){ return [{k:'corps',ico:o.malade?'💧':'🚶',texte:o.mala
   o.tache?{k:'tache',ico:'✅',texte:`Cinq minutes sur « ${String(o.tache.title).slice(0,60)} »`,id:String(o.tache.id)}:{k:'tache',ico:'✅',texte:'Ranger une seule chose'}]; }
 
 // Ce qui peut passer à demain : tout ce qui est dû, sauf la tâche gardée et ce qui a une heure fixe aujourd'hui.
-const jmReste=(taches,auj,g)=>taches.filter(t=>!t.completed_at&&!t.blocked_by&&t.due_date&&t.due_date<=auj&&!(g||[]).some(x=>x.k==='tache'&&String(x.id)===String(t.id))&&!(t.due_date===auj&&/^\d{1,2}\s*[h:]\s*(?:\d\d)?$/i.test(String(t.quand||'').trim())));
+const jmReste=(taches,auj,g)=>taches.filter(t=>!t.completed_at&&!t.blocked_by&&t.due_date&&t.due_date<=auj&&!(g||[]).some(x=>x.k==='tache'&&String(x.id)===String(t.id))&&!(tkFiche(t).l&&tkFiche(t).l<=auj)&&!(t.due_date===auj&&/^\d{1,2}\s*[h:]\s*(?:\d\d)?$/i.test(String(t.quand||'').trim())));
 
 // ── Une phrase de vie, avant toute autre lecture ──
 // o : auj, livres. Rend null si elle ne parle de rien de tout cela.

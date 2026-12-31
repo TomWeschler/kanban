@@ -6,6 +6,8 @@ const SRC=fs.readFileSync(path.join(__dirname,'../serveur/Code.gs'),'utf8');
 const MAIN='1W3S_g5SjFo9Dx2rpVgx35mD_fWq1bC3NEG6DF3lbdJA', FIN='17G3aItGtQZUI3s5P42q57iJDDrWhwwKlxy2b-tf8Wtc';
 const TH=['id','title','column','importance','due_date','created_at','completed_at','notes','project','recurrence','checklist','snoozes','blocked_by'];
 const tache=(id,titre,due,o={})=>[id,titre,'',o.imp||3,due,'2026-12-01',o.fait||'',o.notes||'',o.proj===undefined?'Perso':o.proj,'','',o.rep||0,o.bloc||''];
+// La même avec le moment, l'endroit et la fiche (colonnes N à P).
+const TI=[...TH,'quand','ou','infos'], tacheI=(id,titre,due,o={})=>{ const l=[...tache(id,titre,due,o),o.quand||'',o.ou||'',o.infos?JSON.stringify(o.infos):'']; if(o.cree)l[5]=o.cree; return l; };
 
 const VERSION=/const SV_VERSION='(\d+)'/.exec(SRC)[1];
 // La base des prix, simulée : quelques Dracaufeu, dont un du jeu mobile et assez d'autres pour devoir préciser.
@@ -62,4 +64,4 @@ function monde(o={}){
   if(!o.maj)M.props.maj=JSON.stringify({v:VERSION,web:VERSION,dit:'ok'});
   M.props.sauvegarde=M.props.sauvegarde||JSON.stringify({date:'2026-12-24',ok:true});
   return M; }
-module.exports={SRC,MAIN,FIN,TH,tache,VERSION,DEX,balises,monde};
+module.exports={SRC,MAIN,FIN,TH,tache,TI,tacheI,VERSION,DEX,balises,monde};

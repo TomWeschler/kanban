@@ -2945,6 +2945,7 @@ textarea.clo-in{line-height:1.5;resize:vertical;margin-top:0.4rem}
 .jv-c.clo-c{display:flex;padding:0.4rem 0}.jv-c.clo-c.on{color:var(--text)}
 .clo-in{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.5rem 0.65rem;font:inherit;font-size:0.82rem}
 .td-clo{display:block;width:100%;text-align:left;background:none;border:1px solid var(--border);border-left:3px solid var(--accent);color:var(--text);padding:0.65rem 0.8rem;margin-bottom:0.9rem;font:inherit;font-size:0.82rem;cursor:pointer}
+.td-po{display:block;font-size:0.74rem;color:var(--text-dim);padding-top:0.1rem}.td-rf,.td-mo{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem}.td-rf{padding:0.45rem 0 0.55rem 1.95rem;border-bottom:1px solid rgba(255,255,255,0.03)}.td-rf .clo-in{flex:1 1 12rem;width:auto;min-width:0}.td-mo{padding:0.6rem 0 0.35rem;font-size:0.78rem;color:var(--text-dim)}.tri-t{font-size:1rem;margin-bottom:0.4rem}.clo-in.tri-d{width:auto}.tri-g{margin-top:0.9rem}
 .td-prio{color:var(--accent)}.td-prio em{font-style:normal;color:var(--text-dim);letter-spacing:0.05em;text-transform:none;font-weight:400}
 .td-row.faite .td-lbl{text-decoration:line-through;color:var(--text-dim)}
 .td-et{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:0.85rem;padding:0.25rem;flex-shrink:0}.td-et.on{color:var(--accent)}
@@ -4521,6 +4522,15 @@ body,body *{font-family:var(--font-body)}
   </div>
 </div>
 
+<!-- TRI ÉCLAIR : une tâche à la fois -->
+<div class="modal-bg" id="triModal">
+  <div class="modal" style="width:min(560px,94vw)">
+    <div class="modal-hdr">TRI ÉCLAIR <span class="td-n" id="triNb"></span></div>
+    <button class="modal-close" onclick="triFermer()" aria-label="Fermer">✕</button>
+    <div id="triCorps" onkeydown="if(event.key==='Enter'&&event.target.tagName==='INPUT'){event.preventDefault();triValider()}"></div>
+    <div class="modal-footer"><button class="btn-del" onclick="triJeter()" title="Elle ne sert plus : on la supprime">Plus utile</button><button class="btn-secondary" onclick="triPasser()">Passer</button><button class="btn-primary" onclick="triValider()">C'est bon</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="tnModal">
   <div class="modal" style="width:min(460px,94vw)">
     <div class="modal-hdr">UN MOMENT</div>
@@ -4663,7 +4673,7 @@ body,body *{font-family:var(--font-body)}
     <input type="hidden" id="fId">
     <div class="field"><label>Titre</label>
       <div class="mic-wrap">
-        <input type="text" id="fTitle" placeholder="Description..." autocomplete="off"/>
+        <input type="text" id="fTitle" placeholder="Un verbe et un objet : appeler le garage" autocomplete="off" oninput="fDeviner()"/>
         <button type="button" class="mic-btn" id="micBtn" onclick="toggleDictation()" title="Dicter le titre">🎤</button>
       </div>
     </div>
@@ -4677,9 +4687,15 @@ body,body *{font-family:var(--font-body)}
       </select>
     </div>
     <div class="field"><label>Échéance</label><input type="date" id="fDue" onchange="syncColFromDue()" oninput="syncColFromDue()"/></div></div>
+    <div class="tk-qo"><div class="field"><label title="Un vrai délai passe devant ; « ce jour-là », Jarvis ne la propose pas avant">Cette date, c'est</label>
+      <select id="fDate" onchange="tkForm.date=true"><option value="a">D'ici là</option><option value="p">Ce jour-là</option><option value="f">Dernier délai</option></select></div>
     <div class="field"><label>Projet</label>
       <select id="fProj"></select>
-    </div>
+    </div></div>
+    <div class="tk-qo"><div class="field"><label>Durée</label>
+      <select id="fDuree" onchange="tkForm.m=true"><option value="">À estimer</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="240">Une demi-journée</option></select></div>
+    <div class="field"><label>Nature</label>
+      <select id="fNature" onchange="tkForm.n=true"><option value="">À deviner</option><option value="fond">🧠 Concentration</option><option value="leger">✉️ Petite tâche</option><option value="appel">📞 Appel, rendez-vous</option><option value="sortie">🚗 À l'extérieur</option><option value="maison">🏠 À la maison</option></select></div></div>
     <div class="field"><label>Importance</label>
       <div class="imp-row">
         <button class="imp-btn" data-v="1" onclick="setImp(1)">●</button>
@@ -4691,7 +4707,9 @@ body,body *{font-family:var(--font-body)}
     </div>
     <div class="tk-qo"><div class="field"><label>Quand</label><input type="text" id="fQuand" placeholder="18h, après le café…" autocomplete="off"/></div>
       <div class="field"><label>Où</label><input type="text" id="fOu" placeholder="Bureau, garage…" autocomplete="off"/></div></div>
-    <details class="m-plus" id="fPlus"><summary>Récurrence, attente, sous-tâches, notes</summary>
+    <details class="m-plus" id="fPlus"><summary>Objectif, premier geste, récurrence, attente, sous-tâches, notes</summary>
+    <div class="field" id="fButCh"><label>Fait avancer</label><select id="fBut"></select></div>
+    <div class="field"><label>Premier geste</label><input type="text" id="fGeste" placeholder="Ouvrir le dossier, retrouver le numéro…" autocomplete="off"/></div>
     <div class="field"><label>Récurrence</label>
       <select id="fRec">
         <option value="">Aucune</option>
