@@ -526,6 +526,11 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - Anki (modèle 2) : la phrase en kana au dos des cartes, par le style seul, donc sans synchronisation complète. Une lecture avec des espaces s'affichait brute (« 学生[ がくせい] ») : corrigé, et les cartes déjà parties sont reprises à la prochaine lecture d'Anki.
 - Anki muet sur PC : ses voix sont celles de Windows. Sans voix japonaise, Progrès dit quoi installer.
 
+**v2.48.0** (31/12/2026), serveur inchangé (version 20).
+- Anki relu tout seul à chaque retour sur la page Japonais (avant : seulement à son ouverture, une fois par jour). Une seule question à Anki si rien n'a bougé ; rien pendant un exercice, ni avant d'avoir lu le classeur.
+- « Relire » sur la ligne Anki d'Aujourd'hui, à l'ordinateur : synchronise d'abord, pour compter les révisions du téléphone. La ligne dit combien sont faites et combien il en reste.
+- L'étape ne se coche plus après cinq cartes au passage : il faut avoir tout vu, 45 révisions, ou appuyer sur « Relire ». Deux lectures ne se croisent plus.
+
 **v2.47.0** (30/12/2026), serveur inchangé (version 20).
 - Culture reliée aux objectifs : nouvelle source « tes leçons de culture (retenues) ». Chaque question compte pour ses paliers franchis (six : sue pour de bon) ; une leçon ouverte puis oubliée ne vaut rien. Proposée pour un titre avec « culture », « cultivé » ou « érudit » ; un parent sans étapes suit ses sous-objectifs.
 - Page Culture : l'objectif en tête, avec sa barre (clair : vues, plein : retenues) et la date où tout sera vu à ce rythme ; sinon un bouton « Relier », annulable.

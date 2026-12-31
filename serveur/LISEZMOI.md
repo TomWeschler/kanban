@@ -372,6 +372,8 @@ le vrai barème tient compte de la difficulté. La section la plus faible revien
 - **Rendre mes réglages** remet tes limites d'avant.
 - Au dos de chaque carte, la phrase entière en kana, pour vérifier que tu as bien lu les kanji.
 - **Pas de son, ou « no players found »** : Anki parle avec les voix de Windows. Ajoute la japonaise dans Paramètres → Heure et langue → Voix → Ajouter des voix, puis relance Anki.
+- **Dans l'ordre** : la leçon d'abord (ses cartes partent seules dans Anki, s'il est ouvert), puis Anki. À ton retour sur la page, l'appli recompte tes révisions et coche l'étape quand tout est vu, ou à partir de 45 révisions.
+- **« Relire »**, sur la ligne Anki d'Aujourd'hui, ne sert que dans trois cas : tu as révisé sur le téléphone, tu t'arrêtes avant la fin et tu veux que ça compte, ou Anki était fermé pendant la leçon. Il synchronise Anki, compte, puis envoie les cartes en attente.
 - Fait sur le téléphone, tout attend l'ordinateur : les cartes partent quand tu ouvres la page, Anki lancé.
 
 ## Tes cartes Pokémon

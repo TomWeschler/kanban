@@ -1739,7 +1739,7 @@ async function sessionOuvrir() {
   jvSync(true);
   // ADP alimente la page AUJOURD'HUI et la pastille : il ne peut pas
   // attendre qu'on ouvre son onglet. En arriere-plan, sans bloquer.
-  adp.then(()=>{ autoHabitudes(); if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); })
+  adp.then(()=>{ autoHabitudes(); if(curPage==='today')renderTodayPage(); if(curPage==='adp')renderAdp(); updateHStats(); ankiRetour(); })
                .catch(()=>{});
   tab.then(()=>{ tnReluMaj().catch(()=>{}); coRedessiner(); if(curPage==='culture')renderCulture(); fcRedessiner(); fcPartager(); if(estFiche(curPage))renderFiches(curPage); if(curPage==='jp'&&!ex){ renderJp(); jpOuvrir(); } if(curPage==='today')renderSignals(); }).catch(()=>{});
   spo.then(() => { if (curPage === 'today') renderTodayPage(); else coRedessiner(); }).catch(() => {});
@@ -16032,8 +16032,10 @@ function renderJpProf(){
 }
 async function jpErrCarte(id){ const x=JP_ERR.trouver(id); if(!x)return; const n=await jpCartesAjouter([jpCarteFaute(x)]); ankiAuto(); toast(n?'Carte prête : elle partira avec les autres':'Déjà dans les cartes','ok'); }
 async function jpErrRetirer(id){ const x=JP_ERR.trouver(id); if(!x)return; await JP_ERR.retirer(id); renderJp(); offerUndo('Retirée du carnet',async()=>{ await JP_ERR.mettre(x); renderJp(); }); }
-// Une fois par jour, sans rien demander, quand Anki est déjà relié et ouvert.
-function jpOuvrir(){ jpLireAvance(); if(ankiIci()&&(jpAttente().length||!JP_ANK.lignes.some(x=>x.date===td()&&+x.revues)))ankiVers('ankiLire'); }
+// À l'ouverture de la page, puis à chaque retour d'Anki, sans rien demander ; jamais avant d'avoir lu le classeur, ni pendant un exercice.
+const ankiRetour=()=>{ if(curPage==='jp'&&!ex&&accessToken&&adpLoaded&&JP_ONGLETS.some(n=>tableaux[n].lu)&&ankiIci())jpAnki().then(()=>ankiRevenir()).catch(()=>{}); };
+function jpOuvrir(){ jpLireAvance(); ankiRetour(); }
+window.addEventListener('focus',ankiRetour);
 function jpSignaux(push){
   if(!JP_NIV.lignes.length&&!jpJournal.length)return; const n=jpNiv(), d=jpErrDues().length;
   if(!jpCoursReste()&&(!n||jvEcart(n.date,td())>95))push('jp.test','bleu',n?'Test de niveau de japonais : plus de trois mois':'Test de niveau de japonais à faire','Une vingtaine de minutes, et le plan repart de là',()=>{ switchPage('jp'); });
@@ -16077,7 +16079,7 @@ const jpKpi=(l,v,c,t)=>`<div class="jp-kpi"${t?` title="${tdEsc(t)}"`:''}>
   <div class="jp-kpi-v"${c?` style="color:${c}"`:''}>${tdEsc(v)}</div></div>`;
 
 // Une carte, les étapes dans l'ordre, un seul bouton. Chaque étape dit pourquoi elle est là.
-const jpAnkiDit=()=>{ const P=ankiCfg().plan, l=P?P.lignes.filter(x=>x.role==='garde'):[]; return `Le paquet du professeur d'abord${l.length?', puis '+l.map(x=>x.nom.split('::').pop().split(/ - | V\d/)[0]+(P.ratt?` (${x.revues})`:'')).join(' et '):', puis tes révisions'}. Coche quand c'est fait.`; };
+const jpAnkiDit=()=>{ const P=ankiCfg().plan, l=P?P.lignes.filter(x=>x.role==='garde'):[], n=+(JP_ANK.trouver(td())||{}).revues||0, r=ankiCfg().reste||{}, q=r.le===td()?r.n:null, fait=!ankiIci()?'Coche quand c\'est fait.':n?`${n} révision${n>1?'s':''} aujourd'hui${q===0?', tout est vu':q?`, encore ${q} carte${q>1?'s':''}`:''}.`:'Se coche seul à ton retour.'; return `Le paquet du professeur d'abord${l.length?', puis '+l.map(x=>x.nom.split('::').pop().split(/ - | V\d/)[0]+(P.ratt?` (${x.revues})`:'')).join(' et '):', puis tes révisions'}. ${fait}`; };
 function renderJpSeance(){
   const el=document.getElementById('jpSeance'); if(!el)return;
   const E=tdEsc, s=jpSeance();
@@ -16088,7 +16090,7 @@ function renderJpSeance(){
       <span class="jp-b-txt"><span class="jp-b-t">${jpT(b.titre)}${b.encore?' <b class="jp-n">à refaire</b>':''}</span><span class="jp-b-d">${jpT(b.code==='anki_v'?jpAnkiDit():b.detail)}</span></span>
       <span class="jp-b-min">${b.min} min</span></button>`;
   // Une étape faite garde un « + » : encore une du même genre, tout de suite.
-  const rang=b=>b.fait?`<div class="jp-rg">${ligne(b)}<button class="jp-plus" onclick="jpVers('jpcEncore','${b.code}')" title="Encore" aria-label="Encore : ${E(b.titre)}">＋</button></div>`:ligne(b);
+  const rang=b=>{ const a=(b.code==='anki_v'&&ankiIci()?`<button class="jp-plus jp-relire" onclick="this.disabled=true;ankiVers('ankiLire',true).finally(()=>this.disabled=false)" title="Synchroniser Anki et compter tes révisions, téléphone compris">Relire</button>`:'')+(b.fait?`<button class="jp-plus" onclick="jpVers('jpcEncore','${b.code}')" title="Encore" aria-label="Encore : ${E(b.titre)}">＋</button>`:''); return a?`<div class="jp-rg">${ligne(b)}${a}</div>`:ligne(b); };
   el.innerHTML=`${jpPlanPerime()||jpPlanDecale()?`<div class="jp-reprise"><b>${jpPlanPerime()?'Ton plan s\'arrête avant l\'examen.':'Ton avance a changé.'}</b> <button class="clo-b" onclick="jpRecalculer()">Refaire le plan</button></div>`:''}
     <div class="jp-ses">
       <div class="jp-ses-h"><b>${reste.length?'Ta séance':'Séance terminée <span lang="ja">お疲れさま</span>'}</b><span>${reste.length?`${reste.reduce((t,b)=>t+b.min,0)} min${faits?` · ${faits} sur ${soir.length}`:''}`:''}</span><button class="clo-b" onclick="jpProgramme()">Programme</button></div>
@@ -27770,7 +27772,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.47.0';
+const APP_VERSION='v2.48.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

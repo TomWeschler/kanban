@@ -88,8 +88,15 @@ async function ankiRendre(){
   }catch(e){ toast('Anki ne répond pas : '+e.message,'err'); } }
 
 // ── La lecture : où tu en es, puis ce que le professeur en fait ──
-async function ankiLire(dit){
+// Une lecture à la fois : deux de front créeraient deux fois les mêmes réglages.
+let ankiFil=Promise.resolve();
+function ankiLire(dit){ return ankiFil=ankiFil.then(()=>ankiLireUne(dit)); }
+// De retour d'Anki, une seule question suffit : le nombre de révisions du jour a-t-il bougé ?
+async function ankiRevenir(){ try{ const n=await ankiAppel('getNumCardsReviewedToday',{},5000); if(jpAttente().length||ankiCfg().vu!==td()+'|'+n)await ankiLire(); }catch(e){} }
+// dit : demandée au bouton. Anki se synchronise d'abord, pour que les révisions du téléphone comptent.
+async function ankiLireUne(dit){
   try{
+    if(dit)await ankiAppel('sync',{},60000).catch(()=>{}); const vu=await ankiAppel('getNumCardsReviewedToday').catch(()=>null);
     const noms=await ankiAppel('deckNames'); ankiPaquetsVus=noms.sort(); const p=ankiChoix(noms); if(!p.length){ if(dit)toast('Relié. Choisis tes paquets de japonais','info'); renderCurrentPage(); return true; }
     const U=ankiUnites(p); for(const x of U){ x.total=await ankiCompte(x.q); x.dues=x.total?await ankiCompte(x.q+' is:due'):0; if(x.groupe==='anki_v'&&x.total)x.neuves=await ankiCompte(x.q+' is:new -is:suspended'); }
     const s=jpSeance(), P=ankiPlan(U,{cartes:s.cartes,lecon:!!jpCoursSuivante(),kanji:!!s.phase&&jpBlocsDe(s.phase).some(b=>b.code==='anki_k'),ratt:(ankiCfg().plan||{}).ratt}); ankiPoser({plan:P});
@@ -101,8 +108,11 @@ async function ankiLire(dit){
     for(const n of p){ const h=await ankiAppel('cardReviews',{deck:n,startID:il30}), g=ankiGroupe(n)==='prof'?'anki_v':ankiGroupe(n); h.forEach(r=>{ if(r[8]===1){ rev++; if(r[3]>1)juste++; } if(r[0]>=minuit){ auj++; parBloc[g]=(parBloc[g]||0)+1; } }); }
     await JP_ANK.mettre({date:td(),mures:String(mures),jeunes:String(jeunes),neuves:String(neuves),retard:String(retard),revues:String(auj),reussite:rev?String(Math.round(1000*juste/rev)/10):'',mots:String(sus)});
     await jpSauverMesure({id:'anki-'+td().slice(0,7),date:td(),cle:'vocab_connus',valeur:sus,note:'Anki'});
-    for(const [b,n] of Object.entries(parBloc))if(n>=5&&!jpFaits(td()).includes(b))await jpFait(b);          // les révisions du jour cochent leur bloc
     const env=await ankiEnvoyer(true)+(P.relais?await ankiRelais(P.relais):0); if(ankiCfg().regle&&ankiCfg().signe!==P.signe)await ankiRegler(true);
+    // Ce qu'il reste à voir aujourd'hui, limites comprises. Un simple coup d'œil en cours de route ne coche rien : il faut avoir fini, être bien avancé, ou l'avoir demandé.
+    const st=await ankiAppel('getDeckStats',{decks:[...(env||p.includes(ANKI_DECK)?[ANKI_DECK]:[]),...P.lignes.filter(x=>x.role==='garde').map(x=>x.nom)]}).catch(()=>null), reste=st?Object.values(st).reduce((s,x)=>s+x.new_count+x.learn_count+x.review_count,0):null;
+    ankiPoser({vu:td()+'|'+vu,reste:{le:td(),n:reste}});
+    if(dit||!reste||auj>=ANKI_JOUR/2)for(const [b,n] of Object.entries(parBloc))if(n>=(reste===0?1:5)&&!jpFaits(td()).includes(b))await jpFait(b);
     if(dit)toast(`Anki relu : ${sus} mots sus, ${auj} révisions aujourd'hui${env?`, ${env} carte${env>1?'s':''} du professeur`:''}`,'ok'); renderCurrentPage(); return true;
   }catch(e){ if(dit)toast('Anki ne répond pas : '+e.message,'err'); return false; } }
 
