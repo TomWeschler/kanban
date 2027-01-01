@@ -549,3 +549,10 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - **Répondre.** « Pas aujourd'hui » et quatre raisons (`tkRefuser`), tri éclair (appli et `/tri`), « j'ai 20 minutes » (`tkMaintenant`), relance d'une tâche en attente depuis sept jours.
 - Gardé : les tâches du travail restent cachées les jours sans travail. Écarté : toute jauge de charge.
 - Épreuves : `tests/taches.js`.
+
+**v2.50.0 : les mouvements en images** (01/01/2027). Rien à recoller.
+- Séance : sous chaque exercice, deux positions (départ, arrivée). On touche : elles s'agrandissent, avec deux ou trois conseils d'exécution.
+- Séance guidée : le geste en grand ; les conseils à la première série seulement ; pendant le repos, le prochain exercice se prépare déjà.
+- 81 mouvements : tous ceux du coach, et les classiques qu'il peut écrire librement. Un nom inconnu n'affiche rien, jamais un geste approchant. La planche montre aussi l'erreur à éviter.
+- Base rangée dans `sport/` (moins d'un mégaoctet), gardée dans l'appareil à la première ouverture de la page Séance : elle marche sans réseau.
+- Dessins Everkinetic, CC BY-SA 4.0, adaptés ; dix mouvements manquants composés avec `outils/mouvements/fabriquer.js`. Base de photos plus connue (free-exercise-db) écartée : droits des images incertains.

@@ -27234,6 +27234,7 @@ function renderSportToday(){
         ${prec?`<span class="sp-ex-prev" title="Dernière charge tenue, le ${sportEsc(prec.date)}">dernier : ${coFr(prec.kg)} kg</span>`:''}${conseil(it.text)}</div>
       <button class="sp-ex-gene${gene?' on':''}" onclick="sportToggleGene(${i})" aria-pressed="${gene}" aria-label="${nom} : signaler une gêne" title="Signaler une gêne ou une douleur sur ce mouvement">⚠${gene?' gêne':''}</button>
       <input class="sp-ex-w${sansKg?' sans':''}" data-spexw="${i}" type="text" inputmode="decimal" placeholder="kg" aria-label="${nom}, charge en kilos" value="${sportEsc(String(weight).replace('.',','))}" onfocus="this.select()">
+      ${mvLigne(it.text)}
     </div>`;
   }).join(''):'<p style="opacity:0.5">Aucun détail fourni.</p>';
   el.innerHTML=`<div class="sp-today">
@@ -27246,7 +27247,9 @@ function renderSportToday(){
     ${aEx?`<button class="btn-nav se-go" onclick="coCommencer()">${coGuideLu()?'▶ Reprendre la séance':'▶ Commencer'}</button>`:''}`}
     ${seAdapter(p,fait)}
     <div class="sp-content">${body}</div>
+    ${body.includes('class="mv')?'<div class="mv-o">Dessins : <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, CC BY-SA 4.0, adaptés</div>':''}
   </div>`;
+  mvRanger();
 }
 // Le bas de l'écran : tout cocher, enregistrer. Toujours sous le pouce.
 function seBarre(){
@@ -27563,6 +27566,112 @@ const coLettreDe=p=>(/^Séance ([ABC])\b/.exec((p||{}).title||'')||[])[1];
 async function coAdapter(k,v){ const j=td(), o=coOpts.date===j?{...coOpts}:{date:j}; if(o[k]===v)delete o[k]; else o[k]=v; coOpts=o; const {date,...reste}=o, l=coLettreDe(sportPlanFor(j)); await coPoser(coFaire(j,{...reste,...(l?{lettre:l}:{})}),'Séance adaptée'); }
 async function coAutre(){ const j=td(), l=coLettreDe(sportPlanFor(j)||coFaire(j)), {date,...reste}=coOpts.date===j?coOpts:{}; await coPoser(coFaire(j,{...reste,lettre:'ABC'[('ABC'.indexOf(l)+1)%3]}),'Autre séance'); }
 async function coGarder(){ await coPoser(coFaire(td()),'Séance programmée'); }
+// ── Les mouvements en images ───────────────────────────────────────────────
+// Deux positions par mouvement (sport/<image>.webp, voir sport/LISEZMOI.md) et
+// deux ou trois conseils. La première ligne qui reconnaît le nom gagne : le
+// plus précis d'abord. Sans image (ligne courte) : mieux vaut rien qu'un faux geste.
+// [nom reconnu, image, largeur d'une position pour une hauteur de 1, conseils, précision, étiquettes]
+const MV=[
+  [/rameur|rowing machine/,'rameur',1.67,['Pousse d\'abord avec les jambes, puis bascule le dos, puis tire les bras','Au retour, l\'ordre inverse : bras, dos, jambes','Dos long, poignée tirée sous la poitrine, retour deux fois plus lent que la poussée']],
+  [/saute|bulgare|pistol|sumo|isometr|etirement|mobilite|climber|burpee|montees? de genoux|face pull|pallof|thruster|arrache|epaule.?jete|corde a sauter/],
+  [/goblet/,'goblet',0.36,['Kettlebell collée à la poitrine, coudes vers le bas','Descends entre tes genoux, talons au sol','Genoux dans l\'axe des pieds, buste droit jusqu\'en haut']],
+  [/swing/,'swing',0.65,['Ce sont les hanches qui lancent la charge, pas les bras','Dos plat quand tu te penches, genoux à peine fléchis','En haut, serre les fessiers et ne te cambre pas']],
+  [/abduct/,'abducteurs',0.84,['Dos contre le dossier, mains sur les poignées','Ouvre sans à-coup, tiens une seconde','Reviens lentement, sans laisser les poids se poser']],
+  [/\badduct/,'adducteurs',0.84,['Règle une ouverture confortable, jamais douloureuse','Serre sans à-coup, tiens une seconde','Reviens lentement']],
+  [/mollets?.*assis|assis.*mollets?/,'mollets-assis',0.72,['Avant du pied sur la cale, talons dans le vide','Monte le plus haut possible, tiens une seconde','Descends jusqu\'à sentir l\'étirement']],
+  [/mollets?.*presse|presse.*mollets?/,'mollets-presse',1.49,['Seul l\'avant des pieds pousse le plateau','Genoux presque tendus, jamais verrouillés','Va lentement, sur toute l\'amplitude']],
+  [/mollet/,'mollets-debout',0.61,['Avant du pied sur une marche, talons dans le vide','Monte le plus haut possible, tiens une seconde','Descends lentement sous la marche']],
+  [/leg press|presse (a cuisses|horizontale|inclinee|jambes)|^presse(?!.*(epaule|militaire|pec))/,'presse',1.5,['Pieds largeur d\'épaules, talons toujours posés','Descends tant que le bas du dos reste collé au dossier','Pousse sans verrouiller les genoux']],
+  [/extensions? (de |des )?(jambe|genou|quadri)|leg ext/,'extension-jambes',0.65,['Genoux dans l\'axe de la machine, boudin juste au-dessus des pieds','Tends les jambes, tiens une seconde','Redescends en deux ou trois secondes, sans laisser tomber']],
+  [/(leg curl|ischio).*(allong|couch)/,'leg-curl-allonge',1.79,['Hanches collées au banc du début à la fin','Amène les talons vers les fesses, tiens une seconde','Redescends en deux ou trois secondes']],
+  [/leg curl|ischio.*(machine|curl)/,'leg-curl',0.69,['Genoux dans l\'axe de la machine, cuisses bien calées','Tire les talons sous le siège, tiens une seconde','Reviens en deux ou trois secondes, sans laisser remonter d\'un coup']],
+  [/hack/,'hack-squat',1.46,['Dos et tête contre le dossier, pieds au milieu du plateau','Descends lentement, talons posés','Pousse sans verrouiller les genoux']],
+  [/front squat|squat (avant|devant)/,'squat-avant',0.81,['Coudes hauts, barre posée sur les épaules','Buste le plus droit possible','Genoux dans l\'axe des pieds, talons au sol']],
+  [/squat.*(smith|guide|machine)/,'squat-guide',0.8,['Pieds légèrement devant la barre','Descends jusqu\'à avoir les cuisses parallèles au sol','Talons posés, dos droit']],
+  [/squat.*halter/,'squat-halteres',0.38,['Haltères le long du corps, épaules basses','Fesses en arrière puis en bas','Talons au sol, genoux dans l\'axe des pieds']],
+  [/squat.*(barre|arriere)|back squat/,'squat-barre',0.87,['Barre sur le haut du dos, pas sur la nuque','Inspire et gaine le ventre avant de descendre','Talons au sol, genoux dans l\'axe des pieds']],
+  [/squat/,'squat',0.38,['Pieds un peu plus larges que les hanches, pointes légèrement ouvertes','Descends comme pour t\'asseoir sur une chaise','Talons au sol, genoux dans l\'axe des pieds']],
+  [/fentes?.*barre/,'fentes-barre',0.88,['Grand pas, buste droit','Le genou arrière descend vers le sol sans taper','Pousse dans le talon avant pour remonter']],
+  [/fentes?.*(halter|kettlebell)/,'fentes-halteres',0.55,['Grand pas, charges le long du corps','Le genou arrière descend vers le sol sans taper','Pousse dans le talon avant pour remonter']],
+  [/fentes?\b/,'fentes',0.55,['Grand pas, buste droit, mains aux hanches si tu perds l\'équilibre','Le genou arrière descend vers le sol sans taper','Pousse dans le talon avant pour remonter, puis change de jambe']],
+  [/step.?up|montees? (de |sur )?(banc|box|marche|chaise)/,'step-up',0.65,['Pied entier sur le banc','Monte en poussant sur la jambe du haut, sans élan de l\'autre','Redescends lentement']],
+  [/(souleve|deadlift|sdt).*(roumain|jambes tendues|halter)|\brdl\b/,'souleve-roumain',0.55,['Recule les fesses, genoux à peine fléchis','Dos plat, charges au ras des cuisses','Arrête quand ça tire derrière les cuisses, puis serre les fessiers pour remonter']],
+  [/souleve|deadlift/,'souleve-de-terre',0.69,['Barre contre les tibias, dos plat avant de tirer','Pousse le sol avec les jambes, la barre reste près du corps','Finis debout, sans te pencher en arrière']],
+  [/good.?morning/,'good-morning',0.85,['Genoux à peine fléchis, dos plat','Recule les fesses, le buste suit','Charge légère : la qualité d\'abord']],
+  [/hip thrust|pont (fessier|de hanches?)|glute bridge|releve de bassin/,'pont-fessier',2.09,['Pieds à plat, talons près des fesses','Monte en serrant les fessiers, tiens une seconde','Épaules, hanches et genoux alignés, sans cambrer']],
+  [/lombaire|hyperext|extensions? (du |de )?(dos|buste)/,'extension-lombaire',0.9,['Appui sous le pli des hanches','Remonte jusqu\'à l\'alignement, pas plus haut','Lentement, sans élan']],
+  [/pompes?.*(pique|pike)|pike/,'pompes-piquees',1.09,['Hanches hautes, le corps forme un V à l\'envers','Le sommet du crâne descend entre les mains','Coudes vers l\'arrière, pas sur les côtés']],
+  [/pompes?.*(sureleve|decline)/,'pompes-pieds-sureleves',1.38,['Pieds sur le banc, corps droit de la tête aux talons','Descends la poitrine, coudes à 45 degrés','Ventre serré, le bassin ne tombe pas']],
+  [/pompes?.*(serre|diamant|triceps)/,'pompes-serrees',1.9,['Mains sous les épaules, rapprochées','Les coudes frôlent le corps','Corps droit de la tête aux talons']],
+  [/pompes?\b|push.?ups?/,'pompes',1.74,['Mains un peu plus larges que les épaules','Coudes à 45 degrés, poitrine près du sol','Corps droit de la tête aux talons. Trop dur ? Pose les genoux']],
+  [/(developpe|presse).*(epaule|militaire).*kettlebell|kettlebell.*(press|developpe)/,'developpe-epaules-kettlebell',0.52,['Kettlebell posée contre l\'avant-bras, poignet droit','Ventre et fessiers serrés, sans te pencher','Monte à la verticale, bras près de l\'oreille']],
+  [/(developpe|presse).*(epaule|militaire).*halter|developpe halteres assis|arnold/,'developpe-epaules-haltere',0.48,['Haltères à hauteur d\'oreilles au départ','Ventre serré, sans cambrer','Monte à la verticale, redescends lentement'],'Un bras sur le dessin ; avec deux haltères, le geste est le même.'],
+  [/(developpe|presse).*(epaule|militaire)|shoulder press/,'developpe-epaules',0.75,['Poignées ou barre à hauteur des épaules, pas plus bas','Dos contre le dossier, sans cambrer','Pousse sans verrouiller les coudes'],'Dessin à la barre ; à la machine, les mains suivent le même trajet.'],
+  [/(developpe|presse).*incline.*halter/,'developpe-incline-halteres',0.73,['Banc à 30 degrés, omoplates serrées','Descends les haltères au niveau du haut de la poitrine','Pousse vers le haut, sans cogner les haltères']],
+  [/(developpe|presse).*incline|incline.*(machine|barre|pec)/,'developpe-incline',0.79,['Omoplates serrées contre le dossier','Les poignées arrivent au niveau du haut de la poitrine','Coudes à 45 degrés, pousse sans verrouiller'],'Dessin à la barre guidée ; à la machine, les mains suivent le même trajet.'],
+  [/developpe.*couche.*halter/,'developpe-couche-halteres',0.78,['Omoplates serrées, pieds au sol','Descends les haltères de chaque côté de la poitrine','Coudes à 45 degrés, pas à l\'équerre']],
+  [/developpe.*couche.*barre|bench press/,'developpe-couche-barre',0.91,['Omoplates serrées, pieds au sol','La barre descend au milieu de la poitrine','Coudes à 45 degrés. Lourd ? Demande une parade']],
+  [/developpe.*couche|chest press|developpe.*(pec|assis|machine)/,'developpe-couche-machine',0.89,['Siège réglé : poignées au milieu de la poitrine','Omoplates serrées contre le dossier, épaules basses','Pousse sans verrouiller, reviens en deux ou trois secondes']],
+  [/ecarte.*halter/,'ecarte-halteres',0.85,['Coudes un peu fléchis, toujours au même angle','Ouvre jusqu\'à sentir l\'étirement, pas plus bas que les épaules','Remonte comme si tu serrais un tronc d\'arbre']],
+  [/ecarte|pec.?deck|butterfly|cross.?over|vis.a.vis/,'ecarte-poulie',0.87,['Coudes un peu fléchis, toujours au même angle','Rapproche les mains devant la poitrine, tiens une seconde','Reviens lentement, épaules basses'],'Dessin à la poulie ; à la machine, c\'est le même geste, assis.'],
+  [/(tirage|pull).*bras tendus|pull.?over.*(poulie|corde)/,'tirage-bras-tendus',0.46,['Bras presque tendus du début à la fin','Amène la barre aux cuisses en serrant le dos','Buste un peu penché, sans balancer']],
+  [/(tirage|rowing) menton/,'tirage-menton',0.53,['Coudes plus hauts que les mains','Arrête à hauteur de poitrine','Charge légère, sans hausser les épaules']],
+  [/tirage (vertical|poitrine|haut|nuque|large)|lat pull|poulie haute.*dos/,'tirage-vertical',0.45,['Mains un peu plus larges que les épaules, cuisses calées','Tire les coudes vers le bas, la barre vient au haut de la poitrine','Poitrine sortie, sans te balancer en arrière']],
+  [/tirage (horizontal|assis|bas|buste)|seated row|rowing (machine|assis|poulie)/,'tirage-horizontal',1.5,['Dos droit, poitrine sortie','Tire les coudes en arrière et serre les omoplates une seconde','Laisse repartir lentement, sans arrondir le dos']],
+  [/(rowing|traction).*(inverse|australien|horizontal)/,'rowing-inverse',0.91,['Corps droit comme une planche','Tire la poitrine vers la barre','Serre les omoplates en haut, redescends lentement']],
+  [/rowing.*kettlebell/,'rowing-kettlebell',0.93,['Une main et un genou en appui, dos plat','Tire le coude vers la hanche, pas vers l\'épaule','Redescends lentement, sans tourner le buste']],
+  [/rowing.*(halter|unilat|un bras)/,'rowing-haltere',0.93,['Une main et un genou en appui, dos plat','Tire le coude vers la hanche, pas vers l\'épaule','Redescends lentement, sans tourner le buste']],
+  [/(rowing|tirage).*\bt\b|t.?bar/,'rowing-t',0.92,['Dos plat, genoux fléchis','Tire vers le ventre et serre les omoplates','Redescends lentement, sans arrondir le dos']],
+  [/rowing/,'rowing-barre',0.99,['Buste penché, dos plat, genoux fléchis','Tire la barre vers le nombril','Aucun élan : si le buste remonte, allège']],
+  [/tractions?\b|pull.?up|chin.?up/,'tractions',0.67,['Pars bras tendus, épaules basses','Tire les coudes vers les côtes, menton au-dessus de la barre','Redescends lentement. Trop dur ? Prends l\'élastique ou la machine assistée']],
+  [/superman/,'superman',4.21,['Décolle en même temps les bras et les jambes, quelques centimètres suffisent','Tiens une ou deux secondes','Regarde le sol, nuque longue']],
+  [/oiseau|reverse fly|arriere d.?epaule/,'oiseau',1.01,['Buste penché, dos plat','Écarte les bras, coudes un peu fléchis','Serre les omoplates en haut, sans élan']],
+  [/(elevation|releve)s? latera/,'elevations-laterales',0.91,['Coudes un peu fléchis, monte jusqu\'aux épaules, pas plus','Les coudes mènent, pas les mains','Redescends en deux ou trois secondes, sans élan']],
+  [/(elevation|releve)s? (fronta|avant)/,'elevations-frontales',0.54,['Bras presque tendus, monte jusqu\'aux épaules','Ventre serré, sans te pencher en arrière','Redescends lentement']],
+  [/haussement|shrug/,'haussements',0.49,['Monte les épaules vers les oreilles, tout droit','Tiens une seconde en haut','Bras tendus, sans rouler les épaules']],
+  [/dips.*(chaise|banc)/,'dips-chaise',1.37,['Mains au bord, fesses au ras de la chaise','Descends jusqu\'à avoir les coudes à angle droit, pas plus','Coudes vers l\'arrière, épaules basses. Plus facile genoux pliés']],
+  [/dips.*(machine|assis)/,'dips-machine',0.79,['Épaules basses, dos contre le dossier','Pousse vers le bas, coudes près du corps','Remonte lentement jusqu\'à l\'angle droit']],
+  [/dips/,'dips-barres',0.49,['Épaules basses, loin des oreilles','Descends jusqu\'à avoir les coudes à angle droit, pas plus','Remonte sans te balancer']],
+  [/kick.?back/,'kickback',0.93,['Bras collé au corps, coude haut et fixe','Seul l\'avant-bras bouge','Tends, tiens une seconde, reviens lentement']],
+  [/triceps.*machine/,'triceps-machine',0.64,['Coudes calés, épaules basses','Tends les bras, tiens une seconde','Reviens lentement']],
+  [/triceps.*corde|corde.*triceps/,'triceps-corde',0.37,['Coudes collés au corps, ils ne bougent pas','Écarte la corde en bas','Reviens lentement jusqu\'à l\'angle droit']],
+  [/triceps.*poulie|extensions? (des )?triceps|push.?down/,'triceps-poulie',0.37,['Coudes collés au corps, ils ne bougent pas','Tends les bras jusqu\'en bas, tiens une seconde','Reviens lentement jusqu\'à l\'angle droit']],
+  [/marteau|hammer/,'curl-marteau',0.49,['Pouces vers le haut','Coudes collés au corps','Redescends en deux ou trois secondes']],
+  [/pupitre|larry scott|preacher/,'curl-pupitre',0.75,['Bras bien à plat sur le pupitre','Monte sans décoller les coudes','Redescends lentement, sans tendre à fond d\'un coup']],
+  [/curl.*concentr/,'curl-concentre',0.66,['Coude calé contre l\'intérieur de la cuisse','Monte en serrant le biceps','Redescends lentement']],
+  [/(curl|biceps).*machine/,'curl-machine',0.74,['Coudes dans l\'axe de la machine','Monte, tiens une seconde','Redescends en deux ou trois secondes']],
+  [/(curl|biceps).*barre/,'curl-barre',0.94,['Coudes collés au corps, ils ne bougent pas','Monte sans te pencher en arrière','Redescends en deux ou trois secondes']],
+  [/(curl|biceps).*halter/,'curl-halteres',0.48,['Coudes collés au corps, ils ne bougent pas','Tourne la paume vers le haut en montant','Redescends en deux ou trois secondes']],
+  [/curl.*(biceps|poulie)|biceps/,'curl-poulie',0.44,['Coudes collés au corps, ils ne bougent pas','Monte sans te pencher en arrière, tiens une seconde','Redescends en deux ou trois secondes']],
+  [/(gainage|planche).*later|side plank/,'gainage-lateral',2.19,['Coude sous l\'épaule','Hanches hautes : une ligne droite de la tête aux pieds','Respire, sans bloquer. Trop dur ? Pose le genou du bas'],'',['Départ','À tenir']],
+  [/planche|gainage/,'planche',2.76,['Coudes sous les épaules, avant-bras au sol','Serre le ventre et les fessiers : une ligne droite de la tête aux talons','Respire, sans bloquer. Si le bassin tombe, arrête la série'],'',['À tenir','À éviter : bassin qui tombe']],
+  [/releves? (de |des )?(genou|jambe).*(suspend|barre|chaise romaine)/,'releve-genoux-suspendu',0.57,['Épaules basses, loin des oreilles','Monte les genoux vers la poitrine en enroulant le bassin','Redescends lentement, sans te balancer'],'En appui sur le dessin ; suspendu à la barre, les jambes font pareil.'],
+  [/releves? (de |des )?jambe/,'releve-jambes',1.21,['Bas du dos plaqué au sol, mains sous les fesses si besoin','Monte les jambes, presque tendues','Redescends lentement, sans toucher le sol ni cambrer']],
+  [/releves? (de |des )?genou/,'releve-genoux',1.19,['Bas du dos plaqué au sol','Amène les genoux vers la poitrine, décolle un peu le bassin','Redescends lentement, sans cambrer']],
+  [/(crunch|abdo).*(machine|poulie)/,'crunch-machine',0.49,['Enroule le dos, les côtes vont vers le bassin','Ce sont les abdos qui tirent, pas les bras','Souffle en descendant, remonte lentement'],'Dessin à la poulie ; à la machine, c\'est le même enroulement, assis.'],
+  [/(crunch|abdo).*(velo|bicycle)|bicycle/,'crunch-velo',2.39,['Coude vers le genou opposé, lentement','Bas du dos au sol','Ne tire pas sur la nuque']],
+  [/(crunch|abdo).*(crois|obliq)/,'crunch-croise',2.02,['L\'épaule va vers le genou opposé, pas le coude','Bas du dos au sol','Ne tire pas sur la nuque']],
+  [/crunch|releve de buste/,'crunch',2.28,['Décolle seulement les épaules','Souffle en montant','Mains légères : ne tire pas sur la nuque']],
+  [/\broue|ab wheel|roll.?out/,'roue-abdos',1.32,['Sur les genoux, dos légèrement rond, fessiers serrés','Avance tant que le bas du dos ne se creuse pas','Reviens avec les abdos, pas avec les bras']],
+  [/(flexion|inclinaison)s? laterale|side bend/,'flexion-laterale',0.48,['Une seule charge, l\'autre main à la hanche','Penche-toi sur le côté, sans tourner ni avancer le buste','Remonte avec les obliques, sans élan']]];
+const MV_BASE=1, mvOuverts=new Set();   // MV_BASE change quand une image est refaite
+// Le nom d'abord ; s'il ne suffit pas, la ligne entière (« Développé (machine ou haltères) »).
+const mvDe=txt=>{ const par=c=>c&&MV.find(x=>x[0].test(c)), m=par(coCle(txt))||par(jvPlat(txt)); return m&&m[1]?m:null; };
+const mvSrc=m=>`sport/${m[1]}.webp?i=${MV_BASE}`;
+const mvImages=(m,nom)=>`<span class="mv-i" style="--r:${m[2]}">${(m[5]||['Départ','Arrivée']).map((e,k)=>`<span><img src="${mvSrc(m)}" alt="${sportEsc(coNom(nom))}, ${e.toLowerCase()}" loading="lazy" decoding="async" style="object-position:${k*100}% 0" onerror="mvAbsente(this)"><i${/^À éviter/.test(e)?' class="non"':''}>${e}</i></span>`).join('')}</span>`;
+const mvConseils=m=>`<ul class="mv-c">${m[3].map(t=>`<li>${t}</li>`).join('')}${m[4]?`<li class="mv-n">${m[4]}</li>`:''}</ul>`;
+// Hors ligne avant la première visite : les conseils restent, le cadre vide s'en va.
+function mvAbsente(i){ const b=i.closest('.mv-i'); if(!b)return; const d=b.closest('details'); if(d)d.open=true; b.remove(); }
+// Sous un exercice : petites, puis grandes avec les conseils quand on les touche.
+function mvLigne(nom){ const m=mvDe(nom); if(!m)return ''; const n=sportEsc(coNom(nom));
+  return `<details class="mv${m[2]>1.9?' large':''}"${mvOuverts.has(m[1])?' open':''} ontoggle="mvOuverts[this.open?'add':'delete']('${m[1]}')"><summary aria-label="${n} : le geste et les conseils" title="Voir le geste en grand et les conseils">${mvImages(m,nom)}</summary>${mvConseils(m)}</details>`; }
+// Dans la séance guidée : les conseils à la première série, ensuite le geste suffit.
+function mvGuide(nom,premiere){ const m=mvDe(nom); return m?`<div class="mv mv-g">${mvImages(m,nom)}${premiere?mvConseils(m):''}</div>`:''; }
+// Une salle capte mal : toute la base (moins d'un mégaoctet) se range une fois
+// dans l'appareil, à la première ouverture de la page Séance.
+async function mvRanger(){
+  const k='kanban_mv', f=String(MV_BASE); if(mvRanger.fait||localStorage.getItem(k)===f||!navigator.serviceWorker||!navigator.serviceWorker.controller||!navigator.onLine||(navigator.connection||{}).saveData)return; mvRanger.fait=1;
+  try{ for(const m of MV)if(m[1]){ const r=await fetch(mvSrc(m),{priority:'low'}); if(!r.ok)return; await r.arrayBuffer(); } localStorage.setItem(k,f); }catch(e){ mvRanger.fait=0; } }
 // Le conseil sous chaque mouvement : pourquoi cette charge.
 function coConseil(txt,date){ const c=coCle(txt), k=Object.keys(CO_EXOS).find(i=>coCle(CO_EXOS[i][0])===c), h=coHisto(sportLogs); if(!k&&!h.some(e=>e.cle===c&&e.kg))return ''; const s=coSchema(txt); return coCharge(k?CO_EXOS[k]:[coNom(txt),'machines',s.reps||10,2.5],h,date,{leger:coEtat(date).leger,kb:coP().kb}).note||''; }
 // Après une séance notée : les suivantes prennent les nouvelles charges, l'habitude se coche.
@@ -27611,9 +27720,9 @@ function coDessiner(){
   if(fini){ const m=Math.max(1,Math.round((Date.now()-g.debut)/60000)); if(!g.duree){ g.duree=m; coGuideNote(); }
     el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Terminé, ${g.duree} min</div><div class="co-g-n">Comment tu te sens ?</div><div class="sp-feeling">${SP_RESSENTIS.map((e,k)=>`<button class="sp-feel-btn${g.feel===k+1?' sel':''}" onclick="coG.feel=${k+1};coGuideNote();coDessiner()">${e}</button>`).join('')}</div>
       <textarea class="clo-in" id="coGCom" rows="2" placeholder="Un mot pour la prochaine fois (facultatif)" oninput="coG.com=this.value;coGuideNote()">${tdEsc(g.com||'')}</textarea><button class="btn-nav co-g-ok" onclick="coEnregistrer()">Enregistrer la séance</button></div>`; return; }
-  if(g.repos){ const s=g.et[g.at]; el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Repos</div><div class="co-g-t" id="coChrono">${coMinSec(coReste(g.repos))}</div><div class="co-g-s">Ensuite : ${tdEsc(s.nom)}, série ${s.k} sur ${s.n}</div><div class="co-g-b"><button class="clo-b" onclick="coG.repos+=15000;coGuideNote();coBattre()">+ 15 s</button><button class="btn-nav" onclick="coRetour()">J'y retourne</button></div></div>`; return; }
+  if(g.repos){ const s=g.et[g.at]; el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Repos</div><div class="co-g-t" id="coChrono">${coMinSec(coReste(g.repos))}</div><div class="co-g-s">Ensuite : ${tdEsc(s.nom)}, série ${s.k} sur ${s.n}</div>${s.k===1?mvGuide(s.texte,true):''}<div class="co-g-b"><button class="clo-b" onclick="coG.repos+=15000;coGuideNote();coBattre()">+ 15 s</button><button class="btn-nav" onclick="coRetour()">J'y retourne</button></div></div>`; return; }
   const kg=coNb(g.kg[x.i]), prec=sportExDernier(x.texte,g.date), leste=kg>0||prec||Object.values(CO_EXOS).some(y=>coCle(y[0])===coCle(x.nom)&&y[3]);
-  el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Série ${x.k} sur ${x.n}${x.repos?'':' · enchaîne ensuite'}</div><div class="co-g-n">${tdEsc(x.nom)}</div>
+  el.innerHTML=`${barre}<div class="co-g-c"><div class="co-g-p">Série ${x.k} sur ${x.n}${x.repos?'':' · enchaîne ensuite'}</div><div class="co-g-n">${tdEsc(x.nom)}</div>${mvGuide(x.texte,x.k===1)}
     <div class="co-g-t" id="coChrono">${x.sec?coMinSec(g.tenue?coReste(g.tenue):x.sec):x.reps||'✓'}</div><div class="co-g-s">${x.sec?'secondes à tenir':x.reps?'répétitions':tdEsc(x.texte)}</div>
     ${leste?`<div class="co-g-kg"><button onclick="coKg(-1)" aria-label="Moins lourd">−</button><label><input id="coGKg" ${CHAMP_DEC} value="${kg?coFr(kg):''}" placeholder="?" aria-label="Charge en kilos" oninput="coG.kg[${x.i}]=String(nbFr(this.value,0)||'');coGuideNote()" onfocus="this.select()"> kg</label><button onclick="coKg(1)" aria-label="Plus lourd">+</button></div>`:''}
     <div class="co-g-s">${prec?`Dernière fois : ${coFr(prec.kg)} kg. `:''}${tdEsc(coConseil(x.texte,g.date))}</div>
@@ -27954,7 +28063,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.49.0';
+const APP_VERSION='v2.50.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.
