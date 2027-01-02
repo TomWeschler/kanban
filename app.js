@@ -16259,7 +16259,8 @@ const jpKpi=(l,v,c,t)=>`<div class="jp-kpi"${t?` title="${tdEsc(t)}"`:''}>
   <div class="jp-kpi-v"${c?` style="color:${c}"`:''}>${tdEsc(v)}</div></div>`;
 
 // Une carte, les étapes dans l'ordre, un seul bouton. Chaque étape dit pourquoi elle est là.
-const jpAnkiDit=()=>{ const P=ankiCfg().plan, l=P?P.lignes.filter(x=>x.role==='garde'):[], n=+(JP_ANK.trouver(td())||{}).revues||0, r=ankiCfg().reste||{}, q=r.le===td()?r.n:null, fait=!ankiIci()?'Coche quand c\'est fait.':n?`${n} révision${n>1?'s':''} aujourd'hui${q===0?', tout est vu':q?`, encore ${q} carte${q>1?'s':''}`:''}.`:'Se coche seul à ton retour.'; return `Le paquet du professeur d'abord${l.length?', puis '+l.map(x=>x.nom.split('::').pop().split(/ - | V\d/)[0]+(P.ratt?` (${x.revues})`:'')).join(' et '):', puis tes révisions'}. ${fait}`; };
+const ankiSortisDit=x=>[x.v&&`${x.v} mot${x.v>1?'s':''}`,x.k&&`${x.k} kanji`].filter(Boolean).join(' et ');
+const jpAnkiDit=()=>{ const P=ankiCfg().plan, l=P?P.lignes.filter(x=>x.role==='garde'):[], n=+(JP_ANK.trouver(td())||{}).revues||0, r=ankiCfg().reste||{}, q=r.le===td()?r.n:null, fait=!ankiIci()?'Coche quand c\'est fait.':n?`${n} révision${n>1?'s':''} aujourd'hui${q===0?', tout est vu':q?`, encore ${q} carte${q>1?'s':''}`:''}.`:'Se coche seul à ton retour.'; const so=ankiCfg().sortis||{}, ds=so.le===td()?ankiSortisDit(so):'', ps=ds?` (avec ${ds} déjà vus, pour tes leçons)`:''; return `Le paquet du professeur d'abord${ps}${l.length?', puis '+l.map(x=>x.nom.split('::').pop().split(/ - | V\d/)[0]+(P.ratt?` (${x.revues})`:'')).join(' et '):', puis tes révisions'}. ${fait}`; };
 function renderJpSeance(){
   const el=document.getElementById('jpSeance'); if(!el)return;
   const E=tdEsc, s=jpSeance();
@@ -28063,7 +28064,7 @@ let swRecharger=()=>location.reload();
 let swRemplacer=u=>location.replace(u);
 // On interroge le navigateur plutot que de garder une reference : la
 // verification fonctionne alors meme si l'enregistrement s'est fait apres coup.
-const APP_VERSION='v2.50.0';
+const APP_VERSION='v2.51.0';
 // Deux mecanismes complementaires. Le service worker sait se mettre a jour,
 // mais son declenchement depend du navigateur ; la sonde de version, elle, est
 // deterministe : un petit fichier lu SANS cache, compare a la version en cours.

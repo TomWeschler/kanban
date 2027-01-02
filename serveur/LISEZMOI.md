@@ -398,6 +398,7 @@ le vrai barème tient compte de la difficulté. La section la plus faible revien
 - Quand ton grand paquet n'a plus rien de neuf, il prend le relais : 1 406 mots courants, chacun dans une phrase, du plus simple au niveau N3.
 - Il garde un paquet de mots (Kaishi s'il est là) et un de kanji (RTK), et met les autres en pause. Rien n'est supprimé.
 - Gros retard : 90 révisions par jour, les mieux sues d'abord, et rien de neuf hors de tes leçons jusqu'à ce qu'il soit résorbé.
+- Pendant ce temps, un mot ou un kanji de tes leçons (les trois prochaines et celles déjà tenues), déjà vu et à revoir, n'attend pas son tour : sa carte passe dans le paquet du professeur, avec son historique. Quinze mots et dix kanji par jour au plus, retirés de la part des deux autres paquets : la journée n'est pas plus longue.
 - **Rendre mes réglages** remet tes limites d'avant.
 - Au dos de chaque carte, la phrase entière en kana, pour vérifier que tu as bien lu les kanji.
 - **Pas de son, ou « no players found »** : Anki parle avec les voix de Windows. Ajoute la japonaise dans Paramètres → Heure et langue → Voix → Ajouter des voix, puis relance Anki.

@@ -556,3 +556,8 @@ Grande passe complète, tout au vert : cartes 379, systeme 232, nba 213, cartesg
 - 81 mouvements : tous ceux du coach, et les classiques qu'il peut écrire librement. Un nom inconnu n'affiche rien, jamais un geste approchant. La planche montre aussi l'erreur à éviter.
 - Base rangée dans `sport/` (moins d'un mégaoctet), gardée dans l'appareil à la première ouverture de la page Séance : elle marche sans réseau.
 - Dessins Everkinetic, CC BY-SA 4.0, adaptés ; dix mouvements manquants composés avec `outils/mouvements/fabriquer.js`. Base de photos plus connue (free-exercise-db) écartée : droits des images incertains.
+
+**v2.51.0 : les mots et les kanji des leçons se révisent quand il le faut** (02/01/2027). Rien à recoller.
+- Le défaut : pendant un rattrapage, Anki montre les cartes les mieux sues d'abord, sous un plafond. Un mot de leçon déjà vu dans Kaishi, mais un peu oublié, restait derrière ; et le professeur, le croyant connu, ne faisait rien.
+- La règle, la même pour les deux paquets gardés : une carte déjà vue, due, et utile à une leçon (les trois prochaines d'abord, puis celles tenues) passe dans le paquet du professeur, sans plafond, avec son historique. Quinze mots et dix kanji par jour au plus, déduits des 90.
+- La séance le dit : « avec 5 mots et 3 kanji déjà vus, pour tes leçons ». Un kanji sorti est marqué `kanji-de-lecon` et ne compte pas comme un mot su. Une carte sortie n'est jamais recréée après la leçon.

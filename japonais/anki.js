@@ -9,7 +9,8 @@
 // leçon tenue, cinq mots au plus et une phrase à trou, puis les fautes qui
 // reviennent. Un mot déjà présent dans le grand paquet de vocabulaire n'est
 // jamais recréé : s'il y dort encore, sa carte passe dans le paquet du
-// professeur, avec son enregistrement d'origine. Quand ce grand paquet n'a plus
+// professeur, avec son enregistrement d'origine. Déjà vu et dû, il y passe aussi
+// quand un plafond le retiendrait (ankiSortir). Quand ce grand paquet n'a plus
 // rien de neuf, le professeur prend le relais avec ses propres mots (vocab.txt).
 const ANKI_DECK='日本語 · Professeur', ANKI_MOT='Professeur 日本語 · mot', ANKI_TROU='Professeur 日本語 · phrase', ANKI_PRE='Professeur · ', ANKI_V=2;
 const ANKI_CSS=`.card{font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:20px;line-height:1.6;text-align:center;padding:1em .5em}
@@ -52,16 +53,33 @@ function ankiUnites(p){ const l=p.filter(n=>ankiGroupe(n)!=='prof').sort(), u=[]
 // travaillent ici. Quand le retard est grand : un plafond par jour, les cartes
 // les mieux sues d'abord (ce sont elles qu'on sauve à peu de frais), et rien
 // de neuf ailleurs que dans les leçons. Fonction pure : elle décide, ankiRegler applique.
-const ANKI_JOUR=90, ANKI_RETARD=120, ANKI_SORTIE=20, ANKI_TOUT=9999, ANKI_LECON=6, ANKI_STOCK=14, ANKI_LOIN=1e6;
+const ANKI_JOUR=90, ANKI_RETARD=120, ANKI_SORTIE=20, ANKI_TOUT=9999, ANKI_LECON=6, ANKI_STOCK=14, ANKI_LOIN=1e6, ANKI_AVANCE=3, ANKI_SORTIES={v:15,k:10}, ANKI_TAG_K='kanji-de-lecon';
 function ankiPlan(l,o){
   const tri=(g,re)=>l.filter(x=>x.groupe===g&&x.total).sort((a,b)=>(re.test(b.nom)-re.test(a.nom))||(/fran|\bfr\b/i.test(b.nom)-/fran|\bfr\b/i.test(a.nom))||b.total-a.total), V=tri('anki_v',/kaishi/i), K=tri('anki_k',/rtk|heisig|remembering|dans la t[êe]te/i), voc=V[0], kan=K[0];
-  const retard=[voc,kan].reduce((s,x)=>s+(x?x.dues:0),0), ratt=retard>(o.ratt?ANKI_SORTIE:ANKI_RETARD), pk=kan?Math.min(voc?30:ANKI_JOUR,Math.max(10,kan.dues)):0, pv=ANKI_JOUR-pk, L=[], par=Math.max(3,(o.cartes||0)-(o.lecon===false?0:ANKI_LECON)), relais=!ratt&&(!voc||voc.neuves===0)?par:0;
+  const retard=[voc,kan].reduce((s,x)=>s+(x?x.dues:0),0), ratt=retard>(o.ratt?ANKI_SORTIE:ANKI_RETARD), pk=kan?Math.min(voc?30:ANKI_JOUR,Math.max(10,kan.dues)):0, so=o.sortis||{v:0,k:0}, pv=ANKI_JOUR-pk, pris=n=>n?`. Aujourd'hui, ${n} sont passées dans le paquet du professeur, pour tes leçons`:'', L=[], par=Math.max(3,(o.cartes||0)-(o.lecon===false?0:ANKI_LECON)), relais=!ratt&&(!voc||voc.neuves===0)?par:0;
   L.push({nom:ANKI_DECK,decks:[ANKI_DECK],role:'prof',neuves:relais?Math.max(10,(o.cartes||0)+2):10,revues:ANKI_TOUT,dit:relais?`Tes leçons, tes fautes tenaces, et ${relais} mots courants par jour. À ouvrir en premier.`:'Les mots et les phrases de tes leçons, et tes fautes tenaces. À ouvrir en premier.'});
-  if(voc){ const n=ratt||relais?0:par; L.push({nom:voc.nom,decks:voc.decks,role:'garde',neuves:n,revues:ratt?pv:ANKI_TOUT,dit:ratt?`${pv} révisions par jour, rien de neuf pour l'instant`:relais?'Tous ses mots sont vus : ses révisions seulement':`${n} nouveaux mots par jour, et ses révisions`}); }
-  if(kan){ const n=ratt||!o.kanji?0:3; L.push({nom:kan.nom,decks:kan.decks,role:'garde',neuves:n,revues:ratt?pk:ANKI_TOUT,dit:ratt?`${pk} révisions par jour, rien de neuf pour l'instant`:n?`${n} nouveaux kanji par jour, et ses révisions`:'Ses révisions seulement : les kanji viennent maintenant avec les mots'}); }
+  if(voc){ const n=ratt||relais?0:par; L.push({nom:voc.nom,decks:voc.decks,role:'garde',neuves:n,revues:ratt?pv-so.v:ANKI_TOUT,dit:ratt?`${pv} révisions par jour, rien de neuf pour l'instant${pris(so.v)}`:relais?'Tous ses mots sont vus : ses révisions seulement':`${n} nouveaux mots par jour, et ses révisions`}); }
+  if(kan){ const n=ratt||!o.kanji?0:3; L.push({nom:kan.nom,decks:kan.decks,role:'garde',neuves:n,revues:ratt?pk-Math.min(pk,so.k):ANKI_TOUT,dit:ratt?`${pk} révisions par jour, rien de neuf pour l'instant${pris(so.k)}`:n?`${n} nouveaux kanji par jour, et ses révisions`:'Ses révisions seulement : les kanji viennent maintenant avec les mots'}); }
   const POURQUOI={anki_v:'un seul paquet de mots à la fois',anki_k:'un seul paquet de kanji à la fois',anki_g:'la grammaire se révise avec le cours',kana:'les kana se travaillent ici'};
   l.filter(x=>x!==voc&&x!==kan&&x.total).forEach(x=>L.push({nom:x.nom,decks:x.decks,role:'pause',neuves:0,revues:0,dit:POURQUOI[x.groupe]}));
-  return {le:td(),retard,ratt,relais,jours:ratt?Math.ceil(retard/ANKI_JOUR):0,voc:voc?voc.nom:'',lignes:L,signe:JSON.stringify(L.map(x=>[x.nom,x.neuves,x.revues,ratt]))}; }
+  return {le:td(),retard,ratt,relais,jours:ratt?Math.ceil(retard/ANKI_JOUR):0,voc:voc?voc.nom:'',kan:kan?kan.nom:'',lignes:L,signe:JSON.stringify(L.map(x=>[x.nom,x.neuves,x.revues,ratt]))}; }
+// Pendant un rattrapage, le plafond montre les cartes les mieux sues d'abord : un mot
+// ou un kanji de leçon un peu oublié attendrait des semaines. Ceux qui sont dus passent
+// donc dans le paquet du professeur, sans plafond, avec leur historique : les trois
+// prochaines leçons d'abord, puis celles déjà tenues. Leur paquet en montre autant de moins.
+const ankiCle=s=>jpNu(String(s||'').replace(/<[^>]*>/g,'')).replace(/[\s〜～]/g,'').replace(/(.)する$/,'$1');
+const ankiSortis=()=>{ const x=ankiCfg().sortis||{}; return x.le===td()?{v:x.v,k:x.k}:{v:0,k:0}; };
+async function ankiMotsLecons(suite){ const su=jpProg().L.filter(jpCoursSu).reverse(), l=[...suite,...su], v=new Map(), k=new Map(), met=(M,x)=>{ if(x&&!M.has(x))M.set(x,M.size); }; await jpcNiveaux(l.map(e=>e.id));
+  l.forEach(e=>{ const o=JPC.L.get(e.id); if(o)[...o.m,...[...o.e,...o.d].flatMap(p=>jpcGloses(p.src).map(x=>x.mot))].forEach(m=>{ met(v,ankiCle(m)); [...m].forEach(c=>{ if(/[\u3400-\u9fff]/.test(c))met(k,c); }); }); }); return {v,k}; }
+// Rend le nombre de mots (v) et de kanji (k) sortis. Une fouille par jour, ou quand les prochaines leçons changent.
+async function ankiSortir(voc,kan,dit){
+  const suite=jpProg().L.filter(e=>!jpCoursSu(e)).slice(0,ANKI_AVANCE), cle=td()+'|'+suite.map(e=>e.id), n=ankiSortis(), pris={v:0,k:0}; if(!dit&&(ankiCfg().sortis||{}).cle===cle)return pris;
+  const M=await ankiMotsLecons(suite), face={v:f=>{ const c=ANKI_CHAMPS.find(x=>f[x]); return c?ankiCle(f[c].value):''; },k:f=>Object.values(f).map(x=>ankiCle(x.value)).find(x=>/^[\u3400-\u9fff]$/.test(x))};
+  for(const [g,x] of [['v',voc],['k',kan]]){ const place=ANKI_SORTIES[g]-n[g]; if(!x||!x.dues||place<=0)continue;
+    const ids=await ankiAppel('findNotes',{query:x.q+' is:due'}), N=ids.length?await ankiAppel('notesInfo',{notes:ids},60000):[], l=N.map(y=>[y.noteId,M[g].get(face[g](y.fields))]).filter(y=>y[1]!=null).sort((a,b)=>a[1]-b[1]).slice(0,place).map(y=>y[0]);
+    const cards=l.length?await ankiAppel('findCards',{query:`${x.q} is:due nid:${l.join(',')}`}):[]; if(!cards.length)continue;
+    if(g==='k')await ankiAppel('addTags',{notes:l,tags:ANKI_TAG_K}); await ankiAppel('changeDeck',{cards,deck:ANKI_DECK}); x.dues-=cards.length; pris[g]=cards.length; n[g]+=cards.length; ankiPoser({sortis:{le:td(),...n}}); }
+  ankiPoser({sortis:{cle,le:td(),...n}}); return pris; }
 // Chaque paquet reçoit son propre groupe d'options, copié du sien : tes étapes
 // et tes réglages restent. Les anciens sont retenus AVANT de rien changer.
 async function ankiRegler(auto){
@@ -99,10 +117,11 @@ async function ankiLireUne(dit){
     if(dit)await ankiAppel('sync',{},60000).catch(()=>{}); const vu=await ankiAppel('getNumCardsReviewedToday').catch(()=>null);
     const noms=await ankiAppel('deckNames'); ankiPaquetsVus=noms.sort(); const p=ankiChoix(noms); if(!p.length){ if(dit)toast('Relié. Choisis tes paquets de japonais','info'); renderCurrentPage(); return true; }
     const U=ankiUnites(p); for(const x of U){ x.total=await ankiCompte(x.q); x.dues=x.total?await ankiCompte(x.q+' is:due'):0; if(x.groupe==='anki_v'&&x.total)x.neuves=await ankiCompte(x.q+' is:new -is:suspended'); }
-    const s=jpSeance(), P=ankiPlan(U,{cartes:s.cartes,lecon:!!jpCoursSuivante(),kanji:!!s.phase&&jpBlocsDe(s.phase).some(b=>b.code==='anki_k'),ratt:(ankiCfg().plan||{}).ratt}); ankiPoser({plan:P});
+    const s=jpSeance(), plan=()=>ankiPlan(U,{cartes:s.cartes,lecon:!!jpCoursSuivante(),kanji:!!s.phase&&jpBlocsDe(s.phase).some(b=>b.code==='anki_k'),ratt:(ankiCfg().plan||{}).ratt,sortis:ankiSortis()});
+    let P=plan(); const pris=P.ratt&&ankiCfg().regle?await ankiSortir(U.find(x=>x.nom===P.voc),U.find(x=>x.nom===P.kan),dit):{v:0,k:0}, sorties=ankiSortisDit(pris); if(sorties)P=plan(); ankiPoser({plan:P});
     // Le compte des mots sus ne prend ni les kanji, ni les phrases ; le retard, une fois le tri accepté, ignore les paquets en pause.
     const tout=[...U.filter(x=>x.total).map(x=>x.q.includes(' -')?`(${x.q})`:x.q),...p.filter(n=>n===ANKI_DECK).map(ankiDe)], ou=l=>`(${l.join(' OR ')})`, mots=[...U.filter(x=>x.groupe==='anki_v'&&x.total).map(x=>x.q.includes(' -')?`(${x.q})`:x.q),...p.filter(n=>n===ANKI_DECK).map(ankiDe)], suivis=ankiCfg().regle?[...P.lignes.filter(x=>x.role==='garde').map(x=>U.find(u=>u.nom===x.nom).q),...p.filter(n=>n===ANKI_DECK).map(ankiDe)].map(q=>`(${q})`):tout, c=(l,q)=>l.length?ankiCompte(`${ou(l)} ${q}`):0;
-    const [mures,jeunes,neuves,retard,sus]=[await c(tout,'prop:ivl>=21'),await c(tout,'-is:new prop:ivl<21'),await c(tout,'is:new'),await c(suivis,'is:due'),await c(mots,'prop:ivl>=21 -tag:phrase')];
+    const [mures,jeunes,neuves,retard,sus]=[await c(tout,'prop:ivl>=21'),await c(tout,'-is:new prop:ivl<21'),await c(tout,'is:new'),await c(suivis,'is:due'),await c(mots,`prop:ivl>=21 -tag:phrase -tag:${ANKI_TAG_K}`)];
     if(ankiCfg().modele&&ankiCfg().modele!==ANKI_V){ await jpcCharger('mots'); await ankiPreparer(); }
     const minuit=new Date(td()+'T04:00').getTime(), il30=Date.now()-30*864e5; let rev=0,juste=0,auj=0; const parBloc={};
     for(const n of p){ const h=await ankiAppel('cardReviews',{deck:n,startID:il30}), g=ankiGroupe(n)==='prof'?'anki_v':ankiGroupe(n); h.forEach(r=>{ if(r[8]===1){ rev++; if(r[3]>1)juste++; } if(r[0]>=minuit){ auj++; parBloc[g]=(parBloc[g]||0)+1; } }); }
@@ -113,7 +132,7 @@ async function ankiLireUne(dit){
     const st=await ankiAppel('getDeckStats',{decks:[...(env||p.includes(ANKI_DECK)?[ANKI_DECK]:[]),...P.lignes.filter(x=>x.role==='garde').map(x=>x.nom)]}).catch(()=>null), reste=st?Object.values(st).reduce((s,x)=>s+x.new_count+x.learn_count+x.review_count,0):null;
     ankiPoser({vu:td()+'|'+vu,reste:{le:td(),n:reste}});
     if(dit||!reste||auj>=ANKI_JOUR/2)for(const [b,n] of Object.entries(parBloc))if(n>=(reste===0?1:5)&&!jpFaits(td()).includes(b))await jpFait(b);
-    if(dit)toast(`Anki relu : ${sus} mots sus, ${auj} révisions aujourd'hui${env?`, ${env} carte${env>1?'s':''} du professeur`:''}`,'ok'); renderCurrentPage(); return true;
+    if(dit)toast(`Anki relu : ${sus} mots sus, ${auj} révisions aujourd'hui${env?`, ${env} carte${env>1?'s':''} du professeur`:''}${sorties?`, ${sorties} à revoir pour tes leçons`:''}`,'ok'); renderCurrentPage(); return true;
   }catch(e){ if(dit)toast('Anki ne répond pas : '+e.message,'err'); return false; } }
 
 // ── Les cartes ──
@@ -148,8 +167,8 @@ async function ankiEnvoyer(auto){
   try{
     await jpcCharger('mots'); if(jpAttente().some(c=>ankiDonnees(c).b))await jpcCharger('vocab'); await ankiPreparer(); const voc=(ankiCfg().plan||{}).voc;
     for(const c of jpAttente()){ const x=ankiNote(c);
-      if(voc&&x.modelName===ANKI_MOT){ const mot=ankiEch(jpNu(c.recto)).replace(/:/g,'\\:'), q=`${ankiDe(voc)} (${ANKI_CHAMPS.map(f=>`"${f}:${mot}"`).join(' OR ')})`;
-        if(await ankiCompte(q)){ const dort=await ankiAppel('findCards',{query:q+' is:new -is:suspended'}); if(dort.length){ await ankiAppel('changeDeck',{cards:dort,deck:ANKI_DECK}); n.sorties++; }else n.sues++; range(c,'connue'); continue; } }
+      if(voc&&x.modelName===ANKI_MOT){ const mot=ankiEch(jpNu(c.recto)).replace(/:/g,'\\:'), ou=`(${ANKI_CHAMPS.map(f=>`"${f}:${mot}"`).join(' OR ')})`, q=`${ankiDe(voc)} ${ou}`;
+        if(await ankiCompte(q)||await ankiCompte(`${ankiDe(ANKI_DECK)} -"note:${ANKI_MOT}" ${ou}`)){ const dort=await ankiAppel('findCards',{query:q+' is:new -is:suspended'}); if(dort.length){ await ankiAppel('changeDeck',{cards:dort,deck:ANKI_DECK}); n.sorties++; }else n.sues++; range(c,'connue'); continue; } }
       try{ const id=await ankiAppel('addNote',{note:x}); n.creees++; if(ankiDonnees(c).b)await ankiApres(id,c.recto); }catch(e){ if(!/duplicate/i.test(e.message))throw e; } range(c,'envoyee'); }
   }catch(e){ panne=e.message; }
   ankiEnCours=false; if(faits.length)await JP_CAR.mettre(...faits); const k=n.creees+n.sorties; if(k)ankiAppel('sync',{},60000).catch(()=>{});
@@ -167,5 +186,5 @@ function ankiPanneau(){
   const lignes=P?P.lignes.map(x=>`<div class="fi-r"><div class="fi-m"><b>${E(x.nom)}</b><span>${E(x.role==='pause'?x.dit[0].toUpperCase()+x.dit.slice(1):x.dit)}</span></div><span class="fi-b">${x.role==='pause'?'en pause':x.role==='prof'?'le sien':'gardé'}</span></div>`).join(''):'';
   return `${ankiMuet()?'<div class="clo-p"><b>Tes cartes sont muettes :</b> il manque la voix japonaise de Windows. Paramètres → Heure et langue → Voix → Ajouter des voix → Japonais, puis relance Anki et ton navigateur.</div>':''}${att?`<div class="clo-h"><button class="btn-nav" onclick="ankiEnvoyer()">Envoyer ${att} carte${s(att)}</button></div>`:''}
     ${P&&P.ratt?`<div class="clo-p"><b>${P.retard} cartes en retard.</b> ${ANKI_JOUR} par jour, les mieux sues d'abord : au moins ${P.jours} jours. D'ici là, rien de neuf hors de tes leçons.</div>`:''}
-    ${P?c.regle?`<details><summary>Réglé par le professeur</summary>${lignes}<div class="clo-h"><button class="clo-b" onclick="ankiRendre()">Rendre mes réglages</button></div></details>`:`${lignes}<div class="clo-h"><button class="btn-nav" onclick="ankiRegler()">Laisser le professeur régler Anki</button></div><div class="clo-p">Il change les limites par jour, jamais tes cartes ni leur historique. Un bouton rendra tes réglages.</div>`:''}
+    ${P?c.regle?`<details><summary>Réglé par le professeur</summary>${lignes}<div class="clo-h"><button class="clo-b" onclick="ankiRendre()">Rendre mes réglages</button></div></details>`:`${lignes}<div class="clo-h"><button class="btn-nav" onclick="ankiRegler()">Laisser le professeur régler Anki</button></div><div class="clo-p">Il change les limites par jour, et prend dans son paquet les cartes utiles à tes leçons. Leur historique ne bouge jamais. Un bouton rendra tes réglages.</div>`:''}
     ${ankiPaquetsVus.length?`<details><summary>Paquets suivis</summary>${ankiPaquetsVus.filter(n=>n!==ANKI_DECK).map(n=>`<label class="jv-c clo-c"><input type="checkbox"${ankiChoix([n]).length?' checked':''} data-n="${E(n)}" onchange="ankiCocher(this.dataset.n,this.checked)"> ${E(n)}</label>`).join('')}</details>`:''}`; }
